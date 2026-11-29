@@ -1,0 +1,550 @@
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>我的收藏 · AI 每日晨报</title>
+<!-- 改动①：改为引入全局设计令牌，消除自成体系的一套颜色/圆角/阴影 -->
+<link rel="stylesheet" href="/web/aihot-v2.css">
+<style>
+/* 本页只保留「页面专属」样式；颜色/圆角/阴影/字体全部继承全局 --v2-* 令牌。
+   以前这里是独立的 :root 硬编码，导致：
+   - 主题切换逻辑与主站各写一套
+   - 上一轮 WCAG 34 项对比度修正对本页完全无效
+   - 主站改设计规范时本页永远滞后 */
+:root{
+  /* 别名：把全局令牌映射为本页旧变量名，避免大范围改 HTML/JS */
+  --bg:var(--v2-bg); --bg2:var(--v2-bg-2);
+  --card:var(--v2-card); --card-hover:var(--v2-card-hover);
+  --ink:var(--v2-ink); --ink2:var(--v2-ink2); --ink3:var(--v2-ink3);
+  --line:var(--v2-line); --line-strong:var(--v2-line-strong);
+  --accent:var(--v2-accent); --amber:var(--v2-amber);
+  --amber-bg:var(--v2-amber-bg);
+  --radius:var(--v2-radius); --radius-sm:var(--v2-radius-sm);
+  --shadow:var(--v2-shadow-card);            /* 全局卡片无阴影，改②据此去掉浮起感 */
+  --font:var(--v2-font);
+  /* 间距用全局 4px 栅格，不再随手写数字 */
+  --s-section:var(--v2-s-section); --s-card:var(--v2-s-card);
+  --s-row:var(--v2-s-row); --s-group:var(--v2-s-group);
+  /* ↓ 改动⑫（2026-10-10 主题风格统一）：补齐本页仍在用、但上一轮漏映射的全局令牌。
+     漏掉的后果很具体：
+       --grad  未映射 → .empty a:hover 只能写死背景色，切到 warm/pro 时
+                        点上去还是冷蓝，与全局渐变按钮不同色；
+       --on-accent 未映射 → 渐变/强调底上的前景色没跟着风格走
+                        （tech/minimal-light 要白字，warm/pro-dark 要深字）；
+       --surface/--surface-2 未映射 → hover 底色退回旧 --card-hover，
+                        4 套风格下深浅不一致；
+       --shadow-pop 未映射 → 浮层的投影不随风格（minimal 3px 圆角配大投影很违和）。
+     这些都必须映射，页面才能真正「随风格一起变」。 */
+  --grad:var(--v2-grad);
+  --on-accent:var(--v2-on-accent,#fff);
+  --surface:var(--v2-surface); --surface-2:var(--v2-surface-2);
+  --shadow-pop:var(--v2-shadow-pop);
+  --cyan:var(--v2-cyan); --cyan-bg:var(--v2-cyan-bg); --cyan-line:var(--v2-cyan-line);
+  --rose:var(--v2-rose,#f26d6d); --rose-bg:var(--v2-rose-bg); --rose-line:var(--v2-rose-line);
+  --ok:var(--v2-ok); --ok-bg:var(--v2-ok-bg);
+  --code-bg:var(--v2-code-bg);
+  --font-display:var(--v2-font-display,var(--v2-font));
+  --dur-fast:var(--v2-dur-fast,.14s); --dur-base:var(--v2-dur-base,.2s);
+  --ease:var(--v2-ease,ease);
+  /* 品牌两端色：渐变按钮在浅色下要压深才够对比度 */
+  --brand-1:var(--v2-brand-1); --brand-2:var(--v2-brand-2);
+}
+/* 半透明底上的次要文字：沿用全局新令牌（深色 2.56→9.36 的修正）*/
+.stat-label,.empty p,.foot{color:var(--v2-ink2-on-surface,var(--v2-ink3))}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6;min-height:100vh}
+/* 改动②：容器宽度对齐全局 --v2-maxw(1280px)。
+   原来 720px 是"窄栏工具页"思路，与主站 1280 不一致，
+   切页时内容列宽突变，视觉上像换了个站点。
+   收藏页本身信息量小，用 max-width 保证长标题不超宽。 */
+.container{max-width:var(--v2-maxw);margin:0 auto;padding:0 24px 64px}
+/* 顶部栏 */
+.head{position:sticky;top:0;z-index:50;background:var(--v2-head-bg);backdrop-filter:saturate(140%) blur(14px);border-bottom:1px solid var(--line)}
+/* 改动③：头部宽度与高度对齐全局（原来 720px / padding12px 与全局不一致）*/
+.head-inner{max-width:var(--v2-maxw);margin:0 auto;padding:0 24px;
+  height:var(--v2-head-h);display:flex;align-items:center;gap:16px}
+.head h1{font-size:17px;font-weight:700;flex:1;min-width:0}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--ink2);text-decoration:none;font-size:13px;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--line);white-space:nowrap;transition:all .14s}
+.back:hover{color:var(--ink);border-color:var(--line-strong)}
+.theme-btn{border:1px solid var(--line);background:transparent;color:var(--ink2);border-radius:var(--radius-sm);width:32px;height:32px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.theme-btn:hover{color:var(--ink);border-color:var(--line-strong)}
+/* 统计栏 */
+/* 改动⑤：统计区对齐主站「纯文本指标行」。
+   原为 3 个带边框+阴影的方块，与主站上一轮精简后的
+   「一行文字指标 + 细线分隔」风格完全脱节，是本页最扎眼的不一致。 */
+.stats{display:flex;flex-wrap:wrap;gap:0;margin:var(--s-section) 0 var(--s-group);
+  border-top:1px solid var(--line);padding-top:12px}
+.stat{flex:1;min-width:110px;display:flex;align-items:baseline;gap:6px;
+  padding:0 18px 0 0;margin:0 18px 0 0;position:relative;
+  background:none;border:0;border-radius:0;box-shadow:none;text-align:left}
+.stat:not(:last-child)::after{content:"";position:absolute;right:0;top:50%;
+  transform:translateY(-50%);width:1px;height:14px;background:var(--line)}
+.stat-num{font-size:17px;font-weight:650;color:var(--ink);
+  font-variant-numeric:tabular-nums;line-height:1}
+.stat-label{font-size:12.5px;color:var(--v2-ink2-on-surface,var(--ink3));line-height:1}
+/* 操作栏 */
+/* 改动⑩：本页原本同时存在 themeBtn 与注入的 v2-theme-fab 两个主题按钮，
+   用户会看到两个同样作用的按钮。隐藏本页的，统一用全局 FAB。 */
+.theme-btn{display:none}
+
+/* 改动⑪：主题风格切换（data-style 四选一）。
+   面板样式复用全局 aihot-v2.css 的 .v2-style-* ，本页只补两处定位/按钮外观：
+   ① .head-inner 需要 position:relative 充当面板的定位上下文（全局是 .v2-head-tools）
+   ② .style-btn 对齐全局 .v2-theme 的圆形尺寸 */
+.head-inner{position:relative}
+.style-btn{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);
+  background:var(--v2-card);color:var(--ink);font-size:15px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:background-color .14s,border-color .14s}
+.style-btn:hover{border-color:var(--line-strong);background:var(--v2-card-hover)}
+.style-btn[aria-expanded="true"]{border-color:var(--v2-accent);background:var(--v2-card-hover)}
+@media (max-width:640px){.style-btn{min-width:44px;min-height:44px}}
+
+/* 改动⑥：工具栏按钮对齐全局 .v2-tab（尺寸/动效时长/圆角一致） */
+.toolbar{display:flex;gap:8px;margin-bottom:var(--s-group);flex-wrap:wrap}
+.toolbar button{border:1px solid var(--line);background:transparent;color:var(--ink2);
+  border-radius:20px;font-size:13px;padding:7px 14px;cursor:pointer;
+  transition:color var(--v2-dur-fast) var(--v2-ease),border-color var(--v2-dur-fast) var(--v2-ease),
+    background-color var(--v2-dur-fast) var(--v2-ease);font-family:var(--font)}
+.toolbar button:hover{color:var(--ink);border-color:var(--v2-accent);background:var(--v2-surface)}
+/* 触控反馈：按下有轻微缩放，与主站按钮手感一致 */
+.toolbar button:active{transform:scale(.97)}
+/* 禁用态：同步/清空进行中 */
+.toolbar button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+/* 键盘焦点可见 */
+.toolbar button:focus-visible,.back:focus-visible,.theme-btn:focus-visible{
+  outline:2px solid var(--v2-accent);outline-offset:2px;border-radius:var(--radius-sm)}
+/* 收藏卡片 */
+/* 改动⑦：列表间距改用全局 --s-card 栅格 */
+.bm-chip{background:#1b2740;color:var(--mid,#94a8cf);border:1px solid var(--edge,#243455);border-radius:999px;padding:6px 14px;font-size:12px;cursor:pointer}
+.bm-chip.on{background:var(--accent,#3b82f6);color:#fff;border-color:transparent}
+.bm-flag{font-size:11px;padding:1px 6px;border-radius:4px;background:rgba(59,130,246,.15)}
+.bm-flag.bm-read{color:var(--ok,#34d399)}.bm-flag.bm-unread{color:var(--dim,#5a6b8c)}
+.bm-act{background:none;border:1px solid var(--edge,#243455);color:var(--mid,#94a8cf);border-radius:4px;font-size:11px;padding:2px 8px;margin-left:6px;cursor:pointer}
+.bm-act:hover{color:var(--accent,#3b82f6);border-color:var(--accent,#3b82f6)}
+.bm-list{display:flex;flex-direction:column;gap:var(--s-card)}
+.bm-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:flex;gap:12px;align-items:flex-start;transition:background var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
+.bm-card:hover{background:var(--card-hover);border-color:var(--line-strong)}
+/* 改动⑬：图标风格对齐全局 —— 全站图标统一 stroke:currentColor / ~2 线宽 /
+   18~20px 画布。此处原来给 .bm-icon 设了 fill:none，但内部 SVG 靠
+   fill="currentColor" 上色 → 改 fill:none 会让图标**整个消失**（真缺陷）。
+   → 保留 fill，改为给 .bm-icon 加 line-height:0 与尺寸约束即可。 */
+.bm-icon{color:var(--amber);flex-shrink:0;margin-top:2px;
+  display:inline-flex;align-items:center;justify-content:center;line-height:0}
+.bm-icon svg{width:18px;height:18px;display:block}
+.bm-body{flex:1;min-width:0;min-width:0}
+.bm-title{font-size:14.5px;font-weight:600;line-height:1.5;color:var(--ink)}
+.bm-title a{color:var(--ink);text-decoration:none;transition:color var(--dur-fast) var(--ease)}
+.bm-title a:hover{color:var(--accent)}
+.bm-meta{font-size:11.5px;color:var(--ink3);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
+.bm-remove{border:1px solid var(--line);background:transparent;color:var(--ink3);border-radius:var(--radius-sm);width:30px;height:30px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
+.bm-remove:hover{color:var(--rose);border-color:var(--rose-line,var(--rose))}
+/* 空状态 */
+.empty{text-align:center;padding:60px 20px;color:var(--ink3)}
+.empty svg{margin-bottom:14px;opacity:.4}
+.empty p{font-size:14px;margin-bottom:16px}
+/* 改动⑭：空态 CTA 对齐全局按钮 —— 用 --grad 渐变 + --on-accent 前景，
+   随 4 套风格走。写死 background:var(--accent);color:#fff 会在 warm 浅色下
+   出现「暖橙按钮 + 白字」（对比度不足），在 minimal 下渐变丢失。 */
+.empty a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  color:var(--on-accent);background:var(--grad);text-decoration:none;font-size:13.5px;
+  font-weight:600;padding:9px 20px;border:1px solid transparent;border-radius:var(--radius-sm);
+  transition:filter var(--dur-fast) var(--ease)}
+.empty a:hover{filter:brightness(1.08)}
+/* 底部 */
+.foot{text-align:center;padding:30px 0 0;color:var(--ink3);font-size:11.5px}
+/* 手机端 */
+/* 改动⑨：补 900px 断点，与主站栅格断点完全一致。
+   原来只有 640px一个断点 → 641~900px（如iPhone 横屏、小平板）
+   容器仍是桌面尺寸，会出现内边距过窄、内容贴边的问题。 */
+@media (max-width:900px){
+  .container{padding:0 16px 56px}
+  .head-inner{padding:0 16px;gap:12px}
+  .stat{min-width:96px;padding-right:14px;margin-right:14px}
+  .stat-num{font-size:15.5px}
+  .back{padding:8px 12px}          /* 加大点击区 */
+  .theme-btn{width:34px;height:34px}
+}
+@media (max-width:640px){
+  .container{padding:0 12px 60px}
+  .stats{gap:8px}
+  .stat{padding:10px 6px}
+  .stat-num{font-size:20px}
+  .bm-card{padding:12px 10px;gap:10px}
+  .head h1{font-size:16px}
+}
+/* ===== 改动⑮：移动端专项（2026-10-10）=====
+   实测（真实浏览器 320/375/390/414/430 五档）：
+     · .back          70×39  → 触控热区不足 44
+     · 工具栏三个按钮 177×35 / 99×35 / 95×34 → 同上
+     · .empty a       127×42 → 差 2px
+   全部只加 min-height，不改横向布局，避免 320px 下换行错位。*/
+@media (max-width:900px){
+  .back{min-height:44px;padding:8px 14px;font-size:13.5px}
+  .toolbar button{min-height:44px;padding:10px 16px;font-size:13.5px}
+  .bm-remove{width:44px;height:44px;min-width:44px;min-height:44px}
+  /* 取消收藏是卡片上唯一的操作，紧贴右边缘 →
+     给卡片右侧留出手指落点，避免误触相邻卡片 */
+  .bm-card{padding-right:8px}
+  .empty a{width:100%;max-width:320px}
+  .container{padding-left:14px;padding-right:14px}
+}
+/* 极窄屏（≤360px）三按钮会换行，此时让它们各占半行更好点 */
+@media (max-width:380px){
+  .toolbar{gap:6px}
+  .toolbar button{flex:1 1 calc(50% - 3px);min-width:0}
+  .toolbar button:first-child{flex:1 1 100%}
+}
+</style>
+</head>
+<body><main style="display:contents">
+
+<div class="head">
+  <div class="head-inner">
+    <a class="back" href="/web/">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      返回
+    </a>
+    <h1>我的收藏</h1>
+    <button class="theme-btn" id="themeBtn" aria-label="切换主题">🌙</button>
+    <button class="style-btn" id="styleBtn" type="button" data-v2-style-btn
+      aria-label="切换主题风格" aria-haspopup="true" aria-expanded="false" title="主题风格">🎨</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num" id="statTotal">0</div>
+      <div class="stat-label">已收藏</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="statToday">0</div>
+      <div class="stat-label">今日新增</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="statWeek">0</div>
+      <div class="stat-label">本周</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button id="btnSync" title="云端同步尚未启用：当前站点为纯静态、无服务端账号体系，收藏仅保存在本浏览器">⬆ 云端同步（暂不可用）</button>
+    <button id="btnExport">⬇ 导出收藏</button>
+    <button id="btnClear">🗑 清空全部</button>
+  </div>
+
+  <div id="bmFilters" style="display:flex;gap:8px;margin:0 0 12px"></div>
+  <div class="bm-list" id="bmList"></div>
+
+  <div class="empty" id="emptyState" style="display:none">
+    <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+    <p>还没有收藏任何文章<br>在首页点击书签按钮即可收藏</p>
+    <a href="/web/">去首页逛逛 →</a>
+  </div>
+
+  <div class="foot">收藏数据保存在浏览器本地，清空缓存会丢失</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'aihot_v2_bookmarks';
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      var d = JSON.parse(raw);
+      return Array.isArray(d) ? d : [];
+    } catch (e) { return []; }
+  }
+
+  function save(arr) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); } catch (e) {}
+  }
+
+  /* 修复：非法/缺失 ts 会让 new Date(ts) → Invalid Date，
+     diff 为 NaN，所有比较均false，最终掉到最后一支返回
+     "NaN-NaN NaN:NaN" 出现在界面上。同理未来时间戳（时钟回拨）
+     会让 diff 为负，同样需要兜底。 */
+  function fmtTime(ts) {
+    var n = Number(ts);
+    if (!isFinite(n) || n <= 0) return '时间未知';
+    var d = new Date(n);
+    if (isNaN(d.getTime())) return '时间未知';
+    var now = new Date();
+    var diff = now - d;
+    if (diff < 0) return '刚刚';          // 未来时间（时钟回拨）按刚收藏处理
+    if (diff < 60000) return '刚刚';
+    if (diff < 3600000) return Math.floor(diff / 60000) + ' 分钟前';
+    if (diff < 86400000) return Math.floor(diff / 3600000) + ' 小时前';
+    if (diff < 604800000) return Math.floor(diff / 86400000) + ' 天前';
+    var M = (d.getMonth() + 1).toString().padStart(2, '0');
+    var D = d.getDate().toString().padStart(2, '0');
+    var h = d.getHours().toString().padStart(2, '0');
+    var m = d.getMinutes().toString().padStart(2, '0');
+    return M + '-' + D + ' ' + h + ':' + m;
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /* 修复：链接协议白名单。
+     esc() 只做 HTML 实体转义，**不能阻止 javascript: 协议** ——
+     <a href="javascript:alert(1)"> 在浏览器里仍会执行。
+     收藏数据存于 localStorage，虽需同源脚本才能写入，但浏览器扩展、
+     用户 DevTools、以及任何先前的 XSS 都可能留下恶意 URL。
+     故渲染前必须做协议白名单，只放行 http/https 与站内相对路径。 */
+  var RE_SAFE_PROTO = /^(?:https?:|\/\/|\.\/|\/)/i;
+  // 容忍前置空白与控制字符（\x00-\x20）绕过形式的危险协议
+  var RE_BAD_PROTO = /^[\s\x00-\x20]*(?:javascript|data|vbscript|file|blob|about):/i;
+  var RE_HAS_PROTO = /^[a-z][a-z0-9+.\-]*:/i;
+
+  function safeHref(raw) {
+    var u = String(raw == null ? '' : raw).trim();
+    if (!u) return '#';
+    if (RE_BAD_PROTO.test(u)) return '#';
+    if (RE_SAFE_PROTO.test(u)) return u;
+    // 无协议的裸文件名 -> 视为站内路径补全（保持原有行为）
+    if (!RE_HAS_PROTO.test(u)) return '/web/' + u.replace(/^\/+/, '');
+    return '#';   // 其余未知协议一律拒绝
+  }
+
+  var FILTER = 'all';   /* all | later | unread */
+  function applyFilter(list) {
+    if (FILTER === 'later') return list.filter(function (b) { return b.later && !b.readAt; });
+    if (FILTER === 'unread') return list.filter(function (b) { return !b.readAt; });
+    return list;
+  }
+  function renderFilters() {
+    var el = document.getElementById('bmFilters');
+    var defs = [['all', '全部'], ['later', '稍后读'], ['unread', '未读']];
+    el.innerHTML = defs.map(function (d) {
+      return '<button class="bm-chip' + (FILTER === d[0] ? ' on' : '') + '" data-f="' + d[0] + '">' + d[1] + '</button>';
+    }).join('');
+  }
+
+  function render() {
+    var all = load();
+    var list = applyFilter(all);
+    var el = document.getElementById('bmList');
+    var empty = document.getElementById('emptyState');
+
+    // 统计
+    var now = Date.now();
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var todayStart = today.getTime();
+    var weekStart = todayStart - (new Date().getDay()) * 86400000;
+
+    document.getElementById('statTotal').textContent = all.length;
+    document.getElementById('statToday').textContent = list.filter(function (b) {
+      var t = Number(b && b.ts); return isFinite(t) && t >= todayStart;
+    }).length;
+    document.getElementById('statWeek').textContent = list.filter(function (b) {
+      var t = Number(b && b.ts); return isFinite(t) && t >= weekStart;
+    }).length;
+
+    if (list.length === 0) {
+      el.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+
+    empty.style.display = 'none';
+
+    /* 修复：原比较器 (b.ts||0)-(a.ts||0) 在 ts 为字符串时得 NaN
+       —— Array#sort 遇NaN 视为 0，导致**排序结果不确定**（各引擎实现不同）。
+       改为先归一化成数值再排序，非法值统一排到末尾。 */
+    list.sort(function (a, b) {
+      var ta = Number(a && a.ts), tb = Number(b && b.ts);
+      if (!isFinite(ta)) ta = 0;
+      if (!isFinite(tb)) tb = 0;
+      return tb - ta;                     // 倒序
+    });
+
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var b = list[i];
+      // 协议白名单校验；渲染用 href，取消收藏仍用原始 b.url（见下方 data-url）
+      var href = safeHref(b.url);
+      html += '<div class="bm-card">' +
+        '<span class="bm-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>' +
+        '<div class="bm-body">' +
+          '<div class="bm-title"><a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(b.title || '未命名文章') + '</a></div>' +
+          '<div class="bm-meta"><span>' + fmtTime(b.ts) + '</span>' + (b.synced ? '<span style="color:var(--ok,#34d399)">已同步</span>' : '<span style="color:var(--amber)">本地</span>') + (b.later ? '<span class="bm-flag">📌 稍后读</span>' : '') + (b.readAt ? '<span class="bm-flag bm-read">✓ 已读</span>' : '<span class="bm-flag bm-unread">未读</span>') + '<button class="bm-act" data-act="later" data-url="' + esc(b.url || '') + '">' + (b.later ? '取消稍后读' : '稍后读') + '</button>' + '<button class="bm-act" data-act="read" data-url="' + esc(b.url || '') + '">' + (b.readAt ? '标未读' : '标已读') + '</button>' + '</div>' +
+        '</div>' +
+        '<button class="bm-remove" data-url="' + esc(b.url || '') + '" aria-label="取消收藏" title="取消收藏">✕</button>' +
+      '</div>';
+    }
+    el.innerHTML = html;
+    renderFilters();
+  }
+
+  // F4: 稍后读 / 已读 切换（事件委托）+ 点击跳转自动记已读
+  document.getElementById('bmList').addEventListener('click', function (ev) {
+    var act = ev.target.closest('.bm-act');
+    var link = ev.target.closest('.bm-title a');
+    if (act) {
+      var url = act.getAttribute('data-url');
+      var kind = act.getAttribute('data-act');
+      var store = load();
+      for (var i = 0; i < store.length; i++) {
+        if (store[i].url === url) {
+          if (kind === 'later') { store[i].later = !store[i].later; }
+          else { store[i].readAt = store[i].readAt ? null : Date.now(); }
+          break;
+        }
+      }
+      save(store);
+      renderFilters(); render();
+      return;
+    }
+    if (link) {
+      var card = link.closest('.bm-card');
+      var u2 = card ? card.querySelector('.bm-remove') : null;
+      if (u2) {
+        var turl = u2.getAttribute('data-url');
+        var store2 = load();
+        for (var j = 0; j < store2.length; j++) {
+          if (store2[j].url === turl) { store2[j].readAt = Date.now(); break; }
+        }
+        save(store2);
+      }
+    }
+  });
+  document.getElementById('bmFilters').addEventListener('click', function (ev) {
+    var c = ev.target.closest('.bm-chip');
+    if (!c) return;
+    FILTER = c.getAttribute('data-f');
+    renderFilters(); render();
+  });
+
+  // 取消收藏（事件委托）
+  document.getElementById('bmList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('.bm-remove');
+    if (!btn) return;
+    var url = btn.getAttribute('data-url');
+    if (!url) return;
+    var list = load();
+    list = list.filter(function (b) { return b.url !== url; });
+    save(list);
+    render();
+  });
+
+  // 同步按钮
+  document.getElementById('btnSync').addEventListener('click', function () {
+    if (!window.__aihotBM) { alert('收藏组件未加载'); return; }
+    var btn = this;
+    var oldLabel = btn.textContent;
+    btn.textContent = '⏳ 同步中...';
+    btn.disabled = true;
+    window.__aihotBM.sync(function (err, result) {
+      btn.disabled = false;
+      btn.textContent = oldLabel;
+      /* 修复文案重复：原为 alert('同步失败：' + err)，而 err 本身已是
+         "同步失败: HTTP 404" → 弹出「同步失败：同步失败: HTTP 404」。
+         现改为直接展示 err，并按"功能未启用/真实故障"分类提示。 */
+      if (err) {
+        if (err.indexOf('未启用') >= 0) {
+          alert('云端同步尚未启用\n\n本站为纯静态站点、没有服务端账号体系，'
+              + '因此收藏只保存在你的浏览器里。\n\n'
+              + '换设备或清理浏览器数据会丢失，建议用「导出收藏」备份。');
+        } else {
+          alert('同步失败：' + err);
+        }
+        return;
+      }
+      alert(result.message || '同步成功');
+      render();
+    });
+  });
+
+  // 导出按钮
+  document.getElementById('btnExport').addEventListener('click', function () {
+    var list = load();
+    if (list.length === 0) { alert('暂无收藏可导出'); return; }
+    var lines = list.map(function (b) {
+      return (b.title || '未命名') + '\t' + (b.url || '');
+    });
+    var blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    /* 修复：同步 revoke 会与下载启动竞争。
+       a.click() 只是"请求"下载，浏览器异步读取 blob；
+       紧接着 revokeObjectURL 会在部分浏览器（Firefox / Safari）
+       读之前就把内存地址释放 → 导出文件为空或直接下载失败。
+       标准做法：等一拍再释放，并兜住 createObjectURL 不可用的情况
+       （非安全上下文 / 老浏览器 / 隐私模式）。 */
+    var objUrl = null;
+    try {
+      objUrl = URL.createObjectURL(blob);
+    } catch (e) {
+      objUrl = null;
+    }
+    if (!objUrl) {
+      alert('当前环境不支持文件导出，请改用浏览器的"另存为"或检查隐私模式设置');
+      return;
+    }
+    var a = document.createElement('a');
+    a.href = objUrl;
+    a.download = '我的收藏_' + new Date().toISOString().slice(0, 10) + '.txt';
+    a.rel = 'noopener';
+    document.body.appendChild(a);   // 部分浏览器要求元素在文档内才触发下载
+    a.click();
+    document.body.removeChild(a);
+    // 延迟释放，确保浏览器已接管 blob
+    setTimeout(function () { URL.revokeObjectURL(objUrl); }, 1500);
+  });
+
+  // 清空按钮
+  document.getElementById('btnClear').addEventListener('click', function () {
+    if (!confirm('确定清空全部收藏？此操作不可撤销。')) return;
+    save([]);
+    render();
+  });
+
+  /* 改动⑧：主题逻辑对齐主站 THEME_BOOT。
+     原实现有两个真实缺陷：
+       a) 存储键用 aihot_v2_theme，主站用 aihot_theme_v3；
+          → 在本页切主题，回首页会被主站覆盖，用户设置静默丢失
+       b) 只有 light 与 dark 两态，主站是 auto/light/dark 三态
+     现改为与主站完全一致的读取链与写入键。 */
+  var themeBtn = document.getElementById('themeBtn');
+  var THEME_KEYS = ['aihot_theme_v3', 'aihot_theme_v2', 'aihot_theme_v1', 'ai-daily-theme'];
+  function curMode() {
+    for (var i = 0; i < THEME_KEYS.length; i++) {
+      var v = null;
+      try { v = localStorage.getItem(THEME_KEYS[i]); } catch (e) {}
+      if (v === 'auto' || v === 'light' || v === 'dark') return v;
+    }
+    return 'auto';
+  }
+  function applyTheme(mode) {
+    var m = (mode === 'light' || mode === 'dark') ? mode : 'auto';
+    var t = (m === 'light' || m === 'dark') ? m :
+      ((window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark');
+    var d = document.documentElement;
+    d.setAttribute('data-theme-mode', m);
+    d.setAttribute('data-theme', t);
+    if (themeBtn) themeBtn.textContent = t === 'dark' ? '🌙' : '☀️';
+    try { localStorage.setItem('aihot_theme_v3', m); } catch (e) {}
+  }
+  applyTheme(curMode());
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      var seq = ['auto', 'light', 'dark'];
+      applyTheme(seq[(seq.indexOf(curMode()) + 1) % 3]);
+    });
+  }
+
+  render();
+})();
+</script>
+
+</main><script src="/web/style-switch.js" defer></script></body>
+</html>

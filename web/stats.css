@@ -1,0 +1,198 @@
+/* stats.css — 站点统计 tab 样式（2026-10-13）
+   对齐极简轻科技：低饱和渐变、毛玻璃柔光、单一视觉锚点、大量留白
+
+   🔴 2026-10-13 浅色模式不可见 bug 修复（v2）：
+   原版直接引用 `var(--text, #f1f5f9)` / `var(--card, rgba(30,41,59,.6))` 等
+   **站点不存在的变量名**，导致永远走硬编码深色兜底 —— 浅色模式下白字浮在
+   浅色页面上（对比度 ≈1.1:1，完全不可见）。
+   正解：定义 `--stats-*` 别名层，从站点真实令牌 `--v2-*` 取值
+   （`--v2-*` 已按 4 风格 × 明暗 全部定义，别名自动继承 8 种组合）。
+   禁止在本文件再写死任何颜色字面量作为兜底（兜底值仅防变量缺失）。
+*/
+
+/* ---- 令牌别名层：唯一颜色来源 = 站点 --v2-* ---- */
+:root {
+  --stats-text: var(--v2-ink, #14181d);
+  --stats-text2: var(--v2-ink2, #5b6472);
+  --stats-text3: var(--v2-ink3, #666f7d);
+  --stats-card: var(--v2-card, #ffffff);
+  --stats-card-hover: var(--v2-card-hover, #fbfcfe);
+  --stats-line: var(--v2-line, rgba(0, 0, 0, .08));
+  --stats-primary: var(--v2-accent, #1d4ed8);
+  --stats-accent: var(--v2-amber, #8a5f14);
+  /* 进度条底槽：需与填充色形成 ≥3:1 非文本对比 */
+  --stats-track: rgba(0, 0, 0, .07);
+}
+html[data-theme="dark"] {
+  --stats-track: rgba(255, 255, 255, .10);
+}
+
+.stats-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px 60px;
+}
+.stats-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding: 0 4px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.stats-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--stats-text);
+}
+.stats-updated {
+  font-size: 12px;
+  color: var(--stats-text2);
+}
+.stats-kpi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.kpi-card {
+  background: var(--stats-card);
+  border: 1px solid var(--stats-line);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.kpi-value {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--stats-primary);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-label {
+  font-size: 12px;
+  color: var(--stats-text2);
+  margin-top: 4px;
+}
+.stats-section {
+  margin-bottom: 32px;
+}
+.stats-section h3 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--stats-text);
+  padding-left: 10px;
+  border-left: 3px solid var(--stats-primary);
+}
+.stats-chart {
+  width: 100%;
+  overflow-x: auto;
+}
+.stats-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#statsTopList {
+  display: grid;
+  gap: 6px;
+}
+.stats-top-row {
+  display: grid;
+  grid-template-columns: 32px 1fr 72px 72px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+.stats-top-row:hover {
+  background: var(--stats-card-hover);
+}
+.stats-rank {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--stats-text2);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.stats-rank.top3 { color: var(--stats-accent); }
+.stats-title-cell {
+  font-size: 13px;
+  color: var(--stats-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stats-title-cell a {
+  color: inherit;
+  text-decoration: none;
+}
+.stats-title-cell a:hover {
+  color: var(--stats-primary);
+  text-decoration: underline;
+}
+.stats-pv-cell {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--stats-primary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.stats-pv-cell.muted { color: var(--stats-text2); font-weight: 400; }
+.stats-cat-cell {
+  font-size: 12px;
+  color: var(--stats-text2);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stats-empty {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--stats-text2);
+  font-size: 14px;
+}
+.stats-loading {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--stats-text2);
+  font-size: 14px;
+}
+
+/* 分类色 token（对齐 taxonomy CAT_COLOR_VAR）
+   深色用原亮色；浅色下改用深一档，保证与底槽/卡片 ≥3:1 非文本对比。 */
+.cat-ainews { --cat-c: #3b82f6; }
+.cat-mp     { --cat-c: #f59e0b; }
+.cat-fund   { --cat-c: #8b5cf6; }
+.cat-games  { --cat-c: #ec4899; }
+.cat-news   { --cat-c: #3b82f6; }
+.cat-research { --cat-c: #8b5cf6; }
+.cat-shopping { --cat-c: #ff7a59; }
+.cat-travel { --cat-c: #2dd4bf; }
+.cat-insight { --cat-c: #f59e0b; }
+.cat-tools { --cat-c: #10b981; }
+.cat-industry { --cat-c: #06b6d4; }
+html[data-theme="light"] .cat-ainews,
+html[data-theme="light"] .cat-news   { --cat-c: #1d4ed8; }
+html[data-theme="light"] .cat-mp,
+html[data-theme="light"] .cat-insight { --cat-c: #a16207; }
+html[data-theme="light"] .cat-fund,
+html[data-theme="light"] .cat-research { --cat-c: #6d28d9; }
+html[data-theme="light"] .cat-games  { --cat-c: #be185d; }
+html[data-theme="light"] .cat-shopping { --cat-c: #c2410c; }
+html[data-theme="light"] .cat-travel { --cat-c: #0f766e; }
+html[data-theme="light"] .cat-tools  { --cat-c: #047857; }
+html[data-theme="light"] .cat-industry { --cat-c: #0e7490; }
+
+@media (max-width: 640px) {
+  .stats-wrap { padding: 16px 12px 40px; }
+  .stats-title { font-size: 17px; }
+  .kpi-value { font-size: 20px; }
+  .stats-top-row { grid-template-columns: 28px 1fr 60px; }
+  .stats-cat-cell { display: none; }
+}

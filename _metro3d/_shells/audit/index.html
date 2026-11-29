@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>人生审计台 · AUDIT</title>
+<meta name="description" content="人生审计台：给每一次「想做却没做」算摩擦系数（FRICTION 摩擦）、算「当初要去的方向」与「实际在走的路」的夹角（DRIFT 漂）、算人情账是否单向消耗（PACTS 协定）、算影响力场谁在滋养谁在掏空（HALO 光环）。四台审计仪共用双向记账与系数矩阵，全部本地计算。">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07080d">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307080d'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%235aa2f0' stroke-width='1.4' opacity='.7'/%3E%3Cpath d='M16 9v7l5 3' stroke='%23d9a441' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='1.6' fill='%234ec9a0'/%3E%3C/svg%3E" type="image/svg+xml">
+<style>
+:root{
+  --bg-deep:#07080d;
+  --bg-panel:#0d0f16;
+  --bg-raise:#141824;
+  --line:#222736;
+  --line-soft:#191d29;
+  --line-active:#3b4459;
+  --ink:#e8ecf4;
+  --ink-dim:#9aa3b8;
+  --ink-faint:#8a93a9;
+  --accent-friction:#d9a441;
+  --accent-drift:#5aa2f0;
+  --accent-pacts:#c96a8a;
+  --accent-halo:#4ec9a0;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Noto Sans CJK SC","Hiragino Sans GB",system-ui,sans-serif;
+  --mono:"SF Mono","Menlo","Monaco","Consolas",monospace;
+  --bar-h:54px;
+  --tabs-h:66px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg-deep);color:var(--ink);font-family:var(--font);
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden;
+}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.shell{
+  height:100vh;height:100dvh;display:grid;grid-template-rows:var(--bar-h) var(--tabs-h) 1fr;
+  background:radial-gradient(1200px 420px at 50% -260px, rgba(217,164,65,.10), transparent 70%),var(--bg-deep);
+}
+.bar{
+  display:flex;align-items:center;gap:12px;padding:0 18px;
+  border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(180deg, rgba(20,24,36,.75), rgba(13,15,22,.55));
+  backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:30px;height:30px;flex:0 0 auto;display:grid;place-items:center;border-radius:9px;background:var(--bg-raise);border:1px solid var(--line)}
+.brand-mark svg{width:18px;height:18px;display:block}
+.brand-text{margin:0;font-size:inherit;line-height:inherit;font-weight:650;letter-spacing:.02em;white-space:nowrap}
+.brand-text small{display:inline-block;margin-left:8px;font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.18em;color:var(--ink-faint);transform:translateY(-1px)}
+.bar-meta{margin-left:auto;color:var(--ink-faint);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-meta b{color:var(--ink-dim);font-weight:500}
+.open-standalone{
+  flex:0 0 auto;margin-left:14px;display:inline-flex;align-items:center;
+  padding:6px 10px;border:1px solid var(--line);border-radius:7px;
+  font-size:12px;color:var(--ink-dim);text-decoration:none;white-space:nowrap;
+  transition:color .16s ease,border-color .16s ease,background .16s ease;
+}
+.open-standalone:hover{color:var(--ink);border-color:var(--line-active);background:var(--bg-raise)}
+.open-standalone:focus-visible{outline:2px solid var(--accent-friction);outline-offset:2px}
+.tabs{
+  display:flex;align-items:stretch;gap:6px;padding:0 12px;
+  border-bottom:1px solid var(--line);background:var(--bg-panel);
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  -webkit-appearance:none;appearance:none;position:relative;
+  display:flex;align-items:center;gap:9px;flex:0 0 auto;
+  padding:0 18px;min-height:100%;border:0;background:transparent;
+  color:var(--ink-dim);font-family:inherit;font-size:14px;font-weight:550;
+  cursor:pointer;white-space:nowrap;transition:color .16s ease,background .16s ease;
+}
+.tab:hover{color:var(--ink);background:rgba(255,255,255,.025)}
+.tab:focus-visible{outline:2px solid var(--accent-friction);outline-offset:-3px;border-radius:6px}
+.tab[aria-selected="true"]{color:var(--ink)}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:var(--tab-accent,var(--accent-friction))}
+.tab[data-app="friction"]{--tab-accent:var(--accent-friction)}
+.tab[data-app="drift"]{--tab-accent:var(--accent-drift)}
+.tab[data-app="pacts"]{--tab-accent:var(--accent-pacts)}
+.tab[data-app="halo"]{--tab-accent:var(--accent-halo)}
+.t-ico{width:20px;height:20px;flex:0 0 auto;display:grid;place-items:center;color:var(--tab-accent,var(--ink-faint));opacity:.55;transition:opacity .16s ease}
+.tab[aria-selected="true"] .t-ico,.tab:hover .t-ico{opacity:1}
+.t-ico svg{width:18px;height:18px;display:block}
+.t-label{font-size:15px}
+.t-sub{font-size:12px;font-weight:400;color:var(--ink-faint);letter-spacing:.02em}
+.tab[aria-selected="true"] .t-sub{color:var(--ink-dim)}
+.stage{position:relative;min-height:0;background:var(--bg-deep)}
+.panel{position:absolute;inset:0;display:none}
+.panel.active{display:block}
+.panel iframe{display:block;width:100%;height:100%;border:0;background:var(--bg-deep);color-scheme:normal}
+.panel-loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-faint);font-size:13px;letter-spacing:.04em}
+.panel-loading .ring{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--tab-accent,var(--accent-friction));animation:spin 1s linear infinite;margin:0 auto 12px}
+.panel-loading .fallback{line-height:1.7;text-align:center}
+.panel-loading .fallback a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.panel-loading .fallback a:hover{color:var(--accent-friction)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:640px){
+  :root{--bar-h:50px;--tabs-h:58px}
+  .bar{padding:0 13px;gap:9px}
+  .brand-text small{display:none}
+  .bar-meta{display:none}
+  .open-standalone{margin-left:auto}
+  .tabs{padding:0 6px;gap:2px}
+  .tab{padding:0 13px;gap:7px}
+  .t-sub{display:none}
+  .t-label{font-size:14px}
+  /* 触控热区 >= 44x44（移动端统一标准） */
+  .tab{min-height:44px}
+  .open-standalone{min-height:44px;padding:0 12px;display:inline-flex;align-items:center}
+  .t-ico{width:24px;height:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+
+/* 统一焦点可见性（键盘可达性） */
+.tab:focus-visible,.open-standalone:focus-visible{outline:2px solid var(--tab-accent,var(--accent-friction));outline-offset:2px}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#stage" id="skip-link">跳到内容</a>
+<div class="shell">
+  <header class="bar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+          <circle cx="12" cy="12" r="8" stroke="#5aa2f0" opacity=".7"/>
+          <path d="M12 6.5V12l4 2.6" stroke="#d9a441" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="1.4" fill="#4ec9a0" stroke="none"/>
+        </svg>
+      </span>
+      <h1 class="brand-text">人生审计台<small>AUDIT</small></h1>
+    </div>
+    <div class="bar-meta">摩擦力 · <b>偏航 · 人情账</b> · 本地优先</div>
+    <a class="open-standalone" id="open-standalone" href="../friction/" target="_blank" rel="noopener" title="在新标签页打开当前工具">独立打开 ↗</a>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="行为与关系审计工具">
+    <button class="tab" role="tab" id="tab-friction" aria-controls="panel-friction" aria-selected="true" tabindex="0" data-app="friction">
+      <span class="t-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="5" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4" opacity=".8"/>
+          <path d="M7.5 12h9" stroke-dasharray="1.4 2"/>
+          <path d="M10 8.5l2.2 3-2.2 3M14.5 8.5l-2.2 3 2.2 3" opacity=".75"/>
+        </svg>
+      </span>
+      <span class="t-label">摩擦</span><span class="t-sub">FRICTION · 摩擦力审计</span>
+    </button>
+    <button class="tab" role="tab" id="tab-drift" aria-controls="panel-drift" aria-selected="false" tabindex="-1" data-app="drift">
+      <span class="t-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 20L11 6"/><path d="M11 6l4 10" opacity=".65"/>
+          <path d="M11 6l3.5 2" stroke-width="1.3"/>
+          <circle cx="11" cy="6" r="1.6" fill="currentColor" stroke="none"/>
+          <path d="M15 16a3.4 3.4 0 0 1-3.4 3.4" opacity=".8"/>
+        </svg>
+      </span>
+      <span class="t-label">漂</span><span class="t-sub">DRIFT · 偏航审计</span>
+    </button>
+    <button class="tab" role="tab" id="tab-pacts" aria-controls="panel-pacts" aria-selected="false" tabindex="-1" data-app="pacts">
+      <span class="t-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/>
+          <path d="M10 12h5M10 16h3" opacity=".7"/>
+          <path d="M9.6 8.6l1.4 1.4 2.4-2.4" opacity=".9"/>
+        </svg>
+      </span>
+      <span class="t-label">协定</span><span class="t-sub">PACTS · 人际契约审计</span>
+    </button>
+    <button class="tab" role="tab" id="tab-halo" aria-controls="panel-halo" aria-selected="false" tabindex="-1" data-app="halo">
+      <span class="t-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/>
+          <ellipse cx="12" cy="12" rx="8.6" ry="5" opacity=".55"/>
+          <ellipse cx="12" cy="12" rx="5.6" ry="3.1" opacity=".35" stroke-dasharray="1.6 1.8"/>
+        </svg>
+      </span>
+      <span class="t-label">光环</span><span class="t-sub">HALO · 影响力场审计</span>
+    </button>
+  </nav>
+
+  <main class="stage" id="stage" tabindex="-1">
+    <section class="panel active" role="tabpanel" id="panel-friction" aria-labelledby="tab-friction">
+      <div class="panel-loading" aria-hidden="true"><div><div class="ring"></div>载入摩擦…</div></div>
+      <iframe title="FRICTION · 摩擦 — 人生摩擦力审计仪" data-src="../friction/" loading="lazy"></iframe>
+    </section>
+    <section class="panel" role="tabpanel" id="panel-drift" aria-labelledby="tab-drift" hidden>
+      <div class="panel-loading" aria-hidden="true"><div><div class="ring"></div>载入漂…</div></div>
+      <iframe title="DRIFT · 漂 — 偏航审计仪" data-src="../drift/" loading="lazy"></iframe>
+    </section>
+    <section class="panel" role="tabpanel" id="panel-pacts" aria-labelledby="tab-pacts" hidden>
+      <div class="panel-loading" aria-hidden="true"><div><div class="ring"></div>载入协定…</div></div>
+      <iframe title="PACTS · 协定 — 人际契约审计仪" data-src="../pacts/" loading="lazy"></iframe>
+    </section>
+    <section class="panel" role="tabpanel" id="panel-halo" aria-labelledby="tab-halo" hidden>
+      <div class="panel-loading" aria-hidden="true"><div><div class="ring"></div>载入光环…</div></div>
+      <iframe title="HALO · 光环 — 个人影响力场审计仪" data-src="../halo/" loading="lazy"></iframe>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'audit.shell.v1';
+  var APPS = ['friction', 'drift', 'pacts', 'halo'];
+  var URLS = { friction: '../friction/', drift: '../drift/', pacts: '../pacts/', halo: '../halo/' };
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var panels = {};
+  APPS.forEach(function (a) { panels[a] = document.getElementById('panel-' + a); });
+
+  function storeGet() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function storeSet(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+
+  function ensureIframe(app) {
+    var p = panels[app]; if (!p) return;
+    var f = p.querySelector('iframe');
+    if (f && !f.getAttribute('src')) f.setAttribute('src', f.getAttribute('data-src'));
+  }
+  function hideLoaders(app) {
+    var p = panels[app]; if (!p) return;
+    var f = p.querySelector('iframe'), l = p.querySelector('.panel-loading');
+    if (!f || !l) return;
+    if (l.getAttribute('data-wired') === '1') return;
+    l.setAttribute('data-wired', '1');
+    var done = function () { if (l && l.parentNode) l.parentNode.removeChild(l); };
+    try { if (f.getAttribute('src') && f.contentDocument && f.contentDocument.readyState === 'complete') { done(); return; } } catch (e) {}
+    var timer = setTimeout(function () {
+      if (!l.parentNode) return;
+      l.innerHTML = '<div class="fallback">载入较慢或失败<br>' +
+        '<a href="' + (URLS[app] || '#') + '" target="_blank" rel="noopener">在新标签页打开 ↗</a></div>';
+    }, 6000);
+    f.addEventListener('load', function () { clearTimeout(timer); done(); }, { once: true });
+  }
+
+  function activate(app, opts) {
+    opts = opts || {};
+    if (APPS.indexOf(app) === -1) app = APPS[0];
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-app') === app;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.setAttribute('tabindex', on ? '0' : '-1');
+    });
+    APPS.forEach(function (a) {
+      var p = panels[a], on = a === app;
+      p.classList.toggle('active', on);
+      if (on) p.removeAttribute('hidden'); else p.setAttribute('hidden', '');
+    });
+    ensureIframe(app);
+    hideLoaders(app);
+    var open = document.getElementById('open-standalone');
+    if (open) open.setAttribute('href', URLS[app] || '#');
+    if (opts.focus) { var t = document.getElementById('tab-' + app); if (t) t.focus(); }
+    if (opts.updateHash !== false) {
+      var h = '#' + app;
+      if (location.hash !== h) { try { history.replaceState(null, '', h); } catch (e) { location.hash = h; } }
+    }
+    storeSet(app);
+  }
+
+  function fromHash() {
+    var h = (location.hash || '').replace(/^#\/?/, '');
+    return APPS.indexOf(h) !== -1 ? h : null;
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { activate(t.getAttribute('data-app'), { focus: false }); });
+    t.addEventListener('keydown', function (e) {
+      var i = tabs.indexOf(t), n = tabs.length, to = null;
+      if (e.key === 'ArrowRight') to = (i + 1) % n;
+      else if (e.key === 'ArrowLeft') to = (i - 1 + n) % n;
+      else if (e.key === 'Home') to = 0;
+      else if (e.key === 'End') to = n - 1;
+      if (to === null) return;
+      e.preventDefault();
+      activate(tabs[to].getAttribute('data-app'), { focus: true });
+    });
+  });
+
+  var skip = document.getElementById('skip-link');
+  if (skip) skip.addEventListener('click', function (e) { e.preventDefault(); var s = document.getElementById('stage'); if (s) s.focus(); });
+
+  window.addEventListener('hashchange', function () { var a = fromHash(); if (a) activate(a, { updateHash: false }); });
+
+  var initial = fromHash() || storeGet() || APPS[0];
+  if (APPS.indexOf(initial) === -1) initial = APPS[0];
+  activate(initial);
+})();
+</script>
+</body>
+</html>

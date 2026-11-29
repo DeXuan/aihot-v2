@@ -1,0 +1,19 @@
+[Unit]
+Description=Post-deploy smoke + auto-rollback guard for aihot-v2 (R3, RUNBOOK 7.8)
+Documentation=file:/opt/aihot-v2/ops/RUNBOOK.md
+After=network.target nginx.service
+# 由 aihot-v2-build.service ExecStartPost 显式触发（同 qa-audit 接线方式），
+# 不加 Requires= —— 允许手动独立触发做演练。
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/aihot-v2
+# smoke（K1/K2/K3 + 首页/数据端点，无 Chrome，<30s）失败 → 自动回滚构建前快照 → 复检 → 告警日志
+ExecStart=/usr/bin/python3 /opt/aihot-v2/ops/bin/deploy_guard.py guard
+TimeoutStartSec=180
+StandardOutput=append:/var/log/aihot-v2-deploy-guard.log
+StandardError=append:/var/log/aihot-v2-deploy-guard.log
+RemainAfterExit=no
+
+[Install]
+WantedBy=multi-user.target

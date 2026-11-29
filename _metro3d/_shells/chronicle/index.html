@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>叙事编年 · CHRONICLE</title>
+<meta name="description" content="叙事编年：把人生当一本书写、审计弧线与归因（SAGA 传）、把错误按阶段沉积成地层做跨层指纹匹配（FOSSIL 化石）、把你写下的每个字当成指纹（IDIOM 语纹）、审计你的指标是否已叛变（PROXY 替）。四台引擎都在问同一件事：你讲给自己听的那个故事，还成立吗。">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07080d">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307080d'/%3E%3Cpath d='M8 6h11l6 6v14H8z' fill='none' stroke='%23c96a8a' stroke-width='1.4'/%3E%3Cpath d='M19 6v6h6' fill='none' stroke='%23c96a8a' stroke-width='1.2' opacity='.7'/%3E%3Cpath d='M11 16h9M11 20h6' stroke='%234ec9a0' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E" type="image/svg+xml">
+<style>
+:root{
+  --bg-deep:#07080d;
+  --bg-panel:#0d0f16;
+  --bg-raise:#141824;
+  --line:#222736;
+  --line-soft:#191d29;
+  --line-active:#3b4459;
+  --ink:#e8ecf4;
+  --ink-dim:#9aa3b8;
+  --ink-faint:#8a93a9;
+  --accent-saga:#c96a8a;
+  --accent-fossil:#d9a441;
+  --accent-idiom:#4ec9a0;
+  --accent-proxy:#5aa2f0;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Noto Sans CJK SC","Hiragino Sans GB",system-ui,sans-serif;
+  --mono:"SF Mono","Menlo","Monaco","Consolas",monospace;
+  --bar-h:54px;
+  --tabs-h:66px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg-deep);color:var(--ink);font-family:var(--font);
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden;
+}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.shell{
+  height:100vh;height:100dvh;display:grid;grid-template-rows:var(--bar-h) var(--tabs-h) 1fr;
+  background:radial-gradient(1200px 420px at 50% -260px, rgba(201,106,138,.10), transparent 70%),var(--bg-deep);
+}
+.bar{
+  display:flex;align-items:center;gap:12px;padding:0 18px;
+  border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(180deg, rgba(20,24,36,.75), rgba(13,15,22,.55));
+  backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:30px;height:30px;flex:0 0 auto;display:grid;place-items:center;border-radius:9px;background:var(--bg-raise);border:1px solid var(--line)}
+.brand-mark svg{width:18px;height:18px;display:block}
+.brand-text{margin:0;font-size:inherit;line-height:inherit;font-weight:650;letter-spacing:.02em;white-space:nowrap}
+.brand-text small{display:inline-block;margin-left:8px;font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.18em;color:var(--ink-faint);transform:translateY(-1px)}
+.bar-meta{margin-left:auto;color:var(--ink-faint);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-meta b{color:var(--ink-dim);font-weight:500}
+.open-standalone{
+  flex:0 0 auto;margin-left:14px;display:inline-flex;align-items:center;
+  padding:6px 10px;border:1px solid var(--line);border-radius:7px;
+  font-size:12px;color:var(--ink-dim);text-decoration:none;white-space:nowrap;
+  transition:color .16s ease,border-color .16s ease,background .16s ease;
+}
+.open-standalone:hover{color:var(--ink);border-color:var(--line-active);background:var(--bg-raise)}
+.open-standalone:focus-visible{outline:2px solid var(--accent-saga);outline-offset:2px}
+.tabs{
+  display:flex;align-items:stretch;gap:6px;padding:0 12px;
+  border-bottom:1px solid var(--line);background:var(--bg-panel);
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  -webkit-appearance:none;appearance:none;position:relative;
+  display:flex;align-items:center;gap:9px;flex:0 0 auto;
+  padding:0 18px;min-height:100%;border:0;background:transparent;
+  color:var(--ink-dim);font-family:inherit;font-size:14px;font-weight:550;
+  cursor:pointer;white-space:nowrap;transition:color .16s ease,background .16s ease;
+}
+.tab:hover{color:var(--ink);background:rgba(255,255,255,.025)}
+.tab:focus-visible{outline:2px solid var(--accent-saga);outline-offset:-3px;border-radius:6px}
+.tab[aria-selected="true"]{color:var(--ink)}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:var(--tab-accent,var(--accent-saga))}
+.tab[data-app="saga"]{--tab-accent:var(--accent-saga)}
+.tab[data-app="fossil"]{--tab-accent:var(--accent-fossil)}
+.tab[data-app="idiom"]{--tab-accent:var(--accent-idiom)}
+.tab[data-app="proxy"]{--tab-accent:var(--accent-proxy)}
+.t-ico{width:20px;height:20px;flex:0 0 auto;display:grid;place-items:center;color:var(--tab-accent,var(--ink-faint));opacity:.55;transition:opacity .16s ease}
+.tab[aria-selected="true"] .t-ico,.tab:hover .t-ico{opacity:1}
+.t-ico svg{width:18px;height:18px;display:block}
+.t-label{font-size:15px}
+.t-sub{font-size:12px;font-weight:400;color:var(--ink-faint);letter-spacing:.02em}
+.tab[aria-selected="true"] .t-sub{color:var(--ink-dim)}
+.stage{position:relative;min-height:0;background:var(--bg-deep)}
+.panel{position:absolute;inset:0;display:none}
+.panel.active{display:block}
+.panel iframe{display:block;width:100%;height:100%;border:0;background:var(--bg-deep);color-scheme:normal}
+.panel-loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-faint);font-size:13px;letter-spacing:.04em}
+.panel-loading .ring{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--tab-accent,var(--accent-saga));animation:spin 1s linear infinite;margin:0 auto 12px}
+.panel-loading .fallback{line-height:1.7;text-align:center}
+.panel-loading .fallback a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.panel-loading .fallback a:hover{color:var(--accent-saga)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:640px){
+  :root{--bar-h:50px;--tabs-h:58px}
+  .bar{padding:0 13px;gap:9px}
+  .brand-text small{display:none}
+  .bar-meta{display:none}
+  .open-standalone{margin-left:auto}
+  .tabs{padding:0 6px;gap:2px}
+  .tab{padding:0 13px;gap:7px}
+  .t-sub{display:none}
+  .t-label{font-size:14px}
+  /* 触控热区 >= 44x44（移动端统一标准） */
+  .tab{min-height:44px}
+  .open-standalone{min-height:44px;padding:0 12px;display:inline-flex;align-items:center}
+  .t-ico{width:24px;height:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+
+/* 统一焦点可见性（键盘可达性） */
+.tab:focus-visible,.open-standalone:focus-visible{outline:2px solid var(--tab-accent,var(--accent-saga));outline-offset:2px}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#stage" id="skip-link">跳到内容</a>
+<div class="shell">
+  <header class="bar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+          <path d="M6 3h10l4 4v14H6z" stroke="#c96a8a"/>
+          <path d="M16 3v4h4" stroke="#c96a8a" opacity=".7"/>
+          <path d="M9 12h7M9 16h4" stroke="#4ec9a0" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <h1 class="brand-text">叙事编年<small>CHRONICLE</small></h1>
+    </div>
+    <div class="bar-meta">故事弧线 · <b>地层指纹 · 语纹</b> · 本地优先</div>
+    <a class="open-standalone" id="open-standalone" href="../saga/" target="_blank" rel="noopener" title="在新标签页打开当前工具">独立打开 ↗</a>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="叙事与文本审计工具">
+    <button class="tab" role="tab" id="tab-saga" aria-controls="panel-saga" aria-selected="true" tabindex="0" data-app="saga">
+      <span class="t-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6.5c2.6-1.4 5.4-1.4 8 0 2.6 1.4 5.4 1.4 8 0v12c-2.6 1.4-5.4 1.4-8 0-2.6-1.4-5.4-1.4-8 0z"/>
+          <path d="M12 6.5v12" opacity=".6"/>
+          <path d="M6.5 10h3M14.5 10h3M6.5 14h2.5M14.5 14h2.5" opacity=".5"/>
+        </svg>
+      </span>
+      <span class="t-label">传</span><span class="t-sub">SAGA · 个人叙事审计</span>
+    </button>
+    <button class="tab" role="tab" id="tab-fossil" aria-controls="panel-fossil" aria-selected="false" tabindex="-1" data-app="fossil">
+      <span class="t-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 8c3-2 6-2 9 0s6 2 9 0"/>
+          <path d="M3 13c3-2 6-2 9 0s6 2 9 0" opacity=".7"/>
+          <path d="M3 18c3-2 6-2 9 0s6 2 9 0" opacity=".45"/>
+          <circle cx="10" cy="13.6" r="1.3" fill="currentColor" stroke="none" opacity=".9"/>
+        </svg>
+      </span>
+      <span class="t-label">化石</span><span class="t-sub">FOSSIL · 认知化石博物馆</span>
+    </button>
+    <button class="tab" role="tab" id="tab-idiom" aria-controls="panel-idiom" aria-selected="false" tabindex="-1" data-app="idiom">
+      <span class="t-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 8h9M4 12h7M4 16h5" opacity=".75"/>
+          <path d="M16 6v12" opacity=".4" stroke-dasharray="1.4 1.8"/>
+          <circle cx="16" cy="9" r="1.5" fill="currentColor" stroke="none"/>
+          <circle cx="16" cy="15" r="1.5" fill="currentColor" stroke="none" opacity=".6"/>
+        </svg>
+      </span>
+      <span class="t-label">语纹</span><span class="t-sub">IDIOM · 个人语纹审计</span>
+    </button>
+    <button class="tab" role="tab" id="tab-proxy" aria-controls="panel-proxy" aria-selected="false" tabindex="-1" data-app="proxy">
+      <span class="t-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="9" cy="15" r="5.4"/>
+          <path d="M9 15c2.4-1.2 5.2-1.8 8-2" stroke-dasharray="1.6 2"/>
+          <circle cx="18" cy="12.6" r="1.8" fill="currentColor" stroke="none" opacity=".85"/>
+        </svg>
+      </span>
+      <span class="t-label">替</span><span class="t-sub">PROXY · 奖励函数审计</span>
+    </button>
+  </nav>
+
+  <main class="stage" id="stage" tabindex="-1">
+    <section class="panel active" role="tabpanel" id="panel-saga" aria-labelledby="tab-saga">
+      <div class="panel-loading" aria-hidden="true"><div><div class="ring"></div>载入传…</div></div>
+      <iframe title="SAGA · 传 — 个人叙事审计引擎" data-src="../saga/" loading="lazy"></iframe>
+    </section>
+    <section class="panel" role="tabpanel" id="panel-fossil" aria-labelledby="tab-fossil" hidden>
+      <div class="panel-loading" aria-hidden="true"><div><div class="ring"></div>载入化石…</div></div>
+      <iframe title="FOSSIL · 化石 — 认知化石博物馆" data-src="../fossil/" loading="lazy"></iframe>
+    </section>
+    <section class="panel" role="tabpanel" id="panel-idiom" aria-labelledby="tab-idiom" hidden>
+      <div class="panel-loading" aria-hidden="true"><div><div class="ring"></div>载入语纹…</div></div>
+      <iframe title="IDIOM · 语纹 — 个人语纹审计仪" data-src="../idiom/" loading="lazy"></iframe>
+    </section>
+    <section class="panel" role="tabpanel" id="panel-proxy" aria-labelledby="tab-proxy" hidden>
+      <div class="panel-loading" aria-hidden="true"><div><div class="ring"></div>载入替…</div></div>
+      <iframe title="PROXY · 替 — 个人奖励函数审计仪" data-src="../proxy/" loading="lazy"></iframe>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'chronicle.shell.v1';
+  var APPS = ['saga', 'fossil', 'idiom', 'proxy'];
+  var URLS = { saga: '../saga/', fossil: '../fossil/', idiom: '../idiom/', proxy: '../proxy/' };
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var panels = {};
+  APPS.forEach(function (a) { panels[a] = document.getElementById('panel-' + a); });
+
+  function storeGet() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function storeSet(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+
+  function ensureIframe(app) {
+    var p = panels[app]; if (!p) return;
+    var f = p.querySelector('iframe');
+    if (f && !f.getAttribute('src')) f.setAttribute('src', f.getAttribute('data-src'));
+  }
+  function hideLoaders(app) {
+    var p = panels[app]; if (!p) return;
+    var f = p.querySelector('iframe'), l = p.querySelector('.panel-loading');
+    if (!f || !l) return;
+    if (l.getAttribute('data-wired') === '1') return;
+    l.setAttribute('data-wired', '1');
+    var done = function () { if (l && l.parentNode) l.parentNode.removeChild(l); };
+    try { if (f.getAttribute('src') && f.contentDocument && f.contentDocument.readyState === 'complete') { done(); return; } } catch (e) {}
+    var timer = setTimeout(function () {
+      if (!l.parentNode) return;
+      l.innerHTML = '<div class="fallback">载入较慢或失败<br>' +
+        '<a href="' + (URLS[app] || '#') + '" target="_blank" rel="noopener">在新标签页打开 ↗</a></div>';
+    }, 6000);
+    f.addEventListener('load', function () { clearTimeout(timer); done(); }, { once: true });
+  }
+
+  function activate(app, opts) {
+    opts = opts || {};
+    if (APPS.indexOf(app) === -1) app = APPS[0];
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-app') === app;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.setAttribute('tabindex', on ? '0' : '-1');
+    });
+    APPS.forEach(function (a) {
+      var p = panels[a], on = a === app;
+      p.classList.toggle('active', on);
+      if (on) p.removeAttribute('hidden'); else p.setAttribute('hidden', '');
+    });
+    ensureIframe(app);
+    hideLoaders(app);
+    var open = document.getElementById('open-standalone');
+    if (open) open.setAttribute('href', URLS[app] || '#');
+    if (opts.focus) { var t = document.getElementById('tab-' + app); if (t) t.focus(); }
+    if (opts.updateHash !== false) {
+      var h = '#' + app;
+      if (location.hash !== h) { try { history.replaceState(null, '', h); } catch (e) { location.hash = h; } }
+    }
+    storeSet(app);
+  }
+
+  function fromHash() {
+    var h = (location.hash || '').replace(/^#\/?/, '');
+    return APPS.indexOf(h) !== -1 ? h : null;
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { activate(t.getAttribute('data-app'), { focus: false }); });
+    t.addEventListener('keydown', function (e) {
+      var i = tabs.indexOf(t), n = tabs.length, to = null;
+      if (e.key === 'ArrowRight') to = (i + 1) % n;
+      else if (e.key === 'ArrowLeft') to = (i - 1 + n) % n;
+      else if (e.key === 'Home') to = 0;
+      else if (e.key === 'End') to = n - 1;
+      if (to === null) return;
+      e.preventDefault();
+      activate(tabs[to].getAttribute('data-app'), { focus: true });
+    });
+  });
+
+  var skip = document.getElementById('skip-link');
+  if (skip) skip.addEventListener('click', function (e) { e.preventDefault(); var s = document.getElementById('stage'); if (s) s.focus(); });
+
+  window.addEventListener('hashchange', function () { var a = fromHash(); if (a) activate(a, { updateHash: false }); });
+
+  var initial = fromHash() || storeGet() || APPS[0];
+  if (APPS.indexOf(initial) === -1) initial = APPS[0];
+  activate(initial);
+})();
+</script>
+</body>
+</html>

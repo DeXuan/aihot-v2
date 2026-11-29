@@ -1,0 +1,236 @@
+/* =====================================================================
+ * rank.css — 推荐榜样式（独立文件，2026-10-10）
+ * =====================================================================
+ * 为什么要独立成文件（而不是塞进 aihot-v2.css）：
+ *   1. aihot-v2.js 已有 15.8KB / 20KB 硬预算，rank.js 独立同理；
+ *   2. 主 CSS 已1500+ 行且被 MEMORY 标记「生成器唯一数据源管调色板」，
+ *      新增令牌容易被 gen_theme_layer.py 的 re.S 区间抹掉；
+ *   3. 榜单是独立功能模块，出问题可整体摘除而不影响主站。
+ *
+ * 全部颜色 / 圆角 / 阴影走既有 --v2-*令牌 → 8 套主题（4 风格 × 2 明暗）
+ * 自动适配，本文件不需要任何硬编码颜色，也不需要进主题生成器模板。
+ *
+ * 移动端基线（对齐 v9 MOBILE-POLISH）：
+ *   · 触控热区 ≥ 44×44（.v2-rank-tab / .v2-title a）
+ *   · 字号层级 26 / 21 / 17 / 16 / 12（与全站单调一致）
+ *   · tab 条横滑 + scroll-snap，不换行不撑破 320px
+ *   · 底部叠加 env(safe-area-inset-bottom)
+ * ===================================================================== */
+
+/* ---------- 布局容器 ---------- */
+.v2-rank-wrap{display:flex;flex-direction:column;gap:var(--v2-block-gap)}
+
+.v2-rank-intro{margin-bottom:6px}
+.v2-rank-intromain{display:flex;flex-direction:column;gap:4px}
+
+/* ---------- 区块头（在 .v2-block-head 基础上增加 tab 条的换行空间） ---------- */
+.v2-rank-block .v2-block-head{flex-wrap:wrap;row-gap:10px}
+.v2-rank-block .v2-h2{flex:0 0 auto}
+.v2-rank-block .v2-cnt{flex:0 0 auto}
+
+/* ---------- tab 条 ---------- */
+.v2-rank-tabs{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  width:100%;margin-top:2px;
+}
+.v2-rank-tab{
+  appearance:none;-webkit-appearance:none;
+  background:var(--v2-surface);color:var(--v2-ink2);
+  border:1px solid var(--v2-line);border-radius:999px;
+  font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.2;
+  padding:9px 15px;min-height:44px;      /* 触控热区 ≥44px（v9 基线） */
+  cursor:pointer;white-space:nowrap;
+  transition:background-color var(--v2-dur-fast) var(--v2-ease),
+             border-color var(--v2-dur-fast) var(--v2-ease),
+             color var(--v2-dur-fast) var(--v2-ease);
+}
+.v2-rank-tab:hover{color:var(--v2-ink);border-color:var(--v2-line-strong)}
+.v2-rank-tab.is-on{
+  /* white on solid --v2-accent(#4f8cff) is only 3.22:1 in dark; --v2-grad stops are
+     darker, avg + --v2-on-accent >= 5.7:1 in all 8 combos (matches .v2-seg-btn.is-on) */
+  background:var(--v2-grad);color:var(--v2-on-accent);
+  border-color:transparent;
+}
+/* 键盘可达性：焦点环必须可见（无障碍） */
+.v2-rank-tab:focus-visible{
+  outline:2px solid var(--v2-accent);outline-offset:2px;
+}
+
+/* ---------- 降级提示 ---------- */
+.v2-rank-note{
+  margin:0 0 12px;font-size:12.5px;line-height:1.6;
+  color:var(--v2-ink2);
+  background:var(--v2-surface);border:1px solid var(--v2-line);
+  border-left:3px solid var(--v2-amber);
+  border-radius:var(--v2-radius-sm);
+  padding:8px 12px;
+}
+
+/* ---------- 榜单列表 ---------- */
+.v2-rank-list{
+  list-style:none;margin:0;padding:0;
+  display:flex;flex-direction:column;gap:var(--v2-gap);
+}
+.v2-rank-item{
+  position:relative;display:grid;
+  grid-template-columns:44px 1fr auto;
+  align-items:start;column-gap:14px;row-gap:4px;
+  background:var(--v2-card);border:1px solid var(--v2-line);
+  border-radius:var(--v2-radius);
+  padding:var(--v2-card-pad);
+  box-shadow:var(--v2-shadow-card);
+  transition:background-color var(--v2-dur-fast) var(--v2-ease),
+             border-color var(--v2-dur-fast) var(--v2-ease);
+}
+.v2-rank-item:hover{background:var(--v2-card-hover);border-color:var(--v2-line-strong)}
+
+/* ---------- 名次徽章 ----------
+ * ⚠️ 不用红涨绿跌：那是 A 股行情榜的约定。推荐榜用站点既有的
+ *    --v2-amber（金）/ --v2-ink2（银）/ --v2-cat-amber（铜）/ --v2-ink3（灰）。
+ *    Top3 由 [data-rank] 属性选择器驱动 → 数据变、样式自动跟随。
+ */
+.v2-rank-no{
+  grid-column:1;grid-row:1 / span 2;
+  display:flex;align-items:center;justify-content:center;
+  min-width:36px;min-height:36px;padding:0 6px;
+  font-size:17px;font-weight:700;line-height:1;
+  font-variant-numeric:tabular-nums;     /* 数字等宽，名次列不跳动 */
+  color:var(--v2-ink3);
+  background:var(--v2-surface-2);
+  border:1px solid var(--v2-line);
+  border-radius:var(--v2-radius-sm);
+}
+.v2-rank-item[data-rank="1"] .v2-rank-no{
+  color:var(--v2-amber);background:var(--v2-amber-bg);border-color:var(--v2-amber-line);
+}
+.v2-rank-item[data-rank="2"] .v2-rank-no{
+  color:var(--v2-ink2);background:var(--v2-surface-2);border-color:var(--v2-line-strong);
+}
+.v2-rank-item[data-rank="3"] .v2-rank-no{
+  /* same token as rank1: --v2-cat-amber is dark brown #a16207 in dark mode (2.65:1);
+     --v2-amber is the theme-reversing gold (dark 6.48 / light 4.72) */
+  color:var(--v2-amber);background:var(--v2-amber-bg);border-color:var(--v2-amber-line);
+}
+
+/* ---------- 条目主体 ---------- */
+.v2-rank-body{grid-column:2;min-width:0}   /* min-width:0 防长标题撑破 grid */
+.v2-rank-body .v2-title{margin-bottom:6px}
+.v2-rank-body .v2-sum{margin-bottom:10px}
+/* 热区：标题链接上下各扩12px，形成 ≥44px 可点区域。
+   ⚠️ 绝不能用 display:inline-flex —— 会撑破父级 -webkit-line-clamp:2（v9踩过）。*/
+.v2-rank-body .v2-title a{display:block;padding:12px 0;margin:-12px 0}
+
+.v2-rank-meta{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-top:auto;
+}
+.v2-rank-meta .v2-chip{margin-bottom:0}   /* 复用卡片 chip 样式但去掉下边距 */
+.v2-rank-meta .v2-src{flex:0 1 auto;min-width:0}
+.v2-rank-meta .v2-c-date{margin-left:auto;flex:0 0 auto}
+
+/* ---------- 分数 ---------- */
+.v2-rank-score{
+  grid-column:3;grid-row:1 / span 2;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;min-width:52px;padding:4px 0;
+  color:var(--v2-ink2);
+}
+.v2-rank-score b{
+  font-size:19px;font-weight:700;line-height:1.1;
+  font-variant-numeric:tabular-nums;
+  color:var(--v2-accent);
+}
+.v2-rank-score span{font-size:12px;line-height:1;color:var(--v2-ink3)}
+
+/* =====================================================================
+ * 移动端（≤640px）
+ * =====================================================================
+ * 条目改为「名次 + 内容」两列网格，分数移到内容行右侧（不再占独立列），
+ * 这样在 320px 宽度下标题仍有足够行宽，不会被分数挤成每行 3~4 个字。
+ */
+@media(max-width:640px){
+  .v2-rank-wrap{gap:var(--v2-block-gap)}
+
+  /* tab 条横滑：4 个榜名在 320px 放不下，换行会撑高头部 */
+  .v2-rank-tabs{
+    flex-wrap:nowrap;overflow-x:auto;
+    scroll-snap-type:x proximity;
+    -webkit-overflow-scrolling:touch;
+    /* 底部留出 safe-area，避免 iOS 手势条压住最后一个 tab */
+    padding-bottom:calc(4px + env(safe-area-inset-bottom));
+    scrollbar-width:none;                /* Firefox */
+  }
+  .v2-rank-tabs::-webkit-scrollbar{display:none}   /* Chrome/Safari */
+  .v2-rank-tab{scroll-snap-align:start;flex:0 0 auto}
+
+  /* 条目网格：名次 | 内容，两行 */
+  .v2-rank-item{
+    grid-template-columns:32px 1fr;
+    grid-template-areas:"no body" ". score";
+    column-gap:10px;row-gap:2px;
+    padding:12px 12px 11px;
+  }
+  .v2-rank-no{
+    grid-area:no;min-width:30px;min-height:30px;
+    font-size:15px;border-radius:7px;
+  }
+  .v2-rank-body{grid-area:body}
+  .v2-rank-score{
+    grid-area:score;justify-self:end;
+    flex-direction:row;align-items:baseline;gap:2px;
+    min-width:0;padding:0;margin-top:4px;
+  }
+  .v2-rank-score b{font-size:16px}
+  .v2-rank-score span{font-size:12px}
+
+  /* 字号层级（v9 移动端基线，显式定值防源序倒挂） */
+  .v2-rank-block .v2-h2{font-size:21px}
+  .v2-rank-intro .v2-cat-title{font-size:26px}
+  .v2-rank-body .v2-title{font-size:16px;line-height:1.45;min-height:44px}
+  .v2-rank-body .v2-sum{font-size:14px;line-height:1.55}
+  .v2-rank-meta .v2-src{font-size:12px}
+  .v2-rank-meta .v2-c-date{font-size:12px}
+  .v2-rank-note{font-size:12px}
+  .v2-rank-tab{font-size:13px;padding:9px 13px;min-height:44px}
+}
+
+/* 超窄屏（≤360px）：名次列再收窄，给标题让出宽度 */
+@media(max-width:360px){
+  .v2-rank-item{grid-template-columns:28px 1fr;column-gap:8px;padding:11px 10px 10px}
+  .v2-rank-no{min-width:26px;min-height:26px;font-size:14px}
+  .v2-rank-body .v2-title{font-size:15.5px}
+}
+
+/* =====================================================================
+ * 平板（641px~900px）：两列网格，充分利用横向空间
+ * ===================================================================== */
+@media(min-width:641px) and (max-width:900px){
+  .v2-rank-list{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+    gap:var(--v2-gap);
+  }
+  .v2-rank-item{grid-template-columns:36px 1fr auto}
+  .v2-rank-no{min-width:32px;min-height:32px;font-size:16px}
+}
+
+/* =====================================================================
+ * 无障碍 / 打印
+ * ===================================================================== */
+@media(prefers-reduced-motion:reduce){
+  .v2-rank-tab,.v2-rank-item{transition:none}
+}
+
+/* 打印：去掉交互元素，隐藏 tab 条（打印的是内容不是控件） */
+@media print{
+  .v2-rank-tabs{display:none}
+  .v2-rank-item{break-inside:avoid;box-shadow:none;border:1px solid #ddd!important}
+  .v2-rank-score b{color:#000!important}
+}
+
+/* 强制高对比模式：借用系统色，忽略主题层 */
+@media(forced-colors:active){
+  .v2-rank-tab.is-on{border:2px solid Highlight;background:Highlight;color:HighlightText}
+  .v2-rank-item{border-color:CanvasText}
+  .v2-rank-no{border-color:CanvasText}
+}

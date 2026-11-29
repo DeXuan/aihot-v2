@@ -1,0 +1,60 @@
+name: ci
+
+# 2026-11-18：项目此前无 CI，所有质量保障依赖人工跑脚本。
+# 本工作流只做三件低成本高收益的事：
+#   1) 全量语法编译（拦住语法错误、缩进错误）
+#   2) 单元测试（tests/ 下的核心不变量）
+#   3) 离线看板健康检查（tools/portfolio_health.py --offline，只读文件不联网）
+# 不跑站点构建 —— 构建依赖上游数据 + PG + Chrome，不适合在 CI 跑；
+# 那部分由服务器 QA（35 项）与 build-reports/health.json 负责。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 安装依赖（若已声明）
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          else
+            echo "requirements.txt 尚未提供，跳过（单元测试不依赖第三方包）"
+          fi
+
+      - name: 语法编译（全量 .py）
+        run: |
+          python -m compileall -q build_v2 tools tests
+          for f in *.py; do python -m py_compile "$f"; done
+          echo "语法检查通过"
+
+      - name: 语法编译（tools）
+        run: python -m compileall -q tools
+
+      - name: 单元测试
+        run: python -m unittest discover -s tests -v
+
+      - name: 看板健康检查（离线，不联网）
+        run: python tools/portfolio_health.py --offline
+
+      - name: 关键文件存在性
+        run: |
+          test -f build_v2.py
+          test -f build_v2/ai_apps.py
+          test -f patch_subpages_theme.py
+          echo "入口文件齐全"
