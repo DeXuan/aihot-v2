@@ -132,13 +132,14 @@ h2 a:hover{color:var(--accent)}
 <main class="grid" id="g">__CARDS__</main>
 <p class="empty" id="e">没有匹配的应用，试试更短的关键词或切换分类。</p>
 <p class="note" id="statusline">状态：正在检查… · 应用状态由本机定时探测生成；AI 模型代理依赖上游 <NODE_B>，离线时相关功能会返回 503。</p>
+<p class="note" id="aistatus">AI 状态：检查中…</p>
 </div>
 <script>
 (function(){
   var q=document.getElementById('q'), g=document.getElementById('g'), c=document.getElementById('c'),
       e=document.getElementById('e'), chips=document.getElementById('chips'), favonly=document.getElementById('favonly'),
       recent=document.getElementById('recent'), recentList=document.getElementById('recent-list'),
-      statusline=document.getElementById('statusline');
+      statusline=document.getElementById('statusline'), aistatus=document.getElementById('aistatus');
   var cards=[].slice.call(g.querySelectorAll('.card'));
   var FAV='aihot_app_favs_v1', REC='aihot_app_recent_v1';
   var favs={}, rec=[];
@@ -214,6 +215,11 @@ h2 a:hover{color:var(--accent)}
     });
     statusline.textContent='状态：'+ok+'/'+cards.length+' 正常 · 检查于 '+(s.generated_at||'未知')+' · 应用状态由本机定时探测生成；AI 模型代理依赖上游 <NODE_B>。';
   }).catch(function(){statusline.textContent='状态：读取失败（不影响目录浏览）';});
+
+  fetch('/web/data/ai-status.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(a){
+    if(!a){aistatus.textContent='AI 状态：未生成';return;}
+    aistatus.textContent='AI 状态：'+(a.primary_reachable?'主上游在线':'主上游离线 · 9router 回退中')+' · 检查于 '+(a.generated_at||'未知');
+  }).catch(function(){aistatus.textContent='AI 状态：读取失败';});
 })();
 </script>
 </body>

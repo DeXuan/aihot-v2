@@ -1,0 +1,36 @@
+name: public-smoke
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 1 * * *"   # 09:00 Asia/Shanghai
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Public contract smoke (home / apps.json / apps-all / status / forge)
+        run: python tools/public_smoke.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install node deps
+        run: npm install --no-audit --no-fund
+      - uses: browser-actions/setup-chrome@v1
+        id: setup-chrome
+        with:
+          chrome-version: stable
+      - name: UI E2E (apps-all, 74 cards / search / favorites / status)
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+        run: node tools/e2e_apps_all.js
