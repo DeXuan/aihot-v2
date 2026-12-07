@@ -1,0 +1,1653 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="FRICTION 摩擦 — 人生摩擦力审计仪：给你每一次「想做却没做」算摩擦系数。起动/维持/退出三型分离，摩擦系数矩阵，贝叶斯平滑，动量衰减，引力井检测，润滑 ROI。">
+<title>FRICTION · 摩擦 — 人生摩擦力审计仪</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M6 22h20M9 22c0-5 3-9 7-9s7 4 7 9' fill='none' stroke='%2322d3ee' stroke-width='2' stroke-linecap='round'/><path d='M16 13V5' stroke='%2322d3ee' stroke-width='2' stroke-linecap='round'/><circle cx='16' cy='4' r='1.6' fill='%2322d3ee'/></svg>">
+<style>/*{{THEME_CSS}}*/
+:root {
+  --bg: #0a0e17; --bg-elev: #111827; --bg-card: #1a2235; --bg-hover: #243049;
+  --fg: #e2e8f0; --fg2: #94a3b8; --fg3: #7d8ca6;
+  --border: #1e2d45; --border-strong: #2d4060;
+  --smooth: #22d3ee; --smooth-ink: #22d3ee;
+  --grit: #fb7185; --grit-ink: #fb7185;
+  --warn: #facc15; --warn-ink: #facc15;
+  --ok: #4ade80; --ok-ink: #4ade80;
+  --accent: #22d3ee; --accent-dim: #0891b2; --accent-ink: #22d3ee; --accent-fg: #0a0e17;
+  --roi-ink: #22d3ee;
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-full: 9999px;
+  --shadow-card: 0 1px 3px rgba(0,0,0,.3); --shadow-elev: 0 4px 16px rgba(0,0,0,.45);
+}
+[data-theme="light"] {
+  --bg: #f8f9fc; --bg-elev: #ffffff; --bg-card: #ffffff; --bg-hover: #f1f3f8;
+  --fg: #1a1d2e; --fg2: #5a6178; --fg3: #6b7385;
+  --border: #e2e5ed; --border-strong: #c8ccd8;
+  --smooth: #0e7490; --smooth-ink: #155e75;
+  --grit: #be3455; --grit-ink: #9f1239;
+  --warn: #854d0e; --warn-ink: #713f12;
+  --ok: #15803d; --ok-ink: #166534;
+  --accent: #0e7490; --accent-dim: #155e75; --accent-ink: #0b5c72; --accent-fg: #ffffff;
+  --roi-ink: #08414f;
+  --shadow-card: 0 1px 3px rgba(0,0,0,.06); --shadow-elev: 0 4px 16px rgba(0,0,0,.1);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px; line-height: 1.6; color: var(--fg); background: var(--bg);
+  min-height: 100vh; -webkit-font-smoothing: antialiased;
+}
+#app { max-width: 1240px; margin: 0 auto; padding: 16px; }
+.hd { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px 0; border-bottom: 1px solid var(--border); margin-bottom: 20px; flex-wrap: wrap; }
+.hd h1 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+.hd h1 span { color: var(--accent-ink); }
+.hd-sub { font-size: 12px; color: var(--fg3); margin-top: 2px; }
+.hd-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 16px; border-radius: var(--radius-md); border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--fg); font-size: 13px; font-family: inherit;
+  cursor: pointer; transition: background .15s, border-color .15s; min-height: 36px; }
+.btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.btn-primary:hover { background: var(--accent-dim); border-color: var(--accent-dim); color: var(--accent-fg); }
+.btn-sm { padding: 4px 10px; font-size: 12px; min-height: 28px; }
+.btn-danger { color: var(--grit-ink); }
+.btn-danger:hover { border-color: var(--grit); }
+.grid { display: grid; gap: 16px; align-items: start; }
+/* Grid items default to min-width:auto and refuse to shrink below their
+   content, which stopped .mtx-scroll from scrolling and pushed the whole page
+   sideways on phones. min-width:0 lets the scroll container size to the card. */
+.grid > * { min-width: 0; }
+.g2 { grid-template-columns: repeat(2, 1fr); }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.g4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 900px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } #app { padding: 12px; } }
+@media (min-width: 601px) and (max-width: 900px) { .g3, .g4 { grid-template-columns: repeat(2, 1fr); } }
+.card { background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow-card); }
+.card-title { font-size: 12px; font-weight: 600; color: var(--fg2);
+  text-transform: uppercase; letter-spacing: .05em; margin-bottom: 12px; }
+.stat-value { font-size: 34px; font-weight: 700; letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums; line-height: 1.15; }
+.stat-label { font-size: 12px; color: var(--fg3); margin-top: 4px; }
+.stat-unit { font-size: 14px; color: var(--fg3); font-weight: 500; }
+.section { margin-bottom: 24px; }
+.section-hd { display: flex; align-items: baseline; justify-content: space-between;
+  gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.section-title { font-size: 17px; font-weight: 700; }
+.section-sub { font-size: 12px; color: var(--fg3); margin-top: 2px; }
+/* Stat strip */
+.strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+@media (max-width: 700px) { .strip { grid-template-columns: repeat(2, 1fr); } }
+.strip .card { text-align: center; }
+/* Matrix */
+.mtx-scroll { overflow-x: auto; padding-bottom: 4px; }
+.mtx-wrap { min-width: min-content; }
+.mtx { display: grid; gap: 3px; }
+/* ARIA rows are structural only — display:contents keeps the flat CSS grid. */
+.mtx .mrow { display: contents; }
+.mtx .mcell { width: 48px; height: 48px; border-radius: 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--bg-elev); border: 1px solid var(--border);
+  font-variant-numeric: tabular-nums; position: relative; }
+.mtx .mcell .mv { font-size: 13px; font-weight: 700; color: var(--fg); }
+.mtx .mcell .ms { font-size: 12px; color: var(--fg3); line-height: 1; margin-top: 1px; }
+.mtx .mcell.hdr { font-size: 12px; font-weight: 600; color: var(--fg2);
+  background: transparent; border-color: transparent; writing-mode: horizontal-tb; }
+.mtx .mcell.hdr.rowh { font-size: 12px; }
+.mtx .mcell.clickable { cursor: pointer; }
+.mtx .mcell.clickable:hover { border-color: var(--accent); }
+.mtx .mcell:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mtx-legend { display: flex; align-items: center; gap: 6px; margin-top: 10px;
+  font-size: 12px; color: var(--fg3); }
+.mtx-legend .lw { width: 22px; height: 10px; border-radius: 3px; display: inline-block; }
+/* Type bars */
+.typebars { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.bar-row { display: flex; align-items: center; gap: 8px; }
+.bar-lbl { font-size: 12px; color: var(--fg2); min-width: 36px; }
+.bar-track { flex: 1; height: 8px; background: var(--bg-hover);
+  border-radius: var(--radius-full); overflow: hidden; display: block; }
+.bar-fill { display: block; height: 100%; border-radius: var(--radius-full); transition: width .3s; }
+.bar-val { font-size: 12px; color: var(--fg3); min-width: 30px; text-align: right; font-variant-numeric: tabular-nums; }
+/* Edge detail */
+.edge-detail { font-size: 13px; }
+.edge-detail dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 8px 0 12px; }
+.edge-detail dt { color: var(--fg3); font-size: 12px; }
+.edge-detail dd { font-weight: 600; }
+.edge-log { max-height: 180px; overflow-y: auto; border-top: 1px solid var(--border); padding-top: 8px; }
+.edge-log-item { display: flex; justify-content: space-between; gap: 8px;
+  font-size: 12px; color: var(--fg2); padding: 4px 0; border-bottom: 1px dashed var(--border); }
+/* Grit / wells / trends / lubes */
+.grit-list, .well-list, .trend-list, .lube-wrap { display: flex; flex-direction: column; gap: 8px; }
+.grit-row, .well-row, .trend-row, .lube-row { display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--bg-elev); }
+.grit-main, .well-main, .trend-main, .lube-main { flex: 1; min-width: 0; }
+.grit-name, .well-name, .trend-name, .lube-name { font-size: 14px; font-weight: 600;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.grit-sub, .well-sub, .trend-sub, .lube-sub { font-size: 12px; color: var(--fg2); margin-top: 2px; overflow-wrap: anywhere; }
+.grit-rank { width: 22px; height: 22px; border-radius: 50%; background: var(--bg-hover);
+  font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  color: var(--fg2); flex-shrink: 0; }
+.grit-f { font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: var(--radius-full);
+  font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.well-ico { font-size: 20px; flex-shrink: 0; }
+.trend-arrow { width: 22px; text-align: center; font-size: 16px; font-weight: 700; flex-shrink: 0; }
+.trend-arrow.up { color: var(--grit-ink); }
+.trend-arrow.down { color: var(--ok-ink); }
+.trend-arrow.flat { color: var(--fg3); }
+.lube-row { flex-wrap: wrap; }
+.lube-row.done .lube-name { color: var(--fg3); }
+.lube-roi { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--roi-ink); }
+.lube-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.lube-sec + .lube-sec { margin-top: 14px; }
+.tag { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: var(--radius-full); white-space: nowrap; }
+.tag-well { background: color-mix(in srgb, var(--grit) 16%, transparent); color: var(--grit-ink); }
+.tag-park { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-ink); }
+/* Simulator */
+.sim-list { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
+.sim-row { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 0; }
+.sim-result { margin-top: 12px; padding: 12px; border-radius: var(--radius-md);
+  background: var(--bg-elev); border: 1px dashed var(--border-strong); font-size: 13px; }
+.sim-result b { color: var(--accent-ink); }
+/* Insights */
+.insight { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.insight:last-child { border-bottom: none; }
+.insight-text { font-size: 13px; }
+.insight-kind { font-size: 12px; font-weight: 700; letter-spacing: .05em;
+  color: var(--accent-ink); display: block; margin-bottom: 2px; }
+.insight-caveat { font-size: 12px; color: var(--fg3); margin-top: 6px; }
+/* Forms */
+.fg { margin-bottom: 12px; }
+.fl { display: block; font-size: 12px; font-weight: 600; color: var(--fg2); margin-bottom: 4px; }
+.fi, .fs, .fta { width: 100%; padding: 8px 12px; border: 1px solid var(--border);
+  border-radius: var(--radius-md); background: var(--bg-elev); color: var(--fg);
+  font-size: 13px; font-family: inherit; }
+.fi:focus, .fs:focus, .fta:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.fta { min-height: 56px; resize: vertical; }
+.frow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) { .frow { grid-template-columns: 1fr; } }
+.fhint { font-size: 12px; color: var(--fg3); margin-top: 3px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.range-val { font-size: 12px; color: var(--accent-ink); font-weight: 600; }
+.rate-row { display: flex; gap: 6px; }
+.rate-row button { flex: 1; padding: 8px 0; border-radius: var(--radius-md);
+  border: 1px solid var(--border); background: var(--bg-elev); color: var(--fg2);
+  font-size: 14px; cursor: pointer; font-family: inherit; }
+.rate-row button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 700; }
+/* Modal */
+.backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.62);
+  display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; overflow-y: auto; }
+.modal { background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 22px; width: 100%; max-width: 520px;
+  max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow-elev); margin: auto; }
+.modal-title { font-size: 17px; font-weight: 700; margin-bottom: 16px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+.confirm-text { font-size: 14px; color: var(--fg2); }
+/* Toast */
+.toast { position: fixed; bottom: 20px; right: 20px; z-index: 200;
+  background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 12px 18px;
+  box-shadow: var(--shadow-elev); font-size: 13px; max-width: min(420px, calc(100vw - 40px)); }
+@media (max-width: 480px) { .toast { left: 12px; right: 12px; bottom: 12px; } }
+/* Empty */
+.empty { text-align: center; padding: 28px 16px; color: var(--fg3); }
+.empty-icon { font-size: 30px; margin-bottom: 8px; }
+.empty-text { font-size: 13px; line-height: 1.6; }
+/* State chips */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px;
+  font-weight: 600; padding: 3px 10px; border-radius: var(--radius-full);
+  background: var(--bg-elev); border: 1px solid var(--border); }
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.chip .x { cursor: pointer; color: var(--fg3); border: none; background: none;
+  font-size: 13px; padding: 0 2px; line-height: 1; }
+.chip .x:hover { color: var(--grit-ink); }
+footer.ft { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border);
+  font-size: 12px; color: var(--fg3); line-height: 1.7; }
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/friction/"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="FRICTION · 摩擦 — 人生摩擦力审计仪"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/friction/"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="FRICTION · 摩擦 — 人生摩擦力审计仪"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "FRICTION · 摩擦 — 人生摩擦力审计仪", "description": "FRICTION · 摩擦 — 人生摩擦力审计仪", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/friction/", "url": "https://恭喜发财888.cn:9006/web/friction/", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script>
+
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+</head>
+<body><main style="display:contents">
+<div id="app"></div>
+<script>// FRICTION · 摩擦 — Personal Friction Auditor
+// Built: 2026-11-09T19:29:32.301Z
+
+// === Engine ===
+// FRICTION · 摩擦 — Friction Engine
+// Three-type friction model: start / sustain / exit
+// Bayesian-smoothed per-edge friction coefficients with momentum decay.
+const TYPES = {
+  start: { label: '起动', emoji: '🚀', hint: '开不了头', color: '#f59e0b' },
+  sustain: { label: '维持', emoji: '🧗', hint: '中途想停', color: '#8b5cf6' },
+  exit: { label: '退出', emoji: '🕳', hint: '停不下来', color: '#ef4444' },
+};
+const BETA = { alpha: 2, beta: 2 }; // prior 0.5 with 4 pseudo-observations
+const MOMENTUM = { decay: 0.85, maxDiscount: 0.5 };
+const LUBE = { minutesPerPoint: 0.6, horizonDays: 90, minCostHours: 0.5 };
+const DELAY = { scaleMin: 30 }; // delay >= 30min ⇒ s = 0
+const DEFAULT_STATES = [
+  { id: 'work', name: '工作', color: '#38bdf8' },
+  { id: 'exercise', name: '运动', color: '#4ade80' },
+  { id: 'sleep', name: '睡眠', color: '#818cf8' },
+  { id: 'study', name: '学习', color: '#f472b6' },
+  { id: 'chores', name: '家务', color: '#fbbf24' },
+  { id: 'commute', name: '通勤', color: '#94a3b8' },
+  { id: 'leisure', name: '娱乐', color: '#fb7185' },
+  { id: 'social', name: '社交', color: '#34d399' },
+];
+
+// ── time helpers ────────────────────────────────────────────────
+
+/** "HH:MM" → minutes since midnight. Invalid → NaN. */
+function parseHM(s) {
+  if (typeof s !== 'string') return NaN;
+  const m = /^(\d{1,2}):(\d{2})$/.exec(s.trim());
+  if (!m) return NaN;
+  const h = Number(m[1]), mi = Number(m[2]);
+  if (h > 23 || mi > 59) return NaN;
+  return h * 60 + mi;
+}
+
+/**
+ * actual − want in minutes, handling midnight wrap.
+ * Want 22:30, actual 00:10 → +100min (stayed up past midnight).
+ */
+function delayMin(want, actual) {
+  const w = parseHM(want), a = parseHM(actual);
+  if (Number.isNaN(w) || Number.isNaN(a)) return NaN;
+  let d = a - w;
+  if (d < -720) d += 1440; // actual past midnight relative to want
+  if (d > 720) d -= 1440;  // actual much earlier (rare; keep signed)
+  return d;
+}
+
+// ── record → smoothness sample ──────────────────────────────────
+
+/** delay clamp: s=1 when on time, s=0 at/after scaleMin late. */
+function smoothnessFromDelay(delay) {
+  if (Number.isNaN(delay)) return 0.5;
+  if (delay <= 0) return 1;
+  if (delay >= DELAY.scaleMin) return 0;
+  return 1 - delay / DELAY.scaleMin;
+}
+
+/** rating 1 (顺滑) .. 5 (滩泥) → smoothness 1 .. 0. */
+function smoothnessFromRating(rating) {
+  const r = Math.round(Number(rating));
+  if (!Number.isFinite(r)) return 0.5;
+  return (5 - Math.max(1, Math.min(5, r))) / 4;
+}
+
+/**
+ * Combined sample x ∈ [0,1]: 0.6 objective delay + 0.4 subjective rating.
+ * The blend is a modelling choice, surfaced in the UI as such.
+ */
+function sampleFromRecord(rec) {
+  const d = Number.isFinite(rec.delay) ? rec.delay : delayMin(rec.want, rec.actual);
+  const s = smoothnessFromDelay(d);
+  const r = smoothnessFromRating(rec.rating);
+  return 0.6 * s + 0.4 * r;
+}
+
+// ── edge aggregation ────────────────────────────────────────────
+function edgeKey(from, to, type) {
+  return `${from}|${to}|${type}`;
+}
+function groupByEdge(records) {
+  const map = new Map();
+  for (const r of records) {
+    const k = edgeKey(r.from, r.to, r.type);
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(r);
+  }
+  return map;
+}
+
+/**
+ * Raw friction coefficient F ∈ [0,100] for one edge, Bayesian-smoothed.
+ * Posterior mean of smoothness under Beta(α,β); F = (1 − posterior)·100.
+ * n=0 → 50 (neutral prior). One perfect record moves F by only 12.5 points.
+ */
+function frictionRaw(samples) {
+  const n = samples.length;
+  const sum = samples.reduce((a, x) => a + clamp01(x), 0);
+  const post = (sum + BETA.alpha) / (n + BETA.alpha + BETA.beta);
+  return Math.round((1 - post) * 100);
+}
+
+function clamp01(x) {
+  const v = Number(x);
+  return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0;
+}
+
+/** Days since the last smooth record (s ≥ 0.8) on this edge. */
+function daysSinceSmooth(recs, today = new Date().toISOString().slice(0, 10)) {
+  let best = null;
+  for (const r of recs) {
+    if (sampleFromRecord(r) >= 0.8 && (!best || r.date > best)) best = r.date;
+  }
+  if (!best) return Infinity;
+  return Math.max(0, Math.round((Date.parse(today) - Date.parse(best)) / 86400000));
+}
+
+/**
+ * Momentum: recent smooth runs permanently discount friction, but decay.
+ * F_eff = F × (1 − maxDiscount × decay^Δdays).
+ * Ran smoothly yesterday → 50% off. 14 days off → ~6% off.
+ */
+function applyMomentum(F, recs, today) {
+  const gap = daysSinceSmooth(recs, today);
+  if (!Number.isFinite(gap)) return F;
+  const m = Math.pow(MOMENTUM.decay, gap);
+  return Math.round(F * (1 - MOMENTUM.maxDiscount * m) * 10) / 10;
+}
+
+// ── diagnostics ─────────────────────────────────────────────────
+
+/**
+ * Gravity well: states whose *exit* friction (weighted by edge observation
+ * count) is ≥ 60 with ≥ 3 exit observations. These are the things you
+ * cannot leave — the prescription is exit aids, not willpower.
+ */
+function gravityWells(stats, minF = 60, minN = 3) {
+  const byState = new Map();
+  for (const s of stats) {
+    if (s.type !== 'exit') continue;
+    const acc = byState.get(s.from) || { sum: 0, n: 0 };
+    const w = s.n;
+    acc.sum += s.F * w;
+    acc.n += w;
+    byState.set(s.from, acc);
+  }
+  const wells = [];
+  for (const [state, acc] of byState) {
+    if (acc.n >= minN) {
+      const F = acc.sum / acc.n;
+      if (F >= minF) wells.push({ state, F: Math.round(F * 10) / 10, n: acc.n });
+    }
+  }
+  return wells.sort((a, b) => b.F - a.F);
+}
+
+/**
+ * Lubricant ROI (90-day horizon).
+ * savedPerDay = drop × minutesPerPoint; ROI = savedHours / costHours.
+ * A cost of 0 is clamped to minCostHours so "free" changes rank by impact.
+ */
+function lubeROI(drop, costHours) {
+  const d = Math.max(0, Number(drop) || 0);
+  const c = Math.max(LUBE.minCostHours, Number(costHours) || 0);
+  const savedHours = (d * LUBE.minutesPerPoint * LUBE.horizonDays) / 60;
+  return Math.round((savedHours / c) * 10) / 10;
+}
+
+/**
+ * Weighted friction HHI. Concentrated friction (high HHI) means a few
+ * one-time fixes can fix most of the daily grit; diffuse friction means
+ * the system itself needs redesign.
+ */
+function frictionHHI(stats) {
+  let sum = 0, total = 0;
+  for (const s of stats) {
+    const w = s.n / (s.n + 2);
+    const v = w * s.F;
+    sum += v; total += v * v;
+  }
+  if (sum <= 0) return { hhi: 0, verdict: 'no-data' };
+  const hhi = Math.round((total / (sum * sum)) * 1000) / 1000;
+  let verdict;
+  if (hhi >= 0.5) verdict = 'concentrated';
+  else if (hhi >= 0.25) verdict = 'mixed';
+  else verdict = 'diffuse';
+  return { hhi, verdict };
+}
+
+/** Top grit: effective friction × √n (impact = how bad × how often). */
+function topGrit(stats, limit = 5) {
+  return [...stats]
+    .filter(s => s.n > 0)
+    .map(s => ({ ...s, impact: Math.round(s.Feff * Math.sqrt(s.n) * 10) / 10 }))
+    .sort((a, b) => b.impact - a.impact)
+    .slice(0, limit);
+}
+
+/**
+ * 14-day trend per edge: compare the posterior F of the last 14 days
+ * against the prior 14. sparseF (default 1) if no data in a window.
+ */
+function trend14(records, edge, today = new Date().toISOString().slice(0, 10), sparseF = 1) {
+  const t = Date.parse(today);
+  const cur = [], prev = [];
+  for (const r of records) {
+    if (edgeKey(r.from, r.to, r.type) !== edge) continue;
+    const dt = (t - Date.parse(r.date)) / 86400000;
+    if (dt < 0 || dt > 28) continue;
+    const x = sampleFromRecord(r);
+    if (dt <= 14) cur.push(x); else prev.push(x);
+  }
+  const f2 = (1 - (cur.reduce((a, x) => a + x, 0) + BETA.alpha) / (cur.length + 4)) * 100;
+  const f1 = (1 - (prev.reduce((a, x) => a + x, 0) + BETA.alpha) / (prev.length + 4)) * 100;
+  const hasCur = cur.length > 0, hasPrev = prev.length > 0;
+  const d = Math.round((f2 - f1) * 10) / 10;
+  let arrow = '→';
+  if (d <= -5) arrow = '↓';
+  else if (d >= 5) arrow = '↑';
+  return { delta: d, arrow, hasCur, hasPrev,
+    cur: Math.round(f2), prev: Math.round(f1), nCur: cur.length, nPrev: prev.length };
+}
+
+// ── insights ────────────────────────────────────────────────────
+
+/**
+ * Human-readable verdicts. Pure: takes computed stats, returns strings.
+ * Never claims the 0.6 min/point calibration constant is measured.
+ */
+function buildInsights({ stats, wells, hhi, grit, lubes }) {
+  const out = [];
+  if (!stats || stats.length === 0) {
+    out.push({ kind: 'empty', text: '还没有摩擦记录。先记一条「想做却没做成」的切换，30 秒就好。' });
+    return out;
+  }
+  for (const w of (wells || []).slice(0, 2)) {
+    out.push({ kind: 'well', text: `「${w.stateName}」是引力井：退出摩擦 ${w.F}（${w.n} 次记录）。停不下来不是意志力问题，是退出便利度问题——试试定时断点或物理隔离。` });
+  }
+  const starts = (stats || []).filter(s => s.type === 'start' && s.n >= 2).sort((a, b) => b.F - a.F);
+  if (starts.length) {
+    const s = starts[0];
+    out.push({ kind: 'start', text: `最难开头的是「${s.fromName} → ${s.toName}」（起动摩擦 ${s.F}）。起动摩擦靠环境设计，不靠决心：把跑鞋放门口这类一次性改造，ROI 比咬牙高。` });
+  }
+  if (hhi && hhi.verdict === 'concentrated') {
+    out.push({ kind: 'hhi', text: `摩擦集中度高（HHI ${hhi.hhi}）：大部分涩感来自少数几条边。先润滑涩点榜前两名，性价比最高。` });
+  } else if (hhi && hhi.verdict === 'diffuse' && (stats || []).some(s => s.n >= 2)) {
+    out.push({ kind: 'hhi', text: `摩擦分散（HHI ${hhi.hhi}）：没有单一杠杆点。说明是生活结构问题，不是某一件事的问题——考虑系统性重建而不是逐个修补。` });
+  }
+  const pending = (lubes || []).filter(l => !l.done);
+  if (pending.length >= 2) {
+    const best = pending.slice().sort((a, b) => b.roi - a.roi)[0];
+    out.push({ kind: 'lube', text: `待办润滑剂里「${best.name}」ROI 最高（${best.roi}）：一次投入约 ${best.cost} 小时，90 天口径预计省 ${(best.drop * LUBE.minutesPerPoint * LUBE.horizonDays / 60).toFixed(1)} 小时。` });
+  }
+  for (const g of (grit || []).slice(0, 1)) {
+    out.push({ kind: 'grit', text: `涩点榜第一：「${g.fromName} → ${g.toName}」（${TYPES[g.type].label}），有效摩擦 ${g.Feff}，影响力 ${g.impact}。` });
+  }
+  return out.slice(0, 5);
+}
+
+// === Store ===
+// FRICTION · 摩擦 — Store: localStorage persistence (v1)
+
+const KEY = 'friction.store.v1';
+const DEMO_KEY = 'friction.demo.v1';
+const MODE_KEY = 'friction.mode.v1';
+
+const VALID_TYPES = new Set(['start', 'sustain', 'exit']);
+
+const iso = d => d.toISOString().slice(0, 10);
+const todayStr = () => iso(new Date());
+function daysAgoStr(n, base = new Date()) {
+  return iso(new Date(base.getTime() - n * 86400000));
+}
+function createStore(seed = {}) {
+  return {
+    states: seed.states || [],
+    records: seed.records || [],
+    lubes: seed.lubes || [],
+    theme: seed.theme || 'dark',
+    seq: seed.seq || 0,
+  };
+}
+
+/**
+ * Guard against records written by hostiles / older bugs (the #btn-add click
+ * event used to leak MouseEvent.type === "click" into record.type). A record
+ * whose type is not a friction type would crash render() on TYPES[type].label.
+ */
+function sanitize(s) {
+  if (s && Array.isArray(s.records)) {
+    s.records = s.records.filter(r => r && VALID_TYPES.has(r.type));
+  }
+  return s;
+}
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    if (!s || !Array.isArray(s.states) || !Array.isArray(s.records)) return null;
+    return createStore(sanitize(s));
+  } catch { return null; }
+}
+function saveStore(s) {
+  localStorage.setItem(KEY, JSON.stringify(s));
+}
+
+/** Demo data lives under a separate key so "试用示例" never pollutes the real ledger. */
+function loadDemo() {
+  try { return sanitize(JSON.parse(localStorage.getItem(DEMO_KEY) || 'null')); } catch { return null; }
+}
+function saveDemo(d) { localStorage.setItem(DEMO_KEY, JSON.stringify(d)); }
+
+/**
+ * Demo mode itself is persisted, so a reload doesn't silently drop the user
+ * back into the real ledger — the "退出示例" flow is the only way out, and the
+ * real key is never touched while inside the sandbox.
+ */
+function saveMode(mode) {
+  if (mode === 'demo') localStorage.setItem(MODE_KEY, 'demo');
+  else localStorage.removeItem(MODE_KEY);
+}
+function loadMode() { return localStorage.getItem(MODE_KEY) === 'demo'; }
+function nextId(s) { s.seq = (s.seq || 0) + 1; return 'r' + s.seq; }
+
+// === UI: Modal/Toast ===
+// FRICTION · 摩擦 — Modal/Toast/confirm UI primitives (h() based)
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === false || v == null) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else if (v === true) el.setAttribute(k, '');
+    else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    el.appendChild(typeof kid === 'object' ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+
+// Open dialogs, bottom → top. Each layer keeps the focus to hand back when it
+// closes, and an optional reopen hook so a confirm can return to its manager.
+const stack = [];
+let escBound = false;
+function openModal(title, contentNode, actions, { stack: doStack = false, onRestore = null } = {}) {
+  if (!doStack) closeModal(true);   // default is replace, not stack
+  if (!escBound) {
+    escBound = true;
+    // Escape closes the top-most dialog — the same expectation every native
+    // <dialog> carries, and the only keyboard exit this hand-rolled one has.
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (!stack.length) return;
+      e.preventDefault();
+      closeModal();
+    });
+  }
+  const depth = stack.length;
+  const bd = h('div', { class: 'backdrop', role: 'dialog', 'aria-modal': 'true', 'aria-label': title,
+      tabindex: '-1', style: depth ? `z-index:${100 + depth}` : null },
+    h('div', { class: 'modal', role: 'region', 'aria-label': title, tabindex: '0' },
+      h('div', { class: 'modal-title' }, title),
+      contentNode,
+      h('div', { class: 'modal-actions' },
+        actions.map(a =>
+          h('button', {
+            class: 'btn ' + (a.primary ? 'btn-primary' : a.danger ? 'btn-danger' : ''),
+            onclick: a.onClick, ...(a.attrs || {}),
+          }, a.label)))));
+  document.body.appendChild(bd);
+  const first = bd.querySelector('input,select,textarea,button');
+  if (first) first.focus();
+  bd.addEventListener('mousedown', e => { if (e.target === bd) closeModal(); });
+  stack.push({ bd, lastFocus: document.activeElement, onRestore });
+  return bd;
+}
+function closeModal(silent = false) {
+  const top = stack.pop();
+  if (!top) return;
+  top.bd.remove();
+  if (silent) return;
+  if (stack.length) {
+    // Returning to the layer underneath (e.g. confirm → states manager).
+    const below = stack[stack.length - 1];
+    if (top.onRestore) top.onRestore();
+    else { const f = below.bd.querySelector('input,select,textarea,button'); if (f) f.focus(); }
+  } else if (top.lastFocus && document.contains(top.lastFocus)) {
+    top.lastFocus.focus();
+  }
+}
+
+let toastTimer = null;
+function toast(msg) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const el = h('div', { class: 'toast', role: 'status', 'aria-live': 'polite' }, msg);
+  document.body.appendChild(el);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.remove(), 2600);
+}
+function confirmDlg(title, text, onYes) {
+  openModal(title, h('div', { class: 'confirm-text' }, text), [
+    { label: '取消', onClick: () => closeModal() },
+    { label: '确认', primary: true, onClick: () => { closeModal(); onYes(); } },
+  ], { stack: true });
+}
+
+// === Viz: Matrix ===
+// FRICTION · 摩擦 — Viz: friction matrix heatmap (SVG-free, pure DOM)
+
+const cell = (title, v, fill, sub = '') =>
+  h('div', { class: 'mcell' + (sub ? ' mcell-sub' : ''), role: 'gridcell', tabindex: '0',
+      'aria-label': `${title} 摩擦 ${v}`, title },
+    h('span', { class: 'mv' }, v),
+    sub ? h('span', { class: 'ms' }, sub) : null);
+function renderMatrix({ stats, states, onPick }) {
+  const ids = states.map(s => s.id);
+  const idx = new Map(states.map((s, i) => [s.id, i]));
+  const F = new Map(stats.map(s => [s.from + '|' + s.to, s]));
+  const wrap = h('div', { class: 'mtx-wrap' });
+  const grid = h('div', { class: 'mtx', role: 'grid',
+      // One header column + one column per state. Without an explicit
+      // template the grid auto-places every cell on its own line.
+      style: `grid-template-columns: repeat(${ids.length + 1}, 48px)`,
+      'aria-label': '摩擦系数矩阵，行是起点，列是终点' });
+  const addRow = (...nodes) => {
+    const row = h('div', { class: 'mrow', role: 'row' }, ...nodes);
+    grid.appendChild(row);
+    return row;
+  };
+  addRow(h('div', { class: 'mcell hdr', role: 'columnheader' }, '从\\到'));
+  ids.length && (() => {
+    const sum = new Map();
+    for (const s of stats) {
+      sum.set(s.from + '|' + s.to, (sum.get(s.from + '|' + s.to) || 0) + s.n);
+    }
+  })();
+  for (const c of ids) {
+    // The corner cell was appended in the first row above; column headers live
+    // in the same visual row, so append them there too.
+    grid.firstChild.appendChild(h('div', { class: 'mcell hdr', role: 'columnheader' }, short(states[idx.get(c)].name)));
+  }
+  for (const r of ids) {
+    const nodes = [h('div', { class: 'mcell hdr rowh', role: 'rowheader' }, short(states[idx.get(r)].name))];
+    for (const c of ids) {
+      const key = r + '|' + c;
+      const s = F.get(key);
+      const v = s ? Math.round(s.Feff) : (r === c ? '·' : '–');
+      const fill = s ? heat(s.Feff) : 'transparent';
+      const node = cell(
+        `${states[idx.get(r)].name} → ${states[idx.get(c)].name}` + (s ? `，有效摩擦 ${Math.round(s.Feff)}，${s.n} 次` : ''),
+        v, fill, s ? `n=${s.n}` : '');
+      if (s && onPick) {
+        node.classList.add('clickable');
+        node.addEventListener('click', () => onPick(s));
+        node.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(s); } });
+      }
+      nodes.push(node);
+    }
+    addRow(...nodes);
+  }
+  wrap.appendChild(grid);
+  const legend = h('div', { class: 'mtx-legend' },
+    h('span', {}, '顺'), [10, 35, 55, 75, 90].map(v =>
+      h('span', { class: 'lw', style: `background:${heat(v)}` }, '')), h('span', {}, '涩'));
+  wrap.appendChild(legend);
+  return wrap;
+}
+
+function short(n) { return n.length > 4 ? n.slice(0, 4) + '…' : n; }
+
+/** 0 (顺) → cyan, 100 (涩) → red. HSL keeps light/dark readable. */
+function heat(v) {
+  const x = Math.max(0, Math.min(100, v)) / 100;
+  const hue = 190 - 190 * x;
+  return `hsl(${hue} 65% 52%)`;
+}
+
+/**
+ * Text variant of the heat colour. The fill lightness (52%) is fine behind
+ * white glyphs but fails WCAG AA as text on light cards, so text gets a
+ * darkened ramp in the light theme and a lightened one in dark. 24% light /
+ * 65% sat holds ≥ 6:1 against white even at the yellow-green hues.
+ */
+function heatInk(v) {
+  const x = Math.max(0, Math.min(100, v)) / 100;
+  const hue = 190 - 190 * x;
+  const light = document.documentElement.dataset.theme === 'light';
+  return `hsl(${hue} ${light ? 65 : 70}% ${light ? 24 : 72}%)`;
+}
+
+/** Tinted chip background (valid alpha syntax, not a broken appended hex). */
+function heatBg(v) {
+  const x = Math.max(0, Math.min(100, v)) / 100;
+  const hue = 190 - 190 * x;
+  return `hsl(${hue} 65% 52% / 0.18)`;
+}
+function typeBars(s) {
+  if (!s) return null;
+  const rows = ['start', 'sustain', 'exit'].map(t => {
+    const v = s.byType[t];
+    return h('div', { class: 'bar-row' },
+      h('span', { class: 'bar-lbl' }, t === 'start' ? '起动' : t === 'sustain' ? '维持' : '退出'),
+      h('span', { class: 'bar-track' }, h('span', {
+        class: 'bar-fill', style: `width:${v}%;background:${heat(v)}` }, '')),
+      h('span', { class: 'bar-val' }, v));
+  });
+  return h('div', { class: 'typebars' }, rows);
+}
+
+// === Viz: Grit ===
+// FRICTION · 摩擦 — Viz: top grit list + trend arrows + gravity wells
+function renderGrit(list) {
+  if (!list.length) return h('div', { class: 'empty' },
+    h('div', { class: 'empty-icon' }, '🧭'), h('div', { class: 'empty-text' }, '记几条切换，涩点榜会出现这里。'));
+  return h('div', { class: 'grit-list' }, list.map((g, i) =>
+    h('div', { class: 'grit-row' },
+      h('span', { class: 'grit-rank' }, i + 1),
+      h('div', { class: 'grit-main' },
+        h('div', { class: 'grit-name' }, `${g.fromName} → ${g.toName}`,
+          h('span', { class: 'grit-type' }, TYPES[g.type].label)),
+        h('div', { class: 'grit-sub' }, `n=${g.n} · 影响力 ${g.impact}`)),
+      h('span', { class: 'grit-f', style: `background:${heatBg(g.Feff)};color:${heatInk(g.Feff)}` },
+        Math.round(g.Feff)))));
+}
+function renderWells(wells, nameOf) {
+  if (!wells.length) return h('div', { class: 'empty' },
+    h('div', { class: 'empty-text' }, '目前没有引力井——你停得下来。'));
+  return h('div', { class: 'well-list' }, wells.map(w =>
+    h('div', { class: 'well-row' },
+      h('span', { class: 'well-ico' }, '🕳'),
+      h('div', { class: 'well-main' },
+        h('div', { class: 'well-name' }, nameOf(w.state) || w.state,
+          h('span', { class: 'tag tag-well' }, '引力井')),
+        h('div', { class: 'well-sub' }, `退出摩擦 ${w.F} · ${w.n} 次记录`)))));
+}
+function renderTrends(rows) {
+  const valid = rows.filter(r => r.nCur + r.nPrev > 0);
+  if (!valid.length) return h('div', { class: 'empty' },
+    h('div', { class: 'empty-text' }, '记满 14 天后这里会出现趋势。'));
+  return h('div', { class: 'trend-list' }, valid.map(r =>
+    h('div', { class: 'trend-row' },
+      h('span', { class: 'trend-arrow ' + (r.arrow === '↓' ? 'down' : r.arrow === '↑' ? 'up' : 'flat') }, r.arrow),
+      h('div', { class: 'trend-main' },
+        h('div', { class: 'trend-name' }, `${r.fromName} → ${r.toName}`),
+        h('div', { class: 'trend-sub' }, `近14天 ${r.cur} · 前14天 ${r.prev}（${r.nCur}/${r.nPrev} 条）`)))));
+}
+function renderLubes(lubes, { onToggle, onDel, onEdit }) {
+  const pend = lubes.filter(l => !l.done);
+  const done = lubes.filter(l => l.done);
+  const rows = arr => arr.map(l =>
+    h('div', { class: 'lube-row' + (l.done ? ' done' : '') },
+      h('input', { type: 'checkbox', checked: l.done, 'aria-label': `标记「${l.name}」已润滑`,
+        onchange: () => onToggle(l) }),
+      h('div', { class: 'lube-main' },
+        h('div', { class: 'lube-name' }, l.done ? h('s', {}, l.name) : l.name,
+          h('span', { class: 'lube-roi' }, `ROI ${l.roi}`)),
+        h('div', { class: 'lube-sub' },
+          `${l.fromName} → ${l.toName} · ${TYPES[l.type].label} · `,
+          `预期降 ${l.drop} 点 · 投入 ${l.cost} h`)),
+      h('div', { class: 'lube-actions' },
+        h('button', { class: 'btn btn-sm', 'aria-label': `编辑「${l.name}」`, onclick: () => onEdit(l) }, '改'),
+        h('button', { class: 'btn btn-sm btn-danger', 'aria-label': `删除「${l.name}」`, onclick: () => onDel(l) }, '×'))));
+  return h('div', { class: 'lube-wrap' },
+    pend.length ? h('div', { class: 'lube-sec' }, h('div', { class: 'card-title' }, '待润滑（按 ROI）'), rows(pend)) : null,
+    done.length ? h('div', { class: 'lube-sec' }, h('div', { class: 'card-title' }, '已润滑'), rows(done)) : null,
+    !lubes.length ? h('div', { class: 'empty' }, h('div', { class: 'empty-text' },
+      '还没有润滑剂。想一个一次性改造：把跑鞋放门口、删 App、设置定时断点。')) : null);
+}
+
+// === App ===
+// FRICTION · 摩擦 — App shell
+
+const demoMode0 = loadMode();
+const demoSeed = demoMode0 ? loadDemo() : null;
+// In demo mode the in-memory ledger IS the sandbox. Loading the real store
+// here (old behaviour) meant a reload mid-demo silently swung the user back
+// into the real ledger while the banner still said demo.
+const state = demoSeed
+  || (demoMode0 ? createStore({ states: DEFAULT_STATES }) : loadStore())
+  || createStore({ states: DEFAULT_STATES });
+let demoMode = demoMode0;
+
+const nameOf = id => (state.states.find(s => s.id === id) || {}).name || id;
+
+function persist() {
+  if (demoMode) saveDemo(state); else saveStore(state);
+}
+
+// ── compute ─────────────────────────────────────────────────────
+
+function computeStats(today = todayStr()) {
+  const groups = groupByEdge(state.records);
+  const stats = [];
+  for (const [key, recs] of groups) {
+    const [from, to, type] = key.split('|');
+    const samples = recs.map(sampleFromRecord);
+    const F = frictionRaw(samples);
+    const Feff = applyMomentum(F, recs, today);
+    const byType = { start: 0, sustain: 0, exit: 0 };
+    const sub = groupByEdge(recs.map(r => ({ ...r, type })));
+    for (const t of ['start', 'sustain', 'exit']) {
+      const arr = recs.filter(r => r.type === t);
+      byType[t] = arr.length ? frictionRaw(arr.map(sampleFromRecord)) : 0;
+    }
+    void sub;
+    stats.push({
+      key, from, to, type, n: recs.length, F, Feff, byType,
+      fromName: nameOf(from), toName: nameOf(to),
+      lastDate: recs.reduce((a, r) => r.date > a ? r.date : a, ''),
+    });
+  }
+  return stats;
+}
+
+function pageModel() {
+  const today = todayStr();
+  const stats = computeStats(today);
+  const wells = gravityWells(stats).map(w => ({ ...w, stateName: nameOf(w.state) }));
+  const hhi = frictionHHI(stats);
+  const grit = topGrit(stats, 5);
+  const edges = [...new Set(stats.map(s => s.key))];
+  const trends = edges.map(k => {
+    const s = stats.find(x => x.key === k);
+    const t = trend14(state.records, k, today);
+    return { ...t, fromName: s.fromName, toName: s.toName, type: s.type };
+  });
+  const lubes = state.lubes.map(l => ({
+    ...l,
+    fromName: nameOf(l.from), toName: nameOf(l.to),
+    roi: lubeROI(l.drop, l.cost),
+  }));
+  const insights = buildInsights({ stats, wells, hhi, grit, lubes });
+  return { stats, wells, hhi, grit, trends, lubes, insights, today };
+}
+
+// ── header & strip ──────────────────────────────────────────────
+
+function renderHeader() {
+  return h('div', { class: 'hd' },
+    h('div', {},
+      h('h1', {}, 'FRICTION ', h('span', {}, '· 摩擦')),
+      h('div', { class: 'hd-sub' },
+        demoMode ? '示例数据（只读，不污染真实账本）' : '给你每一次「想做却没做」算摩擦系数')),
+    h('div', { class: 'hd-actions' },
+      h('button', { class: 'btn btn-primary', id: 'btn-add', onclick: addDlg }, '＋ 记一条摩擦'),
+      h('button', { class: 'btn', id: 'btn-states', onclick: statesDlg }, '状态'),
+      h('button', { class: 'btn', id: 'btn-demo', onclick: toggleDemo },
+        demoMode ? '退出示例' : '试用示例'),
+      h('button', { class: 'btn', id: 'btn-theme', onclick: toggleTheme }, state.theme === 'dark' ? '☀ 浅色' : '☾ 深色'),
+      h('button', { class: 'btn', id: 'btn-io', onclick: ioDlg }, '导入/导出')));
+}
+
+function renderStrip(m) {
+  const total = m.stats.reduce((a, s) => a + s.n, 0);
+  const avg = total ? Math.round(m.stats.reduce((a, s) => a + s.Feff * s.n, 0) / total * 10) / 10 : 0;
+  const lubeDone = m.lubes.filter(l => l.done).length;
+  return h('div', { class: 'strip' },
+    statCard('累计摩擦记录', total, '条'),
+    statCard('加权有效摩擦', avg, '/ 100'),
+    statCard('引力井', m.wells.length, '个'),
+    statCard('已润滑', lubeDone, `/${m.lubes.length}`));
+}
+
+function statCard(label, value, unit) {
+  return h('div', { class: 'card' },
+    h('div', { class: 'stat-value' }, value,
+      h('span', { class: 'stat-unit' }, unit)),
+    h('div', { class: 'stat-label' }, label));
+}
+
+// ── add record dialog ──────────────────────────────────────────
+
+function addDlg(preset = {}) {
+  // Called directly as an onclick handler, so the first arg is a MouseEvent
+  // whose .type is "click" — and `preset.type` used to leak that into the
+  // saved record. Only accept a plain object preset.
+  if (!preset || preset instanceof Event || typeof preset.type !== 'string' || !(preset.type in TYPES)) preset = {};
+  if (!state.states.length) { toast('先添加至少两个状态'); statesDlg(); return; }
+  const ids = state.states.map(s => s.id);
+  const opt = v => state.states.map(s => h('option', { value: s.id, ...(s.id === v ? { selected: true } : {}) }, s.name));
+  let rate = preset.rating || 3;
+  let type = (preset.type && preset.type in TYPES) ? preset.type : 'start';
+  const content = h('div', {},
+    h('div', { class: 'frow' },
+      h('div', { class: 'fg' },
+        h('label', { class: 'fl', for: 'f-from' }, '从'),
+        h('select', { class: 'fs', id: 'f-from' }, opt(preset.from || ids[0]))),
+      h('div', { class: 'fg' },
+        h('label', { class: 'fl', for: 'f-to' }, '到'),
+        h('select', { class: 'fs', id: 'f-to' }, opt(preset.to || ids[1])))),
+    h('div', { class: 'fg' },
+      h('label', { class: 'fl' }, '摩擦类型'),
+      h('div', { class: 'rate-row', id: 'f-type' },
+        ...Object.entries(TYPES).map(([k, t]) =>
+          h('button', { type: 'button', class: type === k ? 'on' : '', 'data-t': k,
+            onclick: () => {
+              type = k;
+              content.querySelectorAll('#f-type button').forEach(b =>
+                b.classList.toggle('on', b.dataset.t === k));
+            } },
+            `${t.emoji} ${t.label}`))),
+      h('div', { class: 'fhint' }, '起动=开不了头 · 维持=中途想停 · 退出=停不下来')),
+    h('div', { class: 'frow' },
+      h('div', { class: 'fg' },
+        h('label', { class: 'fl', for: 'f-want' }, '想切换的时间'),
+        h('input', { class: 'fi', id: 'f-want', type: 'time', value: preset.want || '22:00' })),
+      h('div', { class: 'fg' },
+        h('label', { class: 'fl', for: 'f-actual' }, '实际切换的时间'),
+        h('input', { class: 'fi', id: 'f-actual', type: 'time', value: preset.actual || '22:40' }))),
+    h('div', { class: 'fg' },
+      h('label', { class: 'fl' }, '主观阻力'),
+      h('div', { class: 'rate-row', id: 'f-rate' },
+        [1, 2, 3, 4, 5].map(n =>
+          h('button', { type: 'button', class: rate === n ? 'on' : '', 'data-n': n,
+            onclick: () => {
+              rate = n;
+              content.querySelectorAll('#f-rate button').forEach(b =>
+                b.classList.toggle('on', Number(b.dataset.n) === n));
+            } }, n))),
+      h('div', { class: 'fhint' }, '1 顺滑 · 5 滩泥')),
+    h('div', { class: 'fg' },
+      h('label', { class: 'fl', for: 'f-note' }, '备注（可选）'),
+      h('input', { class: 'fi', id: 'f-note', placeholder: '例如：刷短视频停不下来' })),
+    h('div', { class: 'fhint' },
+      `延宕 ≤0 分钟记满分，≥30 分钟记零分；主观与客观按 6:4 混合，再经 Beta(${BETA.alpha},${BETA.beta}) 平滑——记一条不会判死一条边。`));
+  openModal('记一条摩擦', content, [
+    { label: '取消', onClick: () => closeModal() },
+    { label: '保存', primary: true, onClick: () => {
+      const from = document.getElementById('f-from').value;
+      const to = document.getElementById('f-to').value;
+      const want = document.getElementById('f-want').value || '00:00';
+      const actual = document.getElementById('f-actual').value || '00:00';
+      if (from === to) { toast('起点和终点不能相同'); return; }
+      const rec = {
+        id: nextId(state), from, to, type, want, actual,
+        delay: delayMin(want, actual), rating: rate,
+        note: document.getElementById('f-note').value.trim(),
+        date: preset.date || todayStr(),
+      };
+      state.records.push(rec);
+      persist();
+      closeModal();
+      toast(`已记：${nameOf(from)} → ${nameOf(to)} · ${TYPES[type].label}`);
+      render();
+    } },
+  ]);
+}
+
+// ── states manager ─────────────────────────────────────────────
+
+function statesDlg() {
+  const content = h('div', {},
+    h('div', { class: 'chips', id: 'st-chips' },
+      ...state.states.map(s =>
+        h('span', { class: 'chip' },
+          h('span', { class: 'dot', style: `background:${s.color}` }),
+          s.name,
+          h('button', { class: 'x', 'aria-label': `删除状态「${s.name}」`,
+            onclick: () => confirmDlg('删除状态',
+              `删除「${s.name}」会同时删除涉及它的所有摩擦记录与润滑剂，不可恢复。确认删除？`,
+              () => {
+                state.states = state.states.filter(x => x.id !== s.id);
+                state.records = state.records.filter(r => r.from !== s.id && r.to !== s.id);
+                state.lubes = state.lubes.filter(l => l.from !== s.id && l.to !== s.id);
+                persist(); render(); statesDlg();   // stay in the manager after deleting
+              }) }, '×')))),
+    h('div', { class: 'frow', style: 'margin-top:12px' },
+      h('input', { class: 'fi', id: 'st-name', placeholder: '新状态名（如：写作）', maxlength: 12 }),
+      h('button', { class: 'btn', onclick: () => {
+        const v = document.getElementById('st-name').value.trim();
+        if (!v) return;
+        if (state.states.some(s => s.name === v)) { toast('状态已存在'); return; }
+        const palette = ['#38bdf8', '#4ade80', '#818cf8', '#f472b6', '#fbbf24', '#94a3b8', '#fb7185', '#34d399', '#a78bfa', '#f97316'];
+        state.states.push({ id: 's' + Date.now().toString(36), name: v, color: palette[state.states.length % palette.length] });
+        persist(); render(); statesDlg();   // keep the manager open so 加完能接着加/删
+      } }, '添加')),
+    h('div', { class: 'fhint' }, '至少保留两个状态，否则矩阵不成形。'));
+  openModal('状态管理', content, [{ label: '完成', primary: true, onClick: () => closeModal() }]);
+}
+
+// ── lubricant dialog ───────────────────────────────────────────
+
+function lubeDlg(preset = {}) {
+  const ids = state.states.map(s => s.id);
+  if (ids.length < 2) { toast('先添加至少两个状态'); return; }
+  const opt = v => state.states.map(s => h('option', { value: s.id, ...(s.id === v ? { selected: true } : {}) }, s.name));
+  const edges = [...new Set(state.records.map(r => edgeKey(r.from, r.to, r.type)))];
+  const content = h('div', {},
+    h('div', { class: 'fg' },
+      h('label', { class: 'fl', for: 'l-name' }, '一次性改造'),
+      h('input', { class: 'fi', id: 'l-name', placeholder: '例如：把跑鞋放门口', value: preset.name || '' })),
+    h('div', { class: 'frow' },
+      h('div', { class: 'fg' },
+        h('label', { class: 'fl', for: 'l-from' }, '从'),
+        h('select', { class: 'fs', id: 'l-from' }, opt(preset.from))),
+      h('div', { class: 'fg' },
+        h('label', { class: 'fl', for: 'l-to' }, '到'),
+        h('select', { class: 'fs', id: 'l-to' }, opt(preset.to)))),
+    h('div', { class: 'fg' },
+      h('label', { class: 'fl', for: 'l-type' }, '摩擦类型'),
+      h('select', { class: 'fs', id: 'l-type' },
+        Object.entries(TYPES).map(([k, t]) =>
+          h('option', { value: k, ...(k === (preset.type || 'start') ? { selected: true } : {}) }, `${t.emoji} ${t.label}`))),
+      h('div', { class: 'fhint' }, idHint())),
+    h('div', { class: 'frow' },
+      h('div', { class: 'fg' },
+        h('label', { class: 'fl', for: 'l-cost' }, '一次性投入（小时）'),
+        h('input', { class: 'fi', id: 'l-cost', type: 'number', min: '0', step: '0.5', value: preset.cost ?? 1 })),
+      h('div', { class: 'fg' },
+        h('label', { class: 'fl', for: 'l-drop' }, '预期摩擦下降（点，0-100）'),
+        h('input', { class: 'fi', id: 'l-drop', type: 'number', min: '1', max: '100', step: '5', value: preset.drop ?? 30 }))),
+    preset.edge
+      ? h('div', { class: 'fhint' }, `已关联边：${preset.edge}`)
+      : null);
+  function idHint() {
+    return '润滑剂只对「一条边的某一型摩擦」生效；矩阵里点任意涩格可快速创建。';
+  }
+  openModal(preset.id ? '编辑润滑剂' : '新建润滑剂', content, [
+    { label: '取消', onClick: () => closeModal() },
+    { label: '保存', primary: true, onClick: () => {
+      const l = {
+        id: preset.id || 'l' + Date.now().toString(36),
+        name: document.getElementById('l-name').value.trim() || '未命名改造',
+        from: document.getElementById('l-from').value,
+        to: document.getElementById('l-to').value,
+        type: document.getElementById('l-type').value,
+        cost: Number(document.getElementById('l-cost').value),
+        drop: Number(document.getElementById('l-drop').value),
+        done: preset.done || false,
+        applied: preset.applied || null,
+      };
+      if (l.from === l.to) { toast('起点和终点不能相同'); return; }
+      if (!l.drop || l.drop <= 0) { toast('预期下降必须大于 0'); return; }
+      const i = state.lubes.findIndex(x => x.id === l.id);
+      if (i >= 0) state.lubes[i] = l; else state.lubes.push(l);
+      persist(); closeModal(); render();
+    } },
+  ]);
+}
+
+// ── simulator ──────────────────────────────────────────────────
+
+function renderSim(m) {
+  const pend = m.lubes.filter(l => !l.done);
+  if (!pend.length && !m.lubes.length) {
+    return h('div', { class: 'empty' }, h('div', { class: 'empty-text' },
+      '先添加润滑剂，模拟器会演示「全做到」后矩阵的整体变化。'));
+  }
+  const checked = new Set();
+  const box = h('div', {});
+  const result = h('div', { class: 'sim-result', id: 'simResult' });
+  const recalc = () => {
+    const picked = pend.filter(l => checked.has(l.id));
+    if (!picked.length) {
+      result.innerHTML = '';
+      result.appendChild(h('span', {}, '勾选润滑剂，看「全做到」后的投影。'));
+      return;
+    }
+    let totalBefore = 0, totalAfter = 0, wsum = 0;
+    for (const s of m.stats) {
+      const w = s.n / (s.n + 2);
+      totalBefore += s.Feff * w; wsum += w;
+      // Sun the drops of every picked lubricant that targets this exact edge
+      // (several 改造 can attack the same edge), clamped at zero friction.
+      const drops = picked
+        .filter(l => l.from === s.from && l.to === s.to && l.type === s.type)
+        .reduce((a, l) => a + bestDropFor(m, l), 0);
+      totalAfter += Math.max(0, s.Feff - drops) * w;
+    }
+    const before = wsum ? totalBefore / wsum : 0;
+    const after = wsum ? totalAfter / wsum : 0;
+    result.innerHTML = '';
+    result.appendChild(h('div', {},
+      `若把这 ${picked.length} 项一次性改造全部落地：加权有效摩擦 `,
+      h('b', {}, before.toFixed(1)), ' → ', h('b', {}, after.toFixed(1)),
+      `（降 ${(before - after).toFixed(1)} 点）。按 `,
+      h('b', {}, `${LUBE.minutesPerPoint} 分钟/点/日`), ` 校准常数 × 90 天 ≈ 省下 `,
+      h('b', {}, `${((before - after) * LUBE.minutesPerPoint * 90 / 60).toFixed(1)} 小时`), '。'));
+  };
+  if (pend.length) {
+    const list = h('div', { class: 'sim-list', tabindex: '0', role: 'region', 'aria-label': '润滑剂模拟器勾选列表' },
+      pend.map(l => {
+        const matchDrop = bestDropFor(m, l);
+        const cb = h('input', { type: 'checkbox', 'aria-label': l.name, onchange: e => {
+          if (e.target.checked) checked.add(l.id); else checked.delete(l.id);
+          recalc();
+        } });
+        return h('div', { class: 'sim-row' }, cb,
+          h('span', {}, l.name),
+          h('span', { class: 'fhint', style: 'margin-left:auto' },
+            `${l.fromName}→${l.toName} · ${TYPES[l.type].label} · 预期降 ${matchDrop} 点`));
+      }));
+    box.appendChild(list);
+  } else {
+    box.appendChild(h('div', { class: 'empty' },
+      h('div', { class: 'empty-text' }, '所有润滑剂都已落地。')));
+  }
+  box.appendChild(result);
+  recalc();
+  return box;
+}
+
+/** What this lubricant would actually lower, given current edge data. */
+function bestDropFor(m, l) {
+  const s = m.stats.find(x => x.from === l.from && x.to === l.to && x.type === l.type);
+  if (!s) return l.drop;
+  return Math.min(l.drop, Math.round(s.Feff * 10) / 10);
+}
+
+// ── insights ───────────────────────────────────────────────────
+
+function renderInsights(m) {
+  if (!m.insights.length) return h('div', { class: 'empty' },
+    h('div', { class: 'empty-text' }, '记几条摩擦，这里会生成判读。'));
+  return h('div', {}, m.insights.map(i =>
+    h('div', { class: 'insight' },
+      h('div', { class: 'insight-text' },
+        h('span', { class: 'insight-kind' }, kindLabel(i.kind)), i.text))),
+    h('div', { class: 'insight-caveat' },
+      `「${LUBE.minutesPerPoint} 分钟/点/日」是校准常数而非测量值：你记录的真实延宕会自动覆盖它。动量衰减 decay=${MOMENTUM.decay}、Beta 先验 (${BETA.alpha},${BETA.beta}) 均为建模选择。`));
+}
+
+function kindLabel(k) {
+  return ({ well: '引力井', start: '起动坎', hhi: '集中度', lube: '润滑杠杆', grit: '涩点', empty: '' })[k] || '';
+}
+
+// ── edge detail ────────────────────────────────────────────────
+
+function edgeDlg(s) {
+  const recs = state.records
+    .filter(r => edgeKey(r.from, r.to, r.type) === s.key)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const content = h('div', { class: 'edge-detail' },
+    h('dl', {},
+      h('dt', {}, '原始摩擦 F'), h('dd', {}, s.F),
+      h('dt', {}, '有效摩擦 F_eff'), h('dd', {}, s.Feff),
+      h('dt', {}, '动量折扣'), h('dd', {}, momentumOf(s)),
+      h('dt', {}, '记录数'), h('dd', {}, s.n)),
+    typeBars(s),
+    h('div', { class: 'fhint', style: 'margin:10px 0 4px' }, '近端记录'),
+    recs.length
+      ? h('div', { class: 'edge-log', tabindex: '0', role: 'region', 'aria-label': '这条边的近端记录' }, recs.map(r =>
+          h('div', { class: 'edge-log-item' },
+            h('span', {}, `${r.date} · 想 ${r.want} → 实际 ${r.actual}（${r.delay >= 0 ? '+' : ''}${r.delay}分）`),
+            h('span', {}, `阻力 ${r.rating}${r.note ? ' · ' + r.note : ''}`))))
+      : h('div', { class: 'fhint' }, '（无）'),
+    h('div', { class: 'modal-actions' },
+      h('button', { class: 'btn', onclick: () => {
+        closeModal();
+        lubeDlg({ from: s.from, to: s.to, type: s.type, drop: Math.min(40, Math.round(s.Feff)) });
+      } }, '为这条边加润滑剂')));
+  openModal(`${s.fromName} → ${s.toName} · ${TYPES[s.type].label}`, content, [
+    { label: '关闭', primary: true, onClick: () => closeModal() },
+  ]);
+}
+
+function momentumOf(s) {
+  const gap = gapDays(s);
+  if (!Number.isFinite(gap)) return '无（尚无顺畅记录）';
+  const m = Math.pow(MOMENTUM.decay, gap);
+  return `-${Math.round(MOMENTUM.maxDiscount * m * 100)}%（${gap} 天前顺畅过）`;
+}
+
+function gapDays(s) {
+  // recompute from raw records for the edge
+  const recs = state.records.filter(r => edgeKey(r.from, r.to, r.type) === s.key);
+  let best = null;
+  for (const r of recs) {
+    if (sampleFromRecord(r) >= 0.8 && (!best || r.date > best)) best = r.date;
+  }
+  if (!best) return Infinity;
+  return Math.max(0, Math.round((Date.parse(todayStr()) - Date.parse(best)) / 86400000));
+}
+
+// ── theme / demo / io ──────────────────────────────────────────
+
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = state.theme;
+  persist(); render();
+}
+function applyTheme() { document.documentElement.dataset.theme = state.theme; }
+
+function toggleDemo() {
+  if (demoMode) {
+    // Leave the sandbox: flip the flag, persist the MODE change (not the
+    // sandbox data into the real key), then reload into the untouched ledger.
+    demoMode = false;
+    saveMode('real');
+    location.reload();
+    return;
+  }
+  const real = loadStore();
+  if (real && real.records.length) {
+    confirmDlg('进入示例数据',
+      '示例数据是只读沙盒，不会覆盖你现有的摩擦记录；退出示例即回到真实账本。',
+      () => enterDemo());
+  } else {
+    enterDemo();
+  }
+}
+
+function enterDemo() {
+  demoMode = true;
+  saveMode('demo');
+  seedDemo();
+  render();
+}
+
+function seedDemo() {
+  const t = todayStr();
+  const mk = (from, to, type, dOff, delay, rating, note) => {
+    const want = '22:00';
+    const w = parseHMLocal(want);
+    const aMin = w + delay;
+    const actual = hhmmLocal(aMin);
+    return {
+      id: 'd' + Math.random().toString(36).slice(2, 8),
+      from, to, type, want, actual, delay, rating, note,
+      date: daysAgoStr(dOff, new Date()),
+    };
+  };
+  const demo = createStore({
+    states: DEFAULT_STATES,
+    records: [
+      mk('leisure', 'sleep', 'exit', 0, 45, 5, '短视频停不下来'),
+      mk('leisure', 'sleep', 'exit', 1, 40, 5, ''),
+      mk('leisure', 'sleep', 'exit', 2, 55, 5, '再刷五分钟'),
+      mk('leisure', 'sleep', 'exit', 3, 30, 4, ''),
+      mk('work', 'exercise', 'start', 0, 25, 4, '不想换衣服'),
+      mk('work', 'exercise', 'start', 1, 20, 4, ''),
+      mk('work', 'exercise', 'start', 3, 35, 5, '太累了'),
+      mk('work', 'exercise', 'start', 5, 15, 3, '咬咬牙去了'),
+      mk('work', 'exercise', 'start', 6, 10, 3, ''),
+      mk('sleep', 'work', 'start', 0, 15, 3, '赖床'),
+      mk('sleep', 'work', 'start', 1, 10, 3, ''),
+      mk('work', 'study', 'sustain', 0, 20, 4, '看不进去'),
+      mk('work', 'study', 'sustain', 2, 25, 4, ''),
+      mk('work', 'study', 'sustain', 4, 10, 2, '进入状态'),
+      mk('social', 'sleep', 'exit', 1, 25, 4, '群消息'),
+    ],
+    lubes: [
+      { id: 'l1', name: '睡前手机放客厅', from: 'leisure', to: 'sleep', type: 'exit', cost: 0.5, drop: 35, done: false, applied: null },
+      { id: 'l2', name: '运动服提前放床头', from: 'work', to: 'exercise', type: 'start', cost: 0.2, drop: 30, done: false, applied: null },
+      { id: 'l3', name: '学习拆成 25 分钟番茄', from: 'work', to: 'study', type: 'sustain', cost: 1, drop: 20, done: false, applied: null },
+    ],
+  });
+  void t;
+  // mutate shared `state` in place so all readers see demo content
+  state.states = demo.states;
+  state.records = demo.records;
+  state.lubes = demo.lubes;
+  persist();
+}
+
+function parseHMLocal(s) {
+  const [h, m] = s.split(':').map(Number);
+  return h * 60 + m;
+}
+function hhmmLocal(min) {
+  const m = ((min % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
+function ioDlg() {
+  const content = h('div', {},
+    h('div', { class: 'fg' },
+      h('label', { class: 'fl', for: 'io-file' }, '导入 JSON 备份'),
+      h('input', { class: 'fi', id: 'io-file', type: 'file', accept: '.json' }),
+      h('div', { class: 'fhint' }, '导入会整体替换当前账本。')),
+    h('div', { class: 'fhint' }, '或把下面这段保存为文件作为备份：'),
+    h('textarea', { class: 'fta', id: 'io-out', readonly: true,
+      html: esc(JSON.stringify(state, null, 1)) }));
+  openModal('导入 / 导出', content, [
+    { label: '关闭', primary: true, onClick: () => closeModal() },
+    { label: '导入', onClick: () => {
+      const f = document.getElementById('io-file').files[0];
+      if (!f) { toast('先选一个 JSON 文件'); return; }
+      const rd = new FileReader();
+      rd.onload = () => {
+        try {
+          const s = JSON.parse(rd.result);
+          if (!Array.isArray(s.states) || !Array.isArray(s.records)) throw new Error('bad');
+          state.states = s.states; state.records = s.records;
+          state.lubes = s.lubes || []; state.seq = s.seq || 0;
+          persist(); closeModal(); render();
+          toast('导入成功');
+        } catch { toast('导入失败：JSON 结构不符'); }
+      };
+      rd.readAsText(f);
+    } },
+  ]);
+}
+
+function esc(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ── main render ────────────────────────────────────────────────
+
+function render() {
+  applyTheme();
+  const m = pageModel();
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  app.appendChild(renderHeader());
+  if (!state.records.length && !state.lubes.length) {
+    app.appendChild(h('div', { class: 'card empty' },
+      h('div', { class: 'empty-icon' }, '🧭'),
+      h('div', { class: 'empty-text' },
+        '你每天最难受的往往不是结果不好，是切换卡住：起不来、停不下、开不了头。',
+        h('br'), '先记一条「想做却没做成」的切换——哪段路最涩，一会儿就知道。'),
+      h('div', { style: 'margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap' },
+        h('button', { class: 'btn btn-primary', onclick: () => addDlg() }, '＋ 记第一条'),
+        h('button', { class: 'btn', onclick: toggleDemo }, '先看看示例'))));
+    app.appendChild(footer());
+    return;
+  }
+  app.appendChild(renderStrip(m));
+  app.appendChild(h('div', { class: 'grid g2' },
+    h('div', { class: 'card' },
+      h('div', { class: 'card-title' }, '摩擦系数矩阵（有效摩擦 F_eff，点击格子看明细）'),
+      h('div', { class: 'mtx-scroll', tabindex: '0', role: 'region', 'aria-label': '摩擦系数矩阵滚动区' },
+        renderMatrix({ stats: m.stats, states: state.states, onPick: edgeDlg }))),
+    h('div', {},
+      h('div', { class: 'card', style: 'margin-bottom:16px' },
+        h('div', { class: 'section-hd' },
+          h('div', {}, h('div', { class: 'section-title' }, '引力井'),
+            h('div', { class: 'section-sub' }, '退出摩擦 ≥ 60 且 ≥ 3 次记录的状态'))),
+        renderWells(m.wells, nameOf)),
+      h('div', { class: 'card' },
+        h('div', { class: 'section-hd' },
+          h('div', {}, h('div', { class: 'section-title' }, '涩点榜'),
+            h('div', { class: 'section-sub' }, '有效摩擦 × √频次，影响力前五'))),
+        renderGrit(m.grit)))));
+  app.appendChild(h('div', { class: 'grid g2' },
+    h('div', { class: 'card' },
+      h('div', { class: 'section-hd' },
+        h('div', {}, h('div', { class: 'section-title' }, '润滑剂'),
+          h('div', { class: 'section-sub' },
+            `ROI = (预期降点 × ${LUBE.minutesPerPoint} 分钟/点/日 × ${LUBE.horizonDays} 天) ÷ 一次性投入小时`)),
+        h('button', { class: 'btn btn-sm', onclick: () => lubeDlg() }, '＋ 新建')),
+      renderLubes(m.lubes, {
+        onToggle: l => {
+          // m.lubes are spread copies — mutate the store row, not the copy,
+          // or the checkbox re-rendores unchecked forever.
+          const row = state.lubes.find(x => x.id === l.id);
+          if (!row) return;
+          row.done = !row.done;
+          row.applied = row.done ? todayStr() : null;
+          persist(); render();
+          toast(l.done ? `「${l.name}」已标记落地。过两周回来看这条边的 F 是不是真降了。` : '已撤回落地标记');
+        },
+        onDel: l => confirmDlg('删除润滑剂', `删除「${l.name}」？`, () => {
+          state.lubes = state.lubes.filter(x => x.id !== l.id);
+          persist(); render();
+        }),
+        onEdit: l => lubeDlg(l),
+      })),
+    h('div', {},
+      h('div', { class: 'card', style: 'margin-bottom:16px' },
+        h('div', { class: 'card-title' }, '模拟器：如果全做到'),
+        renderSim(m)),
+      h('div', { class: 'card' },
+        h('div', { class: 'card-title' }, '14 天趋势'),
+        renderTrends(m.trends)))));
+  app.appendChild(h('div', { class: 'grid g2' },
+    h('div', { class: 'card' },
+      h('div', { class: 'card-title' }, `摩擦集中度 HHI：${m.hhi.hhi}（${hhiVerdict(m.hhi.verdict)}）`),
+      h('div', { class: 'fhint' }, hhiText(m.hhi))),
+    h('div', { class: 'card' },
+      h('div', { class: 'card-title' }, '判读'),
+      renderInsights(m))));
+  app.appendChild(footer());
+}
+
+function hhiVerdict(v) {
+  return ({ concentrated: '集中', mixed: '混合', diffuse: '分散', 'no-data': '无数据' })[v] || v;
+}
+function hhiText(h) {
+  if (h.verdict === 'no-data') return '暂无数据。';
+  if (h.verdict === 'concentrated') return '大部分涩感来自少数几条边——先润滑涩点榜前两名，性价比最高。';
+  if (h.verdict === 'mixed') return '涩感部分集中、部分分散：先吃集中的，再系统性看分散的。';
+  return '没有单一杠杆点。摩擦是结构性的，逐个修补不如重新设计生活结构。';
+}
+
+function footer() {
+  return h('footer', { class: 'ft' },
+    'FRICTION · 摩擦 v1.0.0 — 零依赖单文件，数据只存本机浏览器。',
+    h('br'),
+    `模型：三型摩擦（起动/维持/退出）· Beta(${BETA.alpha},${BETA.beta}) 贝叶斯平滑 · 动量衰减 decay=${MOMENTUM.decay} · `,
+    `润滑 ROI 90 天口径，校准常数 ${LUBE.minutesPerPoint} 分钟/点/日（界面标注为估计值）。`,
+    h('br'),
+    '摩擦系数是建模估计，不是医学或心理学诊断。记不到 3 条的边请当作不准。');
+}
+
+applyTheme();
+render();
+
+</script>
+<script src="/web/assets/back-to-shenji.js" defer></script>
+</main><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

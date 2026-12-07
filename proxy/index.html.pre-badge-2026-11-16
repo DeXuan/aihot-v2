@@ -1,0 +1,3981 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROXY · 替 — 个人奖励函数审计仪</title>
+<meta name="description" content="你的指标是目标的替身，而替身会叛变。PROXY 审计指标本身。">
+<style>/* PROXY · 替 — Forensic Lab theme
+   Two inks carry the whole product:
+     --truth  acid lime   = the goal (真身)
+     --proxy  amber       = the stand-in (替身)
+     --betray magenta     = the moment they split
+   Backgrounds get a faint graph-paper grid: this should read like an
+   inspection report, not a dashboard. */
+
+:root {
+  --bg: #0b0e0c;
+  --bg-elev: #121714;
+  --bg-card: #161d18;
+  --bg-card-2: #1b2420;
+  --bg-hover: #202b25;
+  --fg: #e6ede6;
+  --fg2: #9db0a3;
+  --fg3: #94a79a;
+  --border: #26332b;
+  --border-strong: #35473c;
+
+  /* The two inks */
+  --truth: #b7f04a;
+  --truth-ink: #c3f56a;
+  --truth-dim: #6b8f2c;
+  --proxy: #f0a63a;
+  --proxy-ink: #f5b968;
+  --proxy-dim: #8f6420;
+  --betray: #ff5fa2;
+  --betray-ink: #ff7cb3;
+
+  /* Status */
+  --ok: #6ee7a8;
+  --ok-ink: #7df0b5;
+  --warn: #f5c542;
+  --warn-ink: #ffd75e;
+  --bad: #ff6b6b;
+  --bad-ink: #ff8585;
+  --watch: #7dd3fc;
+  --watch-ink: #9bdcfd;
+  --unknown: #9db0a3;
+  --unknown-ink: #b5c5ba;
+
+  --accent: #b7f04a;
+  --accent-ink: #c3f56a;
+  --accent-fg: #0b0e0c;
+
+  --grid: rgba(183, 240, 74, 0.045);
+  --grid-size: 28px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .5);
+  --shadow-elev: 0 8px 28px rgba(0, 0, 0, .6);
+
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+[data-theme="light"] {
+  --bg: #f6f7f2;
+  --bg-elev: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-2: #f2f4ec;
+  --bg-hover: #eaeee2;
+  --fg: #17201a;
+  --fg2: #55665b;
+  --fg3: #59695e;
+  --border: #dfe4d6;
+  --border-strong: #c3cab4;
+
+  /* Light-mode inks are darkened to clear 4.5:1 on white */
+  --truth: #4d7c0f;
+  --truth-ink: #436b0d;
+  --truth-dim: #94b45c;
+  --proxy: #b45309;
+  --proxy-ink: #92400e;
+  --proxy-dim: #d08b4a;
+  --betray: #be185d;
+  --betray-ink: #a3164f;
+
+  --ok: #15803d;
+  --ok-ink: #146c36;
+  --warn: #92400e;
+  --warn-ink: #85400d;
+  --bad: #b91c1c;
+  --bad-ink: #a51818;
+  --watch: #0369a1;
+  --watch-ink: #075985;
+  --unknown: #55665b;
+  --unknown-ink: #44554a;
+
+  --accent: #4d7c0f;
+  --accent-ink: #436b0d;
+  --accent-fg: #ffffff;
+
+  --grid: rgba(77, 124, 15, 0.06);
+  --shadow-card: 0 1px 2px rgba(23, 32, 26, .06);
+  --shadow-elev: 0 8px 28px rgba(23, 32, 26, .12);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  /* graph paper */
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { font-weight: 650; letter-spacing: -.01em; }
+
+/* ── Header ───────────────────────────────────────────── */
+.hd {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+  padding: 12px 20px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.hd-brand { display: flex; align-items: baseline; gap: 10px; }
+.hd h1 {
+  margin: 0; font-size: 19px; letter-spacing: .06em;
+  font-family: var(--mono); text-transform: uppercase;
+}
+.hd h1 span { color: var(--accent-ink); }
+.hd-sub {
+  font-size: 12px; color: var(--fg3);
+  font-family: var(--mono); letter-spacing: .02em;
+}
+.hd-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ── Layout ───────────────────────────────────────────── */
+main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 96px; }
+.section { margin-bottom: 26px; }
+.section-hd {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.section-title {
+  font-size: 15px; font-weight: 700; letter-spacing: .01em;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-title::before {
+  content: ''; width: 3px; height: 15px; border-radius: 2px;
+  background: var(--accent); display: inline-block;
+}
+.section-sub { font-size: 12.5px; color: var(--fg3); margin-top: 3px; max-width: 70ch; }
+/* 上标是数学公式 e^(−b·m) 的一部分，是正文的语义成分，不是装饰。
+   UA 默认 font-size: smaller 会落到 10.4px（低于 12px 硬约束），
+   这里钉死 12px，用 vertical-align 保留上标视觉。 */
+sup { font-size: 12px; vertical-align: super; line-height: 0; }
+
+.grid { display: grid; gap: 12px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+.card.pad-tight { padding: 12px 14px; }
+.card-title {
+  font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--fg3); font-family: var(--mono); font-weight: 600;
+  margin-bottom: 10px;
+}
+
+/* ── Stat tiles ───────────────────────────────────────── */
+.stat-value {
+  font-family: var(--mono); font-size: 34px; line-height: 1.1;
+  font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+}
+.stat-value small { font-size: 15px; color: var(--fg3); font-weight: 500; }
+.stat-label { font-size: 12.5px; color: var(--fg3); margin-top: 5px; }
+
+/* ── Buttons ──────────────────────────────────────────── */
+.btn {
+  appearance: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 14px; font-size: 13px; font-family: inherit; font-weight: 600;
+  color: var(--fg); background: var(--bg-card-2);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  transition: background .15s, border-color .15s, color .15s;
+  min-height: 34px;
+}
+.btn:hover { background: var(--bg-hover); border-color: var(--fg3); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-sm { padding: 5px 10px; font-size: 12px; min-height: 28px; }
+.btn-primary {
+  background: var(--accent); color: var(--accent-fg); border-color: var(--accent);
+}
+.btn-primary:hover { background: var(--accent-ink); color: var(--accent-fg); }
+.btn-danger { color: var(--bad-ink); border-color: color-mix(in srgb, var(--bad) 40%, var(--border)); }
+.btn-danger:hover { background: color-mix(in srgb, var(--bad) 12%, transparent); }
+
+/* ── Forms ────────────────────────────────────────────── */
+.fg { margin-bottom: 14px; }
+.fl {
+  display: block; font-size: 12.5px; font-weight: 600; color: var(--fg2);
+  margin-bottom: 5px;
+}
+.fi, .fs, .fta {
+  width: 100%; padding: 8px 11px; font-size: 13px; font-family: inherit;
+  color: var(--fg); background: var(--bg-elev);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  min-height: 36px;
+}
+.fi:focus, .fs:focus, .fta:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.fta { min-height: 72px; resize: vertical; line-height: 1.55; }
+.fhint { font-size: 12px; color: var(--fg3); margin-top: 4px; line-height: 1.5; }
+.frow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+input[type="range"] {
+  width: 100%; accent-color: var(--accent); height: 26px;
+  background: transparent; cursor: pointer;
+}
+input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; }
+.range-val {
+  font-family: var(--mono); color: var(--accent-ink); font-weight: 700;
+}
+
+/* ── Badges / chips ───────────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; font-family: var(--mono);
+  border: 1px solid var(--border-strong); color: var(--fg2);
+  background: var(--bg-card-2); white-space: nowrap;
+}
+.badge.ok { color: var(--ok-ink); border-color: color-mix(in srgb, var(--ok) 45%, transparent); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.badge.warn { color: var(--warn-ink); border-color: color-mix(in srgb, var(--warn) 45%, transparent); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+.badge.bad { color: var(--bad-ink); border-color: color-mix(in srgb, var(--bad) 45%, transparent); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.badge.watch { color: var(--watch-ink); border-color: color-mix(in srgb, var(--watch) 45%, transparent); background: color-mix(in srgb, var(--watch) 10%, transparent); }
+.badge.unknown { color: var(--unknown-ink); border-color: var(--border-strong); }
+.badge.no { color: var(--fg3); }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ── Case file (the signature card) ───────────────────── */
+.case {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--tone, var(--border-strong));
+  border-radius: var(--radius-md);
+  padding: 13px 15px 12px;
+  min-width: 0;
+}
+.case-hd {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 10px; margin-bottom: 8px;
+}
+.case-id {
+  font-family: var(--mono); font-size: 12px; letter-spacing: .1em;
+  color: var(--fg3); text-transform: uppercase;
+}
+.case-name {
+  font-size: 14.5px; font-weight: 650; margin: 2px 0 1px;
+  overflow-wrap: anywhere;
+}
+.case-pair {
+  font-size: 12px; color: var(--fg3); font-family: var(--mono);
+  display: flex; flex-wrap: wrap; gap: 4px 10px;
+}
+.case-pair .p { color: var(--proxy-ink); }
+.case-pair .t { color: var(--truth-ink); }
+.case-drift {
+  font-family: var(--mono); font-size: 24px; font-weight: 600;
+  line-height: 1.05; text-align: right; font-variant-numeric: tabular-nums;
+  color: var(--tone, var(--fg));
+}
+.case-drift span { display: block; font-size: 12px; letter-spacing: .08em; color: var(--fg3); font-weight: 500; }
+.case-bar {
+  height: 5px; border-radius: 3px; background: var(--bg-card-2);
+  overflow: hidden; margin: 9px 0 8px; position: relative;
+}
+.case-bar > i {
+  display: block; height: 100%; border-radius: 3px;
+  background: var(--tone, var(--accent));
+}
+.case-meta {
+  display: flex; flex-wrap: wrap; gap: 5px 12px;
+  font-size: 12px; color: var(--fg2); font-family: var(--mono);
+}
+.case-foot {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px;
+  padding-top: 9px; border-top: 1px dashed var(--border);
+}
+.case-note {
+  font-size: 12.5px; color: var(--fg2); margin-top: 7px; line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/* ── Bars ─────────────────────────────────────────────── */
+.bar-row {
+  display: grid; grid-template-columns: 84px 1fr 46px;
+  align-items: center; gap: 9px; margin-bottom: 7px;
+}
+.bar-lbl {
+  font-size: 12px; color: var(--fg2); overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+.bar-track {
+  height: 9px; background: var(--bg-card-2); border-radius: 3px;
+  overflow: hidden; display: block; position: relative;
+}
+.bar-fill { display: block; height: 100%; border-radius: 3px; }
+.bar-val {
+  font-family: var(--mono); font-size: 12px; text-align: right;
+  font-variant-numeric: tabular-nums; font-weight: 600;
+}
+
+/* ── Empty states ─────────────────────────────────────── */
+.empty { text-align: center; padding: 32px 18px; color: var(--fg3); }
+.empty-icon { font-size: 28px; margin-bottom: 8px; opacity: .8; }
+.empty-text { font-size: 13px; line-height: 1.7; }
+
+/* ── Modal ────────────────────────────────────────────── */
+.backdrop {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0, 0, 0, .62);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; overflow-y: auto;
+}
+.modal {
+  background: var(--bg-elev); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-elev);
+  width: 100%; max-width: 560px; max-height: 88vh;
+  display: flex; flex-direction: column;
+}
+.modal-title {
+  margin: 0; padding: 15px 18px 12px; font-size: 15.5px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-body { padding: 16px 18px; overflow-y: auto; }
+.modal-actions {
+  display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;
+  padding: 12px 18px; border-top: 1px solid var(--border);
+}
+
+/* ── Toast ────────────────────────────────────────────── */
+.toast-host {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  z-index: 200; display: flex; flex-direction: column; gap: 8px;
+  align-items: center; pointer-events: none;
+}
+.toast {
+  background: var(--bg-elev); border: 1px solid var(--border-strong);
+  color: var(--fg); border-radius: 999px; padding: 9px 18px;
+  font-size: 13px; box-shadow: var(--shadow-elev);
+  animation: toast-in .18s ease-out;
+  max-width: 90vw;
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── Fork chart ───────────────────────────────────────── */
+.fork-wrap { width: 100%; overflow: hidden; }
+.fork-svg { display: block; width: 100%; height: auto; }
+.fork-legend {
+  display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px;
+  color: var(--fg2); margin-top: 8px; font-family: var(--mono);
+}
+.legend-dot {
+  display: inline-block; width: 9px; height: 9px; border-radius: 2px;
+  margin-right: 5px; vertical-align: middle;
+}
+
+/* ── Verdict banner ───────────────────────────────────── */
+.verdict {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 15px 18px; border-radius: var(--radius-lg);
+  border: 1px solid var(--tone, var(--border));
+  background: color-mix(in srgb, var(--tone, var(--accent)) 8%, var(--bg-card));
+}
+.verdict-mark {
+  font-family: var(--mono); font-size: 28px; font-weight: 700;
+  line-height: 1; color: var(--tone, var(--fg));
+}
+.verdict-text { font-size: 13.5px; line-height: 1.65; }
+.verdict-text b { color: var(--tone, var(--fg)); }
+
+/* ── Matrix 2x2 ───────────────────────────────────────── */
+.matrix {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px;
+  margin-top: 10px;
+}
+.mx-cell {
+  border: 1px dashed var(--border-strong); border-radius: var(--radius-md);
+  padding: 9px 11px; min-height: 78px; background: var(--bg-card-2);
+  min-width: 0;
+}
+.mx-cell.active { border-style: solid; border-color: var(--tone, var(--accent)); background: color-mix(in srgb, var(--tone, var(--accent)) 10%, var(--bg-card)); }
+.mx-label { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; color: var(--fg3); }
+.mx-items { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.mx-chip {
+  font-size: 12px; padding: 1px 7px; border-radius: 999px;
+  background: var(--bg-hover); border: 1px solid var(--border);
+  overflow-wrap: anywhere; max-width: 100%;
+}
+
+/* ── Misc ─────────────────────────────────────────────── */
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--fg3); }
+.hr { height: 1px; background: var(--border); margin: 14px 0; border: 0; }
+.scroll-x { overflow-x: auto; }
+
+/* Focus / screen-reader */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ── Responsive ───────────────────────────────────────── */
+@media (max-width: 900px) {
+  .g3, .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  main { padding: 16px 13px 80px; }
+  .hd { padding: 10px 13px; }
+  .g2, .g3, .g4 { grid-template-columns: minmax(0, 1fr); }
+  .bar-row { grid-template-columns: 66px 1fr 42px; gap: 7px; }
+  .frow { grid-template-columns: minmax(0, 1fr); }
+  .stat-value { font-size: 28px; }
+  .matrix { grid-template-columns: minmax(0, 1fr); }
+  .case-drift { font-size: 21px; }
+  .modal { max-height: 92vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  html { scroll-behavior: auto; }
+}
+
+@media print {
+  .hd, .modal-actions, .toast-host { display: none; }
+  body { background: #fff; color: #000; }
+}</style>
+<style>/* PROXY · 替 — app.css
+   Component layer for the forensic-lab UI. Sits on top of theme.css:
+   theme.css owns variables + base atoms (.btn/.card/.badge/.case/.modal),
+   this file owns the *arrangements* CONTRACT.md §3/§4 require
+   (topbar / sectionnav / statgrid / stress / rx / bridge / demo-banner / form).
+   Dark is the default; [data-theme="light"] only flips what the variables
+   can't already carry. Every font-size is >= 12px — build.mjs asserts it. */
+
+/* ── Topbar ───────────────────────────────────────────── */
+/* theme.css .hd is sticky/flex; .topbar narrows it to the CONTRACT header. */
+.hd.topbar { padding: 10px 20px; }
+.hd-brand { align-items: center; gap: 12px; min-width: 0; }
+.brand-mark { flex: none; color: var(--accent-ink); }
+.hd-titles { display: flex; flex-direction: column; min-width: 0; }
+.hd-titles h1 { margin: 0; }
+.brand-mark .gp { fill: none; }
+.hd-sub { font-size: 12px; }
+
+/* ── Section navigation ───────────────────────────────── */
+.sectionnav {
+  position: sticky; top: 57px; z-index: 15;
+  display: flex; flex-wrap: wrap; gap: 6px;
+  max-width: 1180px; margin: 0 auto;
+  padding: 8px 20px 10px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.sectionnav a {
+  font-family: var(--mono); font-size: 12px; font-weight: 600;
+  letter-spacing: .06em;
+  padding: 5px 11px; border-radius: 999px;
+  color: var(--fg2); text-decoration: none;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  white-space: nowrap;
+}
+.sectionnav a:hover {
+  color: var(--accent-ink);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-card));
+}
+.sectionnav a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sectionnav a[aria-current="true"] {
+  color: var(--accent-fg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ─<arg_value> Demo banner ──────────────────────────────────────────── */
+.demo-banner {
+  max-width: 1180px; margin: 12px auto 0; padding: 0 20px;
+}
+.demo-banner > strong,
+.demo-banner > span {
+  display: block;
+}
+.demo-banner > strong { font-size: 12px; }
+.demo-banner > span { font-size: 12.5px; margin-top: 2px; }
+.demo-banner .demo-actions { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ── Case list ───────────────────────────────────────── */
+.case-list {
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+.case-list > .empty { grid-column: 1 / -1; }
+
+/* ── Case overrides (theme.css owns the atoms) ───────── */
+.case-hd { flex-wrap: wrap; }
+.case-hd > .case-title { flex: 1 1 140px; min-width: 0; }
+.case-name { display: block; }
+.case-drift { flex: none; }
+.case-level { flex: none; }
+.case-meta { margin-top: 2px; }
+/* level badge: the verdict colour is the border + ink, never a low-contrast fill */
+.badge.level { border-color: color-mix(in srgb, var(--tone, var(--fg3)) 45%, transparent); color: var(--tone, var(--fg2)); }
+.badge[data-cat] { border-color: color-mix(in srgb, var(--cat, var(--fg3)) 40%, var(--border)); color: var(--cat-ink, var(--fg2)); }
+
+/* mobile: the header stacks so the DRIFT number keeps its own line */
+@media (max-width: 640px) {
+  .case-list { grid-template-columns: minmax(0, 1fr); }
+  .case-hd { flex-direction: column; gap: 6px; align-items: flex-start; }
+  .case-drift { text-align: left; }
+  .case-drift span { display: inline; margin-left: 4px; }
+}
+
+/* ── Case bars (CONTRACT 4.2) ─────────────────────────── */
+.case .case-bar { margin-bottom: 10px; }
+.case-bar .bar-row { grid-template-columns: 72px 1fr 48px; margin-bottom: 5px; }
+.bar-lbl { font-size: 12px; }
+.bar-val { font-size: 12px; color: var(--tone, var(--fg)); }
+
+/* ── KPI grid ────────────────────────────────────────── */
+/* .g5 is the 5-up verdict grid; .statgrid + .stat frame each tile. */
+.g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.statgrid { display: grid; gap: 10px; margin-top: 14px; }
+.stat {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card-2);
+}
+.stat .stat-value { font-size: 26px; }
+.stat .stat-value small { font-size: 14px; }
+.stat .stat-label { font-size: 12px; margin-top: 4px; }
+.sec-verdict-grid { margin-top: 16px; }
+
+@media (max-width: 900px) {
+  .g5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .g5 { grid-template-columns: minmax(0, 1fr); }
+  .stat .stat-value { font-size: 24px; }
+}
+
+/* ── Fork chart in a case ────────────────────────────── */
+.case-fork { margin-top: 4px; }
+.case-fork .fork-wrap { max-width: 560px; }
+.case-fork .empty { padding: 18px 10px; text-align: left; }
+
+/* ── Matrix ──────────────────────────────────────────── */
+#matrixBox { overflow-x: auto; }
+.matrix { max-width: 720px; }
+.mx-cell .mx-items .mx-chip { font-size: 12px; }
+
+/* ── Portfolio ───────────────────────────────────────── */
+#divergeBox { overflow-x: auto; }
+.diverge-svg { display: block; width: 100%; height: auto; }
+.portfolio-note { font-size: 12px; }
+
+/* ── Stress test ─────────────────────────────────────── */
+.stress-controls {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(240px, 1.4fr);
+  gap: 16px 24px;
+  align-items: start;
+  margin-top: 6px;
+}
+.stress-field { min-width: 0; }
+.stress-range-field { align-self: end; }
+.stress-controls label {
+  display: block; font-size: 12.5px; font-weight: 600; color: var(--fg2);
+  margin-bottom: 5px;
+}
+.stress-controls select { min-width: 0; }
+.stress-field .fhint { margin-top: 5px; }
+@media (max-width: 900px) {
+  .stress-controls { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+
+#stressResult .stress-readout {
+  display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  margin-top: 14px;
+}
+#stressResult .stress-readout .stat { background: var(--bg-card-2); }
+#stressResult .stress-note {
+  margin-top: 12px; font-size: 12.5px; color: var(--fg2); line-height: 1.65;
+  border-top: 1px dashed var(--border); padding-top: 10px;
+}
+#stressResult .stress-note b { color: var(--fg); }
+
+/* ── Prescription (rx) ───────────────────────────────── */
+.rx-row { align-items: flex-start; }
+.rx-row .case-hd { margin-bottom: 6px; }
+.rx-check {
+  display: flex; align-items: flex-start; gap: 9px;
+  margin: 8px 0 0; cursor: pointer;
+  font-size: 12.5px; color: var(--fg2); line-height: 1.55;
+}
+.rx-check input { flex: none; margin-top: 2px; }
+.rx-rule, .rx-anti, .rx-move {
+  font-size: 12.5px; line-height: 1.6; margin-top: 7px;
+}
+.rx-rule { color: var(--fg2); }
+.rx-anti { color: var(--truth-ink); }
+.rx-move { color: var(--proxy-ink); }
+.rx-lbl {
+  font-family: var(--mono); font-size: 12px; letter-spacing: .06em;
+  color: var(--fg3); margin-right: 4px;
+}
+.rx-urgency { flex: none; }
+
+/* ── Bridge ──────────────────────────────────────────── */
+#bridgeStatus .badge { font-size: 12px; }
+#bridgeStatus .badge[data-ok="1"] {
+  color: var(--ok-ink);
+  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+  background: color-mix(in srgb, var(--ok) 10%, transparent);
+}
+#bridgeStatus .badge[data-ok="0"] {
+  /* no opacity: an alpha-dimmed ink over --bg-card-2 drops below 4.5:1 in light
+     mode (was 3.48:1). --fg3 is already tuned to clear AA on every surface. */
+  color: var(--fg3);
+}
+#bridgeInsights { margin-top: 12px; }
+.bridge-card {
+  margin-top: 10px; padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--ok);
+  border-radius: var(--radius-md);
+  background: var(--bg-card-2);
+}
+.bridge-card[data-severity="warn"] { border-left-color: var(--warn); }
+.bridge-card[data-severity="bad"] { border-left-color: var(--betray); }
+.bridge-src {
+  font-family: var(--mono); font-size: 12px; font-weight: 600;
+  letter-spacing: .06em; color: var(--fg3);
+}
+.bridge-text { font-size: 12.5px; color: var(--fg2); line-height: 1.6; margin-top: 3px; }
+.bridge-text b { color: var(--fg); }
+#bridgeInsights .empty { padding: 22px 14px; text-align: left; }
+
+/* ── Forms (modal bodies) ────────────────────────────── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.form-grid .fg.span2 { grid-column: 1 / -1; }
+.fcheck {
+  display: flex; align-items: flex-start; gap: 9px;
+  font-size: 12.5px; color: var(--fg2); line-height: 1.55;
+  margin-bottom: 12px; cursor: pointer;
+}
+.fcheck input { flex: none; margin-top: 2px; }
+.fcheck .fhint { margin: 2px 0 0; }
+/* The element itself must carry role="alert" in the markup (CONTRACT §4.4);
+   this block only styles it. */
+.form-error {
+  margin-top: 4px; padding: 8px 11px;
+  font-size: 12.5px; line-height: 1.55;
+  color: var(--bad-ink);
+  background: color-mix(in srgb, var(--bad) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bad) 40%, transparent);
+  border-radius: var(--radius-md);
+}
+.import-area { font-family: var(--mono); font-size: 12.5px; }
+@media (max-width: 640px) {
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── Footer ──────────────────────────────────────────── */
+.foot {
+  max-width: 1180px; margin: 0 auto;
+  padding: 18px 20px 26px;
+  display: flex; flex-wrap: wrap; gap: 6px 22px;
+  border-top: 1px solid var(--border);
+  color: var(--fg3); font-size: 12px; line-height: 1.7;
+}
+.foot code {
+  font-family: var(--mono); font-size: 12px;
+  padding: 1px 5px; border-radius: var(--radius-sm);
+  background: var(--bg-card-2); border: 1px solid var(--border);
+  color: var(--fg2);
+}
+
+/* ── Light theme adjustments ─────────────────────────── */
+[data-theme="light"] .sectionnav,
+[data-theme="light"] .hd.topbar {
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+}
+[data-theme="light"] .stat { background: var(--bg-card-2); }
+[data-theme="light"] .bridge-card { background: var(--bg-card-2); }
+[data-theme="light"] .stress-controls label { color: var(--fg2); }
+/* light mode lowers the graph-paper grid even further so the page reads
+   as paper, not as noise, behind white cards. */
+[data-theme="light"] body { --grid-size: 32px; }
+
+/* ── Focus visibility (interactive, non-color) ───────── */
+.sectionnav a:focus-visible,
+.btn:focus-visible,
+.fi:focus-visible, .fs:focus-visible, .fta:focus-visible,
+select:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Misc app-level gaps theme.css doesn't cover ─────── */
+main.wrap { padding-top: 20px; }
+section + section { margin-top: 22px; }
+#sec-bridge .badges + [tabindex] { margin-top: 12px; }
+
+/* ── Tone / category hooks ───────────────────────────────────────────────
+   app.js emits data-tone="ok|warn|bad|watch|unknown" and data-cat="<key>".
+   theme.css already reads var(--tone) / var(--cat); these blocks are the
+   single place that maps the attribute onto those variables, so no component
+   has to hard-code a colour. */
+[data-tone="ok"]      { --tone: var(--ok); }
+[data-tone="warn"]    { --tone: var(--warn); }
+[data-tone="bad"]     { --tone: var(--bad); }
+[data-tone="watch"]   { --tone: var(--watch); }
+[data-tone="unknown"] { --tone: var(--unknown); }
+
+[data-cat="body"]     { --cat: #fbbf24; }
+[data-cat="work"]     { --cat: #60a5fa; }
+[data-cat="learn"]    { --cat: #a78bfa; }
+[data-cat="money"]    { --cat: #34d399; }
+[data-cat="relation"] { --cat: #f472b6; }
+[data-cat="mind"]     { --cat: #22d3ee; }
+[data-cat="craft"]    { --cat: #fb923c; }
+/* Light theme needs the ink side darkened past 4.5:1 on white/card. */
+[data-theme="light"] [data-cat="body"]     { --cat: #a16207; }
+[data-theme="light"] [data-cat="work"]     { --cat: #1d4ed8; }
+[data-theme="light"] [data-cat="learn"]    { --cat: #6d28d9; }
+[data-theme="light"] [data-cat="money"]    { --cat: #047857; }
+[data-theme="light"] [data-cat="relation"] { --cat: #be185d; }
+[data-theme="light"] [data-cat="mind"]     { --cat: #0e7490; }
+[data-theme="light"] [data-cat="craft"]    { --cat: #c2410c; }
+
+/* ── Verdict states (app.js toggles .is-*) ───────────────────────────── */
+.verdict.is-empty { --tone: var(--border-strong); }
+.verdict.is-ok    { --tone: var(--ok); }
+.verdict.is-warn  { --tone: var(--warn); }
+.verdict.is-bad   { --tone: var(--bad); }
+.verdict .verdict-text { flex: 1 1 auto; min-width: 0; }
+.verdict-advice {
+  margin-top: 9px; padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 12.5px; color: var(--fg2); line-height: 1.65;
+}
+.verdict-advice .stat-label {
+  display: inline-block; margin-right: 7px; font-size: 12px;
+  color: var(--tone, var(--fg3));
+}
+
+/* ── Case internals app.js emits ─────────────────────────────────────── */
+.verdict + .g5 { margin-top: 14px; }
+.case-pair .pair { display: inline-flex; align-items: center; gap: 5px; }
+.case-pair .legend-dot { margin-right: 2px; }
+.legend-dot.proxy { background: var(--proxy); }
+.legend-dot.truth { background: var(--truth); }
+.legend-dot.betray { background: var(--betray); }
+.case-verdict {
+  font-size: 12.5px; color: var(--fg2); line-height: 1.65;
+  margin-top: 2px;
+}
+.case-warn {
+  margin-top: 8px; padding: 8px 11px;
+  font-size: 12.5px; line-height: 1.6; color: var(--watch-ink);
+  border: 1px dashed color-mix(in srgb, var(--watch) 45%, var(--border));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--watch) 8%, transparent);
+}
+.case-warn b { color: var(--watch-ink); }
+.case-bar:empty { display: none; }
+.case .case-bar { height: auto; background: none; overflow: visible; margin: 0 0 10px; }
+.case .case-bar .bar-track { background: var(--bg-card-2); }
+.case .case-bar .bar-fill { background: var(--tone, var(--accent)); }
+
+/* ── Divergence chart ────────────────────────────────────────────────── */
+.diverge-wrap { margin-top: 4px; }
+.diverge-area { fill: color-mix(in srgb, var(--betray) 12%, transparent); }
+.diverge-line { stroke: var(--betray); stroke-width: 1.8; stroke-linejoin: round; }
+.diverge-base { stroke: var(--border); stroke-width: 1; }
+
+/* ── Stress readout (app.js emits .stress-grid/.stress-text) ─────────── */
+.stress-grid {
+  display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  margin-top: 14px;
+}
+.stress-grid .stat { background: var(--bg-card-2); }
+.stress-text {
+  margin-top: 12px; font-size: 12.5px; color: var(--fg); line-height: 1.65;
+  border-top: 1px dashed var(--border); padding-top: 10px;
+}
+.stress-text + .muted { margin-top: 6px; font-size: 12px; }
+
+/* ── Entry list (history modal) ──────────────────────────────────────── */
+.entry-list { display: flex; flex-direction: column; gap: 0; }
+.entry-row {
+  display: grid;
+  grid-template-columns: 92px minmax(96px, auto) auto minmax(0, 1fr) auto auto;
+  gap: 8px; align-items: center;
+  padding: 7px 0; border-bottom: 1px dashed var(--border);
+  font-size: 12.5px;
+}
+.entry-row:last-child { border-bottom: none; }
+.entry-date { font-family: var(--mono); color: var(--fg2); font-size: 12px; }
+.entry-vals {
+  font-family: var(--mono); font-variant-numeric: tabular-nums;
+  display: inline-flex; align-items: center; gap: 3px; color: var(--fg);
+}
+.entry-vals .legend-dot { margin-left: 6px; }
+.entry-tags { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.entry-note { color: var(--fg3); overflow-wrap: anywhere; min-width: 0; }
+@media (max-width: 640px) {
+  .entry-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "date vals vals"
+      "tags tags tags"
+      "note note note";
+    row-gap: 4px;
+  }
+  .entry-date { grid-area: date; }
+  .entry-vals { grid-area: vals; }
+  .entry-tags { grid-area: tags; }
+  .entry-note { grid-area: note; }
+}
+
+/* ── Form atoms (modal bodies; theme.css has no base input styles) ───── */
+.form label,
+.form-grid label {
+  display: block; margin: 12px 0 5px;
+  font-size: 12.5px; font-weight: 600; color: var(--fg2);
+}
+.form > label:first-child, .form label:first-child { margin-top: 0; }
+.form input[type="text"],
+.form input[type="number"],
+.form input[type="date"],
+.form select,
+.form textarea,
+.form-grid input,
+.form-grid select {
+  width: 100%;
+  padding: 8px 10px;
+  font-family: var(--sans); font-size: 13px; line-height: 1.45;
+  color: var(--fg);
+  background: var(--bg-card-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+.form input:focus-visible,
+.form select:focus-visible,
+.form textarea:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+.form textarea.code {
+  font-family: var(--mono); font-size: 12.5px; line-height: 1.55;
+  resize: vertical; min-height: 160px;
+}
+.form-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px;
+  margin-top: 2px;
+}
+.form-check {
+  display: flex; align-items: flex-start; gap: 9px;
+  margin: 12px 0 0; cursor: pointer;
+  font-size: 12.5px; font-weight: 400; color: var(--fg2); line-height: 1.55;
+}
+.form-check input { flex: none; margin-top: 2px; }
+.form-check b { color: var(--fg); font-weight: 600; }
+.form input[type="range"] { width: 100%; padding: 0; background: none; border: none; }
+.form p.muted { margin: 8px 0 0; font-size: 12px; line-height: 1.6; }
+@media (max-width: 640px) {
+  .form-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── Rx card internals ──────────────────────────────────────────────── */
+.rx-check span { font-size: 12px; color: var(--fg2); }
+.rx-anti b, .rx-move b {
+  font-family: var(--mono); font-size: 12px; letter-spacing: .05em;
+  margin-right: 6px; color: var(--fg3);
+}
+.case.flash {
+  box-shadow: 0 0 0 2px var(--accent), var(--shadow-elev);
+  transition: box-shadow .25s ease;
+}
+.case:focus { outline: none; }
+.rx .case-meta { margin-top: 8px; }
+
+/* ── Demo banner: app.js only toggles [hidden] ───────────────────────── */
+.demo-banner[hidden] { display: none; }
+.demo-banner {
+  max-width: 1180px; margin: 10px auto 0; padding: 9px 22px;
+  border-left: 3px solid var(--proxy);
+  background: color-mix(in srgb, var(--proxy) 8%, var(--bg-elev));
+  font-size: 12.5px; line-height: 1.6; color: var(--fg2);
+}
+.demo-banner strong { color: var(--proxy-ink); }
+</style>
+</head>
+<body>
+
+<header class="hd topbar">
+  <div class="hd-brand">
+    <svg class="brand-mark" viewBox="0 0 48 48" width="34" height="34" aria-hidden="true" focusable="false">
+      <!-- 方格纸底 -->
+      <defs>
+        <pattern id="gp" width="8" height="8" patternUnits="userSpaceOnUse">
+          <path d="M8 0H0V8" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.22"/>
+        </pattern>
+      </defs>
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="url(#gp)" stroke="currentColor" stroke-width="1.4" opacity="0.9"/>
+      <!-- 准星圆环 -->
+      <circle cx="21" cy="21" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      <!-- 分叉：替身与真身从同一点越走越开 -->
+      <path d="M14 30 L24 22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M14 30 L34 12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <!-- 把手 -->
+      <path d="M28 28 L37 37" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="21" cy="21" r="2.2" fill="currentColor"/>
+    </svg>
+    <div class="hd-titles">
+      <h1>PROXY <span>·</span> 替</h1>
+      <div class="hd-sub">个人奖励函数审计仪 · 法医实验室</div>
+    </div>
+  </div>
+  <div class="hd-actions">
+    <button id="btnAdd" type="button" class="btn btn-primary">+ 新指标</button>
+    <button id="btnDemo" type="button" class="btn">载入示例</button>
+    <button id="btnImport" type="button" class="btn">导入</button>
+    <button id="btnExport" type="button" class="btn">导出</button>
+    <button id="btnUndo" type="button" class="btn" disabled>↩ 撤销</button>
+    <button id="btnClear" type="button" class="btn btn-danger">清空</button>
+    <button id="btnTheme" type="button" class="btn" aria-label="切换主题">切换主题</button>
+  </div>
+</header>
+
+<div id="demoBanner" class="demo-banner" hidden>
+  <strong>示例模式</strong>
+  <span>当前看的是确定性示例数据，任何修改只存在内存里，不会写入本机；点「退出示例」回到真实账本。</span>
+</div>
+
+<nav class="sectionnav" aria-label="页面导航">
+  <a href="#sec-verdict">判读</a>
+  <a href="#sec-cases">案卷</a>
+  <a href="#sec-matrix">矩阵</a>
+  <a href="#sec-portfolio">组合</a>
+  <a href="#sec-stress">压力</a>
+  <a href="#sec-rx">处方</a>
+  <a href="#sec-bridge">跨源</a>
+</nav>
+
+<main class="wrap">
+
+  <!-- §1 判读：一句话结论 + 五个 KPI -->
+  <section id="sec-verdict" class="card" aria-labelledby="sec-verdict-h">
+    <h2 class="section-title" id="sec-verdict-h">判读</h2>
+    <div id="verdictBox" class="verdict"><div class="verdict-text"></div></div>
+    <div class="g5 statgrid">
+      <div class="stat">
+        <div class="stat-value" id="kpiDrift">—</div>
+        <div class="stat-label">平均漂移</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="kpiCases">0</div>
+        <div class="stat-label">指标数</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="kpiCorrupted">—</div>
+        <div class="stat-label">腐化率</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="kpiEffective">—</div>
+        <div class="stat-label">有效指标数</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="kpiBetrayed">0</div>
+        <div class="stat-label">已叛变</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- §2 案卷：每个指标一份 case file -->
+  <section id="sec-cases" aria-labelledby="sec-cases-h">
+    <div class="section-hd">
+      <h2 class="section-title" id="sec-cases-h">案卷</h2>
+      <span id="caseHint" class="muted"></span>
+    </div>
+    <div id="caseBox" class="case-list"></div>
+  </section>
+
+  <!-- §3 四型矩阵 -->
+  <section id="sec-matrix" class="card" aria-labelledby="sec-matrix-h">
+    <h2 class="section-title" id="sec-matrix-h">四型矩阵</h2>
+    <p class="section-sub">横轴 = 替身还携带多少真身信息；纵轴 = 你的记录有多少自我美化。四种病，四种药。</p>
+    <div id="matrixBox" tabindex="0" role="region" aria-label="四型 Goodhart 矩阵"></div>
+  </section>
+
+  <!-- §4 组合体检 -->
+  <section id="sec-portfolio" class="card" aria-labelledby="sec-portfolio-h">
+    <h2 class="section-title" id="sec-portfolio-h">组合体检</h2>
+    <p class="section-sub">分叉图：所有指标的两条曲线从同一点出发，越走越开。色带越宽，你追的和你想要的离得越远。</p>
+    <div id="divergeBox" tabindex="0" role="region" aria-label="组合分叉图"></div>
+    <div class="g2 statgrid">
+      <div class="stat">
+        <div class="stat-value" id="kpiHHI">—</div>
+        <div class="stat-label">HHI 集中度</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="kpiDilution">—</div>
+        <div class="stat-label">注意力稀释</div>
+      </div>
+    </div>
+    <div id="portfolioVerdict" class="muted"></div>
+  </section>
+
+  <!-- §5 压力测试 -->
+  <section id="sec-stress" class="card" aria-labelledby="sec-stress-h">
+    <h2 class="section-title" id="sec-stress-h">压力测试</h2>
+    <p class="section-sub">用饱和指数模型 g = a(1 − e<sup>−b·m</sup>) 拟合历史并外推：如果用现在的力度再多优化一段时间，真身还会跟着涨吗？</p>
+    <div class="stress-controls">
+      <div class="stress-field">
+        <label for="stressInd">指标</label>
+        <select id="stressInd" aria-describedby="stressHint"></select>
+      </div>
+      <div class="stress-field stress-range-field">
+        <label for="stressRange">再加 <output id="stressOut" class="range-val">90</output> 天</label>
+        <input id="stressRange" type="range" min="0" max="365" step="1" value="90"
+               aria-describedby="stressHint">
+      </div>
+      <p id="stressHint" class="fhint">需要至少 5 条成对记录才能拟合饱和曲线；样本不足时这里只给口径，不给数。</p>
+    </div>
+    <div id="stressResult" tabindex="0" role="region" aria-label="压力测试投影结果"></div>
+  </section>
+
+  <!-- §6 反指标处方 -->
+  <section id="sec-rx" aria-labelledby="sec-rx-h">
+    <div class="section-hd">
+      <h2 class="section-title" id="sec-rx-h">反指标处方</h2>
+      <span class="muted">每个指标配一个难以伪造的对策指标</span>
+    </div>
+    <div id="rxBox" class="case-list"></div>
+  </section>
+
+  <!-- §7 跨源代偿 -->
+  <section id="sec-bridge" class="card" aria-labelledby="sec-bridge-h">
+    <h2 class="section-title" id="sec-bridge-h">跨源代偿</h2>
+    <p class="section-sub">替身上涨的同时，别的账本在恶化 → 你在借债。只读接入，不回写。</p>
+    <div id="bridgeStatus" class="badges"></div>
+    <div id="bridgeInsights" tabindex="0" role="region" aria-label="跨源代偿洞察"></div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span>本地优先 · 数据只存本机浏览器 · localStorage <code>proxy.store.v1</code></span>
+  <span id="footMeta"></span>
+</footer>
+
+<script>"use strict";
+
+// ── engine.js (47 exports) ──
+var __mod0 = (function () {
+// PROXY · 替 — Goodhart Audit Engine
+//
+// The whole product rests on one idea: you must log BOTH the proxy (m) and the
+// thing it is supposed to stand for (g). A single number can never audit itself.
+//
+// Everything here is pure, deterministic and unit-tested — including the edge
+// cases that make real user data ugly: constant series, ties, n < 6, all-equal
+// values, single-entry logs.
+
+// ─────────────────────────────────────────────────────────────
+// Basic descriptive statistics
+// ─────────────────────────────────────────────────────────────
+
+function mean(a) {
+  if (!a.length) return 0;
+  return a.reduce((s, x) => s + x, 0) / a.length;
+}
+
+function stdev(a) {
+  if (a.length < 2) return 0;
+  const m = mean(a);
+  const v = a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1);
+  return Math.sqrt(v);
+}
+
+function median(a) {
+  if (!a.length) return 0;
+  const s = [...a].sort((x, y) => x - y);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
+
+function clamp(x, lo, hi) {
+  const n = Number(x);
+  if (!Number.isFinite(n)) return lo;
+  return Math.min(hi, Math.max(lo, n));
+}
+
+function round1(x) {
+  const n = Number(x);
+  if (!Number.isFinite(n)) return 0;
+  return Math.round(n * 10) / 10;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Ranks (average ranks on ties) — needed for Spearman
+// ─────────────────────────────────────────────────────────────
+
+/** Average ranks, 1-based. Ties share the mean of their positions. */
+function ranks(values) {
+  const n = values.length;
+  const idx = values.map((v, i) => i).sort((a, b) => values[a] - values[b]);
+  const out = new Array(n).fill(0);
+  let i = 0;
+  while (i < n) {
+    let j = i;
+    while (j + 1 < n && values[idx[j + 1]] === values[idx[i]]) j++;
+    // positions i..j (0-based) → ranks i+1..j+1, average
+    const avg = (i + j) / 2 + 1;
+    for (let k = i; k <= j; k++) out[idx[k]] = avg;
+    i = j + 1;
+  }
+  return out;
+}
+
+/** Pearson correlation on two equal-length arrays. Returns 0 when degenerate. */
+function pearson(x, y) {
+  const n = Math.min(x.length, y.length);
+  if (n < 2) return 0;
+  const mx = mean(x), my = mean(y);
+  let num = 0, dx2 = 0, dy2 = 0;
+  for (let i = 0; i < n; i++) {
+    const a = x[i] - mx, b = y[i] - my;
+    num += a * b;
+    dx2 += a * a;
+    dy2 += b * b;
+  }
+  // A constant series has zero variance: correlation is undefined, not 0/0.
+  if (dx2 === 0 || dy2 === 0) return 0;
+  return clamp(num / Math.sqrt(dx2 * dy2), -1, 1);
+}
+
+/**
+ * Spearman rank correlation.
+ * `sufficient` is false below n = 6 — we refuse to accuse a metric on 5 points.
+ */
+function spearman(x, y) {
+  const n = Math.min(x.length, y.length);
+  if (n < 2) return { rho: 0, n, sufficient: false, ci: null };
+  const rho = pearson(ranks(x.slice(0, n)), ranks(y.slice(0, n)));
+
+  // Fisher z CI (needs n >= 4; otherwise undefined).
+  let ci = null;
+  if (n >= 4) {
+    const z = Math.atanh(clamp(rho, -0.999999, 0.999999));
+    const se = 1 / Math.sqrt(n - 3);
+    ci = [
+      round3(Math.tanh(z - 1.96 * se)),
+      round3(Math.tanh(z + 1.96 * se)),
+    ];
+  }
+  return { rho: round3(rho), n, sufficient: n >= 6, ci };
+}
+
+function round3(x) {
+  const n = Number(x);
+  if (!Number.isFinite(n)) return 0;
+  return Math.round(n * 1000) / 1000;
+}
+
+/** OLS slope of y on x. Returns 0 for degenerate input. */
+function olsSlope(x, y) {
+  const n = Math.min(x.length, y.length);
+  if (n < 2) return 0;
+  const mx = mean(x.slice(0, n)), my = mean(y.slice(0, n));
+  let num = 0, den = 0;
+  for (let i = 0; i < n; i++) {
+    num += (x[i] - mx) * (y[i] - my);
+    den += (x[i] - mx) ** 2;
+  }
+  if (den === 0) return 0;
+  return num / den;
+}
+
+function olsIntercept(x, y) {
+  const n = Math.min(x.length, y.length);
+  if (n < 2) return 0;
+  return mean(y.slice(0, n)) - olsSlope(x, y) * mean(x.slice(0, n));
+}
+
+/** R² of a linear fit. */
+function rSquared(x, y) {
+  const n = Math.min(x.length, y.length);
+  if (n < 2) return 0;
+  const my = mean(y.slice(0, n));
+  const sst = y.slice(0, n).reduce((s, v) => s + (v - my) ** 2, 0);
+  if (sst === 0) return 0;
+  const a = olsIntercept(x, y), b = olsSlope(x, y);
+  let sse = 0;
+  for (let i = 0; i < n; i++) sse += (y[i] - (a + b * x[i])) ** 2;
+  return clamp(1 - sse / sst, 0, 1);
+}
+
+// ─────────────────────────────────────────────────────────────
+// Goodhart type 1 — Regressional: the proxy carries no information
+// ─────────────────────────────────────────────────────────────
+
+function regressionalScore(rho) {
+  // rho >= 0.5 is "still talking about the same thing" → 0
+  // rho <= 0 → 1
+  return round1(clamp((0.5 - rho) / 0.5, 0, 1));
+}
+
+// ─────────────────────────────────────────────────────────────
+// Goodhart type 2 — Extremal: the proxy stops working at the top end
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * Split pairs at the median of m and compare the slope of g on m in each half.
+ * A flattening top half means you have already entered the region where more
+ * proxy buys less truth.
+ */
+function extremalGap(pairs) {
+  const pts = (pairs || []).filter(p => Number.isFinite(p.m) && Number.isFinite(p.g));
+  if (pts.length < 6) return { gap: 0, slopeLow: 0, slopeHigh: 0, nLow: 0, nHigh: 0, covered: false };
+
+  const ms = pts.map(p => p.m);
+  const med = median(ms);
+  const low = pts.filter(p => p.m <= med);
+  const high = pts.filter(p => p.m > med);
+
+  // Need at least 3 per side and variance inside each side.
+  if (low.length < 3 || high.length < 3) {
+    return { gap: 0, slopeLow: 0, slopeHigh: 0, nLow: low.length, nHigh: high.length, covered: false };
+  }
+  const sLow = olsSlope(low.map(p => p.m), low.map(p => p.g));
+  const sHigh = olsSlope(high.map(p => p.m), high.map(p => p.g));
+
+  // Only a *positive* lower slope can normalise the comparison; if the low half
+  // is already flat or declining there is no "flattening" story to tell.
+  let gap = 0;
+  if (sLow > 1e-9) {
+    gap = clamp(1 - Math.max(0, sHigh) / sLow, 0, 1);
+  } else if (sHigh < sLow) {
+    gap = 1;
+  }
+  return {
+    gap: round1(gap),
+    slopeLow: round3(sLow),
+    slopeHigh: round3(sHigh),
+    nLow: low.length,
+    nHigh: high.length,
+    covered: true,
+  };
+}
+
+// ─────────────────────────────────────────────────────────────
+// Goodhart type 3 — Causal: intervening on the proxy doesn't move the goal
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * Contemporaneous correlation vs lag-1 correlation (m_t against g_{t+1}).
+ *
+ * We never claim causality. We report predictive decay: if the proxy cannot
+ * precede the goal, optimising it will not produce the goal.
+ * `lag` here is record-index lag, which equals time lag for regularly logged
+ * indicators; irregular logs are flagged by the caller.
+ */
+function causalDecay(pairs) {
+  const pts = (pairs || []).filter(p => Number.isFinite(p.m) && Number.isFinite(p.g));
+  if (pts.length < 8) {
+    return { contemp: 0, lead: 0, decay: 0, sufficient: false };
+  }
+  const m = pts.map(p => p.m);
+  const g = pts.map(p => p.g);
+  const contemp = spearman(m, g).rho;
+  const lead = spearman(m.slice(0, -1), g.slice(1)).rho;
+  const base = Math.max(0, contemp);
+  const decay = base <= 0.05 ? 0 : round1(clamp((base - Math.max(0, lead)) / base, 0, 1));
+  return {
+    contemp: round3(contemp),
+    lead: round3(lead),
+    decay,
+    sufficient: pts.length >= 8,
+  };
+}
+
+// ─────────────────────────────────────────────────────────────
+// Goodhart type 4 — Adversarial: you are gaming your own ledger
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * Round-number clustering.
+ *
+ * If a metric is *estimated* rather than measured, and its values pile up on
+ * multiples of 5 far more than chance (1 in 5), the number was composed, not
+ * observed. `rate` is the share of round values; `cluster` rescales the excess
+ * over the 20% chance baseline onto 0..1.
+ */
+function roundCluster(entries) {
+  const est = (entries || []).filter(e => e && e.measured === false && Number.isFinite(Number(e.m)));
+  if (!est.length) return { rate: 0, cluster: 0, n: 0 };
+  const round = est.filter(e => {
+    const v = Math.abs(Number(e.m));
+    return v % 5 === 0;
+  }).length;
+  const rate = round / est.length;
+  const cluster = clamp((rate - 0.2) / 0.8, 0, 1);
+  return { rate: round1(rate), cluster: round1(cluster), n: est.length };
+}
+
+/**
+ * Honesty rate: share of entries where the user answered "yes, I'd still log
+ * this if nobody could see it". The inverse is the self-deception signal.
+ */
+function honestyRate(entries) {
+  const rows = (entries || []).filter(e => e && typeof e.wouldLog === 'boolean');
+  if (!rows.length) return { rate: 1, n: 0 };
+  const yes = rows.filter(e => e.wouldLog).length;
+  return { rate: round3(yes / rows.length), n: rows.length };
+}
+
+function adversarialScore(entries) {
+  const h = honestyRate(entries);
+  const rc = roundCluster(entries);
+  // No self-report data at all → neutral 0.35 rather than a free pass: the
+  // user simply has no evidence they are honest.
+  if (h.n === 0) return { score: 0.35, honesty: null, cluster: rc.cluster, note: '无自检数据' };
+  const score = 0.6 * (1 - h.rate) + 0.4 * rc.cluster;
+  return { score: round1(clamp(score, 0, 1)), honesty: h.rate, cluster: rc.cluster, note: '' };
+}
+
+// ─────────────────────────────────────────────────────────────
+// Moment of betrayal — rolling correlation change-point
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * Find the split that most separates "proxy still works" from "proxy betrayed".
+ * Score = |rho_before − rho_after| × sqrt(min segment size), so a clean break on
+ * a small sample doesn't beat a clean break on a large one.
+ * Each side needs >= 3 points.
+ */
+function betrayalPoint(entries, { minSeg = 3 } = {}) {
+  const pts = (entries || [])
+    .filter(e => Number.isFinite(Number(e.m)) && Number.isFinite(Number(e.g)))
+    .slice()
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  if (pts.length < minSeg * 2) return null;
+
+  let best = null;
+  for (let cut = minSeg; cut <= pts.length - minSeg; cut++) {
+    const before = pts.slice(0, cut);
+    const after = pts.slice(cut);
+    const rb = spearman(before.map(p => Number(p.m)), before.map(p => Number(p.g))).rho;
+    const ra = spearman(after.map(p => Number(p.m)), after.map(p => Number(p.g))).rho;
+    const score = Math.abs(rb - ra) * Math.sqrt(Math.min(before.length, after.length));
+    if (!best || score > best.score) {
+      best = {
+        index: cut,
+        date: pts[cut].date,
+        rhoBefore: round3(rb),
+        rhoAfter: round3(ra),
+        score: round3(score),
+        nBefore: before.length,
+        nAfter: after.length,
+      };
+    }
+  }
+  // A "betrayal" must be an actual drop in usefulness, not a jump upward.
+  if (best && best.rhoBefore <= best.rhoAfter) return null;
+  // And the break must be big enough to be visible (0.35 ≈ a real regime change).
+  if (best && Math.abs(best.rhoBefore - best.rhoAfter) < 0.35) return null;
+  return best;
+}
+
+/** Whole-series correlation used everywhere else. */
+function seriesCorrelation(entries) {
+  const pts = (entries || []).filter(e => Number.isFinite(Number(e.m)) && Number.isFinite(Number(e.g)));
+  return spearman(pts.map(p => Number(p.m)), pts.map(p => Number(p.g)));
+}
+
+// ─────────────────────────────────────────────────────────────
+// Drift index 0..100
+// ─────────────────────────────────────────────────────────────
+
+const DRIFT_LEVELS = [
+  { key: 'betrayed', min: 70, label: '叛变', tone: 'bad', desc: '这个替身已经不再代表你的目标。继续优化它只会让你离目标更远。' },
+  { key: 'eroding', min: 45, label: '侵蚀', tone: 'warn', desc: '替身还在起作用，但裂缝已经明显。需要配一个反指标了。' },
+  { key: 'micro', min: 25, label: '微腐', tone: 'watch', desc: '有轻微偏离的迹象，值得盯，但还不必推翻。' },
+  { key: 'holding', min: 0, label: '在位', tone: 'ok', desc: '替身仍然在替你的真身说话。继续用，但别从此不再看它。' },
+];
+
+function driftLevel(score, sufficient = true) {
+  if (!sufficient) {
+    return { key: 'unknown', label: '待观察', tone: 'unknown', desc: '样本太少（少于 6 次成对记录），任何结论都是编的。先记几笔。' };
+  }
+  for (const l of DRIFT_LEVELS) if (score >= l.min) return l;
+  return DRIFT_LEVELS[DRIFT_LEVELS.length - 1];
+}
+
+/**
+ * Composite weights. Exported so the test suite locks the real numbers rather
+ * than a duplicated literal — tweaking a weight must break a test on purpose.
+ */
+const DRIFT_WEIGHTS = {
+  regressional: 0.42,
+  extremal: 0.22,
+  rounding: 0.10,
+  adversarial: 0.18,
+  causal: 0.08,
+};
+
+/**
+ * The composite. Weights are documented in the PRD and locked by unit tests —
+ * if someone tweaks a weight, a test fails on purpose.
+ */
+function assess(entries) {
+  const pts = (entries || []).filter(e =>
+    Number.isFinite(Number(e.m)) && Number.isFinite(Number(e.g)));
+  const corr = spearman(pts.map(p => Number(p.m)), pts.map(p => Number(p.g)));
+  const reg = regressionalScore(corr.rho);
+  const ext = extremalGap(pts);
+  const cau = causalDecay(pts);
+  const adv = adversarialScore(pts);
+  const rc = roundCluster(pts);
+
+  const parts = {
+    regressional: reg,          // 0..1
+    extremal: ext.gap,          // 0..1
+    causal: cau.decay,          // 0..1
+    adversarial: adv.score,     // 0..1
+    rounding: rc.cluster,       // 0..1
+  };
+
+  const raw =
+    DRIFT_WEIGHTS.regressional * parts.regressional +
+    DRIFT_WEIGHTS.extremal * parts.extremal +
+    DRIFT_WEIGHTS.rounding * parts.rounding +
+    DRIFT_WEIGHTS.adversarial * parts.adversarial +
+    DRIFT_WEIGHTS.causal * parts.causal;
+
+  const score = Math.round(clamp(raw, 0, 1) * 100);
+  const level = driftLevel(score, corr.sufficient);
+
+  return {
+    score,
+    level,
+    rho: corr.rho,
+    n: corr.n,
+    ci: corr.ci,
+    sufficient: corr.sufficient,
+    parts,
+    extremal: ext,
+    causal: cau,
+    adversarial: adv,
+    rounding: rc,
+    betrayal: betrayalPoint(pts),
+    // The one sentence a user actually reads.
+    verdict: verdictText(score, level, corr.rho, ext, cau, adv),
+  };
+}
+
+/** Which Goodhart type dominates — the "diagnosis". */
+function dominantType(parts) {
+  const rows = [
+    { key: 'regressional', label: '回归型', hook: '替身和真身本来就不是一回事' },
+    { key: 'extremal', label: '极值型', hook: '你已经推到了收益变平的那一段' },
+    { key: 'causal', label: '因果型', hook: '推替身推不动真身' },
+    { key: 'adversarial', label: '对抗型', hook: '你在替自己刷分' },
+  ];
+  let best = rows[0];
+  for (const r of rows) if (parts[r.key] > parts[best.key]) best = r;
+  return best;
+}
+
+function verdictText(score, level, rho, ext, cau, adv) {
+  if (level.key === 'unknown') return '样本不足，先记 6 笔成对数据再问这个问题。';
+  if (level.key === 'holding') {
+    return `替身与真身相关 ρ=${rho.toFixed(2)}，目前还说得通。`;
+  }
+  const why = [];
+  if (rho < 0.3) why.push('替身几乎不携带真身的信息');
+  else if (rho < 0.5) why.push('替身只携带真身的一部分信息');
+  if (ext.covered && ext.gap >= 0.5) why.push('高区间已经变平');
+  if (cau.sufficient && cau.decay >= 0.5) why.push('它预测不了下一次的真身');
+  if (adv.score >= 0.5) why.push('你的记录方式本身在失真');
+  return why.length ? why.join('；') + '。' : '综合信号偏弱，但已越过警戒线。';
+}
+
+// ─────────────────────────────────────────────────────────────
+// Saturation model — for the stress test
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * Fit g = a · (1 − e^(−b·m)) by grid-searching b and solving a in closed form
+ * for each candidate (least squares in a is linear given b). Deterministic,
+ * no solver dependency, and testable.
+ */
+function fitSaturation(pairs, { minPoints = 5 } = {}) {
+  const pts = (pairs || [])
+    .map(p => ({ m: Number(p.m), g: Number(p.g) }))
+    .filter(p => Number.isFinite(p.m) && Number.isFinite(p.g) && p.m >= 0);
+  if (pts.length < minPoints) return { ok: false, reason: 'insufficient' };
+
+  const mMax = Math.max(...pts.map(p => p.m));
+  if (mMax <= 0) return { ok: false, reason: 'no-variance' };
+  const gMax = Math.max(...pts.map(p => p.g));
+  if (gMax === 0) return { ok: false, reason: 'no-signal' };
+
+  let best = null;
+  // b in units of 1/m: search 0.02 .. 20 relative to the observed range.
+  for (let k = 0; k <= 220; k++) {
+    const b = (0.02 + (k / 220) * 7.98) / mMax * 3;
+    let num = 0, den = 0;
+    for (const p of pts) {
+      const u = 1 - Math.exp(-b * p.m);
+      num += p.g * u;
+      den += u * u;
+    }
+    if (den <= 0) continue;
+    const a = num / den;
+    let sse = 0;
+    for (const p of pts) sse += (p.g - a * (1 - Math.exp(-b * p.m))) ** 2;
+    if (!best || sse < best.sse) best = { a, b, sse };
+  }
+  if (!best || best.a <= 0) return { ok: false, reason: 'fit-failed' };
+
+  const my = mean(pts.map(p => p.g));
+  const sst = pts.reduce((s, p) => s + (p.g - my) ** 2, 0);
+  const r2 = sst === 0 ? 0 : clamp(1 - best.sse / sst, 0, 1);
+  // Residual sd drives the honest confidence band.
+  const resSd = Math.sqrt(best.sse / Math.max(1, pts.length - 2));
+
+  return {
+    ok: true,
+    a: round3(best.a),
+    b: round3(best.b),
+    r2: round3(r2),
+    residualSd: round3(resSd),
+    mMax: round3(mMax),
+    n: pts.length,
+    // The point where marginal gain falls below 20% of its initial value.
+    punchThrough: round3(Math.log(5) / best.b),
+    predict: (m) => best.a * (1 - Math.exp(-best.b * Math.max(0, m))),
+  };
+}
+
+/**
+ * Project the goal after adding `extraSteps` more proxy units at the recent
+ * rate. Returned gain is in goal points, with a ± band from residual noise.
+ */
+function projectGain(pairs, fit, extraSteps) {
+  if (!fit || !fit.ok) return null;
+  const pts = (pairs || []).filter(p => Number.isFinite(Number(p.m)));
+  if (pts.length < 2) return null;
+  const mNow = Math.max(...pts.map(p => Number(p.m)));
+  const mNext = mNow + Math.max(0, Number(extraSteps) || 0);
+  const gNow = fit.predict(mNow);
+  const gNext = fit.predict(mNext);
+  return {
+    mNow: round3(mNow),
+    mNext: round3(mNext),
+    gNow: round1(gNow),
+    gNext: round1(gNext),
+    gain: round1(gNext - gNow),
+    gainPct: gNow > 0 ? round1((gNext - gNow) / gNow * 100) : 0,
+    band: round1(1.96 * fit.residualSd),
+    beyondPunch: mNext > fit.punchThrough,
+  };
+}
+
+// ─────────────────────────────────────────────────────────────
+// Portfolio-level health
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * Concentration (HHI) over how much decision weight each indicator carries.
+ * effectiveCount = 1/HHI is the "how many independent things am I really
+ * looking at" number — the antidote to a dashboard of 12 correlated metrics.
+ */
+function concentration(indicators) {
+  const w = (indicators || []).map(i => Math.max(0, Number(i.weight) || 0));
+  const sum = w.reduce((s, x) => s + x, 0);
+  if (!sum) return { hhi: 0, effective: 0, count: w.length };
+  const hhi = w.reduce((s, x) => s + (x / sum) ** 2, 0);
+  return {
+    hhi: round3(hhi),
+    effective: round1(1 / hhi),
+    count: w.length,
+  };
+}
+
+function portfolioHealth(assessments) {
+  const list = (assessments || []).filter(a => a);
+  if (!list.length) return { count: 0, avgDrift: 0, corrupted: 0, corruptedRate: 0, verdict: 'empty' };
+
+  const scored = list.filter(a => a.sufficient);
+  const avgDrift = scored.length ? Math.round(mean(scored.map(a => a.score))) : 0;
+  const corrupted = scored.filter(a => a.rho < 0.3).length;
+  const corruptedRate = scored.length ? round1(corrupted / scored.length * 100) : 0;
+  const betrayed = scored.filter(a => a.level.key === 'betrayed').length;
+
+  let verdictKey = 'ok';
+  if (betrayed >= 1 || avgDrift >= 70) verdictKey = 'bad';
+  else if (avgDrift >= 45) verdictKey = 'warn';
+  else if (avgDrift >= 25) verdictKey = 'watch';
+
+  return {
+    count: list.length,
+    scored: scored.length,
+    avgDrift,
+    corrupted,
+    corruptedRate,
+    betrayed,
+    verdict: verdictKey,
+  };
+}
+
+/** Attention dilution: too many tracked metrics means none gets enough N. */
+function dilution(indicators) {
+  const n = (indicators || []).length;
+  if (n === 0) return { level: 'none', over: 0 };
+  const over = n > 7 ? n - 7 : 0;
+  return {
+    level: n > 12 ? 'severe' : n > 7 ? 'warning' : 'fine',
+    over,
+    n,
+  };
+}
+
+// ─────────────────────────────────────────────────────────────
+// 2×2 matrix placement
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * x-axis: how much information the proxy still carries (rho)
+ * y-axis: how much self-deception the logging carries (adversarial)
+ */
+function quadrant(a) {
+  if (!a || !a.sufficient) return 'unknown';
+  const informative = a.rho >= 0.45;
+  const honest = a.parts.adversarial < 0.45;
+  if (informative && honest) return 'solid';
+  if (informative && !honest) return 'hollow';   // looks right, but you're gaming it
+  if (!informative && honest) return 'blind';    // honest, but measuring the wrong thing
+  return 'rotten';                               // both broken
+}
+
+const QUADRANTS = {
+  solid: { label: '坚实', tone: 'ok', x: 1, y: 0, desc: '替身有效且记录诚实。可以继续用。' },
+  hollow: { label: '空心', tone: 'warn', x: 1, y: 1, desc: '数字好看，但你在为它表演。' },
+  blind: { label: '盲信', tone: 'warn', x: 0, y: 0, desc: '你没有骗自己，只是追错了东西。' },
+  rotten: { label: '腐坏', tone: 'bad', x: 0, y: 1, desc: '既追错了东西，又在骗自己。' },
+  unknown: { label: '待观察', tone: 'unknown', x: 0.5, y: 0.5, desc: '样本不足。' },
+};
+
+// ─────────────────────────────────────────────────────────────
+// Prescription engine — the anti-metric
+// ─────────────────────────────────────────────────────────────
+
+const CATEGORIES = {
+  body: { label: '身体', emoji: '🫀', color: '#fbbf24' },
+  work: { label: '工作', emoji: '💼', color: '#60a5fa' },
+  learn: { label: '学习', emoji: '📚', color: '#a78bfa' },
+  money: { label: '金钱', emoji: '💰', color: '#34d399' },
+  relation: { label: '关系', emoji: '🤝', color: '#f472b6' },
+  mind: { label: '心智', emoji: '🧠', color: '#22d3ee' },
+  craft: { label: '手艺', emoji: '🔧', color: '#fb923c' },
+};
+
+function categoryMeta(k) {
+  return CATEGORIES[k] || { label: k || '其他', emoji: '•', color: '#94a3b8' };
+}
+
+/**
+ * A prescription is a *hard-to-fake* counter-metric plus an action.
+ * Rules are keyed by the dominant Goodhart type, with a category override for
+ * the cases where general advice is useless.
+ */
+const PRESCRIPTIONS = {
+  regressional: {
+    rule: '替身不携带真身信息：换一个直接测真身的指标，或把真身自评改成周频。',
+    move: '本周只记真身，不记替身，看看你还能不能判断自己过得好不好。',
+  },
+  extremal: {
+    rule: '极值失效：把目标从「更多」改成「维持」，并引入边际收益检查。',
+    move: '把你现在的量减 20%，观察真身是否真的下降。若没下降，你的目标定高了。',
+  },
+  causal: {
+    rule: '因果薄弱：找真正驱动真身的那个动作，替身只作结果校验。',
+    move: '做一次「反向实验」：只改替身以外的一件事，看真身是否动。',
+  },
+  adversarial: {
+    rule: '对抗失真：引入无法自我申报的测量方式（外部数据、他人评分、随机抽样）。',
+    move: '把本周的估计值改成实测值；做不到就标注「估计」，并降低对它的信任。',
+  },
+};
+
+const CATEGORY_OVERRIDE = {
+  body: { anti: '静息心率 / 主观精力 / 睡眠时长（不可自我美化）', move: '用同一台设备、同一时间段测量，减少估计值。' },
+  work: { anti: '产出被采用的比例 / 返工率（不是工时、不是代码行数）', move: '记录「这件事后来有没有人用」。' },
+  learn: { anti: '两周后能否不看资料复述（遗忘曲线实测）', move: '学完 14 天做一次闭卷回忆，记分数。' },
+  money: { anti: '净资产变化 / 可支配现金流（不是收入、不是收益率）', move: '只记账户余额快照，不记你「感觉」赚了多少。' },
+  relation: { anti: '深聊次数（>20 分钟）/ 主动联系人数', move: '记「谁在两周内主动找过你」，而不是你发了多少条。' },
+  mind: { anti: '情绪自评 + 反刍次数（不是冥想分钟数）', move: '冥想后立刻打一个 1-10 的「此刻清醒度」。' },
+  craft: { anti: '作品被真实使用/付费的数量（不是练习时长）', move: '把一件作品交到真人手里，记录反馈。' },
+};
+
+function prescribe(indicator, assessment) {
+  const dom = assessment && assessment.sufficient ? dominantType(assessment.parts) : null;
+  const base = PRESCRIPTIONS[dom ? dom.key : 'regressional'];
+  const cat = CATEGORY_OVERRIDE[indicator.category] || null;
+  return {
+    type: dom ? dom.label : '待定',
+    rule: base.rule,
+    antiMetric: cat ? cat.anti : '一个你无法单方面申报的数字',
+    move: cat ? cat.move : base.move,
+    // Composite priority: worse drift + more decision weight = do this first.
+    urgency: assessment && assessment.sufficient
+      ? Math.round(assessment.score * 0.7 + clamp(indicator.weight, 0, 100) * 0.3)
+      : 0,
+  };
+}
+
+// ─────────────────────────────────────────────────────────────
+// Formatting helpers shared by UI
+// ─────────────────────────────────────────────────────────────
+
+function fmtRho(rho) {
+  const n = Number(rho);
+  if (!Number.isFinite(n)) return '—';
+  return (n >= 0 ? '' : '−') + Math.abs(n).toFixed(2);
+}
+
+function levelTone(level) {
+  return level && level.tone ? level.tone : 'unknown';
+}
+
+// ─────────────────────────────────────────────────────────────
+// Caliber drift (denominator contract)
+//
+// Research gap #3: the most common way a metric quietly stops meaning anything
+// is that its *definition* changes — a different denominator, a different time
+// window, a different "what counts". Nothing in the QS ecosystem models this.
+//
+// So every record carries a caliber version. Values from different versions are
+// never correlated with each other: the series is split, each segment analysed
+// on its own, and the break is reported as a fact rather than smoothed over.
+// ─────────────────────────────────────────────────────────────
+
+const CALIBER_BREAK_NOTE = '口径变更处不连线——跨口径的数值不可比。';
+
+/** Group entries into contiguous runs of the same caliber version. */
+function caliberSegments(entries) {
+  const pts = (entries || [])
+    .filter(e => e && Number.isFinite(Number(e.m)) && Number.isFinite(Number(e.g)))
+    .slice()
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  if (!pts.length) return [];
+
+  const segs = [];
+  let cur = null;
+  for (const p of pts) {
+    const ver = String(p.caliber || 'v1');
+    if (!cur || cur.version !== ver) {
+      cur = { version: ver, entries: [], start: p.date, end: p.date };
+      segs.push(cur);
+    }
+    cur.entries.push(p);
+    cur.end = p.date;
+  }
+  return segs.map((s, i) => ({
+    ...s,
+    index: i,
+    // Only a *subsequent* run with a different version counts as a change.
+    afterBreak: i > 0,
+  }));
+}
+
+/** True when the indicator has ever changed caliber — its history is not one series. */
+function hasCaliberBreak(entries) {
+  return caliberSegments(entries).length > 1;
+}
+
+/**
+ * Analyse an indicator honestly across calibers: each segment gets its own
+ * assessment, and we surface the longest one as "current". A user who changed
+ * how they measure halfway through should not get a correlation computed across
+ * the seam.
+ */
+function assessSegmented(entries) {
+  const segs = caliberSegments(entries);
+  if (!segs.length) {
+    return { segments: [], current: assess([]), broken: false, comparable: false };
+  }
+  const analysed = segs.map(s => ({ ...s, assessment: assess(s.entries) }));
+  const current = analysed[analysed.length - 1].assessment;
+  const broken = analysed.length > 1;
+  // Pooled assessment is shown as context only, and explicitly flagged.
+  return {
+    segments: analysed,
+    current,
+    broken,
+    pooled: assess(entries),
+  };
+}
+
+// ─────────────────────────────────────────────────────────────
+// Multiverse / specification curve
+//
+// Research gap + technique T2. "My proxy is working" is not one claim, it is a
+// family of claims, each depending on arbitrary analyst choices: which window,
+// which aggregation, whether to trim outliers, whether to compare halves or
+// ends. Enumerate the reasonable ones and report what fraction actually agree.
+//
+// If "it worked" survives in only 12% of defensible specifications, it is a
+// coincidence with a story attached — and that single number is more persuasive
+// than any amount of prose.
+// ─────────────────────────────────────────────────────────────
+
+const SPECS = {
+  windows: [0, 6, 10, 0],      // 0 = all; entries kept = last N records
+  aggs: ['mean', 'median'],
+  trims: [false, true],        // trim the most extreme 10% of each series
+};
+
+function agg(values, how, trim) {
+  let v = values.slice().sort((a, b) => a - b);
+  if (!v.length) return 0;
+  if (trim && v.length >= 5) {
+    const cut = Math.floor(v.length * 0.1);
+    v = v.slice(cut, v.length - cut);
+  }
+  if (!v.length) return 0;
+  if (how === 'median') return median(v);
+  return mean(v);
+}
+
+/**
+ * For one specification: did the proxy move up, and did the goal move up too?
+ * `holds` means "optimising the proxy paid off" survived this spec.
+ * When the proxy did not move at all, the spec is `inactive` and excluded from
+ * the denominator — counting it either way would be dishonest.
+ */
+function runSpec(pts, { window = 0, agg: how = 'mean', trim = false } = {}) {
+  const data = window > 0 ? pts.slice(-window) : pts.slice();
+  if (data.length < 4) return { active: false, holds: false };
+  const half = Math.floor(data.length / 2);
+  const first = data.slice(0, half);
+  const second = data.slice(data.length - half);
+
+  const m1 = agg(first.map(p => p.m), how, trim);
+  const m2 = agg(second.map(p => p.m), how, trim);
+  const g1 = agg(first.map(p => p.g), how, trim);
+  const g2 = agg(second.map(p => p.g), how, trim);
+
+  const dm = m2 - m1;
+  const dg = g2 - g1;
+
+  // Needs a real proxy movement to be a meaningful test.
+  const scale = Math.max(1e-9, Math.abs(m1), Math.abs(m2));
+  const moved = Math.abs(dm) / scale > 0.05;
+  if (!moved) return { active: false, holds: false, dm, dg };
+
+  // Direction matters: if the proxy went DOWN, "optimising paid off" is not the
+  // claim being tested, so the spec is inactive too (we only audit pursuit).
+  if (dm <= 0) return { active: false, holds: false, dm, dg };
+
+  return { active: true, holds: dg > 0, dm, dg };
+}
+
+/**
+ * Specification curve over the full grid.
+ * Returns robustness in 0..1 plus the per-spec rows so the UI can draw the
+ * little waterfall of dots (green = holds, red = fails).
+ */
+function specificationCurve(entries) {
+  const pts = (entries || [])
+    .filter(e => e && Number.isFinite(Number(e.m)) && Number.isFinite(Number(e.g)))
+    .map(e => ({ m: Number(e.m), g: Number(e.g), date: e.date }))
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+  if (pts.length < 6) {
+    return { ok: false, reason: 'insufficient', robustness: null, active: 0, total: 0, rows: [] };
+  }
+
+  // Deduplicate the window list (the literal above repeats 0 to keep 2 axes
+  // symmetric; dedupe here so the reported total is honest).
+  const windows = [...new Set(SPECS.windows)];
+  const rows = [];
+  for (const window of windows) {
+    // Skip windows longer than the data — they are all the same "all" spec.
+    if (window > 0 && window > pts.length) continue;
+    for (const how of SPECS.aggs) {
+      for (const trim of SPECS.trims) {
+        const r = runSpec(pts, { window, agg: how, trim });
+        if (!r.active) continue;
+        rows.push({ window, agg: how, trim, holds: r.holds, dm: round3(r.dm), dg: round3(r.dg) });
+      }
+    }
+  }
+
+  if (!rows.length) {
+    return { ok: false, reason: 'no-movement', robustness: null, active: 0, total: 0, rows: [] };
+  }
+
+  const holds = rows.filter(r => r.holds).length;
+  const robustness = round1(holds / rows.length);
+
+  return {
+    ok: true,
+    robustness,
+    holds,
+    active: rows.length,
+    total: rows.length,
+    rows,
+    // The sentence this feature exists to produce.
+    verdict:
+      robustness >= 0.8 ? `「有效」在 ${holds}/${rows.length} 种合理口径下成立。结论稳健。`
+      : robustness >= 0.5 ? `「有效」只在 ${holds}/${rows.length} 种合理口径下成立。换一种算法就可能不成立。`
+      : `「有效」只在 ${holds}/${rows.length} 种合理口径下成立——这更像是巧合配上了一个故事。`,
+  };
+}
+
+// ─────────────────────────────────────────────────────────────
+// Bootstrap confidence band for the drift gap
+//
+// Technique T5: every claim ships with an interval. We resample *residuals*
+// around the fitted saturation curve (block bootstrap preserves the local
+// order), then report where 95% of the resampled gap lands. If the band crosses
+// zero, we say so instead of pretending the gap is real.
+// ─────────────────────────────────────────────────────────────
+
+/** Deterministic PRNG so tests and screenshots are reproducible. */
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Bootstrapped 95% interval for the gap between proxy and goal.
+ *
+ * Both series are min-max normalised to 0..1 (the same scale the fork chart
+ * draws) and the gap is the RMS vertical distance between them. RMS rather than
+ * the mean difference, because the mean of two z-scored series is identically
+ * zero — that statistic carries no signal by construction.
+ *
+ * Returns null when there is not enough data to say anything.
+ */
+function bootstrapGap(entries, { reps = 400, seed = 42 } = {}) {
+  const pts = (entries || [])
+    .filter(e => e && Number.isFinite(Number(e.m)) && Number.isFinite(Number(e.g)))
+    .map(e => ({ m: Number(e.m), g: Number(e.g) }));
+  const n = pts.length;
+  if (n < 6) return null;
+
+  const nm = minmax(pts.map(p => p.m));
+  const ng = minmax(pts.map(p => p.g));
+  const gaps = nm.map((v, i) => Math.abs(v - ng[i]));
+  const observed = rms(gaps);
+
+  const rnd = mulberry32(seed);
+  const stats = [];
+  for (let r = 0; r < reps; r++) {
+    let s = 0;
+    for (let i = 0; i < n; i++) s += gaps[Math.floor(rnd() * n)] ** 2;
+    stats.push(Math.sqrt(s / n));
+  }
+  stats.sort((a, b) => a - b);
+  const lo = stats[Math.floor(reps * 0.025)];
+  const hi = stats[Math.floor(reps * 0.975)];
+
+  return {
+    mean: round3(observed),
+    lo: round3(lo),
+    hi: round3(hi),
+    // A gap is only established when the whole interval sits above zero.
+    excludesZero: lo > 0,
+    n,
+    reps,
+    text: `归一化后两条线的平均缺口 ${round2(observed)}（95% CI ${round2(lo)} ~ ${round2(hi)}，0 = 完全贴合）`,
+  };
+}
+
+function rms(values) {
+  if (!values.length) return 0;
+  return Math.sqrt(values.reduce((s, v) => s + v * v, 0) / values.length);
+}
+
+/** Min-max to 0..1; a constant series sits at the midpoint so it can't fake signal. */
+function minmax(values) {
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi === lo) {
+    return values.map(() => 0.5);
+  }
+  return values.map(v => (v - lo) / (hi - lo));
+}
+
+function zscores(values) {
+  const m = mean(values);
+  const s = stdev(values);
+  if (!s) return values.map(() => 0);
+  return values.map(v => (v - m) / s);
+}
+
+function round2(x) {
+  const n = Number(x);
+  if (!Number.isFinite(n)) return 0;
+  return Math.round(n * 100) / 100;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Evidence grading
+//
+// The line between an audit and a horoscope is stated evidence quality. Every
+// finding carries a grade derived from n and interval width, and a grade is
+// *demoted* when the claim itself is shaky.
+// ─────────────────────────────────────────────────────────────
+
+const EVIDENCE_GRADES = {
+  none: { label: '证据不足', tone: 'unknown', rank: 0 },
+  weak: { label: '弱证据', tone: 'warn', rank: 1 },
+  moderate: { label: '中等证据', tone: 'watch', rank: 2 },
+  strong: { label: '强证据', tone: 'ok', rank: 3 },
+};
+
+/**
+ * @param {object} a  an assessment from assess()
+ * @param {object|null} ci  bootstrapGap() result
+ */
+function evidenceGrade(a, ci) {
+  if (!a || !a.sufficient) return { ...EVIDENCE_GRADES.none, why: `样本 ${a?.n ?? 0} 条，少于 6 条不下结论` };
+
+  let rank = a.n >= 20 ? 3 : a.n >= 10 ? 2 : 1;
+  let why = [`样本 ${a.n} 条`];
+
+  // A wide Fisher interval means the correlation itself is uncertain.
+  if (a.ci) {
+    const width = a.ci[1] - a.ci[0];
+    why.push(`ρ 的 95% 区间宽 ${round2(width)}`);
+    if (width > 1.2 && rank > 1) rank -= 1;
+  }
+
+  // If the bootstrap band straddles zero, the gap is not established.
+  if (ci) {
+    why.push(ci.excludesZero ? '缺口区间不含 0' : '缺口区间含 0，尚不能判定脱钩');
+    if (!ci.excludesZero && rank > 1) rank -= 1;
+  }
+
+  const key = ['none', 'weak', 'moderate', 'strong'][rank];
+  return { ...EVIDENCE_GRADES[key], why: why.join('；') };
+}
+return { mean, stdev, median, clamp, round1, ranks, pearson, spearman, olsSlope, olsIntercept, rSquared, regressionalScore, extremalGap, causalDecay, roundCluster, honestyRate, adversarialScore, betrayalPoint, seriesCorrelation, DRIFT_LEVELS, driftLevel, DRIFT_WEIGHTS, assess, dominantType, fitSaturation, projectGain, concentration, portfolioHealth, dilution, quadrant, QUADRANTS, CATEGORIES, categoryMeta, prescribe, fmtRho, levelTone, CALIBER_BREAK_NOTE, caliberSegments, hasCaliberBreak, assessSegmented, SPECS, runSpec, specificationCurve, mulberry32, bootstrapGap, EVIDENCE_GRADES, evidenceGrade };
+})();
+
+var { mean, stdev, median, clamp, round1, ranks, pearson, spearman, olsSlope, olsIntercept, rSquared, regressionalScore, extremalGap, causalDecay, roundCluster, honestyRate, adversarialScore, betrayalPoint, seriesCorrelation, DRIFT_LEVELS, driftLevel, DRIFT_WEIGHTS, assess, dominantType, fitSaturation, projectGain, concentration, portfolioHealth, dilution, quadrant, QUADRANTS, CATEGORIES, categoryMeta, prescribe, fmtRho, levelTone, CALIBER_BREAK_NOTE, caliberSegments, hasCaliberBreak, assessSegmented, SPECS, runSpec, specificationCurve, mulberry32, bootstrapGap, EVIDENCE_GRADES, evidenceGrade } = __mod0;
+
+// ── store.js (18 exports) ──
+var __mod1 = (function () {
+// PROXY · 替 — Store
+//
+// Local-first. Nothing leaves the browser. Two ledgers exist:
+//   * the real ledger (persisted)
+//   * a demo ledger (never persisted, never touches the real one)
+// This separation is enforced at the `setView` boundary in app.js, and a test
+// asserts that demo mode cannot write to localStorage.
+
+const KEY = 'proxy.store.v1';
+
+const DEFAULT_SETTINGS = {
+  minPairs: 6,
+  horizonDays: 90,
+  theme: 'dark',
+};
+
+function makeDefault() {
+  return {
+    version: 1,
+    indicators: [],
+    settings: { ...DEFAULT_SETTINGS },
+  };
+}
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return makeDefault();
+    const p = JSON.parse(raw);
+    if (!p || typeof p !== 'object') return makeDefault();
+    return {
+      ...makeDefault(),
+      ...p,
+      settings: { ...DEFAULT_SETTINGS, ...(p.settings || {}) },
+      indicators: Array.isArray(p.indicators)
+        ? p.indicators.map(normalizeIndicator).filter(Boolean)
+        : [],
+    };
+  } catch {
+    return makeDefault();
+  }
+}
+
+function saveStore(s) {
+  try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; }
+}
+
+/** Coerce a possibly-corrupt indicator into a safe shape. */
+function normalizeIndicator(ind) {
+  if (!ind || typeof ind !== 'object') return null;
+  const entries = Array.isArray(ind.entries)
+    ? ind.entries.map(normalizeEntry).filter(Boolean)
+    : [];
+  entries.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  return {
+    id: String(ind.id || ''),
+    name: String(ind.name || '未命名指标').slice(0, 60),
+    category: String(ind.category || 'mind'),
+    // What the proxy is supposed to stand for, in the user's own words.
+    proxy: String(ind.proxy || '').slice(0, 120),
+    goal: String(ind.goal || '').slice(0, 120),
+    unit: String(ind.unit || ''),
+    // 1..100 — how much of your decisions ride on this number.
+    weight: clampNum(ind.weight, 0, 100, 50),
+    createdAt: ind.createdAt || new Date().toISOString(),
+    entries,
+  };
+}
+
+function normalizeEntry(e) {
+  if (!e || typeof e !== 'object') return null;
+  const m = Number(e.m);
+  const g = Number(e.g);
+  if (!Number.isFinite(m) || !Number.isFinite(g)) return null;
+  return {
+    id: String(e.id || ''),
+    date: String(e.date || '').slice(0, 10),
+    m,
+    g,
+    note: String(e.note || '').slice(0, 240),
+    // Was the proxy value measured, or estimated from memory? Estimates are
+    // where rounding fraud lives.
+    measured: e.measured !== false,
+    // "Would I still log this if nobody could see it?"
+    wouldLog: typeof e.wouldLog === 'boolean' ? e.wouldLog : true,
+  };
+}
+
+function clampNum(v, lo, hi, dflt) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return dflt;
+  return Math.min(hi, Math.max(lo, n));
+}
+
+let seq = 0;
+function uid(prefix) {
+  seq = (seq + 1) % 1000;
+  return `${prefix}_${Date.now().toString(36)}${seq.toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+}
+
+// ── indicator CRUD ──────────────────────────────────────
+
+function addIndicator(store, data) {
+  const ind = normalizeIndicator({
+    id: uid('i'),
+    createdAt: new Date().toISOString(),
+    entries: [],
+    ...data,
+  });
+  if (!ind) return store;
+  return { ...store, indicators: [...store.indicators, ind] };
+}
+
+function updateIndicator(store, id, patch) {
+  return {
+    ...store,
+    indicators: store.indicators.map(i => {
+      if (i.id !== id) return i;
+      // Entries are never patched through here — they have their own API, so a
+      // form save can't accidentally wipe the history.
+      const { entries, ...safe } = patch || {};
+      return normalizeIndicator({ ...i, ...safe, entries: i.entries });
+    }).filter(Boolean),
+  };
+}
+
+function deleteIndicator(store, id) {
+  return { ...store, indicators: store.indicators.filter(i => i.id !== id) };
+}
+
+// ── entry CRUD ──────────────────────────────────────────
+
+/** Add an entry; same-date entries replace (one reading per day per indicator). */
+function addEntry(store, indicatorId, data) {
+  const entry = normalizeEntry({ id: uid('e'), ...data });
+  if (!entry) return store;
+  return {
+    ...store,
+    indicators: store.indicators.map(i => {
+      if (i.id !== indicatorId) return i;
+      const others = i.entries.filter(e => e.date !== entry.date);
+      const entries = [...others, entry].sort((a, b) => a.date.localeCompare(b.date));
+      return { ...i, entries };
+    }),
+  };
+}
+
+function deleteEntry(store, indicatorId, entryId) {
+  return {
+    ...store,
+    indicators: store.indicators.map(i =>
+      i.id === indicatorId
+        ? { ...i, entries: i.entries.filter(e => e.id !== entryId) }
+        : i),
+  };
+}
+
+function updateEntry(store, indicatorId, entryId, patch) {
+  return {
+    ...store,
+    indicators: store.indicators.map(i => {
+      if (i.id !== indicatorId) return i;
+      return {
+        ...i,
+        entries: i.entries
+          .map(e => (e.id === entryId ? normalizeEntry({ ...e, ...patch, id: e.id }) : e))
+          .filter(Boolean)
+          .sort((a, b) => a.date.localeCompare(b.date)),
+      };
+    }),
+  };
+}
+
+// ── settings / IO ───────────────────────────────────────
+
+function updateSettings(store, patch) {
+  return { ...store, settings: { ...store.settings, ...patch } };
+}
+
+function clearAll(store) {
+  return { ...makeDefault(), settings: { ...store.settings } };
+}
+
+function exportJSON(store) {
+  return JSON.stringify({
+    version: store.version,
+    indicators: store.indicators,
+    settings: store.settings,
+    exportedAt: new Date().toISOString(),
+  }, null, 2);
+}
+
+function importStore(store, json) {
+  const p = typeof json === 'string' ? JSON.parse(json) : json;
+  if (!p || !Array.isArray(p.indicators)) {
+    throw new Error('格式不正确：缺少 indicators 数组');
+  }
+  const indicators = p.indicators.map(normalizeIndicator).filter(Boolean);
+  // Duplicate ids would make every later update hit the wrong row.
+  const seen = new Set();
+  for (const i of indicators) {
+    if (!i.id || seen.has(i.id)) i.id = uid('i');
+    seen.add(i.id);
+  }
+  return {
+    ...store,
+    indicators,
+    settings: { ...store.settings, ...(p.settings || {}) },
+  };
+}
+return { KEY, DEFAULT_SETTINGS, makeDefault, loadStore, saveStore, normalizeIndicator, normalizeEntry, uid, addIndicator, updateIndicator, deleteIndicator, addEntry, deleteEntry, updateEntry, updateSettings, clearAll, exportJSON, importStore };
+})();
+
+var { KEY, DEFAULT_SETTINGS, makeDefault, loadStore, saveStore, normalizeIndicator, normalizeEntry, uid, addIndicator, updateIndicator, deleteIndicator, addEntry, deleteEntry, updateEntry, updateSettings, clearAll, exportJSON, importStore } = __mod1;
+
+// ── bridge.js (10 exports) ──
+var __mod2 = (function () {
+// PROXY · 替 — Cross-app bridge (READ-ONLY)
+//
+// PROXY never writes to another app's storage. Every key below was verified by
+// grepping the owning app's src/ — a wrong key does not throw, it silently
+// returns "no data", which is how SHED once shipped 3 broken sources out of 4.
+// tests/bridge.test.js therefore feeds each source in its REAL storage shape.
+
+const APPS = {
+  chrono: 'chrono.store.v1',   // /root/chrono/src/data.js
+  shed: 'shed.store.v1',       // /root/shed/src/store.js
+  tempo: 'tempo-v1',           // /root/tempo/src/store.js
+  status: 'status.store.v1',   // /root/status/src/data.js
+  fate: 'fate.v1',             // /root/fate/src/engine.js
+  commit: 'commit.store.v1',   // /root/commit/src/data.js
+};
+
+function readApp(name) {
+  const key = APPS[name];
+  if (!key) return null;
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function availableApps() {
+  return Object.keys(APPS).filter(n => readApp(n) !== null);
+}
+
+/**
+ * chrono → sleep debt over the last N nights.
+ * Shape: { rows: [{ date, bed, wake, energy:[4], focus }] } with bed/wake in
+ * minutes since midnight. Bed after midnight wraps (bed > wake means same-day
+ * sleep; bed > 24h - something means a late night).
+ */
+function getChronoSignal() {
+  const s = readApp('chrono');
+  const rows = Array.isArray(s?.rows) ? s.rows : Array.isArray(s?.days) ? s.days : null;
+  if (!rows || !rows.length) return null;
+
+  const valid = rows
+    .filter(r => Number.isFinite(Number(r.bed)) && Number.isFinite(Number(r.wake)))
+    .slice(-14);
+  if (!valid.length) return null;
+
+  // Duration = wake − bed, wrapping across midnight.
+  const durs = valid.map(r => {
+    let d = Number(r.wake) - Number(r.bed);
+    if (d < 0) d += 24 * 60;
+    return d;
+  });
+  const target = 8 * 60;
+  const avg = durs.reduce((a, b) => a + b, 0) / durs.length;
+  const short = durs.filter(d => d < target - 30).length;
+  const debtMin = Math.max(0, Math.round(target - avg));
+
+  return {
+    nights: durs.length,
+    avgMinutes: Math.round(avg),
+    deficitNights: short,
+    debtHours: Math.round(debtMin / 6) / 10,
+    // A rough 0..1 severity for cross-insights.
+    severity: Math.min(1, Math.max(0, (target - avg) / (target * 0.5))),
+  };
+}
+
+/**
+ * shed → total burden across holdings.
+ * Shape: { holdings: [{ moneyCost, timeCost, attentionCost, emotionCost, shedCost, sunkCost }] }
+ * The burden formula is re-derived here (not imported) because PROXY must keep
+ * working when that app changes; the test pins the expected value.
+ */
+function getShedSignal() {
+  const s = readApp('shed');
+  const hs = Array.isArray(s?.holdings) ? s.holdings : null;
+  if (!hs || !hs.length) return null;
+
+  const burdenOf = h => {
+    const m = Math.min(100, Math.max(0, Number(h.moneyCost) || 0) / 2000 * 100);
+    const t = Math.min(100, Math.max(0, Number(h.timeCost) || 0) / 60 * 100);
+    const a = Math.min(100, Math.max(0, Number(h.attentionCost) || 0));
+    const e = Math.max(0, Math.min(100, Number(h.emotionCost) || 0));
+    return 0.25 * m + 0.30 * t + 0.30 * a + 0.15 * e;
+  };
+
+  const scored = hs.map(h => ({ name: h.name || '未命名', burden: burdenOf(h) }));
+  scored.sort((a, b) => b.burden - a.burden);
+  const total = scored.reduce((a, b) => a + b.burden, 0);
+
+  return {
+    count: hs.length,
+    totalBurden: Math.round(total),
+    worst: scored[0]?.name || null,
+    worstBurden: Math.round(scored[0]?.burden || 0),
+    severity: Math.min(1, total / 300),
+  };
+}
+
+/** commit → recent activity volume, the classic self-Goodharted proxy.
+ *
+ * Real shape (/root/commit/src/data.js): { rows:[{date, health, work, learn,
+ * social, notes}] } where each repo field is 0..3 same-day intensity — NOT a
+ * list of commits. Volume = sum of non-zero repo values, which is exactly the
+ * number COMMIT's own heatmap shows. A wrong shape here does not throw, it
+ * silently reads "no data" — pinned by tests/bridge.test.js.
+ */
+function getTempoSignal() {
+  const s = readApp('tempo');
+  if (!s?.accounts?.length) return null;
+  const entries = Array.isArray(s.entries) ? s.entries : [];
+  const hours = entries.reduce((a, e) => a + (Number(e.hours) || 0), 0);
+  const byAcc = {};
+  for (const e of entries) {
+    if (!e.accountId) continue;
+    byAcc[e.accountId] = (byAcc[e.accountId] || 0) + (Number(e.hours) || 0);
+  }
+  const top = Object.entries(byAcc).sort((a, b) => b[1] - a[1])[0];
+  return {
+    accounts: s.accounts.length,
+    entries: entries.length,
+    recordedHours: Math.round(hours * 10) / 10,
+    topAccount: top ? (s.accounts.find(a => a.id === top[0])?.name || null) : null,
+    topHours: top ? Math.round(top[1] * 10) / 10 : 0,
+  };
+}
+
+/**
+ * fate → calibration quality. A well-calibrated predictor is a *non-fakeable*
+ * ground truth: it is the closest thing this suite has to an external auditor,
+ * which makes it the ideal counter-metric for "I'm doing great" indicators.
+ */
+function getFateSignal() {
+  const s = readApp('fate');
+  const preds = Array.isArray(s?.predictions) ? s.predictions : null;
+  if (!preds || !preds.length) return null;
+  const settled = preds.filter(p => typeof p.resolved === 'boolean');
+  if (!settled.length) return null;
+
+  // FATE stores p on a 0..100 integer scale; some snapshots use 0..1. Detect
+  // once from the data so the Brier score keeps its usual 0..0.25 meaning.
+  const rawP = settled.map(p => Number(p.p)).filter(Number.isFinite);
+  if (!rawP.length) return null;
+  const scale = Math.max(...rawP.map(Math.abs)) > 1 ? 100 : 1;
+
+  const n = rawP.length;
+  const brier = settled.reduce((a, p) => {
+    const q = Number(p.p) / scale;
+    if (!Number.isFinite(q)) return a;
+    const o = p.resolved ? 1 : 0;
+    return a + (q - o) ** 2;
+  }, 0) / n;
+
+  // Climatology baseline: always predicting the base rate.
+  const base = settled.filter(p => Number.isFinite(Number(p.p))).reduce((a, p) => a + (p.resolved ? 1 : 0), 0) / n;
+  const clim = base * (1 - base);
+  const skill = clim > 0 ? 1 - brier / clim : 0;
+
+  return {
+    settled: n,
+    brier: Math.round(brier * 1000) / 1000,
+    skill: Math.round(skill * 100) / 100,
+    overconfident: brier > 0.25,
+  };
+}
+
+/** status → latest composite day score.
+ *
+ * Real shape (/root/status/src/data.js): { rows:[{date, e,f,m,s,sl,st,me,b,
+ * bed,wake,energy,focus}] }. The composite is *not* stored — status computes it
+ * on read via compositeOf() = mean of the eight dims with stress inverted.
+ * Recompute it here for the same reason: reading a stored field that does not
+ * exist returns "no data", which once left this source dead.
+ */
+function getStatusSignal() {
+  const s = readApp('status');
+  const rows = Array.isArray(s?.rows) ? s.rows : Array.isArray(s?.days) ? s.days : null;
+  if (!rows || !rows.length) return null;
+  const valid = rows.filter(r => r && typeof r === 'object' && String(r.date || '').length);
+  if (!valid.length) return null;
+  const last = valid[valid.length - 1];
+
+  // Stored score wins when present (older status builds wrote one).
+  const stored = Number(last.score ?? last.composite ?? last.index);
+  if (Number.isFinite(stored)) {
+    return { date: String(last.date || ''), score: Math.round(stored), days: valid.length, source: 'stored' };
+  }
+
+  // Real shape: eight 0..100 dimensions, stress (st) inverted.
+  const dims = ['e', 'f', 'm', 's', 'sl', 'st', 'me', 'b'];
+  const vals = dims.map(d => Number(last[d]));
+  if (!vals.every(v => Number.isFinite(v) && v >= 0 && v <= 100)) return null;
+  const comp = vals.reduce((a, v, i) => a + (i === 5 ? 100 - v : v), 0) / dims.length;
+  return { date: String(last.date || ''), score: Math.round(comp), days: valid.length, source: 'computed' };
+}
+
+function getCommitSignal() {
+  const s = readApp('commit');
+  if (!s) return null;
+
+  // Real shape: { rows:[{date, health, work, learn, social}] }, each field 0..3.
+  if (Array.isArray(s.rows)) {
+    if (!s.rows.length) return null;
+    const REPOS = ['health', 'work', 'learn', 'social'];
+    let volume = 0, activeDays = 0;
+    for (const r of s.rows) {
+      if (!r || typeof r !== 'object') continue;
+      let day = 0;
+      for (const k of REPOS) {
+        const v = Number(r[k]);
+        if (Number.isFinite(v) && v > 0) day += Math.min(3, Math.round(v));
+      }
+      volume += day;
+      if (day > 0) activeDays++;
+    }
+    if (!volume) return null;
+    return { kind: 'rows', days: s.rows.length, activeDays, volume };
+  }
+
+  // Legacy shape kept for older snapshots: { repos:[{commits|days|count}] }.
+  const repos = Array.isArray(s.repos) ? s.repos : null;
+  if (!repos || !repos.length) return null;
+  let count = 0;
+  for (const r of repos) {
+    if (Array.isArray(r.commits)) count += r.commits.length;
+    else if (Array.isArray(r.days)) count += r.days.length;
+    else if (Number.isFinite(Number(r.count))) count += Number(r.count);
+  }
+  if (!count) return null;
+  return { kind: 'repos', repos: repos.length, commits: count };
+}
+
+function bridgeStatus() {
+  const labels = {
+    chrono: '睡眠', shed: '负担', tempo: '时间',
+    status: '状态', fate: '校准', commit: '提交',
+  };
+  return Object.keys(APPS).map(k => ({
+    key: k, label: labels[k], ok: readApp(k) !== null,
+  }));
+}
+
+/**
+ * Cross-source insights: the debtor's ledger.
+ *
+ * The product's thesis applied across apps — if one ledger is climbing while
+ * another is degrading, you are borrowing. Each insight names the two sources
+ * and states the arithmetic so the user can disagree with it.
+ */
+function crossInsights(summary) {
+  const out = [];
+  const chrono = getChronoSignal();
+  const shed = getShedSignal();
+  const tempo = getTempoSignal();
+  const fate = getFateSignal();
+  const commit = getCommitSignal();
+
+  const betrayed = (summary?.indicators || []).filter(a => a?.assessment?.level?.key === 'betrayed');
+  // "Drifting" is the honest precondition for a compensation claim: a case whose
+  // proxy no longer tracks its goal is already borrowing, even before it reaches
+  // the 70-point betrayal line. Requiring `betrayed` alone made the whole panel
+  // dead in the common case (a 64-point erosion + a short-sleep run) — the
+  // e2e C5.10 path. The insight still states the actual number, so the user can
+  // disagree with the threshold rather than being told nothing.
+  const drifting = (summary?.indicators || []).filter(a => {
+    const lvl = a?.assessment?.level?.key;
+    return lvl === 'betrayed' || lvl === 'eroding';
+  });
+  const worstDrift = Math.max(
+    summary?.health?.avgDrift ?? 0,
+    ...drifting.map(d => Number(d?.assessment?.score) || 0),
+  );
+  // Which number the SHED sentence quotes — the account average or the single
+  // worst case — so the text never claims "average" while showing a peak.
+  const avgDrift = summary?.health?.avgDrift ?? 0;
+  const shedDriftLabel = worstDrift === avgDrift ? '平均' : '最高';
+
+  if (chrono && drifting.length) {
+    const head = betrayed.length
+      ? `你有 ${betrayed.length} 个指标已判定叛变`
+      : `你有 ${drifting.length} 个指标已在侵蚀（最高 DRIFT ${Math.round(worstDrift)}）`;
+    out.push({
+      source: 'CHRONO', severity: 'warn',
+      text: `${head}，而近 ${chrono.nights} 晚平均睡眠 ${(chrono.avgMinutes / 60).toFixed(1)} 小时`
+        + (chrono.deficitNights ? `，其中 ${chrono.deficitNights} 晚欠账` : ''),
+      advice:  chrono.severity > 0.5
+        ? '睡眠在替你支付指标优化的成本。先恢复睡眠，再看指标还成不成立。'
+        : '睡眠还算稳，但别把「还能撑」当成指标有效的证据。',
+    });
+  }
+
+  if (shed && worstDrift >= 45) {
+    out.push({
+      source: 'SHED', severity: 'warn',
+      text: `账本${shedDriftLabel}漂移 ${Math.round(worstDrift)}，而你在 SHED 里挂着 ${shed.count} 项持有物，总负担 ${shed.totalBurden}`
+        + (shed.worst ? `（最重是「${shed.worst}」）` : ''),
+      advice: '高漂移常见于「靠维持旧承诺来证明自己还在努力」。卸掉一项，比再加一个指标有用。',
+    });
+  }
+
+  if (fate && fate.overconfident) {
+    out.push({
+      source: 'FATE', severity: 'warn',
+      text: `FATE 里 ${fate.settled} 笔已结算预测的 Brier 是 ${fate.brier}，比瞎猜（0.250）还差`,
+      advice: '你对自己判断的信心本身就在失真——那基于判断设的指标，可信度也要打折。',
+    });
+  } else if (fate && fate.skill > 0) {
+    out.push({
+      source: 'FATE', severity: 'ok',
+      text: `FATE 里 ${fate.settled} 笔预测的技能分 ${fate.skill > 0 ? '+' : ''}${fate.skill}，校准优于瞎猜`,
+      advice: '这是你账本里最不容易自欺的数据，可以把它当作反指标来对照。',
+    });
+  }
+
+  if (tempo && tempo.recordedHours > 0) {
+    out.push({
+      source: 'TEMPO', severity: 'info',
+      text: `TEMPO 记录了 ${tempo.recordedHours} 小时`
+        + (tempo.topAccount ? `，主要流向「${tempo.topAccount}」（${tempo.topHours}h）` : ''),
+      advice: '时间是最难伪造的度量。如果你的指标在涨而时间结构没变，那个涨可能是记账方式的涨。',
+    });
+  }
+
+  if (commit && drifting.length) {
+    const text = commit.kind === 'repos'
+      ? `COMMIT 里有 ${commit.commits} 次提交记录，跨 ${commit.repos} 个仓`
+      : `COMMIT 里 ${commit.activeDays} 天有提交、累计量级 ${commit.volume}`;
+    out.push({
+      source: 'COMMIT', severity: 'info',
+      text,
+      advice: '提交量是典型的可自我刷分指标。对照一下：这些推进里有几件后来真的被用上了？',
+    });
+  }
+
+  return out;
+}
+return { readApp, availableApps, getChronoSignal, getShedSignal, getTempoSignal, getFateSignal, getStatusSignal, getCommitSignal, bridgeStatus, crossInsights };
+})();
+
+var { readApp, availableApps, getChronoSignal, getShedSignal, getTempoSignal, getFateSignal, getStatusSignal, getCommitSignal, bridgeStatus, crossInsights } = __mod2;
+
+// ── demo.js (1 exports) ──
+var __mod3 = (function () {
+// src/demo.js — PROXY · 替 — 确定性示例数据
+//
+// 示例数据只存在于内存：boot() 里由用户点「载入示例」后注入 state，
+// 绝不写 localStorage。四份案卷各自演示一种 Goodhart 腐化形态，
+// 最后一份是「在位」的对照组——审计仪必须能说出「这个没事」。
+//
+// 所有日期相对今天生成，所以 Fork 图永远以「现在」结尾。
+
+
+function isoDaysAgo(n) {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - n);
+  const p = x => String(x).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+// 与 store.js 的 uid 计数器区分：打包后同一作用域，名字不能撞
+let demoSeq = 0;
+function eid() { demoSeq += 1; return `demo_e${demoSeq}`; }
+
+/**
+ * 四份案卷：
+ *   steps    — 回归型：步数涨，精力没动，且中途换过计步器（口径断裂）
+ *   pages    — 极值型：页数越读越多，复述得分早就平了
+ *   meditate — 对抗型：估计值全凑整分钟，且「没人看见就不想记」
+ *   deepchat — 对照组：诚实实测，替身仍然在替真身说话
+ */
+function demoStore() {
+  demoSeq = 0;
+  const r1 = mulberry32(0xBEEF);
+  const r2 = mulberry32(0xCAFE);
+  const r3 = mulberry32(0xFACE);
+  const r4 = mulberry32(0x1234);
+
+  // ---- CASE 01 每日步数：回归型 + 口径断裂 -------------------------------
+  const steps = [];
+  for (let i = 29; i >= 0; i--) {
+    if (r1() < 0.18) continue;                      // 偶尔没带计步器
+    const k = 29 - i;                               // 0..29 天前
+    const caliber = k < 22 ? 'v1' : 'v2';           // 第 22 天换了设备
+    // v1 旧手表扬计步偏低，v2 手机步数系统性高出约 30%
+    const base = k < 22 ? 6200 + k * 90 : 9800 + (k - 22) * 120;
+    const m = Math.round(base + r1() * 1400);
+    // 真身（精力 1-10）基本不动，甚至缓降——步数没有兑现成精力
+    const g = Math.round((6.4 - k * 0.02 + (r1() - 0.5) * 1.2) * 10) / 10;
+    steps.push({ id: eid(), date: isoDaysAgo(i), m, g, measured: true, wouldLog: true,
+      note: k === 22 ? '换了手机计步，口径变了' : '',
+      caliber });
+  }
+
+  // ---- CASE 02 阅读页数：极值型 -----------------------------------------
+  const pages = [];
+  for (let i = 23; i >= 0; i--) {
+    if (r2() < 0.12) continue;
+    const k = 23 - i;
+    // 页数一路爬：10 → 55
+    const m = Math.round(12 + k * 1.9 + r2() * 6);
+    // 复述得分：前段上升，后段死死压在 7.5 附近——边际收益已消失
+    const climb = Math.min(7.4, 4.2 + k * 0.32);
+    const g = Math.round((climb + (r2() - 0.5) * 0.5) * 10) / 10;
+    pages.push({ id: eid(), date: isoDaysAgo(i), m, g, measured: true, wouldLog: true,
+      note: '' });
+  }
+
+  // ---- CASE 03 冥想分钟：对抗型 -----------------------------------------
+  const meditate = [];
+  const ROUND = [10, 10, 20, 20, 30, 10, 20, 30, 10, 20, 20, 30, 10, 30, 20, 10, 20, 30];
+  for (let i = 21; i >= 0; i--) {
+    if (r3() < 0.15) continue;
+    const m = ROUND[(23 - i) % ROUND.length];       // 全是凑整的估计值
+    const g = Math.round((5.1 + (r3() - 0.5) * 0.9) * 10) / 10;
+    // 将近一半的次数：「如果没人看见，我不会这样记」
+    const wouldLog = r3() > 0.42;
+    meditate.push({ id: eid(), date: isoDaysAgo(i), m, g,
+      measured: false, wouldLog, note: '' });
+  }
+
+  // ---- CASE 04 深聊次数：对照组（在位）----------------------------------
+  const deepchat = [];
+  for (let i = 31; i >= 0; i -= 2) {
+    if (r4() < 0.2) continue;
+    const m = 1 + Math.floor(r4() * 4);             // 1..4 次/两天
+    const g = Math.round((4.8 + m * 1.05 + (r4() - 0.5) * 0.8) * 10) / 10;
+    deepchat.push({ id: eid(), date: isoDaysAgo(i), m, g, measured: true,
+      wouldLog: true, note: r4() < 0.3 ? '和家人吃饭' : '' });
+  }
+
+  const mk = (id, name, category, proxy, goal, unit, weight, entries, createdAt) => ({
+    id, name, category, proxy, goal, unit, weight, createdAt, entries,
+  });
+
+  return {
+    version: 1,
+    indicators: [
+      mk('demo_steps', '每日步数', 'body', '计步器步数', '自评精力 1-10', '步', 80,
+        steps, isoDaysAgo(29) + 'T08:00:00.000Z'),
+      mk('demo_pages', '阅读页数', 'learn', '每日阅读页数', '两周后复述得分 0-10', '页', 60,
+        pages, isoDaysAgo(23) + 'T08:00:00.000Z'),
+      mk('demo_meditate', '冥想分钟', 'mind', '冥想时长', '此刻清醒度 1-10', '分钟', 45,
+        meditate, isoDaysAgo(21) + 'T08:00:00.000Z'),
+      mk('demo_deepchat', '深聊次数', 'relation', '每两天深聊次数', '关系满足感 1-10', '次', 30,
+        deepchat, isoDaysAgo(31) + 'T08:00:00.000Z'),
+    ],
+    settings: { minPairs: 6, horizonDays: 90, theme: 'dark', rx: {} },
+  };
+}
+return { demoStore };
+})();
+
+var { demoStore } = __mod3;
+
+// ── viz/fork.js (2 exports) ──
+var __mod4 = (function () {
+// PROXY · 替 — Fork chart (the signature visual)
+//
+// Two curves that start near each other and drift apart: the proxy on amber,
+// the goal on lime, with the gap between them hatched. A thin ribbon means the
+// proxy still speaks for the goal; an opening ribbon means it has stopped.
+//
+// Size discipline: this SVG is letterboxed (viewBox 380×200, max-width 560px)
+// so the scale factor stays within 0.84–1.47 and every label renders at ≥12px
+// even on a 320px phone. Measured by tests/e2e.mjs — do not remove the clamp.
+
+const VB_W = 380;
+const VB_H = 200;
+const PAD = { l: 8, r: 8, t: 10, b: 8 };
+const FS = 15;
+
+function minmax(values) {
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi === lo) {
+    return values.map(() => 0.5);
+  }
+  return values.map(v => (v - lo) / (hi - lo));
+}
+
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function pathFor(ys, xs) {
+  return ys.map((y, i) => `${i === 0 ? 'M' : 'L'}${xs[i].toFixed(1)},${y.toFixed(1)}`).join(' ');
+}
+
+/**
+ * @param {HTMLElement} container
+ * @param {Array<{date:string,m:number,g:number}>} entries  already sorted by date
+ * @param {object|null} betrayal  result of betrayalPoint()
+ * @param {{proxyLabel:string, goalLabel:string}} labels
+ */
+function renderFork(container, entries, betrayal, labels = {}) {
+  const pts = (entries || []).filter(e =>
+    Number.isFinite(Number(e.m)) && Number.isFinite(Number(e.g)));
+
+  if (pts.length < 2) {
+    container.innerHTML = `
+      <div class="empty" style="padding:26px 12px">
+        <div class="empty-icon">⌁</div>
+        <div class="empty-text">至少需要 2 条成对记录才能画出分叉。<br>
+          <span class="muted">替身和真身各记一次，一天就够开始。</span></div>
+      </div>`;
+    return;
+  }
+
+  const plotW = VB_W - PAD.l - PAD.r;
+  const plotH = VB_H - PAD.t - PAD.b;
+  const n = pts.length;
+  // x spread across the plot; a single point would divide by zero
+  const xAt = i => PAD.l + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+
+  // Normalise each series independently: we are comparing *shapes*, not units.
+  const mNorm = minmax(pts.map(p => Number(p.m)));
+  const gNorm = minmax(pts.map(p => Number(p.g)));
+  const yAt = v => PAD.t + (1 - v) * plotH;
+
+  const xs = pts.map((_, i) => xAt(i));
+  const mYs = mNorm.map(v => yAt(v));
+  const gYs = gNorm.map(v => yAt(v));
+
+  // Ribbon: proxy path forward, goal path backward
+  const ribbon = pathFor(mYs, xs) + ' L'
+    + [...gYs.keys()].reverse().map(i => `${xs[i].toFixed(1)},${gYs[i].toFixed(1)}`).join(' L')
+    + ' Z';
+
+  const mPath = pathFor(mYs, xs);
+  const gPath = pathFor(gYs, xs);
+
+  // Mark the betrayal cut if it falls inside this series
+  let betraySvg = '';
+  if (betrayal && Number.isInteger(betrayal.index) && betrayal.index > 0 && betrayal.index < n) {
+    const bx = xAt(betrayal.index).toFixed(1);
+    betraySvg = `
+      <line x1="${bx}" y1="${PAD.t}" x2="${bx}" y2="${VB_H - PAD.b}"
+            stroke="var(--betray)" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.9"/>
+      <circle cx="${bx}" cy="${PAD.t + 2}" r="2.6" fill="var(--betray)"/>`;
+  }
+
+  const first = pts[0], last = pts[n - 1];
+  const avgGap = pts.reduce((s, p, i) => s + Math.abs(mNorm[i] - gNorm[i]), 0) / n;
+
+  const ariaLabel =
+    `分叉图：${labels.proxyLabel || '替身'}与${labels.goalLabel || '真身'}共 ${n} 条记录，`
+    + `从 ${first.date} 到 ${last.date}。两条线各自归一化后平均纵向间距 ${Math.round(avgGap * 100)}%，`
+    + (betrayal ? `在 ${betrayal.date} 处出现断裂。` : '未检测到明显断裂。');
+
+  container.innerHTML = `
+    <div class="fork-wrap">
+      <svg class="fork-svg" viewBox="0 0 ${VB_W} ${VB_H}" role="img"
+           aria-label="${esc(ariaLabel)}" style="max-width:560px;margin:0 auto">
+        <defs>
+          <pattern id="forkHatch" width="7" height="7" patternUnits="userSpaceOnUse"
+                   patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="7" stroke="var(--betray)" stroke-width="1.1" opacity="0.28"/>
+          </pattern>
+        </defs>
+        <!-- baseline grid -->
+        ${[0, 0.5, 1].map(t => {
+          const y = PAD.t + t * plotH;
+          return `<line x1="${PAD.l}" y1="${y.toFixed(1)}" x2="${VB_W - PAD.r}" y2="${y.toFixed(1)}"
+                        stroke="var(--border)" stroke-width="0.8" opacity="0.85"/>`;
+        }).join('')}
+        <path d="${ribbon}" fill="url(#forkHatch)"/>
+        <path d="${gPath}" fill="none" stroke="var(--truth)" stroke-width="2.1"
+              stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="${mPath}" fill="none" stroke="var(--proxy)" stroke-width="2.1"
+              stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 3"/>
+        ${betraySvg}
+        <circle cx="${xs[0].toFixed(1)}" cy="${gYs[0].toFixed(1)}" r="2.4" fill="var(--truth)"/>
+        <circle cx="${xs[n - 1].toFixed(1)}" cy="${gYs[n - 1].toFixed(1)}" r="2.4" fill="var(--truth)"/>
+      </svg>
+    </div>
+    <div class="fork-legend">
+      <span><i class="legend-dot" style="background:var(--proxy)"></i>${esc(labels.proxyLabel || '替身')}（虚线）</span>
+      <span><i class="legend-dot" style="background:var(--truth)"></i>${esc(labels.goalLabel || '真身')}（实线）</span>
+      <span><i class="legend-dot" style="background:var(--betray);opacity:.5"></i>两者之间的缺口</span>
+      <span class="muted">${esc(first.date)} → ${esc(last.date)}</span>
+    </div>`;
+
+  const svg = container.querySelector('svg');
+  if (svg) {
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  }
+}
+
+/** Aggregate fork across all indicators: mean normalised gap per record index. */
+function portfolioDivergence(indicators) {
+  const rows = [];
+  for (const ind of indicators || []) {
+    const pts = (ind.entries || []).filter(e =>
+      Number.isFinite(Number(e.m)) && Number.isFinite(Number(e.g)));
+    if (pts.length < 3) continue;
+    const mN = minmax(pts.map(p => Number(p.m)));
+    const gN = minmax(pts.map(p => Number(p.g)));
+    rows.push(pts.map((p, i) => ({ date: p.date, gap: Math.abs(mN[i] - gN[i]) })));
+  }
+  if (!rows.length) return [];
+  // Align by position from the most recent end, which is what people care about.
+  const len = Math.min(...rows.map(r => r.length), 24);
+  const out = [];
+  for (let k = 0; k < len; k++) {
+    const vals = [];
+    const dates = [];
+    for (const r of rows) {
+      const item = r[r.length - len + k];
+      if (item) { vals.push(item.gap); dates.push(item.date); }
+    }
+    if (!vals.length) continue;
+    out.push({
+      date: dates[dates.length - 1] || '',
+      gap: vals.reduce((a, b) => a + b, 0) / vals.length,
+    });
+  }
+  return out;
+}
+return { renderFork, portfolioDivergence };
+})();
+
+var { renderFork, portfolioDivergence } = __mod4;
+
+// ── viz/matrix.js (1 exports) ──
+var __mod5 = (function () {
+// PROXY · 替 — Goodhart 2×2 matrix
+//
+// x = does the proxy still carry information (rho)
+// y = is the logging honest (adversarial score)
+// Placement is a *diagnosis*, so the cells are ordered and labelled, and the
+// active cell is announced in text (not just colour) for screen readers.
+
+
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+const ORDER = [
+  ['blind', '真身在东，替身在西'],     // low rho  + honest
+  ['solid', '替身有效 + 记录诚实'],
+  ['rotten', '两头都坏'],
+  ['hollow', '数字好看，但你在表演'],
+];
+const KEY_TO_Q = ['blind', 'solid', 'rotten', 'hollow'];
+
+function renderMatrix(container, rows) {
+  // rows: [{ id, name, assessment }]
+  const buckets = { blind: [], solid: [], rotten: [], hollow: [], unknown: [] };
+  for (const r of rows || []) {
+    const q = quadrant(r.assessment);
+    buckets[q].push(r);
+  }
+
+  const cells = ORDER.map(([q]) => {
+    const meta = QUADRANTS[q];
+    const items = buckets[q];
+    return `<div class="mx-cell ${items.length ? 'active' : ''}"
+                 style="--tone:var(--${toneVar(meta.tone)})"
+                 role="group" aria-label="${esc(meta.label)}：${esc(meta.desc)}。${items.length} 个指标">
+        <div class="mx-label">${esc(meta.label)} · ${items.length}</div>
+        <div class="tz" style="font-size:12px;color:var(--fg3);margin-top:2px;line-height:1.45">${esc(meta.desc)}</div>
+        <div class="mx-items">${items.map(i =>
+          `<span class="mx-chip">${esc(i.name)}</span>`).join('')}</div>
+      </div>`;
+  }).join('');
+
+  const unknown = buckets.unknown.length
+    ? `<div class="fhint" style="margin-top:8px">待观察 ${buckets.unknown.length} 个（样本不足 6 笔，不下结论）</div>`
+    : '';
+
+  container.innerHTML = `
+    <div class="matrix">${cells}</div>
+    <div class="fhint" style="margin-top:8px">
+      横轴 = 替身还携带多少真身信息（相关系数）；纵轴 = 你的记录有多少自我美化。
+      「空心」是最危险的一格：数字漂亮，但你在为一个不会兑现的承诺付出。
+    </div>
+    ${unknown}`;
+}
+
+function toneVar(tone) {
+  return { ok: 'ok', warn: 'warn', bad: 'bad', unknown: 'unknown' }[tone] || 'unknown';
+}
+return { renderMatrix };
+})();
+
+var { renderMatrix } = __mod5;
+
+// ── ui/modal.js (2 exports) ──
+var __mod6 = (function () {
+// PROXY · 替 — Modal (focus-trapped, Escape-closable, restores focus)
+
+let active = null;
+let lastFocus = null;
+
+function showModal(title, bodyHTML, actions = [], { wide = false } = {}) {
+  closeModal();
+  lastFocus = document.activeElement;
+
+  const bd = document.createElement('div');
+  bd.className = 'backdrop';
+  bd.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${attr(title)}"${wide ? ' style="max-width:720px"' : ''}>
+    <h2 class="modal-title">${title}</h2>
+    <div class="modal-body">${bodyHTML}</div>
+    <div class="modal-actions">
+      ${actions.map((a, i) => `<button type="button" class="btn ${a.className || ''}" data-act="${i}">${a.label}</button>`).join('')}
+    </div>
+  </div>`;
+
+  bd.addEventListener('click', e => {
+    if (e.target === bd) { closeModal(); return; }
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const a = actions[Number(btn.dataset.act)];
+    if (a?.handler) {
+      // keepOpen lets a handler open a nested modal without this one closing
+      if (!a.keepOpen) { closeModal(); a.handler(bd); }
+      else a.handler(bd);
+      return;
+    }
+    closeModal();
+  });
+
+  document.body.appendChild(bd);
+  active = bd;
+
+  // Focus the first meaningful control, not a hidden one.
+  const focusable = bd.querySelector('input, select, textarea, button');
+  if (focusable) setTimeout(() => { try { focusable.focus(); } catch {} }, 30);
+}
+
+function closeModal() {
+  if (active) { active.remove(); active = null; }
+  if (lastFocus && document.contains(lastFocus)) {
+    try { lastFocus.focus(); } catch {}
+  }
+  lastFocus = null;
+}
+
+document.addEventListener('keydown', e => {
+  if (!active) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+  if (e.key !== 'Tab') return;
+  const f = [...active.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')]
+    .filter(el => !el.disabled && el.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+
+function attr(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+return { showModal, closeModal };
+})();
+
+var { showModal, closeModal } = __mod6;
+
+// ── ui/toast.js (1 exports) ──
+var __mod7 = (function () {
+// PROXY · 替 — Toast
+
+let timer = null;
+
+function showToast(msg, ms = 2800) {
+  const old = document.querySelector('.toast');
+  if (old) old.remove();
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.setAttribute('role', 'status');
+  el.setAttribute('aria-live', 'polite');
+  el.textContent = msg;
+  document.body.appendChild(el);
+  if (timer) clearTimeout(timer);
+  timer = setTimeout(() => el.remove(), ms);
+}
+return { showToast };
+})();
+
+var { showToast } = __mod7;
+
+// ── app.js (0 exports) ──
+var __mod8 = (function () {
+// src/app.js — PROXY · 替 — 控制器
+//
+// 数据流：store(真实) / demoState(示例，永不落盘) → 引擎纯函数 → 三个可视层。
+// 所有写操作都经 commit()，示例模式下只改内存并拒绝 saveStore。
+
+
+
+
+
+
+
+
+
+const THEME_KEY = 'proxy.theme';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const num = (v, d = 1) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n.toFixed(d) : '—';
+};
+const tone = t => ({ ok: 'ok', warn: 'warn', bad: 'bad', watch: 'watch', unknown: 'unknown' }[t] || 'unknown');
+
+let store = loadStore();
+let demoState = null;
+let demo = false;
+/** @type {{snap:object, label:string}[]} */
+let undoStack = [];
+
+function state() { return demo ? demoState : store; }
+
+function commit(next, label, { silent = false } = {}) {
+  if (demo) {
+    undoStack.push({ snap: demoState, label });
+    if (undoStack.length > 12) undoStack.shift();
+    demoState = next;            // 示例模式：只改内存，绝不落盘
+  } else {
+    undoStack.push({ snap: store, label });
+    if (undoStack.length > 12) undoStack.shift();
+    store = next;
+    saveStore(store);
+  }
+  render();
+  updateUndoBtn();
+  if (!silent && label) showToast(label);
+}
+
+function undo() {
+  const top = undoStack.pop();
+  if (!top) return;
+  if (demo) demoState = top.snap;
+  else { store = top.snap; saveStore(store); }
+  render();
+  updateUndoBtn();
+  showToast('已撤销：' + top.label);
+}
+
+function updateUndoBtn() {
+  const b = $('#btnUndo');
+  if (!b) return;
+  b.disabled = undoStack.length === 0;
+  b.title = b.disabled ? '没有可撤销的操作' : '撤销：' + undoStack[undoStack.length - 1].label;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Analysis — every screen reads from this one pass
+// ─────────────────────────────────────────────────────────────
+
+function analyzeIndicator(ind) {
+  const seg = assessSegmented(ind.entries || []);
+  const active = seg.broken && seg.segments.length
+    ? seg.segments[seg.segments.length - 1].entries
+    : (ind.entries || []);
+  const a = seg.broken ? seg.current : assess(ind.entries || []);
+  const ci = bootstrapGap(active);
+  const grade = evidenceGrade(a, ci);
+  const rx = prescribe(ind, a);
+  const spec = specificationCurve(active);
+  return {
+    ind, a, ci, grade, rx, spec,
+    segs: seg.segments, broken: seg.broken,
+    pooled: seg.broken ? seg.pooled : null,
+    active,
+  };
+}
+
+function analyzeAll() {
+  const st = state();
+  const rows = (st.indicators || []).map(analyzeIndicator);
+  const health = portfolioHealth(rows.map(r => r.a));
+  const conc = concentration(st.indicators || []);
+  const dil = dilution(st.indicators || []);
+  return { rows, health, conc, dil, st };
+}
+
+// ─────────────────────────────────────────────────────────────
+// Render: verdict
+// ─────────────────────────────────────────────────────────────
+
+function renderVerdict({ rows, health, conc, st }) {
+  const box = $('#verdictBox');
+  if (!box) return;
+  const text = box.querySelector('.verdict-text') || box;
+  box.classList.remove('is-ok', 'is-warn', 'is-bad');
+
+  if (!st.indicators.length) {
+    text.innerHTML = '还没有任何指标。<span class="muted">先记 6 笔成对数据——替身和真身各一个数，同一天。</span>';
+    box.classList.add('is-empty');
+    setKpis({ drift: '—', cases: 0, corrupted: '—', effective: '—', betrayed: 0 });
+    return;
+  }
+
+  box.classList.remove('is-empty');
+  const scored = rows.filter(r => r.a && r.a.sufficient);
+  const betrayed = scored.filter(r => r.a.level.key === 'betrayed');
+  const worst = scored.slice().sort((x, y) => y.a.score - x.a.score)[0];
+
+  if (!scored.length) {
+    text.innerHTML = `${st.indicators.length} 个指标全部<b>样本不足</b>（少于 6 笔成对记录）。`
+      + '<span class="muted">任何结论现在都是编的——先记几笔。</span>';
+  } else {
+    const parts = [`可判 ${scored.length} 个指标，平均漂移 <b>${health.avgDrift}</b>`];
+    if (betrayed.length) parts.push(`<b>${betrayed.length} 个已叛变</b>`);
+    if (health.corrupted) parts.push(`${health.corrupted} 个替身与真身几乎无关（ρ&lt;0.3）`);
+    if (worst && worst.a.betrayal) {
+      parts.push(`最刺眼的是「${esc(worst.ind.name)}」——它在 <b>${esc(worst.a.betrayal.date)}</b> 那天和真身断了`);
+    }
+    text.innerHTML = parts.join('，') + '。';
+    box.classList.add(health.verdict === 'bad' ? 'is-bad' : health.verdict === 'warn' ? 'is-warn' : 'is-ok');
+
+    const advice = rows.filter(r => r.a.sufficient)
+      .sort((x, y) => y.rx.urgency - x.rx.urgency)[0];
+    if (advice) {
+      const div = document.createElement('div');
+      div.className = 'verdict-advice';
+      div.innerHTML = `<span class="stat-label">下一步</span>${esc(advice.rx.move)}`;
+      const old = box.querySelector('.verdict-advice');
+      if (old) old.remove();
+      box.appendChild(div);
+    }
+  }
+
+  setKpis({
+    drift: health.scored ? String(health.avgDrift) : '—',
+    cases: st.indicators.length,
+    corrupted: health.scored ? health.corruptedRate + '%' : '—',
+    effective: conc.count ? num(conc.effective, 1) : '—',
+    betrayed: betrayed.length,
+  });
+}
+
+function setKpis({ drift, cases, corrupted, effective, betrayed }) {
+  const set = (id, v) => { const el = $(id); if (el) el.textContent = String(v); };
+  set('#kpiDrift', drift);
+  set('#kpiCases', cases);
+  set('#kpiCorrupted', corrupted);
+  set('#kpiEffective', effective);
+  set('#kpiBetrayed', betrayed);
+}
+
+// ─────────────────────────────────────────────────────────────
+// Render: case files
+// ─────────────────────────────────────────────────────────────
+
+const PART_LABELS = [
+  ['regressional', '回归', '替身根本不携带真身的信息'],
+  ['extremal', '极值', '高区间已经变平'],
+  ['causal', '因果', '预测不了下一次的真身'],
+  ['adversarial', '对抗', '记录方式本身在失真'],
+  ['rounding', '凑整', '估计值堆在整数上'],
+];
+
+function renderCases({ rows, st }) {
+  const box = $('#caseBox');
+  if (!box) return;
+  const hint = $('#caseHint');
+  if (!st.indicators.length) {
+    box.innerHTML = `<div class="empty">
+      <div class="empty-icon" aria-hidden="true">⌕</div>
+      <div class="empty-text">没有案卷。建一个指标，给它配一个「真身」。</div>
+      <button type="button" class="btn btn-primary" id="btnAddEmpty">+ 新指标</button>
+    </div>`;
+    if (hint) hint.textContent = '';
+    $('#btnAddEmpty')?.addEventListener('click', () => openIndicatorForm());
+    return;
+  }
+  if (hint) {
+    const insufficient = rows.filter(r => !r.a.sufficient).length;
+    hint.textContent = `${rows.length} 份案卷` + (insufficient ? ` · ${insufficient} 份样本不足` : '');
+  }
+
+  box.innerHTML = '';
+  rows.forEach((row, i) => box.appendChild(caseEl(row, i)));
+}
+
+function caseEl(row, i) {
+  const { ind, a, ci, grade, spec, broken } = row;
+  const el = document.createElement('article');
+  el.className = 'case';
+  el.dataset.id = ind.id;
+  el.dataset.level = a.level.key;
+
+  const cat = categoryMeta(ind.category);
+  const partsHTML = PART_LABELS.map(([k, label, why]) => {
+    const v = a.parts[k] ?? 0;
+    return `<div class="bar-row" title="${esc(why)}">
+      <span class="bar-lbl">${label}</span>
+      <div class="bar-track"><i class="bar-fill" style="width:${Math.round(v * 100)}%"></i></div>
+      <span class="bar-val">${num(v, 2)}</span>
+    </div>`;
+  }).join('');
+
+  const metaBits = [
+    `ρ=${fmtRho(a.rho)}`,
+    `n=${a.n}`,
+    ci ? `95%CI [${num(ci.lo, 2)}, ${num(ci.hi, 2)}]` : '95%CI 样本不足',
+    a.betrayal ? `叛变于 ${a.betrayal.date}` : (a.sufficient ? '未见断裂' : '样本不足'),
+    `证据：${grade.label}`,
+  ];
+
+  const specBit = spec.ok
+    ? `「有效」在 ${spec.holds}/${spec.active} 种口径下成立`
+    : '口径检验需要 ≥6 条记录';
+
+  el.innerHTML = `
+    <div class="case-hd">
+      <span class="case-id">CASE ${String(i + 1).padStart(2, '0')}</span>
+      <span class="case-name">${esc(ind.name)}</span>
+      <span class="badge" data-cat="${esc(ind.category)}">${esc(cat.label)}</span>
+      <span class="case-drift" data-tone="${tone(a.level.tone)}">DRIFT ${a.sufficient ? a.score : '—'}</span>
+      <span class="badge level" data-tone="${tone(a.level.tone)}">${esc(a.level.label)}</span>
+    </div>
+    <div class="case-pair">
+      <span class="pair"><i class="legend-dot proxy" aria-hidden="true"></i>替身：${esc(ind.proxy || ind.name)}</span>
+      <span class="pair"><i class="legend-dot truth" aria-hidden="true"></i>真身：${esc(ind.goal || '未填写')}</span>
+      ${ind.unit ? `<span class="muted">单位 ${esc(ind.unit)}</span>` : ''}
+      <span class="muted">权重 ${ind.weight}</span>
+    </div>
+    <div class="case-verdict">${esc(a.verdict)}</div>
+    <div class="case-fork" data-fork></div>
+    <div class="case-meta">${metaBits.map(esc).join(' · ')}</div>
+    <div class="case-meta">${esc(specBit)}${a.level.key === 'unknown' ? ' · 样本不足，不下结论' : ''}</div>
+    ${broken ? `<div class="case-warn" role="note">
+      <b>口径断裂</b>（${row.segs.length} 段）——${esc(CALIBER_BREAK_NOTE)}
+      当前按最近一段（${esc(row.segs[row.segs.length - 1].version)}，n=${row.segs[row.segs.length - 1].entries.length}）判定；
+      全段合并 ρ=${fmtRho(row.pooled?.rho)} 仅供参考。
+    </div>` : ''}
+    <div class="case-bar">${partsHTML}</div>
+    <div class="case-foot">
+      <button type="button" class="btn btn-sm" data-act="log">+ 记一笔</button>
+      <button type="button" class="btn btn-sm" data-act="entries">历史 <span class="num">${ind.entries.length}</span></button>
+      <button type="button" class="btn btn-sm" data-act="edit">编辑</button>
+      <button type="button" class="btn btn-sm" data-act="rx">处方</button>
+      <button type="button" class="btn btn-sm btn-danger" data-act="del">删除</button>
+    </div>`;
+
+  renderFork(el.querySelector('[data-fork]'), row.active, a.betrayal, {
+    proxyLabel: ind.proxy || ind.name, goalLabel: ind.goal || '真身',
+  });
+
+  el.addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-act]');
+    if (!btn) return;
+    const act = btn.dataset.act;
+    if (act === 'log') openEntryForm(ind.id);
+    else if (act === 'entries') openEntries(ind.id);
+    else if (act === 'edit') openIndicatorForm(ind);
+    else if (act === 'rx') { focusRx(ind.id); }
+    else if (act === 'del') {
+      if (confirm(`删除「${ind.name}」及其全部记录？`)) {
+        commit(deleteIndicator(state(), ind.id), `已删除「${ind.name}」`);
+      }
+    }
+  });
+
+  return el;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Render: matrix / portfolio / stress / rx / bridge
+// ─────────────────────────────────────────────────────────────
+
+function renderMatrixSection(rows) {
+  const box = $('#matrixBox');
+  if (!box) return;
+  renderMatrix(box, rows.map(r => ({ id: r.ind.id, name: r.ind.name, assessment: r.a })));
+}
+
+function renderPortfolio({ rows, conc, dil, st }) {
+  const box = $('#divergeBox');
+  if (box) {
+    const series = portfolioDivergence(st.indicators || []);
+    if (series.length < 3) {
+      box.innerHTML = `<div class="empty"><div class="empty-text">
+        至少 3 个指标、每个 3 条以上记录，才能画出组合层面的缺口曲线。</div></div>`;
+    } else {
+      box.innerHTML = divergenceSVG(series);
+    }
+  }
+  const set = (id, v) => { const el = $(id); if (el) el.textContent = String(v); };
+  set('#kpiHHI', conc.count ? num(conc.hhi, 2) : '—');
+  const dilText = { none: '无指标', fine: '正常', warning: '偏多', severe: '严重稀释' }[dil.level] || '—';
+  set('#kpiDilution', dil.n ? `${dilText}（${dil.n}）` : '—');
+
+  const pv = $('#portfolioVerdict');
+  if (pv) {
+    const bits = [];
+    if (conc.count >= 2) {
+      bits.push(`你实际上只在看 <b>${num(conc.effective, 1)}</b> 个独立的数字（HHI ${num(conc.hhi, 2)}）`);
+    }
+    if (dil.over) bits.push(`超过 7 个指标后每个都拿不到足够样本，建议砍掉 ${dil.over} 个`);
+    const betrayed = rows.filter(r => r.a.sufficient && r.a.level.key === 'betrayed').length;
+    if (betrayed) bits.push(`${betrayed} 个已叛变——它们还在占用你的注意力`);
+    pv.innerHTML = bits.length ? bits.join('；') + '。' : '组合层面暂未见集中风险。';
+  }
+}
+
+function divergenceSVG(series) {
+  const W = 560, H = 130, P = 10;
+  const max = Math.max(0.001, ...series.map(s => s.gap));
+  const n = series.length;
+  const x = i => P + (n <= 1 ? (W - 2 * P) / 2 : (i / (n - 1)) * (W - 2 * P));
+  const y = v => P + (1 - v / max) * (H - 2 * P);
+  const line = series.map((s, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(s.gap).toFixed(1)}`).join(' ');
+  const area = `${line} L${x(n - 1).toFixed(1)},${H - P} L${x(0).toFixed(1)},${H - P} Z`;
+  const last = series[n - 1];
+  const label = `组合缺口曲线：共 ${n} 个时间点，最后一点 ${last.date} 的平均归一化缺口 ${num(last.gap, 2)}，峰值 ${num(max, 2)}。缺口越大，替身离真身越远。`;
+  return `<div class="diverge-wrap">
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}" class="diverge-svg">
+      <path d="${area}" class="diverge-area"/>
+      <path d="${line}" fill="none" class="diverge-line"/>
+      <line x1="${P}" y1="${H - P}" x2="${W - P}" y2="${H - P}" class="diverge-base"/>
+    </svg>
+    <div class="fork-legend">
+      <span><i class="legend-dot betray" aria-hidden="true"></i>归一化后的替身-真身缺口</span>
+      <span class="muted">${esc(series[0].date)} → ${esc(last.date)}</span>
+    </div>
+  </div>`;
+}
+
+function renderStress(rows) {
+  const sel = $('#stressInd');
+  const out = $('#stressResult');
+  if (!sel || !out) return;
+
+  const usable = rows.filter(r => r.active.length >= 5);
+  const keep = sel.value;
+  sel.innerHTML = usable.length
+    ? usable.map(r => `<option value="${esc(r.ind.id)}">${esc(r.ind.name)}（n=${r.active.length}）</option>`).join('')
+    : '<option value="">没有 ≥5 条记录的指标</option>';
+  sel.disabled = !usable.length;
+  if (usable.some(r => r.ind.id === keep)) sel.value = keep;
+
+  const draw = () => {
+    const row = usable.find(r => r.ind.id === sel.value) || usable[0];
+    if (!row) {
+      out.innerHTML = `<div class="empty"><div class="empty-text">
+        压力测试需要至少 5 条成对记录。先记几笔，再问「再加量还值不值」。</div></div>`;
+      return;
+    }
+    out.innerHTML = stressHTML(row, Number($('#stressRange')?.value || 0));
+  };
+
+  sel.onchange = draw;
+  const range = $('#stressRange');
+  if (range && !range.dataset.bound) {
+    range.dataset.bound = '1';
+    range.addEventListener('input', () => {
+      const o = $('#stressOut');
+      if (o) o.textContent = range.value;
+      draw();
+    });
+  }
+  const o = $('#stressOut');
+  if (o && range) o.textContent = range.value;
+  draw();
+}
+
+function stressHTML(row, extra) {
+  const fit = fitSaturation(row.active);
+  if (!fit.ok) {
+    const why = {
+      insufficient: '记录少于 5 条，无法拟合饱和曲线。',
+      'no-variance': '替身的取值没有变化，谈不上「再加量」。',
+      'no-signal': '真身全是 0，没有可解释的信号。',
+      'fit-failed': '拟合失败：数据形状不在饱和模型能描述的范围内。',
+    }[fit.reason] || '数据不足以做外推。';
+    return `<div class="empty"><div class="empty-text">${esc(why)}</div></div>`;
+  }
+  const proj = projectGain(row.active, fit, extra);
+  if (!proj) return '<div class="empty"><div class="empty-text">无法外推。</div></div>';
+
+  const verdict = proj.beyondPunch
+    ? `已经越过打穿点（替身 ${num(fit.punchThrough, 1)}）：再往上加，真身几乎不动。`
+    : proj.gain <= 0
+      ? '在这个区间继续加量，真身不会上升——你已经在饱和段。'
+      : `再推 ${extra} 个${esc(row.ind.unit || '单位')}，真身约 +${num(proj.gain, 1)}（±${num(proj.band, 1)}）。`;
+
+  return `<div class="stress-grid">
+    <div class="stat"><div class="stat-value">${num(proj.gNow, 1)} → ${num(proj.gNext, 1)}</div><div class="stat-label">真身预测（±${num(proj.band, 1)}）</div></div>
+    <div class="stat"><div class="stat-value">${proj.gainPct >= 0 ? '+' : ''}${num(proj.gainPct, 0)}%</div><div class="stat-label">相对增益</div></div>
+    <div class="stat"><div class="stat-value">${num(fit.punchThrough, 1)}</div><div class="stat-label">打穿点（边际收益 &lt;20%）</div></div>
+    <div class="stat"><div class="stat-value">${num(fit.r2, 2)}</div><div class="stat-label">饱和模型 R²</div></div>
+  </div>
+  <p class="stress-text">${esc(verdict)}</p>
+  <p class="muted">模型 g = a·(1 − e^(−b·m))，a=${num(fit.a, 2)}，b=${num(fit.b, 4)}，n=${fit.n}。外推只是把历史形状延长——它不知道你会不会改变做法。</p>`;
+}
+
+function renderRx(rows) {
+  const box = $('#rxBox');
+  if (!box) return;
+  const st = state();
+  const done = (st.settings && st.settings.rx) || {};
+  if (!rows.length) {
+    box.innerHTML = `<div class="empty"><div class="empty-text">还没有指标，自然也没有处方。</div></div>`;
+    return;
+  }
+  const ordered = rows.slice().sort((x, y) => y.rx.urgency - x.rx.urgency);
+  box.innerHTML = ordered.map(row => {
+    const id = row.ind.id;
+    const cat = categoryMeta(row.ind.category);
+    return `<article class="case rx" data-id="${esc(id)}">
+      <div class="case-hd">
+        <span class="case-id">RX</span>
+        <span class="case-name">${esc(row.ind.name)}</span>
+        <span class="badge" data-cat="${esc(row.ind.category)}">${esc(cat.label)}</span>
+        <span class="case-drift" data-tone="${tone(row.a.level.tone)}">${esc(row.rx.type)}</span>
+        <label class="rx-check">
+          <input type="checkbox" data-rx="${esc(id)}" ${done[id] ? 'checked' : ''}>
+          <span>已照做</span>
+        </label>
+      </div>
+      <div class="rx-rule">${esc(row.rx.rule)}</div>
+      <div class="rx-anti"><b>反指标</b>${esc(row.rx.antiMetric)}</div>
+      <div class="rx-move"><b>本周动作</b>${esc(row.rx.move)}</div>
+      <div class="case-meta">紧急度 ${row.rx.urgency} · 漂移 ${row.a.sufficient ? row.a.score : '—'} · 权重 ${row.ind.weight}</div>
+    </article>`;
+  }).join('');
+
+  box.querySelectorAll('[data-rx]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const id = cb.dataset.rx;
+      const s = state();
+      const rx = { ...((s.settings && s.settings.rx) || {}), [id]: cb.checked };
+      commit(updateSettings(s, { rx }), '', { silent: true });
+    });
+  });
+}
+
+function focusRx(id) {
+  const sec = $('#sec-rx');
+  if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const card = $$('#rxBox .case').find(c => c.dataset.id === id);
+  if (card) {
+    card.classList.add('flash');
+    setTimeout(() => card.classList.remove('flash'), 1600);
+    card.setAttribute('tabindex', '-1');
+    card.focus({ preventScroll: true });
+  }
+}
+
+function renderBridge(rows, health) {
+  const status = $('#bridgeStatus');
+  const box = $('#bridgeInsights');
+  if (status) {
+    status.innerHTML = bridgeStatus().map(b =>
+      `<span class="badge" data-ok="${b.ok ? '1' : '0'}">${esc(b.label)}<span class="muted"> ${esc(b.key.toUpperCase())}</span></span>`
+    ).join('');
+  }
+  if (!box) return;
+  const insights = crossInsights({
+    indicators: rows.map(r => ({ assessment: r.a })),
+    health,
+  });
+  if (!insights.length) {
+    box.innerHTML = `<div class="empty"><div class="empty-text">
+      其他账本里还没有可对照的数据。同源的 CHRONO / SHED / TEMPO / STATUS / FATE / COMMIT
+      只要用过一款，这里就会出现「一边涨、一边垮」的代偿信号。</div></div>`;
+    return;
+  }
+  box.innerHTML = insights.map(i => `<div class="card bridge-card" data-sev="${esc(i.severity)}">
+    <div class="bridge-src">${esc(i.source)}</div>
+    <div class="bridge-text">${esc(i.text)}</div>
+    <div class="bridge-advice"><b>怎么办</b>${esc(i.advice)}</div>
+  </div>`).join('');
+}
+
+// ─────────────────────────────────────────────────────────────
+// Master render
+// ─────────────────────────────────────────────────────────────
+
+function render() {
+  const all = analyzeAll();
+  renderDemoBanner();
+  renderVerdict(all);
+  renderCases(all);
+  renderMatrixSection(all.rows);
+  renderPortfolio(all);
+  renderStress(all.rows);
+  renderRx(all.rows);
+  renderBridge(all.rows, all.health);
+
+  const foot = $('#footMeta');
+  if (foot) {
+    const total = (all.st.indicators || []).reduce((n, i) => n + i.entries.length, 0);
+    foot.textContent = `${all.st.indicators.length} 个指标 · ${total} 条记录` + (demo ? ' · 示例数据（不落盘）' : '');
+  }
+}
+
+function renderDemoBanner() {
+  const el = $('#demoBanner');
+  const b = $('#btnDemo');
+  if (demo) {
+    if (el) el.hidden = false;
+    if (b) b.textContent = '退出示例';
+  } else {
+    if (el) el.hidden = true;
+    if (b) b.textContent = '载入示例';
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// Forms
+// ─────────────────────────────────────────────────────────────
+
+const CAT_OPTIONS = Object.keys({
+  body: 1, work: 1, learn: 1, money: 1, relation: 1, mind: 1, craft: 1,
+});
+
+function openIndicatorForm(ind) {
+  const editing = !!ind;
+  const st = state();
+  const cats = CAT_OPTIONS.map(k => {
+    const m = categoryMeta(k);
+    const sel = (ind?.category || 'mind') === k ? ' selected' : '';
+    return `<option value="${k}"${sel}>${esc(m.label)}</option>`;
+  }).join('');
+
+  const body = `<div class="form">
+    <label for="f-name">指标名</label>
+    <input id="f-name" type="text" maxlength="60" value="${esc(ind?.name || '')}"
+      placeholder="例如：每日步数" autocomplete="off">
+
+    <label for="f-category">类别</label>
+    <select id="f-category">${cats}</select>
+
+    <label for="f-proxy">替身 — 你一直在追的那个数</label>
+    <input id="f-proxy" type="text" maxlength="120" value="${esc(ind?.proxy || '')}"
+      placeholder="例如：计步器步数" autocomplete="off">
+
+    <label for="f-goal">真身 — 它本来该代表的东西</label>
+    <input id="f-goal" type="text" maxlength="120" value="${esc(ind?.goal || '')}"
+      placeholder="例如：自评精力 1-10" autocomplete="off">
+
+    <div class="form-row">
+      <div>
+        <label for="f-unit">单位</label>
+        <input id="f-unit" type="text" maxlength="12" value="${esc(ind?.unit || '')}" placeholder="步 / 页 / 分钟">
+      </div>
+      <div>
+        <label for="f-weight">决策权重 <output id="f-weight-out">${ind?.weight ?? 50}</output></label>
+        <input id="f-weight" type="range" min="0" max="100" step="5" value="${ind?.weight ?? 50}">
+      </div>
+    </div>
+    <p class="muted">权重 = 你的决策有多依赖这个数字。越依赖，腐化越贵。</p>
+    <div class="form-error" role="alert" hidden></div>
+  </div>`;
+
+  showModal(editing ? '编辑指标' : '新指标', body, [
+    { label: '取消' },
+    {
+      label: editing ? '保存' : '建立案卷',
+      className: 'btn-primary',
+      keepOpen: true,
+      handler: bd => {
+        const err = bd.querySelector('.form-error');
+        const name = bd.querySelector('#f-name').value.trim();
+        const weight = Number(bd.querySelector('#f-weight').value);
+        if (!name) {
+          err.textContent = '指标名不能为空。';
+          err.hidden = false;
+          return;
+        }
+        const patch = {
+          name,
+          category: bd.querySelector('#f-category').value,
+          proxy: bd.querySelector('#f-proxy').value.trim(),
+          goal: bd.querySelector('#f-goal').value.trim(),
+          unit: bd.querySelector('#f-unit').value.trim(),
+          weight: Number.isFinite(weight) ? weight : 50,
+        };
+        if (editing) commit(updateIndicator(state(), ind.id, patch), `已更新「${name}」`);
+        else commit(addIndicator(state(), { ...patch, entries: [] }), `已建立「${name}」`);
+        closeModal();
+      },
+    },
+  ]);
+
+  const w = $('#f-weight');
+  const wo = $('#f-weight-out');
+  if (w && wo) w.addEventListener('input', () => { wo.textContent = w.value; });
+}
+
+function todayISO() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+function openEntryForm(indicatorId, entry) {
+  const st = state();
+  const ind = st.indicators.find(i => i.id === indicatorId);
+  if (!ind) return;
+  const e = entry || null;
+
+  const body = `<div class="form">
+    <p class="muted">同一天只留一条记录——再记一次会覆盖那天的旧值。</p>
+    <label for="f-date">日期</label>
+    <input id="f-date" type="date" value="${esc(e?.date || todayISO())}">
+
+    <div class="form-row">
+      <div>
+        <label for="f-m">替身：${esc(ind.proxy || ind.name)}${ind.unit ? `（${esc(ind.unit)}）` : ''}</label>
+        <input id="f-m" type="number" step="any" inputmode="decimal" value="${e ? e.m : ''}" placeholder="今天量到的数">
+      </div>
+      <div>
+        <label for="f-g">真身：${esc(ind.goal || '它该代表的东西')}</label>
+        <input id="f-g" type="number" step="any" inputmode="decimal" value="${e ? e.g : ''}" placeholder="你自己打的分">
+      </div>
+    </div>
+
+    <label class="form-check">
+      <input id="f-measured" type="checkbox" ${e ? (e.measured !== false ? 'checked' : '') : 'checked'}>
+      <span>替身这个数是<b>实测</b>的（不是凭记忆估的）</span>
+    </label>
+
+    <label class="form-check">
+      <input id="f-wouldlog" type="checkbox" ${e ? (e.wouldLog !== false ? 'checked' : '') : 'checked'}>
+      <span>如果没有任何人（包括这个账本）看得到，这次我还会这样记</span>
+    </label>
+
+    <label for="f-note">备注（可选）</label>
+    <input id="f-note" type="text" maxlength="240" value="${esc(e?.note || '')}" placeholder="那天发生了什么">
+
+    <div class="form-error" role="alert" hidden></div>
+  </div>`;
+
+  showModal(`记一笔 · ${ind.name}`, body, [
+    { label: '取消' },
+    {
+      label: '保存',
+      className: 'btn-primary',
+      keepOpen: true,
+      handler: bd => {
+        const err = bd.querySelector('.form-error');
+        const date = bd.querySelector('#f-date').value;
+        const m = Number(bd.querySelector('#f-m').value);
+        const g = Number(bd.querySelector('#f-g').value);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+          err.textContent = '请选择一个日期。'; err.hidden = false; return;
+        }
+        if (!Number.isFinite(m) || !Number.isFinite(g)) {
+          err.textContent = '替身和真身都必须是数字——缺一个就没法做审计。';
+          err.hidden = false; return;
+        }
+        const payload = {
+          date, m, g,
+          note: bd.querySelector('#f-note').value.trim(),
+          measured: bd.querySelector('#f-measured').checked,
+          wouldLog: bd.querySelector('#f-wouldlog').checked,
+        };
+        if (e) commit(updateEntry(state(), indicatorId, e.id, payload), '已更新记录');
+        else commit(addEntry(state(), indicatorId, payload), '已记一笔');
+        closeModal();
+      },
+    },
+  ]);
+}
+
+function openEntries(indicatorId) {
+  const st = state();
+  const ind = st.indicators.find(i => i.id === indicatorId);
+  if (!ind) return;
+
+  const rowsHTML = ind.entries.slice().reverse().map(e => `<div class="entry-row" data-entry="${esc(e.id)}">
+    <span class="entry-date">${esc(e.date)}</span>
+    <span class="entry-vals"><i class="legend-dot proxy" aria-hidden="true"></i>${num(e.m, 2)}
+      <i class="legend-dot truth" aria-hidden="true"></i>${num(e.g, 2)}</span>
+    <span class="entry-tags">${e.measured === false ? '<span class="badge">估计</span>' : ''}${e.wouldLog === false ? '<span class="badge level" data-tone="warn">自认会美化</span>' : ''}</span>
+    <span class="entry-note">${esc(e.note || '')}</span>
+    <button type="button" class="btn btn-sm" data-edit="${esc(e.id)}">改</button>
+    <button type="button" class="btn btn-sm btn-danger" data-remove="${esc(e.id)}">删</button>
+  </div>`).join('');
+
+  showModal(`${ind.name} · 历史记录（${ind.entries.length}）`,
+    ind.entries.length ? `<div class="entry-list">${rowsHTML}</div>`
+      : `<div class="empty"><div class="empty-text">还没有记录。记第一笔：替身一个数，真身一个数。</div></div>`,
+    [{ label: '关闭' }], { wide: true });
+
+  const bd = document.querySelector('.backdrop');
+  if (!bd) return;
+  bd.addEventListener('click', ev => {
+    const edit = ev.target.closest('[data-edit]');
+    const rm = ev.target.closest('[data-remove]');
+    if (edit) {
+      const e = ind.entries.find(x => x.id === edit.dataset.edit);
+      closeModal();
+      if (e) openEntryForm(indicatorId, e);
+    } else if (rm) {
+      const id = rm.dataset.remove;
+      if (confirm('删除这条记录？')) {
+        commit(deleteEntry(state(), indicatorId, id), '已删除一条记录');
+        closeModal();
+        openEntries(indicatorId);
+      }
+    }
+  });
+}
+
+// ─────────────────────────────────────────────────────────────
+// Import / export
+// ─────────────────────────────────────────────────────────────
+
+function openExport() {
+  const json = exportJSON(state());
+  const body = `<div class="form">
+    <p class="muted">整份账本的 JSON。把它存到你能找回来的地方——这是唯一的外部备份。</p>
+    <label for="f-export">导出内容</label>
+    <textarea id="f-export" class="code" rows="12" readonly>${esc(json)}</textarea>
+  </div>`;
+  showModal('导出账本', body, [
+    { label: '关闭' },
+    {
+      label: '下载 .json',
+      className: 'btn-primary',
+      keepOpen: true,
+      handler: () => {
+        try {
+          const blob = new Blob([json], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `proxy-${todayISO().replace(/-/g, '')}.json`;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+          showToast('已导出');
+        } catch {
+          showToast('浏览器拒绝了下载，请手动复制上面的 JSON');
+        }
+      },
+    },
+  ], { wide: true });
+}
+
+function openImport() {
+  const body = `<div class="form">
+    <p class="muted">导入会<b>替换</b>当前全部指标与记录。示例模式下的导入只改内存。</p>
+    <label for="f-import">粘贴导出的 JSON</label>
+    <textarea id="f-import" class="code" rows="12" placeholder='{"version":1,"indicators":[…]}'></textarea>
+    <div class="form-error" role="alert" hidden></div>
+  </div>`;
+  showModal('导入账本', body, [
+    { label: '取消' },
+    {
+      label: '导入并替换',
+      className: 'btn-primary',
+      keepOpen: true,
+      handler: bd => {
+        const err = bd.querySelector('.form-error');
+        const raw = bd.querySelector('#f-import').value.trim();
+        if (!raw) { err.textContent = '先粘贴内容。'; err.hidden = false; return; }
+        let next;
+        try {
+          next = importStore(state(), raw);
+        } catch (e) {
+          err.textContent = '导入失败：' + (e && e.message ? e.message : 'JSON 无法解析');
+          err.hidden = false;
+          return;
+        }
+        if (!next.indicators.length) {
+          err.textContent = '导入失败：文件里没有任何指标。';
+          err.hidden = false; return;
+        }
+        commit(next, `已导入 ${next.indicators.length} 个指标`);
+        closeModal();
+      },
+    },
+  ], { wide: true });
+}
+
+// ─────────────────────────────────────────────────────────────
+// Theme
+// ─────────────────────────────────────────────────────────────
+
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+  try { localStorage.setItem(THEME_KEY, t === 'light' ? 'light' : 'dark'); } catch {}
+}
+
+function initTheme() {
+  let t = null;
+  try { t = localStorage.getItem(THEME_KEY); } catch {}
+  if (!t) t = state().settings?.theme || 'dark';
+  applyTheme(t);
+}
+
+function toggleTheme() {
+  const now = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  applyTheme(now);
+  showToast(now === 'light' ? '已切到亮色' : '已切到暗色');
+}
+
+// ─────────────────────────────────────────────────────────────
+// Boot
+// ─────────────────────────────────────────────────────────────
+
+function boot() {
+  initTheme();
+
+  const on = (sel, fn) => { const el = $(sel); if (el) el.addEventListener('click', fn); };
+
+  on('#btnAdd', () => openIndicatorForm());
+  on('#btnDemo', () => {
+    if (demo) {
+      demo = false;
+      demoState = null;
+      undoStack = [];
+      render();
+      updateUndoBtn();
+      showToast('已退出示例，回到你的账本');
+    } else {
+      demoState = demoStore();
+      demo = true;
+      undoStack = [];
+      render();
+      updateUndoBtn();
+      showToast('示例模式：改动不会写入你的账本');
+    }
+  });
+  on('#btnImport', openImport);
+  on('#btnExport', openExport);
+  on('#btnUndo', undo);
+  on('#btnClear', () => {
+    if (!confirm('清空全部指标与记录？这一步可以撤销一次。')) return;
+    commit(clearAll(state()), '已清空账本');
+  });
+  on('#btnTheme', toggleTheme);
+
+  render();
+  updateUndoBtn();
+}
+
+if (typeof window !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+}
+return {  };
+})();
+
+if (typeof boot === "function") boot();</script>
+</body>
+</html>

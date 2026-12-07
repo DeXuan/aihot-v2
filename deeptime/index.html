@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dt" style="--dt-safe-top:env(safe-area-inset-top);--dt-safe-bot:env(safe-area-inset-bottom)" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>DEEPTIME · 深时 —— 一台宇宙尺度的时间显微镜</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="DEEPTIME · 深时 —— 一台宇宙尺度的时间显微镜">
+<meta property="og:description" content="用滚轮把 138 亿年压进一块屏幕：从大爆炸一路放大到今天。对数时间轴 · 86 个里程碑 · 43 个中国节点 · 零依赖离线可跑。">
+<meta name="theme-color" content="#05070c">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2E3OGJmYSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMyIgZmlsbD0iIzRhZGU4MCIvPjwvc3ZnPg==">
+<meta name="description" content="用滚轮把 138 亿年压进一块屏幕：从大爆炸一路放大到今天。86 个里程碑、43 个中国节点、宇宙年历与自动巡航；零依赖、离线可跑。">
+<style>
+/* ============================================================
+   DEEPTIME · 深时
+   对数时间轴 · 宇宙尺度缩放 · 单文件零依赖
+   ============================================================ */
+:root{
+  color-scheme:dark;
+  --dt-bg:#05070c; --dt-bg2:#0a0f18;
+  --ink:#d6e6f5; --ink-dim:#7d8fa8; --ink-faint:#42506a;
+  --grid:rgba(255,255,255,.035); --grid2:rgba(255,255,255,.07);
+  --line:rgba(214,230,245,.16);
+  --c-universe:#a78bfa; --c-earth:#38bdf8; --c-life:#5eead4;
+  --c-human:#ffb347; --c-civil:#f472b6; --c-science:#e2e8f0; --c-ai:#4ade80;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{touch-action:manipulation}
+html,body{height:100%;overflow:hidden;background:var(--dt-bg);color:var(--ink);
+  font-family:var(--sans);-webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+.chaps,.modes,.zh-toggle,.help-btn,.cruise,.card,.help,.cal{touch-action:manipulation}
+a{color:inherit}
+canvas{position:fixed;inset:0;display:block;touch-action:none;z-index:0}
+
+button:focus-visible,a:focus-visible,#cv:focus-visible{outline:2px solid var(--c-ai);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* ---------- HUD ---------- */
+.hud{position:fixed;z-index:11;pointer-events:none}
+.hud > *{pointer-events:auto}
+
+/* 左上：主读数 */
+.hud-tl{top:max(14px,env(safe-area-inset-top));left:16px;max-width:min(72vw,420px)}
+.hud-unit{font:500 10px/1 var(--mono);letter-spacing:.22em;color:var(--ink-faint);
+  text-transform:uppercase;margin-bottom:6px}
+.hud-num{font:600 clamp(30px,6.2vw,58px)/1 var(--mono);letter-spacing:-.02em;
+  color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hud-num .u{font-size:12px;color:var(--ink-dim);margin-left:.3em;letter-spacing:.06em;font-weight:500}
+.hud-range{margin-top:10px;display:flex;align-items:center;gap:8px;width:max-content;
+  padding:4px 9px;border-radius:6px;
+  background:rgba(10,15,24,.5);border:1px solid rgba(214,230,245,.09);
+  font:500 9.5px/1 var(--mono);letter-spacing:.08em;color:var(--ink-faint);
+  font-variant-numeric:tabular-nums}
+.hud-range .bar{position:relative;flex:0 0 52px;height:2px;border-radius:1px;
+  background:rgba(214,230,245,.14);overflow:hidden}
+.hud-range .bar i{position:absolute;top:0;height:100%;border-radius:1px;
+  background:var(--c-ai);opacity:.8;transition:left .12s linear,width .12s linear}
+.hud-range #rgTop{min-width:52px;text-align:right}
+.hud-range #rgBot{min-width:52px}
+.hud-sub{margin-top:8px;font-size:12px;color:var(--ink-dim);line-height:1.5;
+  max-width:286px;min-height:1.5em;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hud-sub b{color:var(--ink);font-weight:600}
+.hud-sub .tag{display:inline-block;padding:1px 6px;margin-right:5px;border-radius:3px;
+  font:600 9.5px/1.6 var(--mono);letter-spacing:.08em;vertical-align:1px}
+
+/* 右上：模式 + 控制 */
+.hud-tr{top:max(14px,env(safe-area-inset-top));right:16px;display:flex;
+  flex-direction:column;align-items:flex-end;gap:8px}
+.modes{display:flex;gap:2px;background:rgba(10,15,24,.72);border:1px solid var(--line);
+  border-radius:8px;padding:3px;backdrop-filter:blur(12px)}
+.modes button{padding:6px 11px;border-radius:6px;font-size:12px;color:var(--ink-dim);
+  transition:background .18s,color .18s}
+.modes button.on{background:rgba(214,230,245,.12);color:var(--ink)}
+.modes button:active{transform:scale(.96)}
+.zh-toggle{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-dim);
+  padding:5px 10px;border-radius:6px;border:1px solid var(--line);
+  background:rgba(10,15,24,.72);backdrop-filter:blur(12px);transition:color .18s,border-color .18s}
+.zh-toggle.on{color:var(--c-human);border-color:rgba(255,179,71,.45)}
+.zh-toggle input{accent-color:var(--c-human);width:13px;height:13px}
+
+/* 左下：刻度尺 */
+.ruler{position:fixed;left:0;top:0;height:100%;width:auto;z-index:4;pointer-events:none;overflow:visible}
+.ruler line{stroke:var(--grid2);stroke-width:1}
+.ruler text{font:10px var(--mono);fill:var(--ink-faint);text-anchor:end}
+
+/* 底部：章书签 */
+.chaps{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:max(12px,env(safe-area-inset-bottom));z-index:6;display:flex;gap:2px;
+  padding:4px;max-width:min(96vw,760px);overflow-x:auto;scrollbar-width:none;
+  background:rgba(10,15,24,.72);border:1px solid var(--line);border-radius:10px;
+  backdrop-filter:blur(12px)}
+.chaps::-webkit-scrollbar{display:none}
+.chaps button{flex:0 0 auto;padding:6px 10px;border-radius:7px;font-size:12px;
+  color:var(--ink-dim);white-space:nowrap;transition:all .16s}
+.chaps button.on{background:var(--ink);color:var(--dt-bg);font-weight:600}
+.chaps button:active{transform:scale(.94)}
+
+/* 巡航控制（挂在右上控制列内，避开站点右下角 FAB） */
+.cruise{position:relative;display:flex;gap:6px;align-items:center;color:var(--ink)}
+.cruise button{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(10,15,24,.72);border:1px solid var(--line);backdrop-filter:blur(12px);
+  transition:transform .15s,border-color .18s}
+.cruise button:active{transform:scale(.9)}
+.cruise button.on{border-color:var(--c-ai);color:var(--c-ai)}
+.cruise svg{width:16px;height:16px;fill:currentColor}
+.cruise .prog{width:0;height:2px;background:var(--c-ai);border-radius:1px;
+  transition:width .2s linear;position:absolute;bottom:-3px;left:8px}
+
+/* 事件卡 */
+.card{position:fixed;z-index:8;width:min(340px,88vw);padding:16px 17px;color:var(--ink);
+  background:linear-gradient(180deg,rgba(14,20,30,.96),rgba(8,12,20,.96));
+  border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(16px);
+  box-shadow:0 24px 60px -20px rgba(0,0,0,.8);
+  transform:translateY(8px);opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s cubic-bezier(.2,.8,.2,1)}
+.card.show{opacity:1;transform:translateY(0);pointer-events:auto}
+.card .k{font:600 9.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--ink-faint);margin-bottom:8px}
+.card h2{font-size:17px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px;line-height:1.3}
+.card .d{font-size:12.5px;line-height:1.65;color:var(--ink-dim)}
+.card .m{margin-top:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.card .m .t{font:600 9px/1 var(--mono);letter-spacing:.1em;padding:3px 7px;border-radius:4px}
+.card .m .s{font:500 10px/1 var(--mono);color:var(--ink-faint)}
+.card .x{position:absolute;top:8px;right:10px;width:22px;height:22px;border-radius:6px;
+  display:grid;place-items:center;color:var(--ink-faint);font-size:15px;line-height:1}
+.card .x:hover{background:rgba(255,255,255,.08);color:var(--ink)}
+.card .share{margin-top:11px;padding-top:11px;border-top:1px solid var(--grid);
+  font:500 11px/1 var(--mono);color:var(--ink-dim);display:flex;gap:8px;align-items:center}
+.card .share > span{flex:0 0 auto;white-space:nowrap}
+.card .share code{font-size:12px;color:var(--ink);flex:1 1 auto;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .share button{padding:3px 8px;border-radius:5px;border:1px solid var(--line);
+  font:600 10px/1 var(--mono);letter-spacing:.06em;flex:0 0 auto}
+.card .share button:active{background:rgba(255,255,255,.1)}
+
+/* 巡航字幕 */
+.sub{position:fixed;left:50%;bottom:max(86px,calc(env(safe-area-inset-bottom) + 78px));
+  transform:translateX(-50%);z-index:7;max-width:min(92vw,620px);text-align:center;
+  color:var(--ink);pointer-events:none;opacity:0;transition:opacity .35s,color .25s}
+.sub.show{opacity:1}
+.sub .k{font:600 10px/1 var(--mono);letter-spacing:.28em;color:var(--ink-faint);
+  text-transform:uppercase}
+.sub h2{font-size:clamp(17px,3.4vw,25px);font-weight:700;margin-top:9px;
+  letter-spacing:-.02em;text-shadow:0 2px 24px rgba(0,0,0,.9)}
+.sub p{margin-top:7px;font-size:12.5px;color:var(--ink-dim);line-height:1.6}
+
+/* 年历 */
+.cal{position:fixed;inset:0;z-index:9;display:none;place-items:center;padding-top:64px;
+  background:radial-gradient(80% 60% at 50% 40%,rgba(10,15,24,.85),rgba(5,7,12,.96));
+  backdrop-filter:blur(6px)}
+.cal.show{display:grid}
+.cal .box{position:relative;width:min(92vw,680px);padding:24px 26px 20px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(14,20,30,.97),rgba(8,12,20,.97));
+  border:1px solid var(--line);box-shadow:0 40px 120px -30px #000}
+.cal h2{font:600 11px/1 var(--mono);letter-spacing:.26em;color:var(--ink-faint);
+  text-transform:uppercase}
+.cal .ring{margin:14px 0 10px;position:relative;height:min(300px,36vh)}
+.cal .ring svg{width:100%;height:100%;display:block}
+.cal .ring .now{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  text-align:center;pointer-events:none}
+.cal .ring .now .n{font:700 clamp(20px,3.4vw,30px)/1.1 var(--mono);letter-spacing:-.02em;white-space:nowrap}
+.cal .ring .now .l{font:500 9.5px/1 var(--mono);letter-spacing:.22em;color:var(--ink-faint);
+  margin-top:7px;text-transform:uppercase}
+.cal .rows{display:grid;gap:5px;max-height:34vh;overflow-y:auto;
+  scrollbar-width:thin;padding-right:4px}
+.cal .row{display:grid;grid-template-columns:86px 1fr;gap:12px;align-items:baseline;
+  padding:6px 8px;border-radius:7px;font-size:12px;cursor:pointer}
+.cal .row:hover{background:rgba(255,255,255,.05)}
+.cal .row .m{font:600 11px/1.4 var(--mono);color:var(--ink-dim)}
+.cal .row .e{color:var(--ink)}
+.cal .row .e b{font-weight:600}
+.cal .x{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;
+  display:grid;place-items:center;color:var(--ink-faint);font-size:18px;line-height:1;z-index:2}
+.cal .x:hover{background:rgba(255,255,255,.08);color:var(--ink)}
+
+/* 提示 */
+.hint{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:3;
+  color:var(--ink);text-align:center;pointer-events:none;opacity:0;
+  transition:opacity .8s,color .25s}
+.hint.show{opacity:1}
+.hint p{font:500 11px/1.9 var(--mono);letter-spacing:.14em;color:var(--ink-faint);
+  text-transform:uppercase}
+.hint .big{font:600 clamp(22px,4.5vw,34px)/1.25 var(--sans);letter-spacing:-.02em;
+  color:var(--ink);text-transform:none;margin-bottom:12px;font-family:var(--sans)}
+
+/* —— 站点外壳兼容 ——
+   构建器注入的 v2wcag 对比度修正会以 inline !important 改写文字色
+   （浅色主题下会把深色画布上的文字判为「低对比」并改暗）。
+   该脚本会跳过带 color/background-color 过渡的元素，
+   且本应用配色以 !important 锁定，保证画布语境下的可读性。 */
+.hud,.hud *,.hint,.hint *,.sub,.sub *,.card,.card *,.cal .box,.cal .box *,
+.help,.help *,.chaps button,.modes{
+  transition-property:color,background-color;transition-duration:.25s}
+/* 保留各面板自身的显隐动画（同时含 color 过渡 → WCAG 修正跳过它们） */
+.hint{transition-property:opacity,color,background-color}
+.sub{transition-property:opacity,color}
+.card{transition-property:opacity,transform,color}
+.help{transition-property:opacity,transform,color}
+.zh-toggle{transition-property:color,border-color}
+
+.help-btn{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;
+  background:rgba(10,15,24,.72);border:1px solid var(--line);color:var(--ink-dim);
+  font:600 16px/1 var(--mono);backdrop-filter:blur(12px);transition:color .2s,border-color .2s}
+.help-btn:hover{color:var(--ink);border-color:rgba(214,230,245,.4)}
+
+/* 帮助面板 */
+.help{position:fixed;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%) translateY(8px);
+  width:min(460px,92vw);max-height:min(76vh,640px);overflow-y:auto;padding:20px 22px;
+  background:linear-gradient(180deg,rgba(14,20,30,.97),rgba(8,12,20,.97));
+  border:1px solid var(--line);border-radius:14px;color:var(--ink);
+  box-shadow:0 30px 80px -24px rgba(0,0,0,.85);backdrop-filter:blur(16px);
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s,color .25s}
+.help.show{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
+.help .x{position:absolute;top:10px;right:12px;width:26px;height:26px;border-radius:7px;
+  display:grid;place-items:center;color:var(--ink-faint);font-size:17px;line-height:1}
+.help .x:hover{background:rgba(255,255,255,.08);color:var(--ink)}
+.help h3{font-size:15px;font-weight:700;margin-bottom:3px}
+.help .hsub{font:500 10px/1 var(--mono);letter-spacing:.22em;color:var(--ink-faint);
+  text-transform:uppercase;margin-bottom:14px}
+.help .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.help .sect-t{font:600 10px/1 var(--mono);letter-spacing:.18em;color:var(--ink-faint);
+  text-transform:uppercase;margin-bottom:7px}
+.help li{display:flex;gap:9px;align-items:baseline;padding:3px 0;font-size:12px;
+  color:var(--ink-dim);line-height:1.55}
+.help ul{list-style:none}
+.help kbd{flex:0 0 auto;min-width:52px;text-align:center;padding:2px 6px;border-radius:5px;
+  background:rgba(214,230,245,.1);border:1px solid var(--line);
+  font:600 10px/1.5 var(--mono);color:var(--ink)}
+.help .credit{margin-top:14px;padding-top:12px;border-top:1px solid var(--grid);
+  font-size:12px;line-height:1.8;color:var(--ink-faint)}
+.help .credit b{color:var(--ink-dim);font-weight:600}
+
+/* 响应式 */
+@media (max-width:640px){
+  .hint{top:auto;bottom:190px;left:auto;right:14px;transform:none;text-align:right}
+  .chaps{bottom:max(116px,calc(env(safe-area-inset-bottom) + 116px))}
+  .hint .big{font-size:18px;margin-bottom:8px}
+  .hint p{font-size:12px;letter-spacing:.1em}
+  .chaps{mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+  .hud-tl{left:12px;max-width:64vw}
+  .hud-num{font-size:clamp(26px,8vw,40px)}
+  .hud-tr{right:10px}
+  .ruler{width:52px}
+  .chaps{max-width:94vw;padding:3px}
+  .chaps button{padding:7px 9px;font-size:12px}
+  .cruise{right:10px}
+  .card{width:min(320px,90vw)}
+}
+@media (min-width:641px) and (max-width:1150px){
+  .chaps{max-width:calc(100vw - 170px)}
+}
+@media (max-width:420px){
+  .modes button{padding:5px 8px;font-size:12px}
+  .zh-toggle{font-size:12px;padding:4px 8px}
+  .ruler{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .card,.sub{transition-property:opacity;transition-duration:.15s}
+}
+/* 本应用为深空场景，配色以 类+特异性+important 三重锁定：
+   站点 v2theme-layer 含 html[data-theme] body / .card 等 !important 主题规则，
+   同级 important 下需以更高特异性胜出（html.dt[data-theme]、body.dt .card 等）。 */
+html.dt,html.dt[data-theme],html[data-theme] body.dt,body.dt{
+  background:var(--dt-bg)!important;color:var(--ink)!important}
+html[data-theme] body.dt .card,body.dt .card,
+html[data-theme] body.dt .sub,body.dt .sub,
+html[data-theme] body.dt .hint,body.dt .hint,
+html[data-theme] body.dt .help,body.dt .help,
+html[data-theme] body.dt .cal .box,body.dt .cal .box,
+html[data-theme] body.dt .hud,body.dt .hud{
+  color:var(--ink)!important}
+
+html[data-theme] body.dt .hud-sub,body.dt .hud-sub,
+html[data-theme] body.dt .card .d,body.dt .card .d,
+html[data-theme] body.dt .sub p,body.dt .sub p,
+html[data-theme] body.dt .help li,body.dt .help li,
+html[data-theme] body.dt .cal .row .m,body.dt .cal .row .m{
+  color:var(--ink-dim)!important}
+html[data-theme] body.dt .card h2,body.dt .card h2,
+html[data-theme] body.dt .sub h2,body.dt .sub h2,
+html[data-theme] body.dt .cal h2,body.dt .cal h2,
+html[data-theme] body.dt .help h3,body.dt .help h3{
+  color:var(--ink)!important}
+html[data-theme] body.dt .hud-unit,body.dt .hud-unit,
+html[data-theme] body.dt .sub .k,body.dt .sub .k,
+html[data-theme] body.dt .help .sect-t,body.dt .help .sect-t,
+html[data-theme] body.dt .help .credit,body.dt .help .credit{
+  color:var(--ink-faint)!important}
+html[data-theme] body.dt .hint p,body.dt .hint p{color:var(--ink-dim)!important}
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/deeptime/"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "DEEPTIME · 深时 —— 一台宇宙尺度的时间显微镜", "description": "DEEPTIME · 深时 —— 一台宇宙尺度的时间显微镜", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/deeptime/", "url": "https://恭喜发财888.cn:9006/web/deeptime/", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script>
+
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+</head>
+<body class="dt">
+<h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0">DEEPTIME · 深时 —— 一台宇宙尺度的时间显微镜</h1><main style="display:contents">
+<canvas id="cv" tabindex="0" role="img"
+  aria-label="深时时间轴：从 138 亿年前的大爆炸到今天的对数时间带，86 个里程碑按宇宙、地球、生命、人、文明、科学、智能七类排布，另有 43 个中国历史节点。滚轮或加减号缩放，方向键上下平移，Home 跳到大爆炸，End 跳到现在，按问号键查看全部操作说明。">当前浏览器不支持 Canvas，无法绘制时间轴。</canvas>
+<div class="sr-only" id="a11yLive" role="status" aria-live="polite"></div>
+
+<!-- 左下刻度尺 -->
+<svg class="ruler" id="ruler" aria-hidden="true"></svg>
+
+<!-- 左上主读数 -->
+<div class="hud hud-tl">
+  <div class="hud-unit" id="unit">距今</div>
+  <div class="hud-num"><span id="num">138</span><span class="u" id="unitS">亿年</span></div>
+  <div class="hud-range" aria-hidden="true">
+    <span id="rgTop">—</span>
+    <span class="bar"><i id="rgBar"></i></span>
+    <span id="rgBot">—</span>
+  </div>
+  <div class="hud-sub" id="sub">滚轮缩放 · 拖拽穿越</div>
+</div>
+
+<!-- 右上控制 -->
+<div class="hud hud-tr">
+  <div class="modes" id="modes">
+    <button data-m="browse" class="on">浏览</button>
+    <button data-m="cruise">巡航</button>
+    <button data-m="calendar">年历</button>
+  </div>
+  <label class="zh-toggle" id="zhTgl">
+    <input type="checkbox" id="zhChk">中国轨
+  </label>
+  <button class="help-btn" id="helpBtn" aria-expanded="false"
+    aria-label="帮助与快捷键" title="帮助与快捷键 (?)">?</button>
+  <div class="cruise" id="cruiseCtl" style="display:none">
+    <button id="cPlay" title="播放/暂停 (空格)" aria-label="播放暂停"></button>
+    <button id="cStop" title="退出巡航 (Esc)" aria-label="退出巡航"></button>
+    <span class="prog" id="cProg" aria-hidden="true"></span>
+  </div>
+</div>
+
+<!-- 底部章书签 -->
+<nav class="chaps" id="chaps" aria-label="章节"></nav>
+
+<!-- 事件卡 -->
+<aside class="card" id="card" role="dialog" aria-label="事件详情">
+  <button class="x" id="cardX" aria-label="关闭">×</button>
+  <div class="k" id="cardK"></div>
+  <h2 id="cardT"></h2>
+  <div class="d" id="cardD"></div>
+  <div class="m" id="cardM"></div>
+  <div class="share"><span>深链</span><code id="cardL"></code><button id="cardCopy">复制</button></div>
+</aside>
+
+<!-- 巡航字幕 -->
+<div class="sub" id="subBar">
+  <div class="k" id="subK"></div>
+  <h2 id="subT"></h2>
+  <p id="subP"></p>
+</div>
+
+<!-- 年历 -->
+<div class="cal" id="cal" role="dialog" aria-label="宇宙年历">
+  <div class="box">
+    <button class="x" id="calX" aria-label="关闭">×</button>
+    <h2>宇宙年历 · 138 亿年 = 1 年</h2>
+    <div class="ring">
+      <svg viewBox="0 0 400 240" id="calSvg"></svg>
+      <div class="now"><div class="n" id="calNow">12 月 31 日</div><div class="l">23:59 · 现在</div></div>
+    </div>
+    <div class="rows" id="calRows"></div>
+  </div>
+</div>
+
+<!-- 帮助面板 -->
+<aside class="help" id="helpPanel" role="dialog" aria-label="帮助与快捷键">
+  <button class="x" id="helpX" aria-label="关闭">×</button>
+  <div class="hsub">DEEPTIME · 帮助</div>
+  <h3>怎么玩这台时间显微镜</h3>
+  <div class="grid" style="margin-top:14px">
+    <div>
+      <div class="sect-t">手势</div>
+      <ul>
+        <li><kbd>滚轮 / 捏合</kbd><span>以指针为锚缩放时间</span></li>
+        <li><kbd>上下拖拽</kbd><span>沿时间带穿行</span></li>
+        <li><kbd>点击事件</kbd><span>打开卡片 · 复制深链</span></li>
+        <li><kbd>点右侧竖条</kbd><span>跳到任意时代</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="sect-t">键盘</div>
+      <ul>
+        <li><kbd>1–9 / 0</kbd><span>跳到第 1–10 章</span></li>
+        <li><kbd>[ ]</kbd><span>上一章 / 下一章</span></li>
+        <li><kbd>↑ ↓</kbd><span>平移 · +/− 缩放</span></li>
+        <li><kbd>Home / End</kbd><span>大爆炸 / 现在</span></li>
+        <li><kbd>空格</kbd><span>90 秒自动巡航</span></li>
+        <li><kbd>Esc</kbd><span>关闭卡片 / 退出巡航</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="credit">
+    <b>三种模式：</b>浏览（自由缩放）· 巡航（11 章自动讲解）· 年历（138 亿年压成一年，1 月 1 日 0 点 = 大爆炸）。<br>
+    <b>数据说明：</b>时间数值取公开科学文献常用近似值（如生命起源 38 亿年前），有争议处不作精确断言；宇宙年历的概念源自 Carl Sagan。<br>
+    <b>隐私：</b>全部计算在本地浏览器完成，零外部请求，数据不出本机。
+  </div>
+</aside>
+
+<!-- 首屏提示 -->
+<div class="hint show" id="hint">
+  <p class="big">138 亿年，一块屏幕</p>
+  <p>滚轮缩放 · 拖拽穿越 · 点击事件</p>
+</div>
+
+<script>
+// 深时 DEEPTIME · 主轨（由 gen-data.js 自动生成，请勿手改）
+// lg = log10(距今年数 × 31557600)
+window.DT_EVENTS = [{"lg":17.639,"ttl":"大爆炸","blurb":"时间与空间从极热极密的一点开始膨胀，此后一切皆是余温。","tag":"宇宙","hot":1},
+{"lg":17.639,"ttl":"第一缕光","blurb":"宇宙冷却到约 3000K，电子与质子结合，光第一次能自由穿行。","tag":"宇宙","hot":1},
+{"lg":17.6389,"ttl":"暴胀","blurb":"空间在一瞬被拉伸了至少 10²⁶ 倍，把量子涨落烙成后来的星系骨架。","tag":"宇宙","hot":0},
+{"lg":17.6326,"ttl":"第一代恒星","blurb":"巨大而短命的蓝星点燃，宇宙从绝对黑暗进入星光时代。","tag":"宇宙","hot":1},
+{"lg":17.6294,"ttl":"超新星播撒重元素","blurb":"铁、氧、碳在恒星爆炸中被炼出并抛向星际，未来的你我由此而来。","tag":"宇宙","hot":0},
+{"lg":17.6063,"ttl":"星系成网","blurb":"暗物质纤维把星系串成巨大的网，普通物质顺着骨架沉降。","tag":"宇宙","hot":0},
+{"lg":17.5405,"ttl":"银河系成形","blurb":"一个巨大的旋涡星系缓慢长出旋臂，太阳尚未存在。","tag":"宇宙","hot":0},
+{"lg":17.159,"ttl":"太阳星云坍缩","blurb":"一团气体尘埃云开始塌缩，中心越来越热，周围错开薄薄一层尘盘。","tag":"地球","hot":0},
+{"lg":17.1587,"ttl":"太阳点燃","blurb":"核心氢核聚变启动，一颗将持续燃烧一百亿年的主序星亮起。","tag":"地球","hot":0},
+{"lg":17.1523,"ttl":"月球大碰撞","blurb":"一颗火星大小的天体撞上原始地球，抛出的碎片在轨道上凝成月球。","tag":"地球","hot":1},
+{"lg":17.1012,"ttl":"海洋出现","blurb":"地壳冷却，水汽凝结成暴雨，第一片海洋覆盖了年轻的星球。","tag":"地球","hot":0},
+{"lg":17.0789,"ttl":"生命起源","blurb":"在热泉与深海之间，一批能自我复制的分子出现了——此后一切都会复制。","tag":"生命","hot":1},
+{"lg":17.0432,"ttl":"光合作用","blurb":"生命学会把阳光变成化学能，能量从此可以沿食物链向下传递。","tag":"生命","hot":0},
+{"lg":17.0043,"ttl":"地磁场形成","blurb":"液态铁核产生的磁场撑起一柄盾牌，挡住太阳风对大气层的剥离。","tag":"地球","hot":0},
+{"lg":16.8793,"ttl":"大氧化事件","blurb":"蓝细菌让氧气在大气中累积，也酿成地球第一次生态灾难。","tag":"地球","hot":0},
+{"lg":16.8001,"ttl":"真核细胞","blurb":"两个细胞融合成一个更复杂的整体：线粒体成了嵌入体内的发动机。","tag":"生命","hot":0},
+{"lg":16.5783,"ttl":"有性生殖","blurb":"基因开始交换与重组，进化获得了比单纯复制快得多的速度。","tag":"生命","hot":0},
+{"lg":16.3442,"ttl":"雪球地球","blurb":"冰川推进到赤道附近，整个星球几近冻结，又在火山二氧化碳中醒来。","tag":"地球","hot":0},
+{"lg":16.2773,"ttl":"多细胞生命","blurb":"细胞放弃独居，聚成组织与身体，复杂度的门槛第一次被跨过。","tag":"生命","hot":0},
+{"lg":16.2323,"ttl":"寒武纪大爆发","blurb":"在约两千万年里，几乎所有动物门类同时登场，眼睛与骨骼出现。","tag":"生命","hot":1},
+{"lg":16.1981,"ttl":"脊椎动物","blurb":"一条坚硬的脊索贯穿身体，成为此后五亿年所有脊椎动物的原型。","tag":"生命","hot":0},
+{"lg":16.0673,"ttl":"登陆","blurb":"四肢动物从水里爬上岸，空气第一次被肺占据。","tag":"生命","hot":0},
+{"lg":15.9005,"ttl":"二叠纪大灭绝","blurb":"地球史上最惨烈的一次灭绝，约九成海生物种消失，舞台从此空出。","tag":"生命","hot":1},
+{"lg":15.8608,"ttl":"恐龙时代","blurb":"大型爬行动物成为陆地王者，统治地球长达一亿六千万年。","tag":"生命","hot":0},
+{"lg":15.8001,"ttl":"哺乳动物出现","blurb":"一群夜里活动的小型温血动物，在恐龙的阴影下默默演化。","tag":"生命","hot":0},
+{"lg":15.8001,"ttl":"盘古大陆分裂","blurb":"超级大陆裂解，今天各洲的位置从这条裂缝开始各自远行。","tag":"地球","hot":0},
+{"lg":15.613,"ttl":"开花植物崛起","blurb":"被子植物以花与果实重塑了陆地景观与传粉网络。","tag":"生命","hot":0},
+{"lg":15.3186,"ttl":"小行星终结恐龙","blurb":"十公里宽的小行星撞上尤卡坦半岛，尘埃遮蔽阳光，七成物种消失。","tag":"生命","hot":1},
+{"lg":15.312,"ttl":"灵长类分化","blurb":"树栖小动物长出抓握的手与立体视觉，成为人属遥远的前身。","tag":"生命","hot":0},
+{"lg":15.1981,"ttl":"哺乳动物辐射","blurb":"恐龙退场后，哺乳动物在数千万年里填满了每一个生态位。","tag":"生命","hot":0},
+{"lg":14.3442,"ttl":"人猿分离","blurb":"我们与黑猩猩的共同祖先分道扬镳，两条支线各自走远。","tag":"人","hot":0},
+{"lg":13.9463,"ttl":"人属出现","blurb":"能人开始打制石器，工具第一次把力量存进了体外。","tag":"人","hot":0},
+{"lg":13.4991,"ttl":"火的使用","blurb":"火带来温暖、熟食与夜晚，也让社群真正围坐在一起。","tag":"人","hot":0},
+{"lg":12.9762,"ttl":"智人出现","blurb":"解剖学意义上的智人登场——我们是唯一会追问「为什么」的物种。","tag":"人","hot":1},
+{"lg":12.3442,"ttl":"走出非洲","blurb":"一小群人沿着海岸线出发，最终抵达了地球的每一个角落。","tag":"人","hot":1},
+{"lg":12.1012,"ttl":"洞穴壁画","blurb":"在黑暗中举着火把，祖先把动物画上岩壁，那是叙事的第一行字。","tag":"人","hot":0},
+{"lg":11.5783,"ttl":"农业起源","blurb":"种子被有意埋下，人类从游走改为定居，也换来劳作与阶级。","tag":"文明","hot":1},
+{"lg":11.2234,"ttl":"文字诞生","blurb":"苏美尔的泥板上刻下账目，信息第一次可以离开人的记忆。","tag":"文明","hot":1},
+{"lg":11.2151,"ttl":"青铜时代","blurb":"金属冶炼升级了工具与兵器，早期国家随之站稳。","tag":"文明","hot":0},
+{"lg":11.1523,"ttl":"金字塔","blurb":"吉萨大金字塔以两百余万块巨石堆起，保持世界最高建筑近四千年。","tag":"文明","hot":0},
+{"lg":10.897,"ttl":"轴心时代","blurb":"孔子、老子、佛陀、苏格拉底几乎同时出现，人类开始反思自身。","tag":"文明","hot":0},
+{"lg":10.8109,"ttl":"罗马帝国","blurb":"帝国取代共和国，地中海成了一个城邦的内湖，法条与道路延用千年。","tag":"文明","hot":0},
+{"lg":10.5405,"ttl":"活字印刷","blurb":"毕昇的胶泥活字让知识可以被批量复制，观念开始扩散。","tag":"文明","hot":1},
+{"lg":10.2395,"ttl":"文艺复兴","blurb":"人重新成为尺度的中心，透视法让画面第一次有了纵深。","tag":"文明","hot":0},
+{"lg":10.1981,"ttl":"大航海","blurb":"船只绕行全球，世界从若干孤岛连成一张完整的地图。","tag":"文明","hot":0},
+{"lg":10.1803,"ttl":"日心说","blurb":"哥白尼把地球从宇宙中心挪开，人类的位置第一次被降级。","tag":"科学","hot":0},
+{"lg":10.1224,"ttl":"望远镜指向天空","blurb":"伽利略看见木星有卫星、银河是无数星点，天空不再是完美的壳。","tag":"科学","hot":1},
+{"lg":10.0306,"ttl":"万有引力","blurb":"牛顿用一个公式把苹果与月亮统一，宇宙第一次可被计算。","tag":"科学","hot":0},
+{"lg":9.897,"ttl":"蒸汽机","blurb":"瓦特改良的蒸汽机把煤的热量转成运动，能量开始替人做事。","tag":"科学","hot":1},
+{"lg":9.7218,"ttl":"《物种起源》","blurb":"达尔文指出：物种不是被创造的，而是在选择中逐渐长成的。","tag":"科学","hot":0},
+{"lg":9.695,"ttl":"元素周期表","blurb":"门捷列夫把元素排进表格，空格里尚未发现的元素后来一个个对上号。","tag":"科学","hot":0},
+{"lg":9.6752,"ttl":"电话诞生","blurb":"贝尔让声音变成电流再变回声音，远距离实时通话成为可能。","tag":"科学","hot":0},
+{"lg":9.6664,"ttl":"电灯","blurb":"夜晚被电灯重新点亮，人类的一天从此延长了几个小时。","tag":"科学","hot":0},
+{"lg":9.6452,"ttl":"汽车驶上街道","blurb":"卡尔·本茨的三轮机动车驶出车间，个人机动性从这天开始。","tag":"科学","hot":0},
+{"lg":9.5995,"ttl":"量子理论","blurb":"普朗克假设能量一份一份，经典物理的确定性开始松动。","tag":"科学","hot":0},
+{"lg":9.589,"ttl":"飞机","blurb":"莱特兄弟飞行 12 秒，人类第一次脱离地面。","tag":"科学","hot":0},
+{"lg":9.5483,"ttl":"第一次世界大战","blurb":"机枪、铁路与总体战，把欧洲的旧秩序撕开一角。","tag":"文明","hot":0},
+{"lg":9.5405,"ttl":"相对论","blurb":"爱因斯坦把时间与空间变成同一种可弯曲的东西。","tag":"科学","hot":0},
+{"lg":9.4903,"ttl":"青霉素","blurb":"一次培养皿污染，让感染不再是必死之症。","tag":"科学","hot":0},
+{"lg":9.4533,"ttl":"图灵机","blurb":"图灵用一条纸带和读写头，定义了「可计算」的边界。","tag":"智能","hot":0},
+{"lg":9.4386,"ttl":"第二次世界大战","blurb":"六年战火重画世界版图，也把核能与联合国一并带进历史。","tag":"文明","hot":0},
+{"lg":9.4076,"ttl":"联合国成立","blurb":"五十国签署宪章，人类第一次以制度化方式承诺不再战。","tag":"文明","hot":0},
+{"lg":9.4022,"ttl":"ENIAC 通电","blurb":"一万八千个电子管亮起，第一台通用电子计算机开始运行。","tag":"智能","hot":0},
+{"lg":9.3967,"ttl":"晶体管","blurb":"一个指甲盖大的器件取代了电子管，此后一切芯片都从它长出。","tag":"智能","hot":0},
+{"lg":9.3624,"ttl":"DNA 双螺旋","blurb":"生命的遗传代码第一次被看清形状。","tag":"科学","hot":0},
+{"lg":9.3186,"ttl":"激光诞生","blurb":"受激辐射被拧成一束同频的光，日后照亮了光纤与条形码。","tag":"科学","hot":0},
+{"lg":9.2844,"ttl":"人类太空行走","blurb":"列昂诺夫离开飞船漂在真空里，第一次把身体留在大气层外。","tag":"科学","hot":0},
+{"lg":9.255,"ttl":"ARPANET 首条消息","blurb":"两台相隔数百公里的计算机交换了前两个字母——网络诞生。","tag":"智能","hot":0},
+{"lg":9.255,"ttl":"阿波罗登月","blurb":"阿波罗 11 号在月面踩下第一个脚印，人类疆域第一次跨出地球。","tag":"科学","hot":1},
+{"lg":9.2067,"ttl":"个人电脑","blurb":"计算从机房走向桌面，普通人第一次拥有可编程的机器。","tag":"智能","hot":0},
+{"lg":9.0432,"ttl":"万维网","blurb":"伯纳斯-李在 CERN 写出第一个网页，知识第一次可以点击跳转。","tag":"智能","hot":1},
+{"lg":8.9615,"ttl":"深蓝夺冠","blurb":"一台计算机在国际象棋上击败世界冠军，AI 第一次在公开赛加冕。","tag":"智能","hot":1},
+{"lg":8.9463,"ttl":"宇宙加速膨胀","blurb":"超新星观测表明宇宙膨胀在加速，推动它的神秘成分后来叫作暗能量。","tag":"宇宙","hot":0},
+{"lg":8.9141,"ttl":"人类基因组草图","blurb":"30 亿个碱基被读出头一遍，生命第一次拥有可查阅的源代码。","tag":"科学","hot":0},
+{"lg":8.8001,"ttl":"深度学习复兴","blurb":"GPU 与大数据让神经网络重新有效，机器开始「看」。","tag":"智能","hot":0},
+{"lg":8.7779,"ttl":"智能手机","blurb":"iPhone 之后，每个人口袋里的算力超过了阿波罗计划全部计算机的总和。","tag":"智能","hot":0},
+{"lg":8.6452,"ttl":"AlexNet 突破","blurb":"图像识别错误率被一举压低，这一次 AI 是认真的。","tag":"智能","hot":0},
+{"lg":8.4991,"ttl":"AlphaGo 胜人类","blurb":"围棋这道人类智力最后的堡垒，被神经网络与搜索攻克。","tag":"智能","hot":1},
+{"lg":8.4533,"ttl":"Transformer","blurb":"注意力机制让模型一次俯瞰整段文本，语言模型的引擎换新。","tag":"智能","hot":0},
+{"lg":8.3742,"ttl":"大语言模型","blurb":"模型规模跨过某个阈值，回答从拼凑变成推理。","tag":"智能","hot":0},
+{"lg":8.3442,"ttl":"黑洞首张照片","blurb":"人类第一次拍到 M87 星系中心黑洞的影像，广义相对论的预言被直接看见。","tag":"科学","hot":1},
+{"lg":8.1012,"ttl":"对话式 AI 普及","blurb":"无需编程，一句话就能让机器写作、画图、解释代码。","tag":"智能","hot":1},
+{"lg":7.9762,"ttl":"多模态大模型","blurb":"文字、图像、声音、视频被放进同一个空间，AI 开始「通感」。","tag":"智能","hot":0},
+{"lg":7.8001,"ttl":"AI 智能体","blurb":"模型学会调用工具与拆解任务，从回答者变成执行者。","tag":"智能","hot":0},
+{"lg":7.2773,"ttl":"AI 沉入基础设施","blurb":"AI 进入浏览器、办公软件与手机，成为底座而非产品。","tag":"智能","hot":0},
+{"lg":6.9337,"ttl":"AI 晨报创刊","blurb":"2026 年 8 月 11 日，一份每天记录 AI 时代的晨报开始更新——就在你脚下这一屏。","tag":"智能","hot":1}];
+
+</script>
+<script>
+// 深时 DEEPTIME · 中国并行轨（由 gen-data.js 自动生成，请勿手改）
+// lg = log10(距今年数 × 31557600)
+window.DT_ZH = [{"lg":13.7296,"ttl":"元谋人","blurb":"云南的两颗牙齿化石，中国境内已知最早的人类痕迹。","dyn":"远古"},
+{"lg":13.3442,"ttl":"北京人","blurb":"周口店洞穴里的火塘，人类已在此长期用火。","dyn":"远古"},
+{"lg":11.9762,"ttl":"山顶洞人","blurb":"穿孔兽牙与骨针：这已不只是生存，而是装饰与仪式。","dyn":"远古"},
+{"lg":11.3442,"ttl":"河姆渡","blurb":"长江下游的稻作聚落，干栏木屋临水而建。","dyn":"新石器"},
+{"lg":11.2234,"ttl":"良渚古城","blurb":"五千年前的水利系统与玉琮，证明早期国家已经成形。","dyn":"新石器"},
+{"lg":11.1087,"ttl":"夏建立","blurb":"约公元前 2070 年，中国第一个王朝的传说与考古交叠。","dyn":"夏"},
+{"lg":11.059,"ttl":"殷墟甲骨","blurb":"商代在龟甲上刻下占卜，汉字第一次留下实物。","dyn":"商"},
+{"lg":10.957,"ttl":"共和元年","blurb":"公元前 841 年，中国历史开始有确切纪年。","dyn":"西周"},
+{"lg":10.9022,"ttl":"百家争鸣","blurb":"孔子、老子、墨子、韩非相继提出各自的世界模型。","dyn":"春秋战国"},
+{"lg":10.8513,"ttl":"秦统一","blurb":"公元前 221 年，书同文、车同轨，一个统一帝国成型。","dyn":"秦"},
+{"lg":10.8336,"ttl":"丝绸之路","blurb":"张骞凿空西域，丝绸与思想开始双向流动。","dyn":"汉"},
+{"lg":10.6483,"ttl":"大唐长安","blurb":"百万人口的世界之城，诗歌与胡乐在同一条街上传唱。","dyn":"唐"},
+{"lg":10.4903,"ttl":"活字印刷","blurb":"毕昇以胶泥制字，知识第一次可以拆开重排。","dyn":"宋"},
+{"lg":10.4722,"ttl":"指南针航海","blurb":"磁针装上罗盘，船队不再只能贴着海岸行走。","dyn":"宋"},
+{"lg":10.4722,"ttl":"《梦溪笔谈》","blurb":"沈括记下磁偏角、石油与活字，一人写下半个宋代科技。","dyn":"宋"},
+{"lg":10.2915,"ttl":"郑和下西洋","blurb":"二百余艘宝船出航，比哥伦布早近九十年抵达远洋。","dyn":"明"},
+{"lg":10.1326,"ttl":"《本草纲目》","blurb":"李时珍以三十年访药，把一万余条药方收进一部书。","dyn":"明"},
+{"lg":10.0789,"ttl":"明清更替","blurb":"1644 年，一个王朝落幕，另一个在紫禁城中开始。","dyn":"清"},
+{"lg":9.7686,"ttl":"鸦片战争","blurb":"1840 年，炮舰打开国门，中国被拖入现代世界的被动局面。","dyn":"近代"},
+{"lg":9.7166,"ttl":"洋务运动","blurb":"造轮船、办工厂、派留学，试图用技术补上落后的差距。","dyn":"近代"},
+{"lg":9.6197,"ttl":"甲午战争","blurb":"1894 年，北洋水师覆没，变革的呼声从器物转向制度。","dyn":"近代"},
+{"lg":9.556,"ttl":"民国建立","blurb":"1912 年，延续两千余年的帝制宣告终结。","dyn":"近代"},
+{"lg":9.5444,"ttl":"《新青年》","blurb":"1915 年，科学与民主被写进杂志封面，青年开始发声。","dyn":"近代"},
+{"lg":9.4076,"ttl":"抗战胜利","blurb":"1945 年，十四年抵抗结束，山河得以保存。","dyn":"近代"},
+{"lg":9.3856,"ttl":"新中国成立","blurb":"1949 年 10 月 1 日，一个现代国家的框架落定。","dyn":"现代"},
+{"lg":9.2915,"ttl":"两弹一星","blurb":"1964 年起，原子弹、氢弹与卫星相继升空。","dyn":"现代"},
+{"lg":9.2844,"ttl":"人工合成牛胰岛素","blurb":"1965 年，世界上第一次用人工方法合成有活性的蛋白质。","dyn":"现代"},
+{"lg":9.2234,"ttl":"杂交水稻","blurb":"袁隆平的育种让单位面积产量翻倍，喂饱了更多人。","dyn":"现代"},
+{"lg":9.1893,"ttl":"恢复高考","blurb":"1977 年，一代人的命运在同一场考试中重排。","dyn":"现代"},
+{"lg":9.1803,"ttl":"改革开放","blurb":"1978 年，经济转向开放，此后四十年的增长改变了世界。","dyn":"现代"},
+{"lg":9.0043,"ttl":"接入互联网","blurb":"1994 年，中国全功能接入国际互联网。","dyn":"当代"},
+{"lg":8.9615,"ttl":"香港澳门回归","blurb":"1997 与 1999 年，两座城市回到同一面旗帜下。","dyn":"当代"},
+{"lg":8.897,"ttl":"加入 WTO","blurb":"2001 年，中国成为世界工厂与全球贸易的核心节点。","dyn":"当代"},
+{"lg":8.8608,"ttl":"三峡发电","blurb":"世界最大的水电站并网发电，改变了一条大江的节律。","dyn":"当代"},
+{"lg":8.8608,"ttl":"载人航天","blurb":"2003 年，杨利伟乘神舟五号进入轨道。","dyn":"当代"},
+{"lg":8.7544,"ttl":"高铁开行","blurb":"2008 年，中国第一条高铁通车，此后织成世界最大高铁网。","dyn":"当代"},
+{"lg":8.7032,"ttl":"移动互联网","blurb":"2010 年前后，智能手机与二维码重构了每个人的日常。","dyn":"当代"},
+{"lg":8.4991,"ttl":"AlphaGo 之后","blurb":"2016 年起，AI 从实验室进入大众视野与产业预算。","dyn":"当代"},
+{"lg":8.2773,"ttl":"天问与嫦娥","blurb":"探测器抵达火星与月背，中国把手伸向了地球之外。","dyn":"当代"},
+{"lg":8.1012,"ttl":"天宫空间站","blurb":"中国自主建造的空间站进入长期有人驻留。","dyn":"当代"},
+{"lg":7.9762,"ttl":"国产生成式模型","blurb":"一批中文大模型发布，中文内容生产进入生成时代。","dyn":"智能时代"},
+{"lg":7.6752,"ttl":"AI 智能体落地","blurb":"从演示走向工作流，AI 开始真正替人完成任务。","dyn":"智能时代"},
+{"lg":6.9337,"ttl":"AI 晨报创刊","blurb":"2026 年 8 月 11 日，一份晨报开始记录这个时代。","dyn":"智能时代"}];
+
+</script>
+<script>
+/* ============================================================
+   DEEPTIME · 深时 —— 引擎
+   核心模型：u = f(lg)  对数时间 → 屏幕坐标（非线性 warp 锚点）
+   ============================================================ */
+(function(){
+"use strict";
+
+/* ---------- 1. 常量 ---------- */
+var LG_MIN = 6.934;         // 现在（约 100 天前）
+var LG_MAX = 17.64;         // 大爆炸
+var SEC_PER_YEAR = 31557600;
+var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+var TAG_COLOR = {
+  '宇宙':'#a78bfa','地球':'#38bdf8','生命':'#5eead4','人':'#ffb347',
+  '文明':'#f472b6','科学':'#e2e8f0','智能':'#4ade80'
+};
+var TAG_ZH = '#ffb347';
+
+/* ---------- 2. 非线性 warp 锚点 ----------
+   让「宇宙 138 亿年」和「人类文明 5000 年」都拿到可观屏幕占比。
+   分段线性插值，C¹ 连续，缩放无跳变。
+   lg 值 → 归一化高度 u（0=最古 顶, 1=现在 底） */
+var ANCHORS = [
+  [17.639, 0.000],[17.606, 0.030],[17.541, 0.072],[17.159, 0.150],
+  [16.499, 0.225],[15.862, 0.300],[15.324, 0.360],[14.335, 0.440],
+  [12.980, 0.530],[11.580, 0.612],[11.200, 0.655],[10.850, 0.695],
+  [ 9.720, 0.762],[ 9.240, 0.820],[ 8.500, 0.888],[ 7.500, 0.948],
+  [ 6.934, 1.000]
+];
+// 预计算每段斜率
+var ANCH_SLOPES = [];
+for (var i=1;i<ANCHORS.length;i++){
+  var a=ANCHORS[i-1], b=ANCHORS[i];
+  ANCH_SLOPES.push((b[1]-a[1])/(b[0]-a[0]));
+}
+function lg2u(lg){
+  if (lg>=ANCHORS[0][0]) return ANCHORS[0][1];
+  if (lg<=ANCHORS[ANCHORS.length-1][0]) return ANCHORS[ANCHORS.length-1][1];
+  for (var j=1;j<ANCHORS.length;j++){
+    if (lg>=ANCHORS[j][0]) return ANCHORS[j-1][1] + (lg-ANCHORS[j-1][0])*ANCH_SLOPES[j-1];
+  }
+  return 1;
+}
+function u2lg(u){
+  if (u<=0) return ANCHORS[0][0];
+  if (u>=1) return ANCHORS[ANCHORS.length-1][0];
+  for (var j=1;j<ANCHORS.length;j++){
+    if (u<=ANCHORS[j][1]) return ANCHORS[j-1][0] + (u-ANCHORS[j-1][1])/ANCH_SLOPES[j-1];
+  }
+  return ANCHORS[ANCHORS.length-1][0];
+}
+
+/* 取「好看」的刻度步长：目标 ~n 格 */
+var NICE_STEPS = [0.05,0.1,0.2,0.25,0.5,1,2,2.5,5];
+function niceStep(span, n){
+  var raw = span / Math.max(1,n);
+  for (var i=0;i<NICE_STEPS.length;i++) if (NICE_STEPS[i] >= raw) return NICE_STEPS[i];
+  return 20;
+}
+
+/* ---------- 3. 时间格式化 ---------- */
+function fmtTime(lg){
+  var sec = Math.pow(10, lg);          // 距今秒数
+  var yr  = sec / SEC_PER_YEAR;        // 距今年数
+  if (yr >= 1e8)  return {n:yr/1e8, u:'亿年'};
+  if (yr >= 1e4)  return {n:yr/1e4, u:'万年'};
+  if (yr >= 1)    return {n:yr,      u:'年'};
+  if (yr >= 1/365)return {n:yr*365,  u:'天'};
+  if (yr >= 1/1440)return {n:yr*1440,u:'小时'};
+  return {n:yr*525600, u:'分钟'};
+}
+function fmtNum(n){
+  if (!isFinite(n)) return '—';
+  if (n === 0) return '0';
+  var v = n >= 1 ? Number(n.toPrecision(4)) : Number(n.toPrecision(3));
+  return v.toLocaleString('en-US', {maximumFractionDigits: 4});
+}
+/* 宇宙年历：138 亿年 → 1 年 */
+function toCalendar(lg){
+  var yr = Math.pow(10,lg)/SEC_PER_YEAR;      // 距今年数
+  var frac = 1 - yr/13.8e9;                   // 0(大爆炸) → 1(现在)
+  var dayOfYear = frac * 365.2422;
+  var day = Math.max(0, Math.min(364, Math.floor(dayOfYear)));
+  var hour = (dayOfYear - day) * 24;
+  var min = (hour - Math.floor(hour)) * 60;
+  var months = ['1 月','2 月','3 月','4 月','5 月','6 月','7 月','8 月','9 月','10 月','11 月','12 月'];
+  var md = [0,31,59,90,120,151,181,212,243,273,304,334];
+  var mi = 11;
+  for (var k=0;k<12;k++){
+    if (day >= md[k] && (k===11 || day < md[k+1])){ mi=k; break; }
+  }
+  var dom = day - md[mi] + 1;
+  return {m:months[mi], d:dom, h:Math.floor(hour), min:Math.floor(min)};
+}
+
+/* ---------- 4. 章定义 ---------- */
+var CHAPTERS = [
+  {lg:17.639, name:'大爆炸',  tag:'宇宙'},
+  {lg:17.159, name:'太阳系',  tag:'地球'},
+  {lg:17.079, name:'生命',    tag:'生命'},
+  {lg:16.232, name:'寒武纪',  tag:'生命'},
+  {lg:15.324, name:'恐龙灭绝',tag:'生命'},
+  {lg:12.980, name:'智人',    tag:'人'},
+  {lg:11.580, name:'农业',    tag:'文明'},
+  {lg:11.200, name:'文字',    tag:'文明'},
+  {lg: 9.720, name:'科学革命',tag:'科学'},
+  {lg: 9.240, name:'计算机',  tag:'智能'},
+  {lg: 8.500, name:'AI',      tag:'智能'},
+  {lg: 6.934, name:'现在',    tag:'智能'}
+];
+
+/* ---------- 4b. 纪元（用于中央水印） ---------- */
+var ERAS = [
+  {lgHi:17.639, lgLo:17.16, zh:'宇宙', en:'COSMOS',      c:'167,139,250', line:'时间、空间与第一缕光'},
+  {lgHi:17.16, lgLo:16.50, zh:'行星', en:'PLANET',      c:'56,189,248',  line:'一颗恒星点燃，一颗行星冷却'},
+  {lgHi:16.50, lgLo:15.30, zh:'生命', en:'LIFE',        c:'94,234,212',  line:'复制、呼吸、演化的四亿年'},
+  {lgHi:15.30, lgLo:11.60, zh:'人类', en:'HUMANITY',    c:'255,179,71',  line:'从洞穴的火到城邦的墙'},
+  {lgHi:11.60, lgLo:9.50,  zh:'文明', en:'CIVILIZATION',c:'244,114,182', line:'文字、帝国与可累积的知识'},
+  {lgHi:9.50,  lgLo:6.934, zh:'智能', en:'INTELLIGENCE',c:'74,222,128',  line:'从晶体管到会思考的机器'}
+];
+function eraAt(lg){
+  for (var i=0;i<ERAS.length;i++){
+    if (lg <= ERAS[i].lgHi && lg > ERAS[i].lgLo) return ERAS[i];
+  }
+  return ERAS[ERAS.length-1];
+}
+
+/* ---------- 5. 数据注入 ---------- */
+var EVENTS = (window.DT_EVENTS || []).slice();   // 数据本身按 lg 降序 = 屏幕自上而下
+var ZH     = (window.DT_ZH || []).slice();
+// 合并去重（中国轨与主轨同名事件只保留主轨）
+var seen = {};
+EVENTS.forEach(function(e){ seen[e.ttl]=1; });
+var ZH_ONLY = ZH.filter(function(e){ return !seen[e.ttl]; });
+
+/* ---------- 6. Canvas 引擎 ---------- */
+var cv = document.getElementById('cv');
+var ctx = cv.getContext('2d');
+var W=0, H=0, DPR=1;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio||1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = W*DPR; cv.height = H*DPR;
+  cv.style.width = W+'px'; cv.style.height = H+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  calcBand();
+  layoutRuler();
+}
+window.addEventListener('resize', resize);
+if (window.visualViewport){
+  var vvT = null;
+  var vvResize = function(){
+    if (vvT) clearTimeout(vvT);
+    vvT = setTimeout(resize, 120);
+  };
+  window.visualViewport.addEventListener('resize', vvResize);
+  window.visualViewport.addEventListener('scroll', vvResize);
+}
+
+/* ---------- 7. 相机状态 ---------- */
+/* cam.u 是屏幕中心对应的归一化高度；cam.zoom 是放大倍率（1=全轴可见） */
+var cam = { u: 0.5, zoom: 1 };
+var target = { u: 0.5, zoom: 1 };
+function clampCam(){
+  /* cam 用当前 zoom、target 用目标 zoom 分别钳制：
+     否则章节跳转（target.zoom 先置 1）会被旧 zoom 的窄范围截断落点 */
+  var h1 = 0.5 / cam.zoom;
+  cam.u = Math.max(h1, Math.min(1-h1, cam.u));
+  cam.zoom = Math.max(1, Math.min(420, cam.zoom));
+  var h2 = 0.5 / target.zoom;
+  target.u = Math.max(h2, Math.min(1-h2, target.u));
+  target.zoom = Math.max(1, Math.min(420, target.zoom));
+}
+/* 跳转专用宽松钳制：只约束 u∈[0,1]，允许视野越出轴端（端点才可居中）。
+   视域包含钳制（clampCam）只用于拖拽/滚轮探索，避免探索时滑入空白。 */
+function clampJump(){
+  target.u = Math.max(0, Math.min(1, target.u));
+  cam.u = Math.max(0, Math.min(1, cam.u));
+  target.zoom = Math.max(1, Math.min(420, target.zoom));
+  cam.zoom = Math.max(1, Math.min(420, cam.zoom));
+}
+/* 时间带：把 u∈[0,1] 映射到 HUD 与章节条之间的安全带，避免被浮层遮挡 */
+var PAD_T = 140, PAD_B = 84, BAND = 1, AXIS_X = 78;
+function calcBand(){
+  var st = 0, sb = 0;
+  try{ st = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dt-safe-top')); if(!isFinite(st)) st = 0; }catch(e){}
+  try{ sb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dt-safe-bot')); if(!isFinite(sb)) sb = 0; }catch(e){}
+  /* 顶部安全距离：需容纳 HUD 三行读数（数字 + 范围胶囊 + 事件摘要），
+     否则时间轴标签会与 HUD 文字叠在一起 */
+  PAD_T = (W < 640) ? Math.max(150, st + 96) : 186;
+  PAD_B = (W < 640) ? Math.max(172, sb + 138) : 120;
+  /* PAD_B 必须高于站点注入的右下 FAB 群（share-fab 底距 68+44=112） */
+  PAD_B = (W < 640) ? 172 : 120;
+  AXIS_X = (W < 640) ? 56 : 78;
+  BAND = Math.max(120, H - PAD_T - PAD_B);
+}
+/* 屏幕 y → u */
+function y2u(y){ return cam.u + (y - (PAD_T + BAND/2)) / (BAND * cam.zoom); }
+/* u → 屏幕 y */
+function u2y(u){ return PAD_T + BAND/2 + (u - cam.u) * BAND * cam.zoom; }
+/* 滚轮缩放，以指针 y 为锚 */
+function zoomAt(y, factor){
+  var uAnchor = y2u(y);
+  cam.zoom *= factor;
+  clampCam();
+  // 保持 uAnchor 仍在指针 y 处
+  cam.u = uAnchor - (y - (PAD_T + BAND/2)) / (BAND * cam.zoom);
+  clampCam();
+  target.u = cam.u; target.zoom = cam.zoom;
+}
+
+/* ---------- 8. 星光背景 ---------- */
+var stars = [];
+function makeStars(){
+  stars = [];
+  var n = Math.min(260, Math.floor(W*H/9000));
+  for (var i=0;i<n;i++){
+    stars.push({
+      x: Math.random()*W,
+      y: Math.random()*H,
+      r: Math.random()*1.15+0.25,
+      a: Math.random()*0.5+0.15,
+      ph: Math.random()*6.28,
+      sp: 0.4+Math.random()*1.2
+    });
+  }
+}
+/* 粒子（生命/智能时代氛围） */
+var parts = [];
+function spawnParts(){
+  parts = [];
+  if (REDUCED) return;
+  var n = 0;
+  for (var i=0;i<EVENTS.length;i++){
+    if (EVENTS[i].tag==='生命') n+=3;
+    else if (EVENTS[i].tag==='智能') n+=4;
+  }
+  n = Math.min(n, 120);
+  for (var j=0;j<n;j++){
+    parts.push({
+      x: Math.random()*W,
+      y: Math.random()*H,
+      vy: -(0.2+Math.random()*0.7),
+      r: Math.random()*1.6+0.6,
+      a: Math.random()*0.4+0.1,
+      ph: Math.random()*6.28
+    });
+  }
+}
+
+/* ---------- 9. 绘制 ---------- */
+var T0 = Date.now();
+function draw(now){
+  var t = (now - T0)/1000;
+  /* 背景 */
+  ctx.fillStyle = '#05070c';
+  ctx.fillRect(0,0,W,H);
+  /* 纪元氛围光晕：随当前所见时代缓慢变色，提供纵深与空间感 */
+  var eraNow = eraAt(u2lg(cam.u));
+  var glow = ctx.createRadialGradient(W*0.52, H*0.46, 0, W*0.52, H*0.46, Math.max(W,H)*0.62);
+  glow.addColorStop(0, 'rgba(' + eraNow.c + ',0.075)');
+  glow.addColorStop(0.55, 'rgba(' + eraNow.c + ',0.022)');
+  glow.addColorStop(1, 'rgba(' + eraNow.c + ',0)');
+  ctx.fillStyle = glow; ctx.fillRect(0,0,W,H);
+
+  /* 顶部渐隐（宇宙深处） */
+  var g = ctx.createLinearGradient(0,0,0,H*0.25);
+  g.addColorStop(0,'rgba(167,139,250,0.10)');
+  g.addColorStop(1,'rgba(167,139,250,0)');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H*0.25);
+  /* 底部渐隐（此刻） */
+  var g2 = ctx.createLinearGradient(0,H,0,H*0.82);
+  g2.addColorStop(0,'rgba(74,222,128,0.07)');
+  g2.addColorStop(1,'rgba(74,222,128,0)');
+  ctx.fillStyle = g2; ctx.fillRect(0,H*0.82,W,H*0.18);
+
+  /* 星光 */
+  for (var i=0;i<stars.length;i++){
+    var s = stars[i];
+    var tw = REDUCED ? 1 : (0.6+0.4*Math.sin(t*s.sp+s.ph));
+    ctx.globalAlpha = s.a*tw;
+    ctx.fillStyle = '#d6e6f5';
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  /* 水平网格：按当前可见 lg 范围自适应密度 */
+  var lgTop = u2lg(y2u(PAD_T)), lgBot = u2lg(y2u(H-PAD_B));
+  var span = lgTop - lgBot;
+  var step = niceStep(span, 7);
+  var start = Math.ceil(lgBot/step)*step;
+  ctx.lineWidth = 1;
+  for (var lg=start; lg<=lgTop; lg+=step){
+    var y = u2y(lg2u(lg));
+    if (y < PAD_T-2 || y > H-PAD_B+2) continue;
+    var major = Math.abs(lg/step - Math.round(lg/step)) < 0.01;
+    if (!major) continue;                       /* 只保留主刻度，减少噪点 */
+    var mx = ctx.createLinearGradient(AXIS_X,0,W,0);
+    mx.addColorStop(0,'rgba(255,255,255,.075)');
+    mx.addColorStop(0.5,'rgba(255,255,255,.032)');
+    mx.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.strokeStyle = mx;
+    ctx.beginPath(); ctx.moveTo(AXIS_X, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  /* 中轴竖线（仅时间带内） */
+  ctx.strokeStyle = 'rgba(255,255,255,.12)';
+  ctx.beginPath(); ctx.moveTo(AXIS_X, PAD_T-6); ctx.lineTo(AXIS_X, H-PAD_B+6); ctx.stroke();
+  /* 时间带两端：圆帽端点，替代原来的短横线，更像仪器刻度 */
+  var endPt = [[AXIS_X, PAD_T-8], [AXIS_X, H-PAD_B+8]];
+  for (var eI=0; eI<2; eI++){
+    ctx.fillStyle = 'rgba(214,230,245,.34)';
+    ctx.beginPath(); ctx.arc(endPt[eI][0], endPt[eI][1], 2.2, 0, 6.2832); ctx.fill();
+    ctx.globalAlpha = .22;
+    ctx.beginPath(); ctx.arc(endPt[eI][0], endPt[eI][1], 5.5, 0, 6.2832); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  /* 轴向微刻度：每个事件在竖轴上留一道 5px 刻痕（总览态读作条形码） */
+  ctx.save();
+  for (var tI=0; tI<EVENTS.length; tI++){
+    var tE = EVENTS[tI];
+    var tY = u2y(lg2u(tE.lg));
+    if (tY < PAD_T-2 || tY > H-PAD_B+2) continue;
+    var isHotT = !!tE.hot;
+    ctx.fillStyle = 'rgba(' + hexRgb(TAG_COLOR[tE.tag] || '#e2e8f0') + ',' + (isHotT ? '0.62' : '0.30') + ')';
+    ctx.fillRect(AXIS_X - (isHotT ? 7 : 4), tY - 0.5, isHotT ? 7 : 4, isHotT ? 1.6 : 1);
+  }
+  ctx.restore();
+
+  /* 事件点 + 标签 */
+  drawEvents(EVENTS, false, t);
+  if (showZH) drawEvents(ZH_ONLY, true, t);
+
+  /* 粒子 */
+  if (!REDUCED){
+    for (var p=0;p<parts.length;p++){
+      var pt = parts[p];
+      pt.y += pt.vy; pt.ph += 0.02;
+      if (pt.y < -10){ pt.y = H+10; pt.x = Math.random()*W; }
+      ctx.globalAlpha = pt.a*(0.6+0.4*Math.sin(pt.ph));
+      ctx.fillStyle = '#5eead4';
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* 首屏提示与中央读数互斥：一旦放大即让位给聚焦内容 */
+  if (cam.zoom > 1.6 && hint.classList.contains('show')) hideHint();
+
+  /* 中央读数：缩放越深，从「纪元骨架」聚到「单个事件」——缩放即聚焦 */
+  if (!cruising && mode !== 'calendar'){
+    var clg = u2lg(cam.u);
+    if (cam.zoom < 2.2){
+      if (W >= 640) drawEra(clg);
+    } else {
+      drawFocus(clg);
+    }
+  }
+
+  /* 巡航播放头：一道扫过全轴的扫描线 */
+  if (cruising){
+    var cLg = cruiseLg(cruiseP());
+    var py = u2y(lg2u(cLg));
+    if (py > PAD_T-10 && py < H-PAD_B+10){
+      var pg = ctx.createLinearGradient(0, 0, W, 0);
+      pg.addColorStop(0,'rgba(74,222,128,0)');
+      pg.addColorStop(0.14,'rgba(74,222,128,.85)');
+      pg.addColorStop(0.6,'rgba(74,222,128,.30)');
+      pg.addColorStop(1,'rgba(74,222,128,0)');
+      ctx.strokeStyle = pg; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(AXIS_X, py); ctx.lineTo(W-30, py); ctx.stroke();
+      ctx.fillStyle = 'rgba(74,222,128,.95)';
+      ctx.beginPath(); ctx.arc(AXIS_X, py, 3.5, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath(); ctx.arc(AXIS_X, py, 11, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+  /* 右侧全局缩略导航 */
+  drawMini();
+
+  /* 现在线 */
+  var yNow = u2y(1);
+  if (yNow > PAD_T-6 && yNow < H-PAD_B+6){
+    ctx.shadowColor = 'rgba(74,222,128,.55)';
+    ctx.shadowBlur = 8;
+    ctx.strokeStyle = 'rgba(74,222,128,.62)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6,5]);
+    ctx.beginPath(); ctx.moveTo(AXIS_X, yNow); ctx.lineTo(W-30, yNow); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(74,222,128,.9)';
+    ctx.font = '600 10px ' + MONO;
+    ctx.textAlign = 'right';
+    ctx.fillText('N O W · 2026', W - MM_W - 26, yNow-7);
+    ctx.textAlign = 'left';
+  }
+  /* 大爆炸线 */
+  var yBig = u2y(0);
+  if (yBig > PAD_T-6 && yBig < H-PAD_B+6){
+    ctx.strokeStyle = 'rgba(167,139,250,.4)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(74, yBig); ctx.lineTo(W, yBig); ctx.stroke();
+  }
+}
+
+var MONO = 'ui-monospace,Menlo,Consolas,monospace';
+var SANS = '-apple-system,"Segoe UI","PingFang SC","Noto Sans SC",sans-serif';
+var showZH = false;
+
+/* 颜色工具：把十六进制标签色转成 "r,g,b" 供 rgba 拼接 */
+function hexRgb(h){
+  var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(h || '');
+  if (!m) return '214,230,245';
+  return parseInt(m[1],16) + ',' + parseInt(m[2],16) + ',' + parseInt(m[3],16);
+}
+/* 按画布宽度截断文本（保留省略号） */
+function clipText(txt, maxW, font){
+  ctx.font = font;
+  if (ctx.measureText(txt).width <= maxW) return txt;
+  var t = txt;
+  while (t.length > 4 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+  return t + '…';
+}
+
+/* 中央纪元水印：随缩放切换，低透明度，作版面骨架 */
+function drawEra(lg){
+  var era = eraAt(lg);
+  var cx = W*0.57, cy = PAD_T + (H-PAD_T-PAD_B)*0.58;
+  var fs = Math.min(W*0.125, 150);
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(' + era.c + ',0.085)';
+  ctx.font = '700 ' + fs + 'px ' + SANS;
+  ctx.fillText(era.zh, cx, cy);
+  ctx.strokeStyle = 'rgba(' + era.c + ',0.05)';
+  ctx.lineWidth = 1;
+  ctx.strokeText(era.zh, cx, cy);
+  ctx.fillStyle = 'rgba(214,230,245,0.20)';
+  ctx.font = '600 11px ' + MONO;
+  ctx.letterSpacing = '0.3em';
+  ctx.fillText(era.en, cx, cy + fs*0.52);
+  ctx.fillStyle = 'rgba(214,230,245,0.13)';
+  ctx.font = '400 12px ' + SANS;
+  ctx.fillText(era.line, cx, cy + fs*0.52 + 22);
+  ctx.restore();
+}
+
+/* 聚焦读数：放大后中央显示视窗中心最近的事件，像显微镜的焦平面 */
+function drawFocus(lg){
+  var e = nearestEvent(lg);
+  if (!e) return;
+  var col = TAG_COLOR[e.tag] || TAG_COLOR['科学'];
+  var rgb = hexRgb(col);
+  var cx = W * (W < 640 ? 0.52 : 0.545);
+  var cy = PAD_T + (H - PAD_T - PAD_B) * 0.48;
+  var fs = Math.min(W * (W < 640 ? 0.078 : 0.068), 76);
+  var f = fmtTime(e.lg);
+
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  /* 事件名：大字、低透明、带自身色相 + 极淡外发光 */
+  ctx.shadowColor = 'rgba(' + rgb + ',0.16)';
+  ctx.shadowBlur = 26;
+  ctx.fillStyle = 'rgba(' + rgb + ',0.135)';
+  ctx.font = '700 ' + fs + 'px ' + SANS;
+  ctx.fillText(clipText(e.ttl, W * 0.8, '700 ' + fs + 'px ' + SANS), cx, cy);
+  ctx.shadowBlur = 0;
+
+  /* 焦平面指示环：极细、极淡，呼应「显微镜焦平面」 */
+  ctx.strokeStyle = 'rgba(' + rgb + ',0.10)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.ellipse(cx, cy, fs * 2.5, fs * 1.28, 0, 0, 6.2832); ctx.stroke();
+  ctx.strokeStyle = 'rgba(' + rgb + ',0.055)';
+  ctx.beginPath(); ctx.ellipse(cx, cy, fs * 3.3, fs * 1.72, 0, 0, 6.2832); ctx.stroke();
+
+  /* 分隔短线 + 标签 · 精确时间 */
+  var sepY = cy + fs * 0.60;
+  ctx.strokeStyle = 'rgba(' + rgb + ',0.34)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx - 22, sepY); ctx.lineTo(cx + 22, sepY); ctx.stroke();
+  ctx.fillStyle = 'rgba(' + rgb + ',0.66)';
+  ctx.font = '600 10px ' + MONO;
+  var meta = e.tag.toUpperCase() + '  ·  距今 ' + fmtNum(f.n) + ' ' + f.u;
+  ctx.fillText(meta, cx, sepY + 16);
+
+  /* 描述：一行，按宽度截断 */
+  ctx.fillStyle = 'rgba(214,230,245,0.34)';
+  var df = '400 ' + Math.min(W * 0.019, 13.5) + 'px ' + SANS;
+  ctx.font = df;
+  ctx.fillText(clipText(e.blurb, W * 0.76, df), cx, sepY + 38);
+
+  ctx.restore();
+}
+
+/* 右侧缩略导航条：全轴概览 + 当前视窗 */
+var MM_X = 0, MM_W = 14;
+function drawMini(){
+  var y0 = PAD_T, y1 = H - PAD_B, h = y1 - y0;
+  MM_W = (W < 640) ? 11 : 18;
+  MM_X = W - MM_W - 16;
+  ctx.save();
+  /* 轨道底 */
+  ctx.fillStyle = 'rgba(255,255,255,.05)';
+  ctx.fillRect(MM_X, y0, MM_W, h);
+  /* 端标：远古 / 此刻 */
+  ctx.fillStyle = 'rgba(214,230,245,.30)';
+  ctx.fillRect(MM_X, y0-3, MM_W, 2);
+  ctx.fillStyle = 'rgba(74,222,128,.85)';
+  ctx.fillRect(MM_X, y1+1, MM_W, 2);
+  /* 事件刻度 */
+  for (var i=0;i<EVENTS.length;i++){
+    var e = EVENTS[i];
+    var y = y0 + h * lg2u(e.lg);
+    ctx.fillStyle = TAG_COLOR[e.tag] || '#e2e8f0';
+    ctx.globalAlpha = e.hot ? 0.95 : 0.5;
+    ctx.fillRect(MM_X, y - (e.hot?1:0.5), MM_W, e.hot ? 2 : 1);
+  }
+  ctx.globalAlpha = 1;
+  /* 视窗 */
+  var ua = Math.max(0, cam.u - 0.5/cam.zoom);
+  var ub = Math.min(1, cam.u + 0.5/cam.zoom);
+  var wa = y0 + h*ua, wb = y0 + h*ub;
+  ctx.fillStyle = 'rgba(214,230,245,.10)';
+  ctx.fillRect(MM_X-4, wa, MM_W+8, Math.max(4, wb-wa));
+  ctx.strokeStyle = 'rgba(214,230,245,.58)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(MM_X-4.5, wa+0.5, MM_W+9, Math.max(2, wb-wa-1));
+  ctx.restore();
+}
+
+function drawEvents(list, isZH, t){
+  var fontSize = isZH ? 10 : 10.5;
+  var lineH = 14.5;
+  /* 双栏并行：主轨贴轴，中国轨独立成右栏，互不遮挡 */
+  var xDot = AXIS_X + (isZH ? 6 : 8);
+  var xTxt = isZH ? ((W < 640) ? W - 130 : AXIS_X + 166) : AXIS_X + 21;
+  // 收集带内可见事件（按 y 升序，自上而下）
+  var vis = [];
+  for (var i=0;i<list.length;i++){
+    var e = list[i];
+    var y = u2y(lg2u(e.lg));
+    if (y < PAD_T-8 || y > H-PAD_B+8) continue;
+    vis.push({e:e, y:y});
+  }
+  vis.sort(function(a,b){ return a.y - b.y; });
+
+  var cursor = PAD_T - lineH;   // 已占用到的最下方标签位置（只增不减）
+  /* 总览态：标签按「可读密度」抽取——相邻标签至少隔 2 倍行高，
+     优先保留标志性事件与视窗首尾锚点，避免全轴压缩时挤成文字墙 */
+  var overview = cam.zoom < 2;
+  var centerY = PAD_T + (H - PAD_T - PAD_B) / 2;
+  var focusR = Math.min(330, (H - PAD_T - PAD_B) * 0.44);
+  var lastVis = vis.length ? vis[vis.length-1] : null;
+  var firstVis = vis.length ? vis[0] : null;     /* 视窗最顶（最古老）事件 */
+
+  /* 总览抽取：按 y 升序贪心选择，保证相邻标签间距 >= minGap */
+  if (overview){
+    var minGap = lineH * 2.05;
+    var picked = [], lastPy = -1e9;
+    /* 先锚点（首尾）与高权重（hot）优先，再按 y 顺序补位，防止重要节点被邻家挤掉 */
+    var ranked = vis.slice().sort(function(a,b){
+      var wa = (a.e.hot?0:1)*2 + Math.abs(a.y-centerY)/1000;
+      var wb = (b.e.hot?0:1)*2 + Math.abs(b.y-centerY)/1000;
+      return wa - wb;
+    });
+    var keep = {};
+    keep[firstVis && firstVis.e.ttl] = 1;
+    keep[lastVis && lastVis.e.ttl] = 1;
+    for (var r=0;r<ranked.length;r++){
+      var cy2 = ranked[r].y, okp = true;
+      for (var q=0;q<picked.length;q++){ if (Math.abs(cy2-picked[q]) < minGap){ okp=false; break; } }
+      if (!okp) continue;
+      picked.push(cy2); keep[ranked[r].e.ttl] = 1;
+    }
+    vis = vis.filter(function(v){ return keep[v.e.ttl]; });
+  }
+
+  for (var m=0;m<vis.length;m++){
+    var it = vis[m], ev = it.e, yy = it.y;
+    var col = isZH ? TAG_ZH : (TAG_COLOR[ev.tag] || '#e2e8f0');
+    var r = ev.hot ? 3.4 : 2.1;
+    // 画布边界内的节点
+    if (yy < PAD_T-8 || yy > H-PAD_B+8) continue;
+
+    if (cam.zoom < 1.6){
+      /* 总览：细刻度线，密集事件自然读成"条形码" */
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = isZH ? 0.75 : (ev.hot ? 0.95 : 0.5);
+      ctx.lineWidth = ev.hot ? 2 : 1.4;
+      ctx.beginPath(); ctx.moveTo(xDot-3, yy); ctx.lineTo(xDot+3, yy); ctx.stroke();
+      ctx.globalAlpha = 1;
+    } else {
+      if (ev.hot && !REDUCED){
+        ctx.globalAlpha = 0.30 + 0.18*Math.sin(t*2 + ev.lg);
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(xDot, yy, r+5.5, 0, 6.2832); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(xDot, yy, r, 0, 6.2832); ctx.fill();
+    }
+
+    // 连接短线
+    ctx.strokeStyle = isZH ? 'rgba(255,179,71,.30)' : 'rgba(214,230,245,.20)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(xDot, yy); ctx.lineTo(xDot+7, yy); ctx.stroke();
+
+    // 中国轨：从主轴拉一条虚线到右栏
+    if (isZH){
+      ctx.strokeStyle = 'rgba(255,179,71,.16)';
+      ctx.setLineDash([2,5]);
+      ctx.beginPath(); ctx.moveTo(AXIS_X+4, yy); ctx.lineTo(xTxt-8, yy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(255,179,71,.5)';
+      ctx.beginPath(); ctx.moveTo(xTxt-7, yy); ctx.lineTo(xTxt-2, yy); ctx.stroke();
+    }
+
+    // 总览态：抽取后的标签（见上方 keep 过滤），不再额外丢弃
+    var isAnchor = (firstVis && ev === firstVis.e) || (lastVis && ev === lastVis.e);
+
+    // LOD：标签位置单调下移，绝不与其他标签重叠
+    var labelY = Math.max(yy, cursor + lineH);
+    var isLast = (lastVis && ev === lastVis.e);
+    if (labelY > H - PAD_B + (ev.hot || isLast ? 10 : -12)) continue;
+    // 非热点标签只在原位有空间时出现（缩放后间隙变大，自然全部显现）
+    if (!ev.hot && labelY > yy + 0.5) continue;
+    /* 总览态：抽取阶段已保证间距，允许向下微挪以对齐真实时刻 */
+    if (overview && ev.hot && labelY > yy + lineH * 1.6) continue;
+    // 热点被下移时，用一条折线连回真实位置
+    if (labelY > yy + 0.5 && !isZH){
+      ctx.strokeStyle = 'rgba(214,230,245,.16)';
+      ctx.beginPath(); ctx.moveTo(xDot+7, yy); ctx.lineTo(xDot+7, labelY);
+      ctx.lineTo(xTxt-2, labelY); ctx.stroke();
+    }
+    var hov = (ev === hoverEv);
+    ctx.shadowColor = 'rgba(5,7,12,.92)';
+    ctx.shadowBlur = 5;
+    ctx.fillStyle = hov ? col : (ev.hot ? col : 'rgba(214,230,245,.70)');
+    ctx.font = (ev.hot || hov ? '600 ' : '500 ') + fontSize + 'px ' + MONO;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ev.ttl, xTxt, labelY);
+    ctx.shadowBlur = 0;
+    if (hov && !isZH){
+      var w = ctx.measureText(ev.ttl).width;
+      ctx.fillStyle = col;
+      ctx.fillRect(xTxt, labelY + fontSize*0.55 + 2, w, 1);
+    }
+    /* 缩放态：标签右侧补时间读数（先测标签宽度，再定位读数） */
+    if (!isZH && cam.zoom >= 2.2){
+      var fT = fmtTime(ev.lg);
+      var lblFont = (ev.hot || hov ? '600 ' : '500 ') + fontSize + 'px ' + MONO;
+      ctx.font = lblFont;
+      var lw = ctx.measureText(ev.ttl).width;
+      ctx.font = '500 9px ' + MONO;
+      ctx.fillStyle = 'rgba(214,230,245,.26)';
+      ctx.textAlign = 'left';
+      ctx.fillText(shortNum(fT.n) + fT.u, xTxt + lw + 9, labelY);
+    }
+    cursor = labelY;
+  }
+  ctx.textBaseline = 'alphabetic';
+}
+
+/* ---------- 10. 标尺 ---------- */
+var ruler = document.getElementById('ruler');
+function layoutRuler(){
+  var lgTop = u2lg(y2u(PAD_T)), lgBot = u2lg(y2u(H-PAD_B));
+  var span = lgTop - lgBot;
+  var step = niceStep(span, 7);
+  var start = Math.ceil(lgBot/step)*step;
+  var html = '';
+  var w = AXIS_X + 2;
+  for (var lg=start; lg<=lgTop; lg+=step){
+    var y = u2y(lg2u(lg));
+    if (y < PAD_T-2 || y > H-PAD_B+2) continue;
+    var f = fmtTime(lg);
+    var txt = shortNum(f.n) + f.u;
+    html += '<line x1="'+(AXIS_X-10)+'" y1="'+y+'" x2="'+AXIS_X+'" y2="'+y+'"/>';
+    html += '<text x="'+(AXIS_X-15)+'" y="'+(y+3.5)+'">'+txt+'</text>';
+  }
+  ruler.innerHTML = html;
+  ruler.setAttribute('width', w);
+  ruler.setAttribute('height', H);
+  ruler.setAttribute('viewBox', '0 0 '+w+' '+H);
+}
+/* 刻度用 3 位有效数字，避免左侧被裁 */
+function shortNum(n){
+  if (!isFinite(n) || n===0) return '0';
+  var v = Number(n.toPrecision(3));
+  return v.toLocaleString('en-US', {maximumFractionDigits: 3});
+}
+
+/* ---------- 11. HUD 更新 ---------- */
+var elNum = document.getElementById('num');
+var elUnitS = document.getElementById('unitS');
+var elUnit = document.getElementById('unit');
+var elSub = document.getElementById('sub');
+var elSubBar = document.getElementById('subBar');
+var elSubK = document.getElementById('subK');
+var elSubT = document.getElementById('subT');
+var elSubP = document.getElementById('subP');
+var a11yLive = document.getElementById('a11yLive');
+var lastA11yTtl = '';
+var rgTop = document.getElementById('rgTop');
+var rgBot = document.getElementById('rgBot');
+var rgBar = document.getElementById('rgBar');
+
+function nearestEvent(lg){
+  var best=null, bd=1e9;
+  for (var i=0;i<EVENTS.length;i++){
+    var d = Math.abs(EVENTS[i].lg - lg);
+    if (d < bd){ bd=d; best=EVENTS[i]; }
+  }
+  return best;
+}
+function updateHUD(){
+  var lg = (cruising) ? cruiseLg(cruiseP()) : u2lg(cam.u);
+  var f = fmtTime(lg);
+  elNum.textContent = fmtNum(f.n);
+  elUnitS.textContent = f.u;
+  elUnit.textContent = '距今';
+  // 视窗覆盖范围 + 全轴位置条
+  var lgT = u2lg(y2u(PAD_T)), lgB = u2lg(y2u(H-PAD_B));
+  var ft = fmtTime(lgT), fb = fmtTime(lgB);
+  rgTop.textContent = shortNum(ft.n) + ft.u;
+  rgBot.textContent = shortNum(fb.n) + fb.u;
+  var ua = Math.max(0, cam.u - 0.5/cam.zoom), ub = Math.min(1, cam.u + 0.5/cam.zoom);
+  rgBar.style.left = (ua*100).toFixed(1) + '%';
+  rgBar.style.width = Math.max(1.5, (ub-ua)*100).toFixed(1) + '%';
+
+  // 当前最近事件
+  var e = nearestEvent(lg);
+  var col = TAG_COLOR[e.tag] || '#e2e8f0';
+  elSub.innerHTML = '<span class="tag" style="background:'+col+'22;color:'+col+'">'+e.tag+'</span><b>'+e.ttl+'</b> · '+e.blurb;
+  // 章节高亮
+  var cur = curChapter(lg);
+  var btns = chapsEl.children;
+  for (var j=0;j<btns.length;j++) btns[j].className = (j===cur) ? 'on' : '';
+  // 屏幕阅读器播报：仅浏览模式且事件变化时
+  if (mode==='browse' && !cruising && e.ttl !== lastA11yTtl){
+    lastA11yTtl = e.ttl;
+    a11yLive.textContent = '距今 ' + fmtNum(f.n) + f.u + '，' + e.ttl;
+  }
+}
+/* 当前所属章节（章节表按 lg 降序：取满足 lg<=ch.lg 的最后一章） */
+function curChapter(lg){
+  var cur = 0;
+  for (var i=0;i<CHAPTERS.length;i++){ if (lg <= CHAPTERS[i].lg+0.001) cur = i; }
+  return cur;
+}
+
+/* ---------- 12. 主循环 ---------- */
+function tick(now){
+  // 缓动
+  cam.u += (target.u - cam.u) * 0.18;
+  cam.zoom += (target.zoom - cam.zoom) * 0.18;
+  if (Math.abs(target.u-cam.u) < 1e-5) cam.u = target.u;
+  if (Math.abs(target.zoom-cam.zoom) < 1e-4) cam.zoom = target.zoom;
+  draw(now);
+  updateHUD();
+  syncRuler();
+  if (!dragging && !miniDrag && (Math.abs(target.u-cam.u)<1e-5 && Math.abs(target.zoom-cam.zoom)<1e-4)) scheduleHash();
+  // 巡航
+  if (mode==='cruise' && cruising) updateCruise(now);
+  requestAnimationFrame(tick);
+}
+/* 标尺随镜头实时重建（仅在镜头变化时），修复缩放后刻度错位 */
+var lastRulerKey = null;
+function syncRuler(){
+  var key = cam.u.toFixed(4)+'|'+cam.zoom.toFixed(3)+'|'+W+'x'+H;
+  if (key === lastRulerKey) return;
+  lastRulerKey = key;
+  layoutRuler();
+}
+
+/* ---------- 13. 交互 ---------- */
+var mode = 'browse';
+var dragging=false, dragY=0, dragU=0, moved=0, miniDrag=false;
+function miniJump(y){
+  var y0 = PAD_T, h = H - PAD_B - PAD_T;
+  var u = Math.max(0, Math.min(1, (y - y0)/h));
+  target.u = u; cam.u = u;
+  clampJump();
+  hideHint();
+}
+
+var WHEEL_SKIP = '.chaps,.modes,.cal,.help,.cruise,.zh-toggle,.help-btn';
+window.addEventListener('wheel', function(ev){
+  if (mode==='calendar') return;
+  var t = ev.target;
+  if (t && t.closest && t.closest(WHEEL_SKIP)) return;  // 控件区保留原生滚动
+  ev.preventDefault();
+  exitCruise();
+  var rect = cv.getBoundingClientRect();
+  var dy = ev.deltaY * (ev.deltaMode===1 ? 16 : (ev.deltaMode===2 ? H : 1));
+  var f = Math.exp(-dy * 0.0013);
+  f = Math.max(0.3, Math.min(3, f));
+  zoomAt(ev.clientY - rect.top, f);
+  hideHint();
+}, {passive:false});
+
+cv.addEventListener('pointerdown', function(ev){
+  if (mode==='calendar') return;
+  exitCruise();
+  var rect0 = cv.getBoundingClientRect();
+  var lx = ev.clientX - rect0.left;
+  if (lx >= W - MM_W - 26){    // 命中缩略条
+    miniDrag = true;
+    miniJump(ev.clientY - rect0.top);
+    return;
+  }
+  dragging = true; moved = 0;
+  dragY = ev.clientY; dragU = cam.u;
+  cv.setPointerCapture(ev.pointerId);
+});
+var hoverEv = null;
+cv.addEventListener('pointermove', function(ev){
+  if (miniDrag){
+    var r2 = cv.getBoundingClientRect();
+    miniJump(ev.clientY - r2.top);
+    return;
+  }
+  if (!dragging){
+    var rm = cv.getBoundingClientRect();
+    var ly = ev.clientY - rm.top, lx = ev.clientX - rm.left;
+    if (lx >= W - MM_W - 26){ cv.style.cursor = 'ns-resize'; hoverEv = null; return; }
+    hoverEv = findEventAt(ly);
+    cv.style.cursor = hoverEv ? 'pointer' : '';
+    return;
+  }
+  var dy = ev.clientY - dragY;
+  if (Math.abs(dy) > 3) moved = 3;
+  cam.u = dragU - dy * (1/BAND) / cam.zoom;
+  clampCam();
+  target.u = cam.u;
+});
+cv.addEventListener('pointerleave', function(){ hoverEv = null; cv.style.cursor = ''; });
+/* 命中：距某事件 y 位置 22px 内视为命中该行 */
+function findEventAt(y){
+  var best=null, bd=1e9;
+  var all = showZH ? EVENTS.concat(ZH_ONLY) : EVENTS;
+  for (var i=0;i<all.length;i++){
+    var ey = u2y(lg2u(all[i].lg));
+    var dd = Math.abs(ey - y);
+    if (dd < 22 && dd < bd){ bd=dd; best=all[i]; }
+  }
+  return best;
+}
+cv.addEventListener('pointerup', function(ev){
+  if (miniDrag){ miniDrag = false; return; }
+  if (!dragging) return;
+  dragging = false;
+  if (moved < 2){ // 视为点击
+    var rect = cv.getBoundingClientRect();
+    var best = findEventAt(ev.clientY - rect.top);
+    if (best) openCard(best, ev.clientX, ev.clientY);
+    else closeCard();
+  }
+});
+cv.addEventListener('pointercancel', function(){ dragging=false; });
+
+/* 双指 */
+var pinchD=0, pinchZoom=1;
+cv.addEventListener('touchstart', function(ev){
+  if (ev.touches.length===2){
+    dragging=false;
+    var dx = ev.touches[0].clientX - ev.touches[1].clientX;
+    var dy = ev.touches[0].clientY - ev.touches[1].clientY;
+    pinchD = Math.hypot(dx,dy);
+    pinchZoom = cam.zoom;
+    exitCruise();
+  }
+}, {passive:true});
+cv.addEventListener('touchmove', function(ev){
+  if (ev.touches.length===2){
+    ev.preventDefault();
+    var dx = ev.touches[0].clientX - ev.touches[1].clientX;
+    var dy = ev.touches[0].clientY - ev.touches[1].clientY;
+    var d = Math.hypot(dx,dy);
+    if (pinchD>0){
+      cam.zoom = pinchZoom * (d/pinchD);
+      clampCam(); target.zoom = cam.zoom; target.u = cam.u;
+    }
+  }
+}, {passive:false});
+
+/* 键盘 */
+window.addEventListener('keydown', function(ev){
+  // 焦点在输入控件时全部让行（站内搜索/分享弹窗等）
+  var tg = ev.target;
+  if (tg && (tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||tg.isContentEditable)) return;
+  var k = ev.key;
+  if (mode==='calendar'){ if(k==='Escape'||k==='?'||k==='i') setMode('browse'); return; }
+  if (k==='Escape'){
+    if (card.classList.contains('show')) closeCard();
+    else if (helpPanel.classList.contains('show')) toggleHelp(false);
+    else exitCruise();
+    return;
+  }
+  if (k==='?'||k==='i'||k==='I'){ toggleHelp(); return; }
+  if (k===' '){ ev.preventDefault(); toggleCruise(); return; }
+  if (k==='ArrowDown'){ panBy(-0.06/cam.zoom); ev.preventDefault(); return; }
+  if (k==='ArrowUp'){ panBy( 0.06/cam.zoom); ev.preventDefault(); return; }
+  if (k==='+'||k==='='){ zoomAt(H/2, 1.25); hideHint(); return; }
+  if (k==='-'||k==='_'){ zoomAt(H/2, 0.8); hideHint(); return; }
+  if (k==='PageUp'){ zoomAt(H/2, 1.5); return; }
+  if (k==='PageDown'){ zoomAt(H/2, 1/1.5); return; }
+  if (k==='Home'){ jumpChapter(0); return; }                          // 大爆炸（轴顶）
+  if (k==='End'){ jumpChapter(CHAPTERS.length-1); return; }           // 现在（轴底）
+  if (k>='1'&&k<='9'){ jumpChapter(parseInt(k,10)-1); return; }
+  if (k==='0'){ jumpChapter(9); return; }                              // 0 → 第 10 章
+  if (k==='['){ jumpChapter(Math.max(0, curChapter(u2lg(cam.u))-1)); return; }
+  if (k===']'){ jumpChapter(Math.min(CHAPTERS.length-1, curChapter(u2lg(cam.u))+1)); return; }
+});
+function panBy(du){
+  exitCruise();
+  target.u = cam.u + du;
+  clampCam();
+  hideHint();
+}
+
+/* ---------- 14. 章节书签 ---------- */
+var chapsEl = document.getElementById('chaps');
+(function buildChaps(){
+  var html='';
+  for (var i=0;i<CHAPTERS.length;i++){
+    html += '<button data-i="'+i+'">'+(i+1)+' · '+CHAPTERS[i].name+'</button>';
+  }
+  chapsEl.innerHTML = html;
+  chapsEl.addEventListener('click', function(ev){
+    var b = ev.target.closest('button');
+    if (!b) return;
+    jumpChapter(parseInt(b.dataset.i,10));
+  });
+})();
+function jumpToLg(lg){
+  target.zoom = (cam.zoom >= 2 && cam.zoom <= 60) ? cam.zoom : 2;  // 至少聚焦 2×
+  target.u = lg2u(lg);
+  clampJump();
+  hideHint();
+  closeCard();
+}
+function jumpChapter(i){
+  var c = CHAPTERS[i];
+  if (!c) return;
+  jumpToLg(c.lg);
+}
+
+/* ---------- 15. 事件卡 ---------- */
+var card = document.getElementById('card');
+var cardK = document.getElementById('cardK');
+var cardT = document.getElementById('cardT');
+var cardD = document.getElementById('cardD');
+var cardM = document.getElementById('cardM');
+var cardL = document.getElementById('cardL');
+document.getElementById('cardX').onclick = closeCard;
+document.getElementById('cardCopy').onclick = function(){
+  var s = cardL.textContent;
+  if (navigator.clipboard) navigator.clipboard.writeText(s).catch(function(){});
+  else { var ta=document.createElement('textarea'); ta.value=s; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} ta.remove(); }
+  this.textContent='已复制'; var self=this; setTimeout(function(){self.textContent='复制';},1200);
+};
+function openCard(e, cx, cy){
+  var isZ = !e.tag; // 中国轨事件无 tag
+  var col = isZ ? TAG_ZH : (TAG_COLOR[e.tag] || '#e2e8f0');
+  cardK.textContent = isZ ? '中国并行轨' : e.tag;
+  cardK.style.color = col;
+  cardT.textContent = e.ttl;
+  cardD.textContent = e.blurb;
+  var f = fmtTime(e.lg);
+  var extra = '';
+  if (e.dyn) extra = '<span class="t" style="background:'+col+'22;color:'+col+'">'+e.dyn+'</span>';
+  cardM.innerHTML = '<span class="t" style="background:'+col+'22;color:'+col+'">'+fmtNum(f.n)+' '+f.u+'</span>'+extra+
+    (e.hot ? '<span class="s">· 标志性节点</span>' : '');
+  var lg = e.lg;
+  var url = location.origin + location.pathname + '#lg='+lg.toFixed(2)+'&z='+(isZ?'zh':'main');
+  cardL.textContent = url;
+  // 定位：优先贴在轴右侧，避免压住时间轴标签
+  var w = card.offsetWidth, h = card.offsetHeight;
+  var x = Math.max(12, Math.min(W-w-12, cx - w/2));
+  if (cx < W*0.5) x = Math.min(W-w-12, AXIS_X + 150);
+  var yy = cy - h/2;
+  yy = Math.max(PAD_T - 10, Math.min(H - PAD_B - h + 10, yy));
+  if (yy + h > H - 20) yy = H - h - 20;
+  card.style.left = x+'px'; card.style.top = yy+'px';
+  card.classList.add('show');
+}
+function closeCard(){ card.classList.remove('show'); }
+
+/* ---------- 16. 模式切换 ---------- */
+var modesEl = document.getElementById('modes');
+function setMode(m){
+  mode = m;
+  var bs = modesEl.children;
+  for (var i=0;i<bs.length;i++){
+    var on = (bs[i].dataset.m===m);
+    bs[i].className = on ? 'on' : '';
+    bs[i].setAttribute('aria-pressed', String(on));
+  }
+  document.getElementById('cruiseCtl').style.display = (m==='cruise') ? 'flex' : 'none';
+  document.getElementById('cal').classList.toggle('show', m==='calendar');
+  if (m==='cruise'){ startCruise(); }
+  else { exitCruise(); }
+  if (m==='calendar'){ buildCalendar(); target.u=cam.u; target.zoom=cam.zoom; }
+  hideHint();
+}
+modesEl.addEventListener('click', function(ev){
+  var b = ev.target.closest('button');
+  if (b) setMode(b.dataset.m);
+});
+
+/* 帮助面板 */
+var helpPanel = document.getElementById('helpPanel');
+var helpBtn = document.getElementById('helpBtn');
+function toggleHelp(force){
+  var show = (force === undefined) ? !helpPanel.classList.contains('show') : !!force;
+  helpPanel.classList.toggle('show', show);
+  helpBtn.setAttribute('aria-expanded', String(show));
+}
+helpBtn.onclick = function(){ toggleHelp(); };
+document.getElementById('helpX').onclick = function(){ toggleHelp(false); };
+
+/* 中国轨开关 */
+var zhChk = document.getElementById('zhChk');
+var zhTgl = document.getElementById('zhTgl');
+zhChk.addEventListener('change', function(){
+  showZH = this.checked;
+  zhTgl.classList.toggle('on', showZH);
+});
+
+/* ---------- 17. 巡航 ---------- */
+var cruising=false, cruiseT0=0, cruisePause=0;
+var CRUISE_DUR = 90; // 秒
+/* 字幕与章节表一一对应（lg 完全一致），播放头位置即字幕 */
+var CRUISE_COPY = [
+  '时间与空间从极热极密的一点开始膨胀，此后一切皆是余温。',
+  '一团星云塌缩点燃恒星，行星冷却，水汽凝成第一片海洋。',
+  '能自我复制的分子出现，此后四十亿年，一切都会复制。',
+  '几乎所有动物门类在两千万年内同时登场，眼睛与骨骼诞生。',
+  '小行星撞击尤卡坦，尘埃蔽日，七成物种消失，舞台空出。',
+  '解剖学意义上的智人登场——唯一会追问「为什么」的物种。',
+  '种子被有意埋下，人类从游走改为定居，也换来劳作与阶级。',
+  '泥板上刻下账目，信息第一次可以离开人的记忆。',
+  '地球离开宇宙中心，苹果与月亮被同一个公式统一。',
+  '图灵用纸带与读写头，定义了「可计算」的边界。',
+  '从深蓝到 AlphaGo，再到会推理、会创作的大语言模型。',
+  '2026 年 11 月 19 日 · 你正在读这一行字。'
+];
+var CRUISE_STEPS = CHAPTERS.map(function(c, i){
+  return {lg:c.lg, k:'第 ' + (i+1) + ' 章 · ' + c.name, t:c.name, p:CRUISE_COPY[i]};
+});
+var cPlay = document.getElementById('cPlay');
+var cStop = document.getElementById('cStop');
+var cProg = document.getElementById('cProg');
+cPlay.innerHTML = '<svg viewBox="0 0 16 16" id="cPlaySvg"><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg>';
+cStop.innerHTML = '<svg viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="1.5"/></svg>';
+function startCruise(){
+  cruising=true; cruiseT0=performance.now(); cruisePause=0;
+  target.u = 0.5; target.zoom = 1;
+  cam.u = 0.5; cam.zoom = 1;
+  elSubBar.classList.add('show');
+  cPlay.classList.add('on');
+  cProg.style.width = '0%';
+  setPlayIcon(true);
+}
+function exitCruise(){
+  if (!cruising && mode!=='cruise') return;
+  cruising=false;
+  cProg.style.width = '0%';
+  elSubBar.classList.remove('show');
+  cPlay.classList.remove('on');
+  if (mode==='cruise') setMode('browse');
+}
+function toggleCruise(){
+  if (mode==='cruise'){
+    if (cruising){ cruising=false; cruisePause += performance.now()-cruiseT0; setPlayIcon(false); }
+    else { cruiseT0=performance.now(); cruising=true; setPlayIcon(true); }
+  } else setMode('cruise');
+}
+function setPlayIcon(playing){
+  cPlay.innerHTML = playing
+    ? '<svg viewBox="0 0 16 16"><rect x="3" y="3" width="3.5" height="10" rx="1"/><rect x="9.5" y="3" width="3.5" height="10" rx="1"/></svg>'
+    : '<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>';
+}
+cPlay.onclick = toggleCruise;
+cStop.onclick = function(){ exitCruise(); };
+
+function cruiseP(){
+  if (!cruising) return 0;
+  var elapsed = (performance.now() - cruiseT0 - cruisePause)/1000;
+  return Math.min(1, elapsed/CRUISE_DUR);
+}
+function updateCruise(now){
+  var p = cruiseP();
+  /* 相机保持全轴可见，只有播放头在移动 */
+  // 字幕：按播放头实际 lg 所在章节取（与底栏高亮同一套逻辑）
+  var lg = cruiseLg(p);
+  var idx = curChapter(lg);
+  var st = CRUISE_STEPS[idx];
+  if (elSubK.textContent !== st.k){
+    elSubK.textContent = st.k;
+    elSubT.textContent = st.t;
+    elSubP.textContent = st.p;
+  }
+  cProg.style.width = (p*100).toFixed(1) + '%';
+  if (p>=1){ exitCruise(); }
+}
+function cruiseLg(p){
+  // 非线性：宇宙段慢，文明段快——用 lg 线性即自然达成
+  return 17.639 - p*(17.639-6.934);
+}
+
+/* ---------- 18. 年历 ---------- */
+var cal = document.getElementById('cal');
+var calSvg = document.getElementById('calSvg');
+var calRows = document.getElementById('calRows');
+var calNow = document.getElementById('calNow');
+document.getElementById('calX').onclick = function(){ setMode('browse'); };
+
+function buildCalendar(){
+  // SVG 圆环
+  var cx=200, cy=120, r=96;
+  var svg = '';
+  // 月份刻度
+  var months = ['1','2','3','4','5','6','7','8','9','10','11','12'];
+  for (var m=0;m<12;m++){
+    var ang = (m/12)*360 - 90;
+    var rad = ang*Math.PI/180;
+    var x1 = cx + (r-6)*Math.cos(rad), y1 = cy + (r-6)*Math.sin(rad);
+    var x2 = cx + r*Math.cos(rad), y2 = cy + r*Math.sin(rad);
+    svg += '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="rgba(255,255,255,.25)" stroke-width="1"/>';
+    var tx = cx + (r+12)*Math.cos(rad), ty = cy + (r+12)*Math.sin(rad)+3;
+    svg += '<text x="'+tx+'" y="'+ty+'" text-anchor="middle" font-size="9" fill="#7d8fa8" font-family="monospace">'+months[m]+'</text>';
+  }
+  // 事件点
+  for (var i=0;i<EVENTS.length;i++){
+    var e = EVENTS[i];
+    var yr = Math.pow(10,e.lg)/SEC_PER_YEAR;
+    var frac = 1 - yr/13.8e9;
+    var a2 = frac*360 - 90;
+    var rd = a2*Math.PI/180;
+    var px = cx + r*Math.cos(rd), py = cy + r*Math.sin(rd);
+    var col = TAG_COLOR[e.tag] || '#e2e8f0';
+    svg += '<circle cx="'+px+'" cy="'+py+'" r="'+(e.hot?3.4:2)+'" fill="'+col+'" opacity="'+(e.hot?0.95:0.55)+'"/>';
+  }
+  // 现在点
+  svg += '<circle cx="'+cx+'" cy="'+(cy-r)+'" r="5" fill="#4ade80"/>';
+  svg += '<circle cx="'+cx+'" cy="'+(cy-r)+'" r="9" fill="none" stroke="#4ade80" stroke-opacity="0.4"/>';
+  calSvg.innerHTML = svg;
+  // 行
+  var rows='';
+  var shown = EVENTS.filter(function(e){ return e.hot; });
+  for (var j=0;j<shown.length;j++){
+    var ev = shown[j];
+    var c = toCalendar(ev.lg);
+    var col = TAG_COLOR[ev.tag] || '#e2e8f0';
+    rows += '<div class="row" data-lg="'+ev.lg+'"><span class="m">'+c.m+' '+c.d+' 日</span>'+
+      '<span class="e"><b style="color:'+col+'">'+ev.ttl+'</b> · '+ev.blurb+'</span></div>';
+  }
+  calRows.innerHTML = rows;
+  calRows.onclick = function(ev){
+    var r = ev.target.closest('.row');
+    if (!r) return;
+    var lg = parseFloat(r.dataset.lg);
+    setMode('browse');
+    jumpToLg(lg);
+  };
+  var now = toCalendar(6.934);
+  calNow.textContent = now.m+' '+now.d+' 日';
+}
+
+/* ---------- 19. 深链 ---------- */
+function readHash(){
+  var h = location.hash.slice(1);
+  if (!h) return null;
+  var q = {};
+  h.split('&').forEach(function(kv){
+    var p = kv.split('=');
+    q[p[0]] = p[1];
+  });
+  return q;
+}
+function applyHash(){
+  var q = readHash();
+  if (!q) return;
+  exitCruise();
+  var lg = parseFloat(q.lg);
+  if (isFinite(lg) && lg>=6.9 && lg<=17.7){
+    target.u = lg2u(lg);
+    target.zoom = 1;
+    cam.u = target.u; cam.zoom = target.zoom;
+  }
+  if ('lg' in q || 'z' in q){
+    showZH = (q.z === 'zh');
+    zhChk.checked = showZH;
+    zhTgl.classList.toggle('on', showZH);
+  }
+}
+window.addEventListener('hashchange', applyHash);
+
+/* 浏览位置同步到地址栏（replaceState，可刷新/收藏保留位置） */
+var hashTimer = null, lastHashLg = null;
+function scheduleHash(){
+  if (mode !== 'browse' || cruising) return;
+  if (hashTimer) clearTimeout(hashTimer);
+  hashTimer = setTimeout(function(){
+    var lg = u2lg(cam.u);
+    if (lastHashLg !== null && Math.abs(lg - lastHashLg) < 0.01) return;
+    lastHashLg = lg;
+    try{ history.replaceState(null, '', '#lg=' + lg.toFixed(2) + (showZH ? '&z=zh' : '')); }
+    catch(e){}
+  }, 400);
+}
+
+/* ---------- 20. 提示 ---------- */
+var hint = document.getElementById('hint');
+function hideHint(){
+  if (!hint.classList.contains('show')) return;
+  hint.classList.remove('show');
+}
+
+/* ---------- 21. 启动 ---------- */
+resize();
+makeStars();
+spawnParts();
+clampCam();
+applyHash();
+requestAnimationFrame(tick);
+// 6 秒后自动淡出提示
+setTimeout(hideHint, REDUCED ? 1000 : 6500);
+// 暴露调试接口
+window.__deeptime = { cam:cam, target:target, lg2u:lg2u, u2lg:u2lg, u2y:u2y, y2u:y2u, EVENTS:EVENTS, ZH:ZH_ONLY, band:function(){return {t:PAD_T,b:PAD_B,h:BAND,ax:AXIS_X};} };
+})();
+</script>
+</main><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

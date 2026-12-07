@@ -1,0 +1,3106 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FATE · 预测中心</title>
+<meta name="description" content="个人预言 + 群体对照 + 多源聚合：一个 Brier 口径统一的预测工作台。">
+<style>
+:root{
+  --bg:#0b0f14; --bg2:#0e141b; --card:#121821; --card2:#161e29; --line:#243040;
+  --fg:#e6eef8; --fg2:#9fb0c4; --fg3:#8a9bb0;
+  --accent:#2dd4bf; --accent2:#5eead4;
+  --severe:#ff5a5a; --high:#ff9a3d; --mid:#ffd23d; --low:#3dd68c;
+  /* 文字专用语义色：填充色（--severe 等）在浅色底上做文字达不到 4.5:1，
+     深色主题下它们本身已达标，故两者取值相同 */
+  --severe-ink:#ff5a5a; --high-ink:#ff9a3d; --mid-ink:#ffd23d; --low-ink:#3dd68c;
+  --accent-ink:#2dd4bf;
+  --nav-on-bg:#2dd4bf; --nav-on-fg:#04231f;
+  --shadow:0 8px 28px rgba(0,0,0,.35);
+  --r:14px;
+}
+html[data-theme="light"]{
+  --bg:#f6f8fb; --bg2:#eef2f7; --card:#ffffff; --card2:#f3f6fa; --line:#dbe3ed;
+  --fg:#101822; --fg2:#43536a; --fg3:#5b6b80;
+  --accent:#0d9488; --accent2:#14b8a6;
+  /* 浅色主题下填充色保留（做背景/圆点），文字改用 -ink 变体 */
+  --severe-ink:#b91c1c; --high-ink:#9a3412; --mid-ink:#7a6000; --low-ink:#166534;
+  --accent-ink:#0f766e;
+  --nav-on-bg:#0f766e; --nav-on-fg:#ffffff;
+  --shadow:0 8px 24px rgba(20,40,70,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 700px at 12% -10%, color-mix(in srgb,var(--accent) 14%,transparent), transparent 60%),
+             radial-gradient(900px 600px at 100% 0%, color-mix(in srgb,var(--severe) 8%,transparent), transparent 55%),
+             var(--bg);
+  color:var(--fg); font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased; min-height:100vh;
+}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 18px 64px}
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,var(--accent),var(--severe));display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}
+.brand h1{font-size:20px;margin:0;font-weight:750}
+.brand .sub{color:var(--fg2);font-size:12px;margin-top:2px}
+.spacer{flex:1}
+.tools{display:flex;gap:6px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 12px;cursor:pointer;font-size:13px;font-weight:600;transition:.15s;display:inline-block;color:var(--fg);text-decoration:none;line-height:1.4}
+a.btn{color:var(--fg)}
+a.btn:hover{color:var(--accent-ink)}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 26%,var(--card)),var(--card))}
+.btn.ghost{background:transparent}
+.btn.tiny{padding:4px 8px;font-size:12px}
+
+nav.tabs{display:flex;gap:4px;overflow-x:auto;margin:14px 0 16px;padding-bottom:4px}
+nav.tabs button{border:1px solid transparent;background:transparent;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;color:var(--fg2);cursor:pointer;white-space:nowrap}
+nav.tabs button.on{color:var(--nav-on-fg);background:var(--nav-on-bg)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h2{font-size:14px;margin:0 0 8px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card h2 .tag{font-size:12px;font-weight:600;color:var(--accent-ink);border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));padding:2px 7px;border-radius:999px}
+.card .lead{color:var(--fg2);font-size:12.5px;margin:0 0 10px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat .k{font-size:12px;color:var(--fg2);letter-spacing:.3px}
+.stat .v{font-size:24px;font-weight:800;margin-top:2px}
+.stat .u{font-size:12px;color:var(--fg2);margin-left:3px}
+.stat .d{font-size:12px;color:var(--fg3);margin-top:2px}
+
+.hero{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.gauge{position:relative;width:120px;height:120px;flex:0 0 auto}
+.gauge .num{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.gauge .num b{font-size:32px;font-weight:800}
+.gauge .num span{font-size:12px;color:var(--fg2)}
+
+.alert{display:flex;gap:8px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card2);font-size:13px;margin-bottom:6px}
+.alert .dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:0 0 auto}
+.alert.severe{border-color:var(--severe);background:color-mix(in srgb,var(--severe) 8%,var(--card2))}
+.alert.severe .dot{background:var(--severe)}
+.alert.high .dot{background:var(--high)}
+.alert.mid .dot{background:var(--mid)}
+.alert.low .dot{background:var(--low)}
+.empty{color:var(--fg3);font-size:12.5px;padding:16px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:500px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--fg2);font-weight:650;background:var(--card2)}
+tbody tr:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+td.num,th.num{text-align:right}
+.chip{display:inline-block;font-size:12px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--fg2)}
+
+.form{display:grid;gap:10px}
+.row{display:grid;gap:8px}
+.f2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){.f2{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--fg2)}
+input[type=text],input[type=number],select,textarea{
+  background:var(--bg2);border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;width:100%
+}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.rangev{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent-ink)}
+
+.backdrop{position:fixed;inset:0;background:rgba(4,8,12,.66);display:none;place-items:center;padding:18px;z-index:70}
+.backdrop.on{display:grid}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:18px}
+.sheet h3{margin:0 0 4px;font-size:16px}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;visibility:hidden;pointer-events:none;background:var(--card);border:1px solid var(--accent);color:var(--fg);padding:8px 16px;border-radius:999px;font-size:13px;transition:opacity .25s,transform .25s,visibility 0s .25s;z-index:60}
+.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .25s,transform .25s,visibility 0s}
+
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--fg2);margin-top:8px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+/* 预测卡片 */
+.pred-card{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.pred-card:hover{border-color:var(--accent)}
+.pred-card .p-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.pred-card .p-name{font-weight:600;font-size:13.5px}
+.pred-card .p-meta{font-size:12px;color:var(--fg3)}
+.pred-card .p-brier{font-size:12px;color:var(--fg2)}
+
+/* 等级条 */
+.rank-strip{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--card2);border-radius:10px;margin-bottom:10px}
+.rank-strip .rank-icon{font-size:24px}
+.rank-strip .rank-name{font-weight:700;font-size:15px}
+.rank-strip .rank-detail{font-size:12px;color:var(--fg3)}
+
+/* 模式卡 */
+.pattern-card{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.pattern-card .pattern-title{font-weight:600;font-size:13px;margin-bottom:3px}
+.pattern-card .pattern-detail{font-size:12px;color:var(--fg3)}
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/fate/"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="FATE · 预测中心"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/fate/"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="到期后 ${GRACE_DAYS} 天内仍可诚实结算；超过宽限期将强制按「落空」计并记一次失信。"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "FATE · 预测中心", "description": "到期后 ${GRACE_DAYS} 天内仍可诚实结算；超过宽限期将强制按「落空」计并记一次失信。", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/fate/", "url": "https://恭喜发财888.cn:9006/web/fate/", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script>
+
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">F</div>
+      <div>
+        <h1>FATE · 预测中心</h1>
+        <div class="sub">个人预言 + 群体对照 + 多源聚合</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="tools">
+      <button class="btn ghost tiny" id="themeBtn">◐</button>
+      <button class="btn ghost tiny" id="exportBtn">导出</button>
+      <button class="btn ghost tiny" id="importBtn">导入</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="视图切换"></nav>
+  <main id="app" role="main"></main>
+
+  <footer class="footer" style="color:var(--fg3);font-size:12px;text-align:center;margin-top:20px">
+    FATE v1.4.1 · 数据只存本机 · Brier 口径统一 · 零外链
+  </footer>
+</div>
+
+<!-- 浮层容器：toast/模态/文件选择不属于任何内容地标，
+     但 axe 的 region 规则要求所有内容都在 landmark 内。
+     用一个 aria-hidden 的包装层把它们隔离出去——它们在打开时通过 JS 单独获得焦点/播报。 -->
+<div role="complementary" aria-label="通知与对话框">
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div class="backdrop" id="backdrop"></div>
+  <input type="file" id="filePick" accept="application/json,.json" hidden aria-label="导入 JSON 文件">
+</div>
+
+<script>"use strict";
+
+/* ── calib-core · 共享校准内核 ──
+ * Brier / ECE / logit / logistic / calibration curve / skill score
+ * 被 ECHO / AGORA-PREDICT / NEXUS-WEB 三引擎共享，口径统一。
+ *
+ * 支持两种样本格式（历史包袱，显式兼容）：
+ *   percent 口径：[[pPercent 0–100, outcomeBool], ...]  —— ECHO / AGORA·市
+ *   unit    口径：[{p 0–1, o bool}, ...]                —— NEXUS / 枢
+ * 两种格式在同一个函数里自动识别，返回值语义一致。
+ */
+
+/** 归一化单条样本为 {p: 0–1, o: bool}。返回 null 表示非法。 */
+function norm(s) {
+  if (!s) return null;
+  if (Array.isArray(s)) {
+    const [p, o] = s;
+    if (!Number.isFinite(p) || typeof o !== 'boolean') return null;
+    return { p: p / 100, o };
+  }
+  if (typeof s === 'object') {
+    if (!Number.isFinite(s.p) || typeof s.o !== 'boolean') return null;
+    return { p: s.p, o: s.o };
+  }
+  return null;
+}
+
+/** 二元 Brier 分数：mean((p - o)^2)。0=完美，0.25=瞎猜，1=全错。空样本 null。 */
+function brierScore(samples) {
+  const arr = (samples || []).map(norm).filter(Boolean);
+  if (!arr.length) return null;
+  return arr.reduce((a, s) => a + (s.p - (s.o ? 1 : 0)) ** 2, 0) / arr.length;
+}
+
+/** 参考基线：永远报 50% 的 Brier = 0.25。 */
+const BRIER_BASELINE = 0.25;
+
+/** Brier Skill Score：1 - Brier / Baseline。>0 比瞎猜好。 */
+function skillScore(brier) {
+  if (brier == null) return null;
+  return Math.round((1 - brier / BRIER_BASELINE) * 1000) / 1000;
+}
+
+/** 样本量不足警告。 */
+function sampleWarn(n) {
+  if (n < 3) return '样本不足 3 条，校准读数仅供参考';
+  return null;
+}
+
+/** 校准曲线：10 个桶。返回 [{lo, hi, n, predicted(0–1), actual(0–1)}]。
+ * percent 口径额外附带 bucket/pAvg(百分比)/rate，兼容旧视图。 */
+function calibrationCurve(samples, { withWilson = false } = {}) {
+  const arr = (samples || []).map(norm).filter(Boolean);
+  if (!arr.length) return [];
+  const buckets = Array.from({ length: 10 }, (_, i) => ({ lo: i / 10, hi: (i + 1) / 10, n: 0, psum: 0, osum: 0 }));
+  for (const s of arr) {
+    const i = Math.min(9, Math.max(0, Math.floor(s.p * 10)));
+    buckets[i].n += 1;
+    buckets[i].psum += s.p;
+    buckets[i].osum += s.o ? 1 : 0;
+  }
+  return buckets.filter(b => b.n > 0).map(b => {
+    const out = {
+      lo: b.lo, hi: b.hi, n: b.n,
+      predicted: b.psum / b.n,
+      actual: b.osum / b.n,
+      // 兼容 percent 口径视图
+      bucket: Math.round(b.lo * 100),
+      pAvg: (b.psum / b.n) * 100,
+      rate: b.osum / b.n,
+    };
+    if (withWilson) {
+      const ph = b.osum / b.n;
+      const z = 1.96;
+      const denom = 1 + (z * z) / b.n;
+      const center = (ph + (z * z) / (2 * b.n)) / denom;
+      const half = (z / denom) * Math.sqrt(ph * (1 - ph) / b.n + (z * z) / (4 * b.n * b.n));
+      out.loCI = Math.max(0, center - half);
+      out.hiCI = Math.min(1, center + half);
+    }
+    return out;
+  });
+}
+
+/** 期望校准误差 ECE：分桶 |预测-实际| 按样本量加权。0=完美校准。空样本 null。 */
+function ece(samples) {
+  const curve = calibrationCurve(samples);
+  const total = curve.reduce((a, b) => a + b.n, 0);
+  if (!total) return null;
+  const val = curve.reduce((a, b) => a + (b.n / total) * Math.abs(b.predicted - b.actual), 0);
+  return Math.round(val * 1000) / 1000;
+}
+
+/** 校准质量汇总。 */
+function calibrationPercent(pairs, opts = {}) {
+  const arr = (pairs || []).map(norm).filter(Boolean);
+  return {
+    brier: brierScore(pairs),
+    curve: calibrationCurve(pairs, opts),
+    ece: ece(pairs),
+    warn: sampleWarn(arr.length),
+    n: arr.length,
+  };
+}
+
+/** 单笔百分比 Brier。 */
+function brierPercent(pPct, outcome) {
+  return brierScore([[pPct, outcome]]);
+}
+
+/** logit 变换：概率 → 对数几率。clamp 避免 0/1 发散。 */
+function logit(p) {
+  const c = clamp(p, 1e-6, 1 - 1e-6);
+  return Math.log(c / (1 - c));
+}
+
+/** logistic 逆变换：对数几率 → 概率。 */
+function logistic(z) {
+  return 1 / (1 + Math.exp(-z));
+}
+
+/** 钳制到 [lo, hi]。 */
+function clamp(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }
+
+/* ── FATE · 预测中心引擎 ──
+ * 融合 ECHO（个人预测）+ AGORA-PREDICT（群体预测市场）+ NEXUS-WEB（四源聚合）
+ * 核心定位：个人预言 → 群体对照 → 多源聚合 → 统一画像
+ */
+
+/* 重新导出共享内核，供测试与视图层使用 */
+
+/* ═══════════════════════════════════════════════════════════════════
+   第一部分：共享常量与工具（ECHO + AGORA 口径统一）
+   ═══════════════════════════════════════════════════════════════════ */
+
+const START_BALANCE = 1000;
+const MIN_P = 50;
+const MAX_P = 99;
+const MIN_STAKE = 10;
+const MAX_STAKE = 100;
+const GRACE_DAYS = 1;
+
+/** 预测类别（合并 ECHO + AGORA + NEXUS） */
+const CATEGORIES = [
+  'health', 'work', 'finance', 'learn', 'habit', 'social',  // ECHO
+  'politics', 'tech', 'science', 'society', 'self',          // AGORA
+  'geopolitics', 'economy', 'climate', 'other',              // NEXUS
+];
+
+const CAT_LABEL = {
+  health: '健康', work: '工作', finance: '理财', learn: '学习',
+  habit: '习惯', social: '社交',
+  politics: '政治', tech: '科技', science: '科学', society: '社会',
+  self: '自我', geopolitics: '地缘', economy: '经济', climate: '气候',
+  other: '其他',
+};
+
+/** 四源定义（NEXUS） */
+const SOURCES = [
+  { key: 'human', label: '人类群体', short: '人类', prior: 0.35 },
+  { key: 'ai', label: 'AI 基准', short: 'AI', prior: 0.25 },
+  { key: 'market', label: '市场价格', short: '市场', prior: 0.25 },
+  { key: 'graph', label: '图谱先验', short: '图谱', prior: 0.15 },
+].map(Object.freeze);
+const SOURCE_KEYS = SOURCES.map(s => s.key);
+const MIN_N = 3;  // 某源最小样本数
+const K = 14;     // 温度参数
+
+function validP(p) {
+  return Number.isFinite(p) && p >= MIN_P && p <= MAX_P;
+}
+
+function odds(p) {
+  return 100 / p;
+}
+
+/** 赢局盈利 = floor(抵押 × (赔率 − 1))。
+ *
+ * 保底 1 点：赔率 = 100/p，p=99 时 odds=1.01，抵押 20 点算出 floor(0.2)=0，
+ * 意味着「猜得越准越没奖励」，等于惩罚诚实。高自信本身已经是低回报，
+ * 不该再归零——否则用户会学会故意报低概率来换收益。
+ */
+function profit(stake, p) {
+  return Math.max(1, Math.floor(stake * (odds(p) - 1)));
+}
+
+function applyDelta(balance, delta) {
+  const next = balance + delta;
+  return next < 0 ? 0 : next;
+}
+
+function uid() {
+  return Math.random().toString(36).slice(2, 10);
+}
+
+function nowIso(at) {
+  return new Date(at || Date.now()).toISOString();
+}
+
+function dayOf(at) {
+  const d = at === undefined || at === null ? new Date() : new Date(at);
+  const off = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - off).toISOString().slice(0, 10);
+}
+
+function dayAdd(dayStr, n) {
+  const [y, m, dd] = dayStr.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1, dd));
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+function calCatLabel(v) {
+  return CAT_LABEL[v] || v;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   第二部分：个人预测（ECHO 核心）
+
+   ── 资金账本口径（重要，曾经算错）──
+   抵押在下注（placeBet）时就已从余额扣除，所以结算时：
+     · 赢 → 返还「本金 + 盈利」（余额 + stake + profit）
+     · 输 → 什么都不退（本金已经扣掉了，delta = 0）
+     · 超期未结 → 视同输（delta = 0），另记失信
+   早期实现把 delta 写成「赢只加 profit、输再减一次 stake」，
+   结果：赢了反而亏钱（p=99 时净 -20），输了被扣两次。见 settle 注释。
+   ═══════════════════════════════════════════════════════════════════ */
+
+/** 结算一笔预测。返回 {pred, delta}，delta 是余额变动量（抵押已在下注时扣除）。 */
+function settle(pred, outcome) {
+  if (typeof pred.resolved === 'boolean') return { pred, delta: 0 };
+  const won = outcome === true;
+  // 赢：返还本金 + 盈利；输：本金已扣，不再变动
+  const delta = won ? pred.stake + profit(pred.stake, pred.p) : 0;
+  return {
+    pred: { ...pred, resolved: !!outcome, settledAt: nowIso(), dishonest: false },
+    delta,
+  };
+}
+
+/** 是否过宽限期。 */
+function forceDue(pred, at) {
+  const dueDay = String(pred.due || '').slice(0, 10);
+  if (!dueDay) return false;
+  return dayOf(at) > dayAdd(dueDay, GRACE_DAYS);
+}
+
+/** 宽限期内可诚实结算。 */
+function graceOpen(store, at) {
+  const todayDay = dayOf(at);
+  return openByDue(store).filter(p => {
+    const dueDay = String(p.due || '').slice(0, 10);
+    return dueDay && todayDay >= dueDay && todayDay <= dayAdd(dueDay, GRACE_DAYS);
+  });
+}
+
+/** 强制结算（失信）。抵押已在下注时扣除，所以 delta = 0。 */
+function forceSettle(pred, at) {
+  if (!forceDue(pred, at)) return { pred, delta: 0, forced: false };
+  if (typeof pred.resolved === 'boolean') return { pred, delta: 0, forced: false };
+  return {
+    pred: { ...pred, resolved: false, settledAt: nowIso(at), dishonest: true },
+    delta: 0,
+    forced: true,
+  };
+}
+
+/** 批量强制结算。 */
+function sweep(store, at) {
+  let delta = 0;
+  const forced = [];
+  const preds = (store.predictions || []).map(pr => {
+    const r = forceSettle(pr, at);
+    if (r.forced) {
+      delta += r.delta;
+      forced.push(pr.id);
+      return r.pred;
+    }
+    return pr;
+  });
+  return { preds, delta, forced };
+}
+
+/** 下注校验。 */
+function validateBet({ text, p, stake, balance, due }) {
+  const errors = [];
+  if (!text || !text.trim()) errors.push('命题不能为空');
+  if (!validP(p)) errors.push(`概率须在 ${MIN_P}-${MAX_P}% 之间`);
+  if (!Number.isFinite(stake) || stake < MIN_STAKE || stake > MAX_STAKE)
+    errors.push(`抵押须在 ${MIN_STAKE}-${MAX_STAKE} 点之间`);
+  if (stake > balance) errors.push('抵押超过当前点数');
+  if (!due || isNaN(new Date(due).getTime())) errors.push('到期日无效');
+  else if (new Date(due) <= new Date()) errors.push('到期日须在未来');
+  return { ok: errors.length === 0, errors };
+}
+
+/** 创建预测。 */
+function placeBet(store, input) {
+  const v = validateBet(input);
+  if (!v.ok) return { errors: v.errors };
+  const bet = {
+    id: uid(),
+    text: input.text.trim(),
+    p: input.p,
+    stake: input.stake,
+    due: input.due,
+    stakedAt: nowIso(),
+    resolved: null,
+    dishonest: false,
+    category: input.category || 'other',
+    note: (input.note || '').trim(),
+  };
+  return { bet, newBalance: store.balance - input.stake, errors: [] };
+}
+
+/** 撤销待决预测。 */
+function cancelBet(store, id) {
+  const pred = (store.predictions || []).find(p => p.id === id);
+  if (!pred) return { ok: false, error: '找不到该预测' };
+  if (typeof pred.resolved === 'boolean') return { ok: false, error: '已结算的预测不可撤销' };
+  return {
+    ok: true,
+    refund: pred.stake,
+    store: {
+      ...store,
+      balance: applyDelta(store.balance, pred.stake),
+      predictions: store.predictions.filter(p => p.id !== id),
+    },
+  };
+}
+
+/** 编辑待决预测。 */
+function updateBet(store, id, patch) {
+  const pred = (store.predictions || []).find(p => p.id === id);
+  if (!pred) return { ok: false, errors: ['找不到该预测'] };
+  if (typeof pred.resolved === 'boolean') return { ok: false, errors: ['已结算的预测不可编辑'] };
+  const next = {
+    ...pred,
+    text: (patch.text !== undefined ? String(patch.text) : String(pred.text || '')).trim(),
+    p: patch.p !== undefined ? patch.p : pred.p,
+    stake: patch.stake !== undefined ? patch.stake : pred.stake,
+    due: patch.due !== undefined ? patch.due : pred.due,
+    category: patch.category !== undefined ? patch.category : pred.category,
+    note: (patch.note !== undefined ? String(patch.note) : String(pred.note || '')).trim(),
+    editedAt: nowIso(),
+  };
+  const balance = applyDelta(store.balance, pred.stake - next.stake);
+  const v = validateBet({
+    text: next.text, p: next.p, stake: next.stake, due: next.due, balance: balance + next.stake,
+  });
+  if (!v.ok) return { ok: false, errors: v.errors };
+  return {
+    ok: true, errors: [], bet: next,
+    store: { ...store, balance, predictions: store.predictions.map(p => p.id === id ? next : p) },
+  };
+}
+
+/** 待决预测按到期日升序。 */
+function openByDue(store) {
+  return (store.predictions || [])
+    .filter(p => typeof p.resolved !== 'boolean')
+    .sort((a, b) => (a.due || '').localeCompare(b.due || ''));
+}
+
+/** 已到期待决预测。at 可以是 Date 或 ISO 字符串。 */
+function dueBy(store, at) {
+  const iso = at instanceof Date ? at.toISOString() : (at || nowIso());
+  const d = iso.slice(0, 10);
+  return openByDue(store).filter(p => (p.due || '').slice(0, 10) <= d);
+}
+
+/** 最紧迫一笔。 */
+function mostUrgent(store) {
+  const l = openByDue(store);
+  return l.length ? l[0] : null;
+}
+
+/** 认知进步曲线。 */
+function brierTrend(store) {
+  const settled = (store.predictions || [])
+    .filter(p => typeof p.resolved === 'boolean')
+    .sort((a, b) => (a.settledAt || '').localeCompare(b.settledAt || ''));
+  let sum = 0;
+  return settled.map((p, i) => {
+    sum += ((p.p / 100) - (p.resolved ? 1 : 0)) ** 2;
+    return { at: p.settledAt || '', n: i + 1, brier: sum / (i + 1), outcome: p.resolved, text: p.text, p: p.p };
+  });
+}
+
+/** 分领域统计。 */
+function byCategory(store) {
+  const preds = store.predictions || [];
+  const map = {};
+  for (const p of preds) {
+    const k = p.category || 'other';
+    if (!map[k]) map[k] = { category: k, total: 0, settled: 0, wins: 0, open: 0, pairs: [], staked: 0, dishonest: 0 };
+    const g = map[k];
+    g.total++; g.staked += p.stake;
+    if (typeof p.resolved === 'boolean') {
+      g.settled++;
+      if (p.resolved) g.wins++;
+      if (p.dishonest) g.dishonest++;
+      g.pairs.push([p.p, p.resolved]);
+    } else {
+      g.open++;
+    }
+  }
+  return Object.values(map).map(g => ({
+    category: g.category, total: g.total, settled: g.settled, open: g.open,
+    wins: g.wins, losses: g.settled - g.wins, staked: g.staked, dishonest: g.dishonest,
+    pairs: g.pairs,
+    brier: g.settled ? brierScore(g.pairs) : null,
+    hitRate: g.settled ? g.wins / g.settled : null,
+    overconfidence: g.settled
+      ? g.pairs.reduce((a, [p]) => a + p, 0) / g.settled / 100 - g.wins / g.settled
+      : null,
+  })).sort((a, b) => b.total - a.total || a.category.localeCompare(b.category));
+}
+
+/** 距到期天数。 */
+function daysLeft(pred, at) {
+  const dueDay = String(pred.due || '').slice(0, 10);
+  if (!dueDay) return null;
+  const todayDay = dayOf(at);
+  const [y, m, d] = dueDay.split('-').map(Number);
+  const [ty, tm, td] = todayDay.split('-').map(Number);
+  const dueT = Date.UTC(y, m - 1, d);
+  const todayT = Date.UTC(ty, tm - 1, td);
+  return Math.round((dueT - todayT) / 86400000);
+}
+
+/** 诚实连续结算次数。 */
+function honestyStreak(store) {
+  const settled = (store.predictions || [])
+    .filter(p => typeof p.resolved === 'boolean')
+    .sort((a, b) => (b.settledAt || '').localeCompare(a.settledAt || ''));
+  let streak = 0;
+  for (const p of settled) {
+    if (p.dishonest) break;
+    streak++;
+  }
+  return streak;
+}
+
+/** 认知等级。 */
+function rankTitle(store) {
+  const s = summarize(store);
+  const ladder = [
+    { title: '窥探者', min: 0, icon: '🌱' },
+    { title: '学徒', min: 3, icon: '🔍' },
+    { title: '校准者', min: 10, icon: '🎯' },
+    { title: '洞察者', min: 25, icon: '🔮' },
+    { title: '自我认知大师', min: 50, icon: '👑' },
+  ];
+  let idx = 0;
+  for (let i = 0; i < ladder.length; i++) if (s.settled >= ladder[i].min) idx = i;
+  if (s.dishonest > 0) idx = Math.min(idx, 2);
+
+  // 校准封印：光有结算量不够。
+  // 「奖励面对自己」不等于「无视准确率」——50 笔全错的自我认知大师是误导。
+  // 判据：Brier 比瞎猜（0.25）还差 → 最高封在「校准者」，并明确告诉用户为什么。
+  const calibSealed = s.brier != null && s.brier > 0.25 && idx > 2;
+  if (calibSealed) idx = 2;
+
+  const cur = ladder[idx];
+  return {
+    ...cur,
+    settled: s.settled,
+    dishonest: s.dishonest,
+    brier: s.brier,
+    next: idx + 1 < ladder.length ? ladder[idx + 1] : null,
+    sealed: s.dishonest > 0 && idx === 2 && s.settled >= 10,
+    calibSealed,
+    sealReason: s.dishonest > 0
+      ? '有失信记录，最高封在「校准者」'
+      : calibSealed
+        ? `Brier ${s.brier.toFixed(3)} 比瞎猜（0.250）还差，最高封在「校准者」`
+        : null,
+  };
+}
+
+/** 成就徽章。 */
+function achievements(store) {
+  const s = summarize(store);
+  const streak = honestyStreak(store);
+  const list = [
+    { id: 'first', name: '初次面对', icon: '🌱', got: s.settled >= 1, hint: '完成第一笔结算' },
+    { id: 'streak3', name: '三连诚实', icon: '🔥', got: streak >= 3, hint: '连续 3 笔诚实结算' },
+    { id: 'streak7', name: '七日之约', icon: '⚡', got: streak >= 7, hint: '连续 7 笔诚实结算' },
+    { id: 'streak30', name: '满月诚心', icon: '🌕', got: streak >= 30, hint: '连续 30 笔诚实结算' },
+    { id: 'calib20', name: '统计之眼', icon: '📊', got: s.settled >= 20, hint: '结算 20 笔，校准曲线具统计意义' },
+    { id: 'clean10', name: '零失信', icon: '🛡️', got: s.settled >= 5 && s.dishonest === 0, hint: '5 笔以上结算且无失信' },
+    { id: 'creditWin', name: '认知盈利', icon: '💎', got: s.credit > 0, hint: '认知信用为正（点数超初始 1000）' },
+    { id: 'veteran', name: '百战之身', icon: '🏛️', got: s.settled >= 50, hint: '累计结算 50 笔' },
+  ];
+  return { list, got: list.filter(a => a.got).length, total: list.length };
+}
+
+/** 批量结算。 */
+function settleBatch(store, outcomes) {
+  let balance = store.balance;
+  let count = 0;
+  const preds = (store.predictions || []).map(p => {
+    if (outcomes[p.id] === undefined || typeof p.resolved === 'boolean') return p;
+    const r = settle(p, outcomes[p.id]);
+    balance += r.delta;
+    count++;
+    return r.pred;
+  });
+  return { store: { ...store, balance, predictions: preds }, count, delta: balance - store.balance };
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   第三部分：认知模式识别（ECHO v2.0）
+   ═══════════════════════════════════════════════════════════════════ */
+
+function detectPatterns(store) {
+  const settled = (store.predictions || []).filter(p => typeof p.resolved === 'boolean');
+  const open = (store.predictions || []).filter(p => typeof p.resolved !== 'boolean');
+  const patterns = [];
+
+  // 1. 领域系统性高估/低估
+  // 两道门：(a) 样本 ≥3；(b) 偏差统计显著（超过 2 倍标准误）。
+  // 只有一道门时，n=3 声称 51% 全错会被误判成「系统性高估」——那是噪声不是模式。
+  // 注意：byCategory 的 overconfidence 是 0–1 小数，这里换算成百分点再比阈值
+  const byCat = byCategory(store).filter(c => c.settled >= 3);
+  for (const c of byCat) {
+    const bias = (c.overconfidence || 0) * 100;
+    const claimedAvg = c.pairs.reduce((s, [p]) => s + p, 0) / c.settled;
+    if (!biasSignificant(claimedAvg, c.settled, c.wins)) continue;
+    if (bias > 15) {
+      patterns.push({
+        id: `over-${c.category}`,
+        title: `「${calCatLabel(c.category)}」系统性高估`,
+        n: c.settled,
+        severity: Math.min(3, Math.ceil(bias / 10)),
+        detail: `你在${calCatLabel(c.category)}上平均声称 ${Math.round(claimedAvg)}%，实际成真 ${Math.round((c.wins / c.settled) * 100)}%（n=${c.settled}）——高估 ${Math.round(bias)} 个百分点，已超出该样本量的随机波动范围。`,
+        suggestion: '下次写预测时，先问自己："如果我必须赌 50 点，还会这么自信吗？"',
+      });
+    } else if (bias < -15) {
+      patterns.push({
+        id: `under-${c.category}`,
+        title: `「${calCatLabel(c.category)}」系统性低估`,
+        n: c.settled,
+        severity: Math.min(3, Math.ceil(-bias / 10)),
+        detail: `你在${calCatLabel(c.category)}上平均声称 ${Math.round(claimedAvg)}%，实际成真 ${Math.round((c.wins / c.settled) * 100)}%（n=${c.settled}）——低估 ${Math.round(-bias)} 个百分点，已超出该样本量的随机波动范围。`,
+        suggestion: '你可能比自己以为的更擅长这个领域——下次把概率抬高 10 个点试试。',
+      });
+    }
+  }
+
+  // 2. 复盘积压
+  if (open.length > 5) {
+    const recentSettled = settled.filter(p => (Date.now() - Date.parse(p.settledAt || '')) / 86400000 < 30);
+    if (recentSettled.length === 0) {
+      patterns.push({
+        id: 'backlog',
+        title: '复盘积压',
+        n: open.length,
+        severity: Math.min(3, Math.ceil(open.length / 3)),
+        detail: `你有 ${open.length} 笔待决预测，且近 30 天没有完成任何结算。`,
+        suggestion: '先挑最紧迫的一笔，诚实面对它——哪怕结果是"落空"。',
+      });
+    }
+  }
+
+  // 3. 权重与准备倒挂
+  if (settled.length >= 5) {
+    const highConf = settled.filter(p => p.p >= 80);
+    const lowConf = settled.filter(p => p.p < 70);
+    if (highConf.length >= 3 && lowConf.length >= 3) {
+      const highPrep = highConf.reduce((s, p) => s + (p.note ? 1 : 0), 0) / highConf.length;
+      const lowPrep = lowConf.reduce((s, p) => s + (p.note ? 1 : 0), 0) / lowConf.length;
+      if (highPrep < lowPrep - 0.3) {
+        patterns.push({
+          id: 'inverted-prep',
+          title: '权重与准备倒挂',
+          n: settled.length,
+          severity: 2,
+          detail: `你高自信（≥80%）的预测中，只有 ${(highPrep * 100).toFixed(0)}% 写了理由；低自信（<70%）的反而有 ${(lowPrep * 100).toFixed(0)}%。`,
+          suggestion: '越自信的预测越需要写理由——那是你最容易掉坑的地方。',
+        });
+      }
+    }
+  }
+
+  // 4. 维持现状倾向
+  if (settled.length >= 5) {
+    const statusQuo = settled.filter(p => {
+      const text = (p.text || '').toLowerCase();
+      return text.includes('不会') || text.includes('不变') || text.includes('保持') || text.includes('继续');
+    });
+    if (statusQuo.length >= 3) {
+      const sqHit = statusQuo.filter(p => p.resolved).length / statusQuo.length;
+      const otherHit = (settled.filter(p => p.resolved).length - statusQuo.filter(p => p.resolved).length)
+        / (settled.length - statusQuo.length);
+      if (sqHit < otherHit - 0.15) {
+        patterns.push({
+          id: 'status-quo',
+          title: '维持现状倾向',
+          n: statusQuo.length,
+          severity: 2,
+          detail: `你预测"不会变"的 ${statusQuo.length} 笔中，成真率 ${(sqHit * 100).toFixed(0)}%，低于其他预测的 ${(otherHit * 100).toFixed(0)}%。`,
+          suggestion: '"不会变"是最省力的预测，但世界往往在变。',
+        });
+      }
+    }
+  }
+
+  return patterns.sort((a, b) => b.severity - a.severity);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   第四部分：预测质量评分（ECHO v2.0）
+   ═══════════════════════════════════════════════════════════════════ */
+
+function scorePrediction(pred) {
+  const text = (pred.text || '').trim();
+  const parts = {};
+
+  // 1. 场景具体性（20分）
+  const anchors = [];
+  if (/\d{4}-\d{2}-\d{2}|\d+月\d+日|明天|下周|下月|明年|月底前|本周/.test(text)) anchors.push('时间');
+  if (/\d+\s*(次|遍|章|节|本|天|周|月|年|分钟|小时|点)/.test(text)) anchors.push('数量');
+  if (/在.*里|在.*上|在.*中|现场|家里|公司|健身房/.test(text)) anchors.push('地点');
+  if (/和.*一起|跟.*|向.*请教|与.*/.test(text)) anchors.push('人物');
+  parts.specificity = Math.min(20, anchors.length * 6 + (text.length >= 20 ? 4 : 0));
+
+  // 2. 可验证性（15分）
+  const measurable = /\d+\s*(次|%|点|分|小时|天|周|月|年|章|节|本|遍|公里|米|kg|斤)/.test(text);
+  const binary = /完成|达到|超过|低于|至少|至多|不.*|是.*|不是/.test(text);
+  parts.verifiable = (measurable ? 8 : 0) + (binary ? 7 : 0);
+
+  // 3. 理由深度（15分）
+  const note = (pred.note || '').trim();
+  if (!note) parts.reasoning = 0;
+  else if (note.length < 10) parts.reasoning = 5;
+  else if (/因为|由于|基于|根据|原因是|主要/.test(note)) parts.reasoning = 15;
+  else parts.reasoning = 10;
+
+  // 4. 概率校准（15分）
+  const p = pred.p || 50;
+  const hasEvidence = note && note.length >= 15;
+  if (p >= 85 && !hasEvidence) parts.calibration = 5;
+  else if (p >= 85 && hasEvidence) parts.calibration = 15;
+  else if (p >= 70) parts.calibration = 12;
+  else parts.calibration = 15;
+
+  // 5. 时间合理性（10分）
+  const due = pred.due || '';
+  if (!due) parts.timing = 0;
+  else {
+    const days = (new Date(due) - new Date()) / 86400000;
+    if (days < 1) parts.timing = 0;
+    else if (days < 7) parts.timing = 5;
+    else if (days < 90) parts.timing = 10;
+    else parts.timing = 7;
+  }
+
+  // 6. 抵押匹配（10分）
+  const stake = pred.stake || 10;
+  const expectedStake = Math.round(10 + (p - 50) * 1.5);
+  const ratio = stake / expectedStake;
+  if (ratio >= 0.8 && ratio <= 1.5) parts.stakeMatch = 10;
+  else if (ratio < 0.5 || ratio > 2) parts.stakeMatch = 5;
+  else parts.stakeMatch = 8;
+
+  // 7. 领域聚焦（15分）
+  const cat = pred.category || '';
+  const catCount = (cat ? 1 : 0) + (text.includes('健康') || text.includes('身体') ? 1 : 0)
+    + (text.includes('工作') || text.includes('项目') ? 1 : 0)
+    + (text.includes('学习') || text.includes('读书') ? 1 : 0)
+    + (text.includes('理财') || text.includes('钱') ? 1 : 0)
+    + (text.includes('社交') || text.includes('朋友') ? 1 : 0);
+  parts.focus = Math.min(15, catCount >= 2 ? 15 : catCount === 1 ? 10 : 5);
+
+  const score = Object.values(parts).reduce((a, b) => a + b, 0);
+  const grade = score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 55 ? 'C' : 'D';
+
+  const advice = [];
+  if (parts.specificity < 10) advice.push('加一个具体数字或时间锚点');
+  if (parts.verifiable < 8) advice.push('结果能否客观判定？改成"完成 X 次"而非"感觉更好"');
+  if (parts.reasoning === 0) advice.push('写一句理由——哪怕只有 5 个字');
+  if (parts.calibration <= 5) advice.push('高自信预测需要更多证据支撑');
+  if (parts.stakeMatch < 8) advice.push('高自信=高抵押，让你的点数与认知对齐');
+
+  return { score, parts, grade, advice: advice.slice(0, 3), anchors };
+}
+
+/** 过度自信预警。 */
+function overconfidenceWarning(pred, store) {
+  const p = pred.p || 50;
+  if (p < 80) return null;
+  const settled = (store.predictions || [])
+    .filter(p2 => typeof p2.resolved === 'boolean' && p2.category === pred.category);
+  if (settled.length < 3) return null;
+  const actualRate = settled.filter(p2 => p2.resolved).length / settled.length;
+  const claimedRate = settled.reduce((s, p2) => s + p2.p, 0) / settled.length / 100;
+  const overconfidence = claimedRate - actualRate;
+  if (overconfidence > 0.1 && actualRate < 0.6) {
+    return {
+      level: 'high',
+      message: `你在「${calCatLabel(pred.category)}」上历史成真率仅 ${(actualRate * 100).toFixed(0)}%，却声称 ${p}%——这是系统性高估。`,
+      suggestion: '把概率调低 10-15 个点，或者写下具体证据支撑你的自信。',
+    };
+  }
+  if (overconfidence > 0.05) {
+    return {
+      level: 'medium',
+      message: `你在「${calCatLabel(pred.category)}」上历史成真率 ${(actualRate * 100).toFixed(0)}%，略低于你的声称概率。`,
+      suggestion: '考虑把概率调低 5-10 个点，让认知更诚实。',
+    };
+  }
+  return null;
+}
+
+/** 认知进化轨迹。 */
+function cognitiveEvolution(store, splitDays = 30) {
+  const settled = (store.predictions || [])
+    .filter(p => typeof p.resolved === 'boolean')
+    .sort((a, b) => (a.settledAt || '').localeCompare(b.settledAt || ''));
+  if (settled.length < 6) return null;
+  const splitDate = new Date(Date.now() - splitDays * 86400000).toISOString();
+  const early = settled.filter(p => (p.settledAt || '') < splitDate);
+  const late = settled.filter(p => (p.settledAt || '') >= splitDate);
+  if (early.length < 3 || late.length < 3) return null;
+  const earlyPairs = early.map(p => [p.p, p.resolved]);
+  const latePairs = late.map(p => [p.p, p.resolved]);
+  const earlyBrier = brierScore(earlyPairs);
+  const lateBrier = brierScore(latePairs);
+  const earlyECE = ece(earlyPairs);
+  const lateECE = ece(latePairs);
+  const delta = lateBrier != null && earlyBrier != null ? lateBrier - earlyBrier : null;
+  let trend = '持平';
+  if (delta != null) {
+    if (delta < -0.02) trend = '进步 ↓';
+    else if (delta > 0.02) trend = '退步 ↑';
+  }
+  return { early: { n: early.length, brier: earlyBrier, ece: earlyECE }, late: { n: late.length, brier: lateBrier, ece: lateECE }, delta, trend, splitDays };
+}
+
+/** 预测模板库。 */
+/**
+ * 预测模板库：识别常见的认知陷阱句式。
+ *
+ * 正则要宽松：原版 `/每周\s*(\d+)\s*次/` 要求数字紧跟「每周」，
+ * 而真实写法是「我每周会做 3 次跑步」——中间隔着「会做」就匹配不上。
+ *
+ * 传入 store 时附带个人历史：同模板下你实际成真多少，
+ * 把「通用建议」升级成「你在这个句式上已经错过 3 次」。
+ */
+function matchPredictionTemplate(text, store) {
+  const templates = [
+    { id: 'weekly', template: '我每周会做 X 次 Y', pattern: /每周[^，。；]{0,8}?(\d+|[一二三四五六七两])\s*(次|遍|回)/, tip: '频率预测容易高估——你上周真的做了几次？' },
+    { id: 'monthly', template: '月底前我会完成 X', pattern: /月底前|月末前|本月内|这个月内/, tip: '月底截止的预测，实际完成率通常低于声称——留 1 周缓冲。' },
+    { id: 'never', template: '我不会再 X', pattern: /不会再|不再会|不再[^，。；]{0,6}(了|啦)/, tip: '"不会再"是最危险的预测——历史证明人很难彻底改变习惯。' },
+    { id: 'daily', template: '我每天会 X', pattern: /每天|每日|天天/, tip: '每日承诺的坚持率通常只有声称的 60-70%——考虑"每周 X 次"更诚实。' },
+    { id: 'start', template: '我会开始 X', pattern: /开始|启动|着手/, tip: '"开始"的预测容易拖延——加一个具体启动日期。' },
+  ];
+
+  const hit = templates.filter(t => t.pattern.test(text));
+  if (!store) return hit.map(t => ({ template: t.template, tip: t.tip }));
+
+  // 个人历史：同模板下已结算的成真率
+  const settled = (store.predictions || []).filter(p => typeof p.resolved === 'boolean' && p.text);
+  return hit.map(t => {
+    const same = settled.filter(p => t.pattern.test(p.text));
+    if (same.length < 3) {
+      return { template: t.template, tip: t.tip, history: null };
+    }
+    const wins = same.filter(p => p.resolved).length;
+    const rate = wins / same.length;
+    const claimed = same.reduce((s, p) => s + p.p, 0) / same.length;
+    return {
+      template: t.template,
+      tip: t.tip,
+      history: {
+        n: same.length,
+        wins,
+        rate,
+        claimed,
+        gapPP: Math.round(claimed - rate * 100),
+        // 用你自己的数据说话，而不是泛泛的「通常」
+        personal: `你写过 ${same.length} 条这类预测，平均声称 ${Math.round(claimed)}%，实际成真 ${Math.round(rate * 100)}%${claimed - rate * 100 > 10 ? `（高估 ${Math.round(claimed - rate * 100)}pp）` : ''}。`,
+      },
+    };
+  });
+}
+
+/** 领域认知画像。 */
+function domainProfile(store) {
+  return byCategory(store)
+    .filter(c => c.settled > 0)
+    .map(c => {
+      const claimed = c.pairs.reduce((s, [p]) => s + p, 0) / c.settled;
+      const actual = (c.wins / c.settled) * 100;
+      return { category: c.category, settled: c.settled, open: c.open, claimed, actual, biasPP: Math.round(claimed - actual), brier: c.brier };
+    })
+    .sort((a, b) => Math.abs(b.biasPP) - Math.abs(a.biasPP));
+}
+
+/**
+ * 偏差是否统计显著（二项正态近似）。
+ *
+ * 为什么需要它：n=3、声称 51%、全错 → 偏差 +51pp，看起来是「系统性高估」，
+ * 但该样本量下 2 倍标准误是 58pp，这点数据根本支撑不了任何结论。
+ * 不加这道门，用户会被自己的噪声吓到。
+ *
+ * @returns {boolean} 观察成真率与声称率的差距是否超过 2 倍标准误
+ */
+function biasSignificant(claimedPct, n, wins) {
+  if (!n || n < 1) return false;
+  const p = clamp(claimedPct, 1, 99) / 100;
+  const se = Math.sqrt(p * (1 - p) / n);
+  if (se <= 0) return false;
+  return Math.abs(wins / n - p) > 2 * se;
+}
+
+/**
+ * Brier 的近似标准误与 95% 置信区间。
+ *
+ * 为什么需要：n=3 时 Brier 的 95% CI 宽达 0.6，两个视角的 Brier 差 0.05
+ * 完全是噪声。直接比较点估计会告诉用户「你在 A 上明显更准」——而这是假的。
+ *
+ * 单笔平方误差的方差用经验关系 var ≈ brier × 0.25（实测 20 万次蒙特卡洛
+ * 得 var/mean ≈ 0.23，取 0.25 略微保守）。用固定 0.25 做上界会让
+ * SE 恒为 sqrt(0.25/n)，把真实差异也判成噪声。
+ * reliable 只看样本量 n >= 10。
+ */
+function brierCI(brier, n) {
+  if (brier == null || !n || n < 1) return { se: null, lo: null, hi: null, reliable: false };
+  const varSingle = Math.max(1e-4, brier * 0.25);
+  const se = Math.sqrt(varSingle / n);
+  const lo = Math.max(0, brier - 1.96 * se);
+  const hi = Math.min(1, brier + 1.96 * se);
+  return { se, lo, hi, reliable: n >= 10 };
+}
+
+/**
+ * 两个 Brier 是否有统计上可区分的差异。
+ * 用两个独立样本的合并标准误做近似检验。
+ */
+function brierDiffers(b1, n1, b2, n2) {
+  const c1 = brierCI(b1, n1);
+  const c2 = brierCI(b2, n2);
+  if (c1.se == null || c2.se == null) return { differs: false, reason: '样本不足' };
+  if (!c1.reliable || !c2.reliable) {
+    return { differs: false, reason: `至少一侧样本不足以比较（n=${n1} / ${n2}）` };
+  }
+  const se = Math.sqrt(c1.se ** 2 + c2.se ** 2);
+  const diff = Math.abs(b1 - b2);
+  return {
+    differs: diff > 1.96 * se,
+    reason: diff > 1.96 * se ? null : '差异在随机波动范围内',
+    se, diff,
+  };
+}
+
+/** 统计摘要。
+ *
+ * 缓存必须用「结构指纹」而不是对象引用做键：视图层会原地修改预测
+ * （settleOne 直接改 pred.resolved），对象引用不变但内容已变。
+ * 按引用缓存会让结算后的读数停留在旧值——这是真 bug，不是性能优化。
+ */
+let _sumCacheKey = null;
+let _sumCache = null;
+function summarize(store) {
+  const preds = store.predictions || [];
+  // 指纹：条数 + 已结算数 + 胜场数 + 失信数 + 余额 + 概率/抵押的累加（够区分任何实际变更）
+  let sig = preds.length + '|' + (store.balance ?? '') + '|';
+  let settledN = 0, wins = 0, dishonest = 0, pSum = 0, stakeSum = 0;
+  for (const p of preds) {
+    if (typeof p.resolved === 'boolean') {
+      settledN++;
+      if (p.resolved) wins++;
+      if (p.dishonest) dishonest++;
+    }
+    pSum += p.p || 0;
+    stakeSum += p.stake || 0;
+  }
+  sig += settledN + '|' + wins + '|' + dishonest + '|' + pSum + '|' + stakeSum;
+  if (sig === _sumCacheKey) return _sumCache;
+
+  const settled = preds.filter(p => typeof p.resolved === 'boolean');
+  const pairs = settled.map(p => [p.p, p.resolved]);
+  _sumCacheKey = sig;
+  _sumCache = {
+    total: preds.length,
+    open: preds.length - settledN,
+    settled: settledN,
+    wins,
+    losses: settledN - wins,
+    dishonest,
+    totalStaked: stakeSum,
+    brier: brierScore(pairs),
+    calib: calibrationPercent(pairs, { withWilson: true }),
+    warn: sampleWarn(settledN),
+    credit: store.balance - START_BALANCE,
+  };
+  return _sumCache;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   第五部分：群体聚合（AGORA-PREDICT 核心）
+   ═══════════════════════════════════════════════════════════════════ */
+
+/** 加权聚合：用 Brier 逆加权。 */
+function aggregateWeighted(positions, brierMap = {}) {
+  if (!positions.length) return null;
+  let wSum = 0, pSum = 0;
+  for (const pos of positions) {
+    const brier = brierMap[pos.userId] ?? 0.25;
+    const w = (pos.stake || 10) * (1 / (brier + 0.01));
+    wSum += w;
+    pSum += pos.p * w;
+  }
+  return wSum ? pSum / wSum : null;
+}
+
+function median(values) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+}
+
+function quantile(values, q) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const idx = q * (sorted.length - 1);
+  const lo = Math.floor(idx), hi = Math.ceil(idx);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
+}
+
+/** 群体聚合：加权 + 中位数 + 分位数 + 分布。 */
+function aggregate(positions, brierMap = {}) {
+  if (!positions.length) return null;
+  const probs = positions.map(p => p.p);
+  const buckets = Array.from({ length: 5 }, (_, i) => ({ bucket: (i + 5) * 10, count: 0 }));
+  for (const p of probs) {
+    const idx = Math.max(0, Math.min(4, Math.floor(p / 10) - 5));
+    buckets[idx].count++;
+  }
+  return {
+    count: positions.length,
+    weighted: aggregateWeighted(positions, brierMap),
+    median: median(probs),
+    p10: quantile(probs, 0.1), p25: quantile(probs, 0.25),
+    p75: quantile(probs, 0.75), p90: quantile(probs, 0.9),
+    distribution: buckets,
+  };
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   第六部分：四源聚合（NEXUS-WEB 核心）
+   ═══════════════════════════════════════════════════════════════════ */
+
+/** 单源权重。 */
+function sourceWeight(source, history) {
+  const n = (history || []).length;
+  const base = source.prior;
+  if (n < MIN_N) return base * (0.6 + 0.4 * (n / MIN_N));
+  const b = brierScore(history);
+  return base * Math.exp(-K * (b - BRIER_BASELINE));
+}
+
+/** 归一化四源权重。 */
+function weights(histories) {
+  const raw = {};
+  let sum = 0;
+  for (const s of SOURCES) {
+    const h = histories && histories[s.key];
+    const w = Math.max(0.0001, sourceWeight(s, h));
+    raw[s.key] = w;
+    sum += w;
+  }
+  const out = {};
+  for (const k in raw) out[k] = raw[k] / sum;
+  return out;
+}
+
+/** 对数几率空间聚合。 */
+function aggregateNexus(values, w) {
+  let wsum = 0, z = 0;
+  const used = [];
+  for (const k of SOURCE_KEYS) {
+    const v = values[k];
+    if (v == null || !Number.isFinite(v)) continue;
+    const ww = w[k] || 0;
+    if (ww <= 0) continue;
+    wsum += ww;
+    z += ww * logit(clamp(v, 0.001, 0.999));
+    used.push(k);
+  }
+  if (!wsum) return { p: null, used: [], spread: null };
+  const p = logistic(z / wsum);
+  let spread = 0;
+  if (used.length > 1) {
+    let acc = 0;
+    for (const k of used) acc += Math.abs(values[k] - p);
+    spread = acc / used.length;
+  }
+  return { p, used, spread };
+}
+
+/** 分歧等级。 */
+function agreement(spread) {
+  if (spread == null) return { level: 'none', label: '单一来源' };
+  if (spread < 0.06) return { level: 'high', label: '高度一致' };
+  if (spread < 0.15) return { level: 'mid', label: '存在分歧' };
+  return { level: 'low', label: '分歧显著' };
+}
+
+/** 影响力（Banzhaf 风格）。 */
+function influence(values, w) {
+  const full = aggregateNexus(values, w);
+  if (full.p == null) return {};
+  const out = {};
+  for (const k of SOURCE_KEYS) {
+    if (values[k] == null) { out[k] = null; continue; }
+    const without = { ...values, [k]: null };
+    const alt = aggregateNexus(without, w);
+    out[k] = alt.p == null ? 0 : (full.p - alt.p);
+  }
+  return out;
+}
+
+/** 结算问题。 */
+function settleQuestion(q, outcome, at) {
+  if (q.resolved != null) return { q, changed: false };
+  return { q: { ...q, resolved: !!outcome, settledAt: nowIso(at) }, changed: true };
+}
+
+/** 收集历史。 */
+function collectHistory(questions) {
+  const h = { human: [], ai: [], market: [], graph: [] };
+  for (const q of questions) {
+    if (typeof q.resolved !== 'boolean') continue;
+    for (const k of SOURCE_KEYS) {
+      const v = q.values && q.values[k];
+      if (v == null || !Number.isFinite(v)) continue;
+      h[k].push({ p: v, o: q.resolved, qid: q.id });
+    }
+  }
+  return h;
+}
+
+/** 汇总。 */
+function summarizeNexus(questions, histories) {
+  const w = weights(histories);
+  const open = questions.filter(q => typeof q.resolved !== 'boolean');
+  const settled = questions.filter(q => typeof q.resolved === 'boolean');
+  const allSamples = [];
+  for (const k of SOURCE_KEYS) for (const s of histories[k] || []) allSamples.push(s);
+  const collSamples = settled.map(q => {
+    const agg = aggregateNexus(q.values || {}, w);
+    return agg.p == null ? null : { p: agg.p, o: q.resolved };
+  }).filter(Boolean);
+  const collBrier = brierScore(collSamples);
+  const perSource = {};
+  for (const k of SOURCE_KEYS) {
+    perSource[k] = { n: (histories[k] || []).length, brier: brierScore(histories[k]), weight: w[k] };
+  }
+  return {
+    openCount: open.length,
+    settledCount: settled.length,
+    weights: w,
+    perSource,
+    collectiveBrier: collBrier,
+    collectiveSkill: skillScore(collBrier),
+    bestSourceBrier: (() => {
+      const vals = SOURCE_KEYS.map(k => perSource[k].brier).filter(v => v != null);
+      return vals.length ? Math.min(...vals) : null;
+    })(),
+    avgSpread: (() => {
+      const sp = questions.map(q => aggregateNexus(q.values || {}, w).spread).filter(v => v != null);
+      return sp.length ? sp.reduce((a, b) => a + b, 0) / sp.length : null;
+    })(),
+  };
+}
+
+/** 声誉。 */
+function reputation(brier) {
+  if (brier == null) return 0;
+  return Math.max(0, Math.round(100 * (1 - brier / BRIER_BASELINE)));
+}
+
+/** 图谱先验。 */
+function graphPrior(baseRate, n, strength = 6) {
+  const s = Number.isFinite(n) ? Math.max(0, n) : 0;
+  const r = Number.isFinite(baseRate) ? clamp(baseRate, 0, 1) : 0.5;
+  return (r * s + 0.5 * strength) / (s + strength);
+}
+
+/** 最分歧问题。 */
+function mostDivisive(questions, w) {
+  let best = null, bestSpread = -1;
+  for (const q of questions) {
+    if (typeof q.resolved === 'boolean') continue;
+    const a = aggregateNexus(q.values || {}, w);
+    if (a.spread != null && a.spread > bestSpread) { bestSpread = a.spread; best = q; }
+  }
+  return best;
+}
+
+/** 到期提醒。 */
+function daysLeftNexus(q, at) {
+  if (!q.dueAt) return null;
+  const due = new Date(q.dueAt + 'T23:59:59');
+  const now = at || new Date();
+  return Math.ceil((due - now) / 86400000);
+}
+
+function isOverdue(q, at) {
+  if (typeof q.resolved === 'boolean') return false;
+  const d = daysLeftNexus(q, at);
+  return d != null && d < 0;
+}
+
+function dueSoon(questions, at, within = 7) {
+  return questions.filter(q => {
+    if (typeof q.resolved === 'boolean') return false;
+    const d = daysLeftNexus(q, at);
+    return d != null && d >= 0 && d <= within;
+  });
+}
+
+/** 校验。 */
+function validateQuestion(input) {
+  const errors = [];
+  const t = (input.title || '').trim();
+  if (t.length < 6) errors.push('问题描述至少 6 个字');
+  if (t.length > 200) errors.push('问题描述不超过 200 字');
+  const vals = input.values || {};
+  let any = false;
+  for (const k of SOURCE_KEYS) {
+    const v = vals[k];
+    if (v == null || v === '') continue;
+    const n = Number(v);
+    if (!Number.isFinite(n) || n < 0.01 || n > 0.99) errors.push(`${labelOf(k)} 的概率须在 1%–99% 之间`);
+    else any = true;
+  }
+  if (!any) errors.push('至少填写一个来源的估计概率');
+  if (input.dueAt) {
+    const d = new Date(input.dueAt + 'T00:00:00');
+    if (Number.isNaN(d.getTime())) errors.push('到期日格式无效');
+  } else errors.push('请设置一个结算到期日');
+  return errors;
+}
+
+function labelOf(key) {
+  const s = SOURCES.find(x => x.key === key);
+  return s ? s.label : key;
+}
+
+/** 人类共识。 */
+function humanConsensus(members) {
+  const list = (members || []).filter(m => m && Number.isFinite(m.p));
+  if (!list.length) return { p: null, spread: null, n: 0 };
+  const totalStake = list.reduce((a, m) => a + (Number(m.stake) || 1), 0);
+  const p = list.reduce((a, m) => a + m.p * (Number(m.stake) || 1), 0) / totalStake;
+  const spread = list.reduce((a, m) => a + Math.abs(m.p - p), 0) / list.length;
+  return { p, spread, n: list.length };
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   第七部分：四源画像（NEXUS-WEB 领域级诊断）
+   ═══════════════════════════════════════════════════════════════════ */
+
+function catSamples(settled, cat, key) {
+  return settled
+    .filter(q => q.category === cat && q.values && q.values[key] != null)
+    .map(q => ({ p: q.values[key], o: q.resolved, qid: q.id }));
+}
+
+function sourceProfile(questions, minSamples = 2) {
+  const settled = questions.filter(q => typeof q.resolved === 'boolean');
+  const cats = [...new Set(settled.map(q => q.category || 'other'))];
+  const global = {};
+  for (const k of SOURCE_KEYS) {
+    const all = settled.filter(q => q.values && q.values[k] != null).map(q => ({ p: q.values[k], o: q.resolved }));
+    global[k] = { brier: brierScore(all), n: all.length };
+  }
+  const perCat = {};
+  for (const cat of cats) {
+    perCat[cat] = {};
+    for (const k of SOURCE_KEYS) {
+      const s = catSamples(settled, cat, k);
+      const b = s.length >= minSamples ? brierScore(s) : null;
+      perCat[cat][k] = { n: s.length, brier: b, delta: b == null || global[k].brier == null ? null : b - global[k].brier };
+    }
+  }
+  const bestWorst = {};
+  for (const k of SOURCE_KEYS) {
+    const rows = cats.map(c => ({ cat: c, ...perCat[c][k] })).filter(r => r.brier != null);
+    bestWorst[k] = {
+      best: rows.length ? rows.reduce((a, b) => (b.brier < a.brier ? b : a)) : null,
+      worst: rows.length ? rows.reduce((a, b) => (b.brier > a.brier ? b : a)) : null,
+    };
+  }
+  return { global, perCat, cats, bestWorst };
+}
+
+function categoryWeights(questions, cat, strength = 4) {
+  const settled = questions.filter(q => typeof q.resolved === 'boolean');
+  const anyInCat = settled.some(q => (q.category || 'other') === cat);
+  if (!anyInCat) return weights(collectHistory(questions));
+  const globalHist = collectHistory(questions);
+  const scores = {};
+  for (const k of SOURCE_KEYS) {
+    const s = catSamples(settled, cat, k);
+    const b = brierScore(s);
+    const gb = brierScore(globalHist[k]);
+    const n = s.length;
+    let blended;
+    if (b == null || n === 0) blended = gb;
+    else if (gb == null) blended = b;
+    else blended = (b * n + gb * strength) / (n + strength);
+    scores[k] = blended == null ? 1 : Math.exp(-K * (blended - BRIER_BASELINE));
+  }
+  const sum = SOURCE_KEYS.reduce((a, k) => a + scores[k], 0);
+  const out = {};
+  for (const k of SOURCE_KEYS) out[k] = scores[k] / sum;
+  return out;
+}
+
+function aggregateByCategory(values, questions, cat, strength = 4) {
+  return aggregateNexus(values, categoryWeights(questions, cat, strength));
+}
+
+function calibrationByCategory(questions, w, minSamples = 3) {
+  const settled = questions.filter(q => typeof q.resolved === 'boolean');
+  const cats = [...new Set(settled.map(q => q.category || 'other'))];
+  const out = [];
+  for (const cat of cats) {
+    const samples = settled
+      .filter(q => (q.category || 'other') === cat)
+      .map(q => {
+        const a = aggregateNexus(q.values || {}, w);
+        return a.p == null ? null : { p: a.p, o: q.resolved };
+      })
+      .filter(Boolean);
+    if (samples.length < minSamples) continue;
+    const b = brierScore(samples);
+    out.push({ cat, n: samples.length, brier: b, skill: skillScore(b), ece: ece(samples), curve: calibrationCurve(samples) });
+  }
+  return out.sort((a, b) => b.n - a.n);
+}
+
+function sourceVerdict(profile, key) {
+  const { best, worst } = profile.bestWorst[key] || {};
+  const g = profile.global[key];
+  if (!best || !worst || best.cat === worst.cat) {
+    return g && g.brier != null ? `样本还太少，暂时只能给一个整体印象：Brier ${g.brier.toFixed(3)}。` : '样本不足，还看不出脾气。';
+  }
+  const ratio = worst.brier > 0 ? best.brier / worst.brier : 0;
+  const gap = worst.brier - best.brier;
+  const strong = ratio < 0.6 || gap > 0.1;
+  const lead = strong ? `在「${CAT_LABEL[best.cat] || best.cat}」最靠得住（Brier ${best.brier.toFixed(3)}），` : `在「${CAT_LABEL[best.cat] || best.cat}」略好（Brier ${best.brier.toFixed(3)}），`;
+  const tail = strong ? `到「${CAT_LABEL[worst.cat] || worst.cat}」就明显失灵（${worst.brier.toFixed(3)}）——别在它不熟的领域听它的。` : `到「${CAT_LABEL[worst.cat] || worst.cat}」稍差（${worst.brier.toFixed(3)}），整体还算均衡。`;
+  return lead + tail;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   第八部分：桥接（ECHO ↔ AGORA ↔ NEXUS）
+   ═══════════════════════════════════════════════════════════════════ */
+
+/** ECHO 预测 → AGORA 群体预测。 */
+function echoToAgora(echoBet) {
+  return {
+    title: echoBet.text,
+    p: echoBet.p,
+    stake: echoBet.stake,
+    due: echoBet.due,
+    category: echoBet.category || 'self',
+    note: echoBet.note || '从 ECHO 派生',
+    source: 'echo',
+    visibility: 'collective',
+    echoRef: echoBet.id,
+  };
+}
+
+/** AGORA 群体预测 → ECHO 个人预测。 */
+function agoraToEcho(prediction, groupAgg) {
+  return {
+    text: prediction.title,
+    p: groupAgg ? Math.round(groupAgg.weighted) : prediction.p,
+    stake: 0,
+    due: prediction.due,
+    category: prediction.category,
+    note: `群体聚合 ${groupAgg ? Math.round(groupAgg.weighted) : prediction.p}% · ${groupAgg?.count ?? 1} 人参与`,
+    source: 'agora',
+    agoraRef: prediction.title,
+  };
+}
+
+/** AGORA 群体预测 → NEXUS 四源问题。 */
+function agoraToNexus(prediction, members) {
+  const consensus = humanConsensus(members || []);
+  return {
+    title: prediction.title,
+    values: { human: consensus.p, ai: null, market: null, graph: null },
+    dueAt: prediction.due,
+    category: prediction.category,
+  };
+}
+
+/** NEXUS 四源问题 → ECHO 个人预测。 */
+function nexusToEcho(nexusQ, myP) {
+  return {
+    text: nexusQ.title,
+    p: myP || Math.round((nexusQ.values?.human || 0.5) * 100),
+    stake: 10,
+    due: nexusQ.dueAt,
+    category: nexusQ.category,
+    note: `四源聚合：${nexusQ.values ? Object.entries(nexusQ.values).filter(([k, v]) => v != null).map(([k, v]) => `${k} ${Math.round(v * 100)}%`).join(' / ') : '无'}`,
+    source: 'nexus',
+  };
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   第九部分：初始化空 store
+   ═══════════════════════════════════════════════════════════════════ */
+
+function emptyStore() {
+  return {
+    version: 1,
+    balance: START_BALANCE,
+    predictions: [],
+    nexusQuestions: [],
+    nexusHistories: { human: [], ai: [], market: [], graph: [] },
+    agoraPositions: [],
+    agoraBrierMap: {},
+    createdAt: Date.now(),
+  };
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem('fate.v1');
+    if (!raw) return emptyStore();
+    const s = JSON.parse(raw);
+    return sanitizeStore(s);
+  } catch { return emptyStore(); }
+}
+
+function sanitizeStore(s) {
+  const base = emptyStore();
+  if (!s || typeof s !== 'object') return base;
+  const predictions = Array.isArray(s.predictions) ? s.predictions.filter(p => p && typeof p === 'object').map(sanitizePrediction) : [];
+  return {
+    ...base,
+    ...s,
+    predictions,
+    balance: Number.isFinite(s.balance) ? Math.max(0, s.balance) : START_BALANCE,
+  };
+}
+
+function sanitizePrediction(p) {
+  return {
+    id: String(p.id || uid()),
+    text: String(p.text || '').slice(0, 200),
+    p: Math.max(MIN_P, Math.min(MAX_P, Number(p.p) || 50)),
+    stake: Math.max(MIN_STAKE, Math.min(MAX_STAKE, Number(p.stake) || 10)),
+    due: String(p.due || ''),
+    stakedAt: String(p.stakedAt || ''),
+    resolved: p.resolved === true || p.resolved === false ? p.resolved : null,
+    settledAt: String(p.settledAt || ''),
+    dishonest: !!p.dishonest,
+    category: String(p.category || 'other'),
+    note: String(p.note || '').slice(0, 500),
+  };
+}
+
+function save(store) {
+  try { localStorage.setItem('fate.v1', JSON.stringify(store)); return true; } catch { return false; }
+}
+
+function exportJSON(store) { return JSON.stringify(store, null, 2); }
+
+function importJSON(text) {
+  try {
+    const s = JSON.parse(text);
+    if (!s || !Array.isArray(s.predictions)) return null;
+    return sanitizeStore(s);
+  } catch { return null; }
+}
+
+/* ── FATE · 示例账本（只读 overlay，绝不写真实键）──
+ * 零数据访客打开时首页全空 → 产品能力不可见。
+ * 示例数据刻意编成一个「有故事」的账本：理财领域系统性高估、健康领域低估、
+ * 四源在科技领域分歧显著——让每个视图都有东西可看。
+ */
+
+const SAMPLE = {
+  version: 1,
+  balance: 1042,
+  predictions: [
+    // ── 已结算：理财领域系统性高估（声称 85%，实际只对 1/3）──
+    { id: 'p1', text: '月底前存下 5000 元', p: 85, stake: 15, due: '2026-09-30',
+      stakedAt: '2026-09-01T09:00:00Z', resolved: false, settledAt: '2026-10-01T08:00:00Z',
+      dishonest: false, category: 'finance', note: '因为最近加班少了，应该能控制支出' },
+    { id: 'p2', text: '本月不会动用信用卡分期', p: 88, stake: 20, due: '2026-09-30',
+      stakedAt: '2026-09-01T09:05:00Z', resolved: true, settledAt: '2026-10-01T08:05:00Z',
+      dishonest: false, category: 'finance', note: '因为上个月已经还清' },
+    { id: 'p3', text: '国庆前完成基金定投设置', p: 82, stake: 15, due: '2026-09-28',
+      stakedAt: '2026-09-10T20:00:00Z', resolved: false, settledAt: '2026-09-29T07:00:00Z',
+      dishonest: false, category: 'finance', note: '因为已经研究了两周' },
+    // ── 已结算：健康领域低估（声称 60%，实际全中）──
+    { id: 'p4', text: '下周三前完成 3 次跑步', p: 60, stake: 50, due: '2026-09-17',
+      stakedAt: '2026-09-10T07:00:00Z', resolved: true, settledAt: '2026-09-18T07:00:00Z',
+      dishonest: false, category: 'health', note: '因为天气转凉，跑步更舒服' },
+    { id: 'p5', text: '本周每天 23:30 前睡觉', p: 62, stake: 20, due: '2026-09-21',
+      stakedAt: '2026-09-15T22:00:00Z', resolved: true, settledAt: '2026-09-22T06:00:00Z',
+      dishonest: false, category: 'health', note: '因为把手机充电器挪到了客厅' },
+    // ── 已结算：工作领域校准良好 ──
+    { id: 'p6', text: '下周五前交付季度复盘文档', p: 75, stake: 40, due: '2026-09-26',
+      stakedAt: '2026-09-19T10:00:00Z', resolved: true, settledAt: '2026-09-26T18:00:00Z',
+      dishonest: false, category: 'work', note: '因为已经写了一半' },
+    { id: 'p7', text: '本月不再加班到 21 点以后', p: 70, stake: 30, due: '2026-09-30',
+      stakedAt: '2026-09-02T09:00:00Z', resolved: false, settledAt: '2026-10-01T08:10:00Z',
+      dishonest: false, category: 'work', note: '因为项目已经进入收尾' },
+    // ── 已结算：学习领域低估 ──
+    { id: 'p8', text: '两周内读完《思考，快与慢》', p: 55, stake: 40, due: '2026-09-28',
+      stakedAt: '2026-09-14T21:00:00Z', resolved: true, settledAt: '2026-09-27T22:00:00Z',
+      dishonest: false, category: 'learn', note: '因为每天通勤有一小时' },
+    // ── 待决 ──
+    { id: 'p9', text: '11 月底前完成 4 次力量训练', p: 68, stake: 30, due: '2026-11-30',
+      stakedAt: '2026-10-28T07:00:00Z', resolved: null, settledAt: '', dishonest: false,
+      category: 'health', note: '因为办了健身房年卡' },
+    { id: 'p10', text: '今年内不换工作', p: 78, stake: 50, due: '2026-12-31',
+      stakedAt: '2026-10-20T12:00:00Z', resolved: null, settledAt: '', dishonest: false,
+      category: 'work', note: '因为团队刚重组，想先观望' },
+    { id: 'p11', text: '11 月读完两本非虚构', p: 72, stake: 20, due: '2026-11-30',
+      stakedAt: '2026-10-25T21:00:00Z', resolved: null, settledAt: '', dishonest: false,
+      category: 'learn', note: '因为上个月只读完一本' },
+  ],
+  agoraPositions: [
+    { id: 'a1', title: '明年 AI 编程助手会取代 30% 的初级编码工作', p: 72, stake: 40, userId: '我', category: 'tech' },
+    { id: 'a2', title: '明年 AI 编程助手会取代 30% 的初级编码工作', p: 55, stake: 30, userId: '同事A', category: 'tech' },
+    { id: 'a3', title: '明年 AI 编程助手会取代 30% 的初级编码工作', p: 85, stake: 50, userId: '同事B', category: 'tech' },
+    { id: 'a4', title: '明年 AI 编程助手会取代 30% 的初级编码工作', p: 40, stake: 20, userId: '朋友C', category: 'tech' },
+    { id: 'a5', title: '本季度 CPI 同比会低于 2%', p: 65, stake: 30, userId: '我', category: 'economy' },
+    { id: 'a6', title: '本季度 CPI 同比会低于 2%', p: 70, stake: 40, userId: '同事A', category: 'economy' },
+    // 已结算持仓：让「群体校准 Brier」与跨视角对照有数据
+    { id: 'a7', title: '上一季度会降息', p: 70, stake: 30, userId: '我', category: 'economy', resolved: false },
+    { id: 'a8', title: '上一季度会降息', p: 55, stake: 20, userId: '同事A', category: 'economy', resolved: false },
+    { id: 'a9', title: '上一季度会降息', p: 45, stake: 20, userId: '同事B', category: 'economy', resolved: false },
+    { id: 'a10', title: '上一季度会降息', p: 35, stake: 20, userId: '朋友C', category: 'economy', resolved: false },
+    { id: 'a11', title: '上一季度会发布新版模型', p: 80, stake: 40, userId: '我', category: 'tech', resolved: true },
+    { id: 'a12', title: '上一季度会发布新版模型', p: 75, stake: 30, userId: '同事A', category: 'tech', resolved: true },
+    { id: 'a13', title: '上一季度会发布新版模型', p: 90, stake: 30, userId: '同事B', category: 'tech', resolved: true },
+  ],
+  agoraBrierMap: { '我': 0.16, '同事A': 0.21, '同事B': 0.09, '朋友C': 0.28 },
+  nexusQuestions: [
+    {
+      id: 'q1', title: '明年 AI 编程助手会取代 30% 的初级编码工作',
+      values: { human: 0.63, ai: 0.78, market: 0.71, graph: 0.55 },
+      dueAt: '2027-01-01', category: 'tech', resolved: null, settledAt: '',
+    },
+    {
+      id: 'q2', title: '本季度 CPI 同比会低于 2%',
+      values: { human: 0.67, ai: 0.52, market: 0.58, graph: 0.61 },
+      dueAt: '2026-12-31', category: 'economy', resolved: null, settledAt: '',
+    },
+    {
+      id: 'q3', title: '年内会出台全国性 AI 内容标注强制标准',
+      values: { human: 0.45, ai: 0.62, market: 0.5, graph: 0.4 },
+      dueAt: '2026-12-31', category: 'society', resolved: null, settledAt: '',
+    },
+    // 已结算（让四源画像有数据——每个领域至少 2 条，才能过 minSamples 门槛）
+    { id: 'q4', title: '上一季度 AI 编程助手会取代 30% 的初级编码工作', values: { human: 0.7, ai: 0.8, market: 0.75, graph: 0.6 },
+      dueAt: '2026-09-30', category: 'tech', resolved: true, settledAt: '2026-10-01T00:00:00Z' },
+    { id: 'q5', title: '上一季度 CPI 同比会低于 2%', values: { human: 0.6, ai: 0.45, market: 0.5, graph: 0.55 },
+      dueAt: '2026-09-30', category: 'economy', resolved: false, settledAt: '2026-10-01T00:00:00Z' },
+    { id: 'q6', title: '上一季度会出台全国性 AI 内容标注强制标准', values: { human: 0.4, ai: 0.6, market: 0.45, graph: 0.35 },
+      dueAt: '2026-09-30', category: 'society', resolved: false, settledAt: '2026-10-01T00:00:00Z' },
+    // 每个领域补第 2 条已结算，让四源领域画像能出数（minSamples=2）
+    { id: 'q7', title: '上一季度主流 IDE 会内置 AI 代码审查', values: { human: 0.75, ai: 0.85, market: 0.8, graph: 0.65 },
+      dueAt: '2026-06-30', category: 'tech', resolved: true, settledAt: '2026-07-01T00:00:00Z' },
+    { id: 'q8', title: '上一季度央行会降准', values: { human: 0.55, ai: 0.4, market: 0.45, graph: 0.5 },
+      dueAt: '2026-06-30', category: 'economy', resolved: false, settledAt: '2026-07-01T00:00:00Z' },
+    { id: 'q9', title: '上一季度会有平台因 AI 内容被处罚', values: { human: 0.5, ai: 0.7, market: 0.6, graph: 0.45 },
+      dueAt: '2026-06-30', category: 'society', resolved: true, settledAt: '2026-07-01T00:00:00Z' },
+  ],
+  nexusHistories: null, // 由 collectHistory 从 questions 派生
+  createdAt: 1790000000000,
+};
+
+/** 示例账本转成可直接渲染的 store。
+ *  nexusHistories 现算（与真实口径一致）；
+ *  balance 也现算：初始 1000 − 待决抵押 + 已结算净收益（赢 +profit / 输 −stake）。
+ *  写死一个数字会和口径漂移——第一版写 1042，实际应为 837。 */
+function buildSampleStore() {
+  const s = JSON.parse(JSON.stringify(SAMPLE));
+  s.nexusHistories = collectHistory(s.nexusQuestions || []);
+  let bal = 1000;
+  for (const p of s.predictions || []) {
+    if (typeof p.resolved === 'boolean') {
+      bal += p.resolved ? profit(p.stake, p.p) : -p.stake;
+    } else {
+      bal -= p.stake;
+    }
+  }
+  s.balance = Math.max(0, bal);
+  return s;
+}
+
+/* ── FATE · 跨应用数据源（只读）──
+ * 融合的真正价值：用户在 ECHO / AGORA·市 / NEXUS·枢 里已经积累的历史，
+ * 不该因为换了个入口就消失。
+ *
+ * 铁律：
+ *  - 只读，绝不写原 app 的 localStorage 键
+ *  - 源不存在时返回 null（不是空数组——「没有这个源」和「源是空的」是两件事）
+ *  - 数据形状不合法时返回 null，不猜
+ *  - 导入的条目带 origin 标记，UI 上可区分「来自 ECHO」和「在 FATE 里新建」
+ */
+
+const SOURCE_APPS = [
+  { key: 'echo', storageKey: 'echo.store.v1', label: 'ECHO 回响', icon: '🔄', what: '个人预言', url: '/web/echo/' },
+  { key: 'agora', storageKey: 'agora.store.v1', label: 'AGORA 市', icon: '📊', what: '群体持仓', url: '/web/agora-predict/' },
+  { key: 'nexus', storageKey: 'nexus.store.v1', label: 'NEXUS 枢', icon: '🔗', what: '四源问题', url: '/web/nexus-web/' },
+];
+
+function readRaw(storageKey) {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch { return null; }
+}
+
+/** 探测三个源的状态（不导入，只报告有什么）。 */
+function detectSources() {
+  return SOURCE_APPS.map(app => {
+    const data = readRaw(app.storageKey);
+    if (!data) return { ...app, available: false, count: 0 };
+    let count = 0;
+    if (app.key === 'echo') count = Array.isArray(data.predictions) ? data.predictions.length : 0;
+    else if (app.key === 'agora') count = Array.isArray(data.predictions) ? data.predictions.length : 0;
+    else if (app.key === 'nexus') count = Array.isArray(data.questions) ? data.questions.length : 0;
+    return { ...app, available: count > 0, count };
+  });
+}
+
+/* ── ECHO → FATE 预言 ──
+ * ECHO 的 prediction: {id,text,p,stake,due,stakedAt,resolved,settledAt,dishonest,category,note}
+ * FATE 的 prediction 形状一致，只需补 origin。
+ */
+function importFromEcho() {
+  const data = readRaw('echo.store.v1');
+  if (!data || !Array.isArray(data.predictions)) return null;
+  const predictions = data.predictions
+    .filter(p => p && typeof p === 'object' && p.text)
+    .map(p => ({
+      id: 'echo-' + String(p.id || Math.random().toString(36).slice(2, 8)),
+      text: String(p.text).slice(0, 200),
+      p: Math.max(50, Math.min(99, Number(p.p) || 50)),
+      stake: Math.max(10, Math.min(100, Number(p.stake) || 10)),
+      due: String(p.due || '').slice(0, 10),
+      stakedAt: String(p.stakedAt || ''),
+      resolved: typeof p.resolved === 'boolean' ? p.resolved : null,
+      settledAt: String(p.settledAt || ''),
+      dishonest: !!p.dishonest,
+      category: String(p.category || 'other'),
+      note: String(p.note || '').slice(0, 500),
+      origin: 'echo',
+    }));
+  return { predictions, balance: Number.isFinite(data.balance) ? data.balance : 1000 };
+}
+
+/* ── AGORA·市 → FATE 群体持仓 ──
+ * AGORA 的 prediction: {id,question,p,stake,due,category,userId,visibility,source,...}
+ * FATE 的 agoraPositions: {id,title,p,stake,userId,category}
+ * 只有 visibility='collective' 或 source!='self' 的才进群体市场——
+ * 私有的个人预测已经在 ECHO 那边导入了，重复导入会造成假的分歧。
+ */
+function importFromAgora() {
+  const data = readRaw('agora.store.v1');
+  if (!data || !Array.isArray(data.predictions)) return null;
+  const positions = [];
+  const brierMap = {};
+  for (const p of data.predictions) {
+    if (!p || typeof p !== 'object' || !p.question) continue;
+    // 私有的个人预测跳过（避免与 ECHO 重复）
+    const isPrivate = p.visibility === 'private' && (!p.source || p.source === 'self');
+    if (isPrivate) continue;
+    const userId = String(p.userId || 'me');
+    positions.push({
+      id: 'agora-' + String(p.id || Math.random().toString(36).slice(2, 8)),
+      title: String(p.question).slice(0, 200),
+      p: Math.max(50, Math.min(99, Number(p.p) || 50)),
+      stake: Math.max(10, Math.min(100, Number(p.stake) || 10)),
+      userId,
+      category: String(p.category || 'other'),
+      origin: 'agora',
+    });
+  }
+  return { positions, brierMap };
+}
+
+/* ── NEXUS·枢 → FATE 四源问题 ──
+ * NEXUS 的 question: {id,title,category,dueAt,values:{human,ai,market,graph}(0–1),resolved,settledAt}
+ * FATE 的 nexusQuestions 形状一致。
+ */
+function importFromNexus() {
+  const data = readRaw('nexus.store.v1');
+  if (!data || !Array.isArray(data.questions)) return null;
+  const questions = data.questions
+    .filter(q => q && typeof q === 'object' && q.title)
+    .map(q => ({
+      id: 'nexus-' + String(q.id || Math.random().toString(36).slice(2, 8)),
+      title: String(q.title).slice(0, 200),
+      values: q.values && typeof q.values === 'object' ? q.values : {},
+      dueAt: String(q.dueAt || ''),
+      category: String(q.category || 'other'),
+      resolved: typeof q.resolved === 'boolean' ? q.resolved : null,
+      settledAt: String(q.settledAt || ''),
+      origin: 'nexus',
+    }));
+  return { questions };
+}
+
+/** 把三个源合并进一个 FATE store（去重：同 id 不重复导入）。 */
+function mergeSources(store, which = ['echo', 'agora', 'nexus']) {
+  const report = { echo: 0, agora: 0, nexus: 0, skipped: 0 };
+
+  if (which.includes('echo')) {
+    const r = importFromEcho();
+    if (r) {
+      const have = new Set((store.predictions || []).map(p => p.id));
+      for (const p of r.predictions) {
+        if (have.has(p.id)) { report.skipped++; continue; }
+        store.predictions.push(p);
+        report.echo++;
+      }
+    }
+  }
+
+  if (which.includes('agora')) {
+    const r = importFromAgora();
+    if (r) {
+      store.agoraPositions = store.agoraPositions || [];
+      const have = new Set(store.agoraPositions.map(p => p.id));
+      for (const p of r.positions) {
+        if (have.has(p.id)) { report.skipped++; continue; }
+        store.agoraPositions.push(p);
+        report.agora++;
+      }
+      // Brier 映射按 userId 合并（不覆盖已有的）
+      store.agoraBrierMap = store.agoraBrierMap || {};
+      for (const [k, v] of Object.entries(r.brierMap)) {
+        if (store.agoraBrierMap[k] == null) store.agoraBrierMap[k] = v;
+      }
+    }
+  }
+
+  if (which.includes('nexus')) {
+    const r = importFromNexus();
+    if (r) {
+      store.nexusQuestions = store.nexusQuestions || [];
+      const have = new Set(store.nexusQuestions.map(q => q.id));
+      for (const q of r.questions) {
+        if (have.has(q.id)) { report.skipped++; continue; }
+        store.nexusQuestions.push(q);
+        report.nexus++;
+      }
+      store.nexusHistories = collectHistory(store.nexusQuestions);
+    }
+  }
+
+  return report;
+}
+
+/* ── FATE · UI 层 ──
+ * 4 路由：predict / market / nexus / profile
+ * 关键约束：每个视图都必须有「可操作入口」，空态必须给出下一步动作。
+ */
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n, d = 0) => Number.isFinite(n) ? n.toFixed(d) : '—';
+const pct = (n, d = 0) => Number.isFinite(n) ? (n * 100).toFixed(d) + '%' : '—';
+
+const TABS = [
+  { id: 'predict', label: '个人预言' },
+  { id: 'market', label: '群体市场' },
+  { id: 'nexus', label: '多源聚合' },
+  { id: 'profile', label: '统一画像' },
+  { id: 'sources', label: '数据源' },
+];
+
+const state = { tab: 'predict', theme: 'dark', demo: null };
+// CATEGORIES / CAT_LABEL 从 engine.js 注入（合并后同作用域）
+
+const cur = () => state.demo || state.store;
+const isDemo = () => !!state.demo;
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 1800);
+}
+
+/** 提交变更并重渲染。
+ *
+ * 保存失败必须让用户看见：存储写满时如果静默失败，用户会以为数据存住了，
+ * 关掉页面就永久丢失。这是 ECHO / PARALLAX 都踩过的坑。
+ */
+let _saveWarned = false;
+function commit() {
+  if (!isDemo()) {
+    const ok = save(state.store);
+    if (!ok && !_saveWarned) {
+      _saveWarned = true;
+      toast('⚠ 浏览器存储已满，本次修改未保存。请先「导出」备份再清理。');
+    }
+  }
+  render();
+}
+
+/* ── 导航 ── */
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map(t =>
+    `<button class="${t.id === state.tab ? 'on' : ''}" data-tab="${t.id}">${esc(t.label)}</button>`
+  ).join('');
+  $$('#tabs button').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; render(); });
+}
+
+/* ── 总装 ── */
+function render() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  renderTabs();
+  const map = { predict: viewPredict, market: viewMarket, nexus: viewNexus, profile: viewProfile, sources: viewSources };
+  $('#app').innerHTML = (map[state.tab] || viewPredict)(cur());
+  wire();
+}
+
+/** 示例模式横幅：每个视图顶部都显示，且带「退出示例」按钮 */
+function demoBanner() {
+  if (!isDemo()) return '';
+  return `<div class="alert mid" style="margin-bottom:12px"><span class="dot"></span><div>
+    当前是<b>只读示例账本</b>（11 笔预言 / 6 条群体持仓 / 6 个四源问题），不会写入本机。
+    <button class="btn primary tiny" id="exitDemo" style="margin-left:8px">退出示例，开始记录我的</button>
+  </div></div>`;
+}
+
+function wire() {
+  $('#themeBtn').onclick = () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('fate.theme', state.theme); } catch {}
+    render();
+  };
+  $('#exportBtn').onclick = () => {
+    const S = cur();
+    const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fate-export.json'; a.click();
+    URL.revokeObjectURL(a.href); toast('已导出');
+  };
+  $('#importBtn').onclick = () => $('#filePick').click();
+  $('#filePick').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const s = JSON.parse(rd.result);
+        if (s && s.predictions) {
+          state.demo = null;
+          state.store = s;
+          save(state.store); render(); toast('已导入');
+        } else toast('文件里没有 predictions');
+      } catch { toast('格式不对'); }
+    };
+    rd.readAsText(f); e.target.value = '';
+  };
+
+  const demoBtn = $('#demoBtn'); if (demoBtn) demoBtn.onclick = loadDemo;
+  const exitDemo = $('#exitDemo'); if (exitDemo) exitDemo.onclick = () => { state.demo = null; render(); toast('已退出示例'); };
+
+  // 跨应用数据源
+  $$('[data-import-src]').forEach(btn => btn.onclick = () => importSource(btn.dataset.importSrc));
+  const importAll = $('#importAll'); if (importAll) importAll.onclick = () => importSource('all');
+  const srcPanelBtn = $('#srcPanel'); if (srcPanelBtn) srcPanelBtn.onclick = () => { state.tab = 'sources'; render(); };
+
+  // 个人预言
+  const addPred = $('#addPred'); if (addPred) addPred.onclick = () => openPredForm(null);
+  $$('[data-pred]').forEach(el => el.onclick = () => openPredForm(el.dataset.pred));
+  $$('[data-settle]').forEach(btn => btn.onclick = e => {
+    e.stopPropagation();
+    settleOne(btn.dataset.settle, btn.dataset.outcome === '1');
+  });
+  const sweepBtn = $('#sweepOverdue'); if (sweepBtn) sweepBtn.onclick = doSweep;
+
+  // 群体市场
+  const addPos = $('#addPos'); if (addPos) addPos.onclick = () => openPosForm(null);
+  $$('[data-pos]').forEach(el => el.onclick = () => openPosForm(el.dataset.pos));
+  $$('[data-pos-settle]').forEach(btn => btn.onclick = e => {
+    e.stopPropagation();
+    settlePosition(btn.dataset.posSettle, btn.dataset.outcome === '1');
+  });
+
+  // 多源聚合
+  const addNexus = $('#addNexus'); if (addNexus) addNexus.onclick = () => openNexusForm(null);
+  $$('[data-nexus]').forEach(el => el.onclick = () => openNexusForm(el.dataset.nexus));
+  $$('[data-settle-q]').forEach(btn => btn.onclick = e => {
+    e.stopPropagation();
+    settleNexus(btn.dataset.settleQ, btn.dataset.outcome === '1');
+  });
+}
+
+function loadDemo() {
+  state.demo = buildSampleStore();
+  state.tab = 'predict';
+  render();
+  toast('已载入示例（只读，不写本机）');
+}
+
+/** 是否存在可导入的旧 app 数据（用于空态提示） */
+function hasAnySource() {
+  try { return detectSources().some(d => d.available); } catch { return false; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   视图 1：个人预言（ECHO）
+   ═══════════════════════════════════════════════════════════════ */
+
+function viewPredict(S) {
+  const s = summarize(S);
+  const rank = rankTitle(S);
+  const open = openByDue(S);
+  const overdue = dueBy(S, new Date());
+  const urgent = mostUrgent(S);
+  const patterns = detectPatterns(S);
+  const streak = honestyStreak(S);
+  const settledList = (S.predictions || []).filter(p => typeof p.resolved === 'boolean')
+    .sort((a, b) => (b.settledAt || '').localeCompare(a.settledAt || '')).slice(0, 6);
+
+  const brierPct = s.brier != null ? Math.max(0, Math.min(1, 1 - s.brier / 0.25)) : 0;
+  const ringColor = s.brier == null ? 'var(--line)' : brierPct > 0.5 ? 'var(--low)' : brierPct > 0.2 ? 'var(--mid)' : 'var(--severe)';
+  const gauge = `<div class="gauge">
+    <svg viewBox="0 0 120 120" width="120" height="120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="9"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="${ringColor}" stroke-width="9" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="${(brierPct * 326.7).toFixed(1)} 326.7"/>
+    </svg>
+    <div class="num"><b style="color:${ringColor}">${s.brier != null ? fmt(s.brier, 3) : '—'}</b><span>Brier</span></div>
+  </div>`;
+
+  const rankStrip = `<div class="rank-strip">
+    <span class="rank-icon">${rank.icon}</span>
+    <div style="flex:1">
+      <div class="rank-name">${esc(rank.title)} · ${s.settled} 笔已结算</div>
+      <div class="rank-detail">连续诚实 ${streak} 笔 · 信用 ${s.credit >= 0 ? '+' : ''}${s.credit}${rank.sealReason ? ` · <span style="color:var(--high-ink)">⚠ ${esc(rank.sealReason)}</span>` : rank.next ? ` · 距「${esc(rank.next.title)}」还差 ${rank.next.min - s.settled} 笔` : ''}</div>
+    </div>
+    ${gauge}
+  </div>`;
+
+  const overdueCard = overdue.length ? `<div class="card" style="border-color:var(--high-ink)">
+    <h2>到期待结算 <span class="tag" style="color:var(--high-ink);border-color:var(--high-ink)">${overdue.length}</span></h2>
+    <p class="lead">到期后 ${GRACE_DAYS} 天内仍可诚实结算；超过宽限期将强制按「落空」计并记一次失信。</p>
+    ${overdue.map(p => `<div class="pred-card">
+      <div class="p-row"><span class="p-name">${esc(p.text)}</span><span class="p-meta">P${p.p}% · 抵押 ${p.stake}</span></div>
+      <div class="p-brier" style="display:flex;gap:6px;align-items:center;margin-top:6px">
+        <span>${p.due} · ${daysLeft(p) < 0 ? `逾期 ${-daysLeft(p)} 天` : '今天到期'}</span>
+        <span style="margin-left:auto"></span>
+        <button class="btn primary tiny" data-settle="${p.id}" data-outcome="1" type="button">成真 ✓</button>
+        <button class="btn tiny" data-settle="${p.id}" data-outcome="0" type="button">落空 ✗</button>
+      </div>
+    </div>`).join('')}
+  </div>` : '';
+
+  const patternCards = patterns.length ? `<div class="card">
+    <h2>认知模式 <span class="tag">${patterns.length}</span></h2>
+    ${patterns.map(p => `<div class="pattern-card"><div class="pattern-title" style="color:${p.severity >= 3 ? 'var(--severe-ink)' : p.severity >= 2 ? 'var(--high-ink)' : 'var(--mid-ink)'}">${esc(p.title)} <span style="font-size:12px;color:var(--fg3)">n=${p.n}</span></div><div class="pattern-detail">${esc(p.detail)}</div><div style="font-size:12px;color:var(--accent-ink);margin-top:3px">${esc(p.suggestion)}</div></div>`).join('')}
+  </div>` : '';
+
+  const predList = open.length ? open.map(p => `<div class="pred-card" data-pred="${p.id}">
+    <div class="p-row"><span class="p-name">${esc(p.text)}</span><span class="p-meta">P${p.p}% · 抵押${p.stake}</span></div>
+    <div class="p-brier">${esc(CAT_LABEL[p.category] || p.category)} · ${p.due || '无到期日'}${p.note ? ' · ' + esc(p.note.slice(0, 30)) : ''}${p.origin ? ` · <span style="color:var(--accent-ink)">来自 ${esc(p.origin.toUpperCase())}</span>` : ''}</div>
+  </div>`).join('') : '';
+
+  const settledCard = settledList.length ? `<div class="card">
+    <h2>最近结算 <span class="tag">${s.settled}</span></h2>
+    <div class="tw" tabindex="0" role="region" aria-label="数据表（可横向滚动）"><table><thead><tr><th>预言</th><th class="num">声称</th><th>结果</th><th class="num">Brier</th></tr></thead><tbody>
+    ${settledList.map(p => {
+      const b = ((p.p / 100) - (p.resolved ? 1 : 0)) ** 2;
+      return `<tr><td>${esc(p.text)}</td><td class="num">${p.p}%</td>
+      <td style="color:${p.resolved ? 'var(--low-ink)' : 'var(--severe-ink)'}">${p.resolved ? '成真' : '落空'}${p.dishonest ? ' · 失信' : ''}</td>
+      <td class="num">${fmt(b, 3)}</td></tr>`;
+    }).join('')}
+    </tbody></table></div>
+  </div>` : '';
+
+  return `${demoBanner()}${rankStrip}
+  <div class="grid g3" style="margin-bottom:14px">
+    <div class="stat"><div class="k">已结算</div><div class="v">${s.settled}</div><div class="d">Brier ${s.brier != null ? fmt(s.brier, 3) : '—'}</div></div>
+    <div class="stat"><div class="k">待决</div><div class="v">${s.open}</div><div class="d">${overdue.length ? `${overdue.length} 笔已到期` : '暂无到期'}</div></div>
+    <div class="stat"><div class="k">可用点数</div><div class="v">${S.balance}</div><div class="d">在押 ${s.totalStaked - (S.predictions || []).filter(p => typeof p.resolved === 'boolean').reduce((a, p) => a + p.stake, 0)} · 初始 ${START_BALANCE}</div></div>
+  </div>
+  ${overdueCard}
+  ${patternCards}
+  <div class="card">
+    <h2>待决预言 <span class="tag">${open.length}</span></h2>
+    ${open.length ? `<div class="actions" style="margin-bottom:10px"><button class="btn primary" id="addPred" type="button">＋ 写一条预言</button></div>` : ''}
+    ${predList || `<div class="empty">还没有预言。写下一条你对<b>自己未来行为</b>的预测——到期时它会逼你面对。<br>
+      <button class="btn primary" id="addPred" type="button" style="margin-top:10px">＋ 写第一条预言</button>
+      ${!isDemo() ? '<button class="btn" id="demoBtn" type="button" style="margin-top:10px">先看示例</button>' : ''}
+      ${!isDemo() && hasAnySource() ? '<button class="btn" id="srcPanel" type="button" style="margin-top:10px">从 ECHO 导入历史</button>' : ''}
+    </div>`}
+  </div>
+  ${settledCard}`;
+}
+
+function settleOne(id, outcome) {
+  const S = cur();
+  const pred = (S.predictions || []).find(p => p.id === id);
+  if (!pred) return;
+  const r = settle(pred, outcome);
+  S.predictions = S.predictions.map(p => p.id === id ? r.pred : p);
+  S.balance = applyDelta(S.balance, r.delta);
+  commit();
+  // delta 是余额变动：赢 = 本金+盈利；输 = 0（本金下注时已扣）
+  toast(outcome
+    ? `已记成真，返还 ${pred.stake} 本金 + ${r.delta - pred.stake} 盈利 = +${r.delta} 点`
+    : `已记落空，${pred.stake} 点抵押归零`);
+}
+
+/** 结算一份群体持仓，并重算该参与者的历史 Brier（群体权重因此变化）。 */
+function settlePosition(id, outcome) {
+  const S = cur();
+  S.agoraPositions = S.agoraPositions || [];
+  const pos = S.agoraPositions.find(p => p.id === id);
+  if (!pos) return;
+  if (typeof pos.resolved === 'boolean') return toast('该持仓已结算');
+  pos.resolved = !!outcome;
+
+  // 重算该参与者的 Brier：用他所有已结算持仓
+  S.agoraBrierMap = S.agoraBrierMap || {};
+  const mine = S.agoraPositions.filter(p => p.userId === pos.userId && typeof p.resolved === 'boolean');
+  const pairs = mine.map(p => [p.p, p.resolved]);
+  const b = brierScore(pairs);
+  if (b != null) S.agoraBrierMap[pos.userId] = Math.round(b * 1000) / 1000;
+
+  commit();
+  toast(`${pos.userId} 已记${outcome ? '成真' : '落空'}，历史 Brier 更新为 ${b != null ? fmt(b, 3) : '—'}`);
+}
+
+function doSweep() {
+  const S = cur();
+  const r = sweep(S, new Date());
+  if (!r.forced.length) return toast('没有超过宽限期的预言');
+  S.predictions = r.preds;
+  S.balance = applyDelta(S.balance, r.delta);
+  commit();
+  toast(`${r.forced.length} 笔超期未结，已按落空强制结算并记失信`);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   视图 2：群体市场（AGORA-PREDICT）
+   ═══════════════════════════════════════════════════════════════ */
+
+function viewMarket(S) {
+  const positions = S.agoraPositions || [];
+  const brierMap = S.agoraBrierMap || {};
+
+  // 按命题分组
+  const groups = {};
+  for (const p of positions) {
+    const k = p.title || '未命名';
+    (groups[k] = groups[k] || []).push(p);
+  }
+  const groupList = Object.entries(groups);
+
+  const topAgg = positions.length ? aggregate(positions, brierMap) : null;
+  const settledPos = positions.filter(p => typeof p.resolved === 'boolean');
+  // 群体自身的校准：已结算持仓的 Brier（每人按自己的 p 对结果）
+  const groupBrier = brierScore(settledPos.map(p => [p.p, p.resolved]));
+  const groupWins = settledPos.filter(p => p.resolved).length;
+
+  const summary = topAgg ? `<div class="card">
+    <h2>群体聚合 <span class="tag">${groupList.length} 个命题 · ${positions.length} 份持仓</span></h2>
+    <p class="lead">按各参与者历史 Brier 逆加权——历史越准，话语权越大。中位数与分位数看的是「大家分歧有多大」。</p>
+    <div class="grid g4">
+      <div class="stat"><div class="k">加权聚合</div><div class="v" style="color:var(--accent-ink)">${fmt(topAgg.weighted, 1)}%</div><div class="d">Brier 逆加权</div></div>
+      <div class="stat"><div class="k">中位数</div><div class="v">${fmt(topAgg.median, 1)}%</div><div class="d">一半人更低</div></div>
+      <div class="stat"><div class="k">分歧 P25–P75</div><div class="v">${fmt(topAgg.p25, 0)}–${fmt(topAgg.p75, 0)}%</div><div class="d">越宽越不一致</div></div>
+      <div class="stat"><div class="k">群体校准 Brier</div><div class="v" style="color:${groupBrier == null ? 'var(--fg3)' : groupBrier < 0.12 ? 'var(--low-ink)' : groupBrier < 0.22 ? 'var(--mid-ink)' : 'var(--severe-ink)'}">${groupBrier != null ? fmt(groupBrier, 3) : '—'}</div><div class="d">${settledPos.length ? `${settledPos.length} 份已结算 · 成真 ${groupWins}` : '尚无已结算持仓'}</div></div>
+    </div>
+  </div>` : '';
+
+  const groupCards = groupList.map(([title, list]) => {
+    const agg = aggregate(list, brierMap);
+    const spread = agg.p75 - agg.p25;
+    const maxC = Math.max(1, ...agg.distribution.map(b => b.count));
+    return `<div class="card">
+      <h2>${esc(title)} <span class="tag">${list.length} 人</span></h2>
+      <div class="grid g3" style="margin-bottom:12px">
+        <div class="stat"><div class="k">加权聚合</div><div class="v" style="color:var(--accent-ink)">${fmt(agg.weighted, 1)}%</div></div>
+        <div class="stat"><div class="k">中位数</div><div class="v">${fmt(agg.median, 1)}%</div></div>
+        <div class="stat"><div class="k">分歧 P25–P75</div><div class="v" style="color:${spread > 25 ? 'var(--severe-ink)' : spread > 12 ? 'var(--high-ink)' : 'var(--low-ink)'}">${fmt(agg.p25, 0)}–${fmt(agg.p75, 0)}%</div><div class="d">跨度 ${fmt(spread, 0)}pp</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--fg3);margin-bottom:4px">概率分布（每格 10%）</div>
+      <div style="display:flex;gap:4px;align-items:flex-end;height:80px;margin-bottom:4px;border-bottom:1px solid var(--line)">
+        ${agg.distribution.map(b => `<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%" title="${b.bucket}–${b.bucket + 10}%：${b.count} 人">
+          ${b.count ? `<span style="font-size:12px;color:var(--fg2);margin-bottom:2px">${b.count}</span>` : ''}
+          <div style="width:70%;height:${b.count ? Math.max(8, (b.count / maxC) * 58) : 0}px;background:var(--accent);border-radius:3px 3px 0 0"></div>
+        </div>`).join('')}
+      </div>
+      <div style="display:flex;gap:4px;font-size:12px;color:var(--fg3);margin-bottom:12px">
+        ${agg.distribution.map(b => `<span style="flex:1;text-align:center">${b.bucket}</span>`).join('')}
+      </div>
+      <div class="tw" tabindex="0" role="region" aria-label="数据表（可横向滚动）"><table><thead><tr><th>参与者</th><th class="num">概率</th><th class="num">抵押</th><th class="num">历史 Brier</th><th>结算</th></tr></thead><tbody>
+      ${[...list].sort((a, b) => b.p - a.p).map(p => {
+        const b = brierMap[p.userId];
+        const done = typeof p.resolved === 'boolean';
+        return `<tr data-pos="${esc(p.id)}" style="cursor:pointer"><td>${esc(p.userId || '匿名')}</td>
+        <td class="num" style="font-weight:700">${p.p}%</td><td class="num">${p.stake || 10}</td>
+        <td class="num">${b != null ? fmt(b, 3) : '<span style="color:var(--fg3)">—</span>'}</td>
+        <td>${done
+          ? `<span style="color:${p.resolved ? 'var(--low-ink)' : 'var(--severe-ink)'}">${p.resolved ? '成真' : '落空'}</span>`
+          : `<button class="btn tiny" data-pos-settle="${esc(p.id)}" data-outcome="1" type="button">✓</button>
+             <button class="btn tiny" data-pos-settle="${esc(p.id)}" data-outcome="0" type="button">✗</button>`}</td></tr>`;
+      }).join('')}
+      </tbody></table></div>
+    </div>`;
+  }).join('');
+
+  const empty = `<div class="card"><h2>群体市场 <span class="tag">0 份持仓</span></h2>
+    <p class="lead">群体预测 = 多个人对同一命题各自给概率，按历史准确度逆加权聚合。同一命题下的人越多，分歧越有意义。</p>
+    <div class="empty">还没有群体持仓。先建一个命题，再为它添加几份不同人的判断。<br>
+      <button class="btn primary" id="addPos" type="button" style="margin-top:10px">＋ 添加第一份持仓</button>
+    </div></div>`;
+
+  return `${demoBanner()}${summary}
+  ${positions.length ? `<div class="actions" style="margin-bottom:12px"><button class="btn primary" id="addPos" type="button">＋ 添加持仓</button></div>` : ''}
+  ${groupCards || empty}
+  ${positions.length ? `<div class="matrix-note">点表格任意行可编辑。加权聚合用 Brier 逆加权：权重 = 抵押 × 1/(Brier+0.01)。</div>` : ''}`;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   视图 3：多源聚合（NEXUS-WEB）
+   ═══════════════════════════════════════════════════════════════ */
+
+function viewNexus(S) {
+  const questions = S.nexusQuestions || [];
+  const histories = S.nexusHistories || { human: [], ai: [], market: [], graph: [] };
+  const w = weights(histories);
+  const sum = summarizeNexus(questions, histories);
+  const openQs = questions.filter(q => typeof q.resolved !== 'boolean');
+  const settledQs = questions.filter(q => typeof q.resolved === 'boolean');
+  const overdueQs = openQs.filter(q => isOverdue(q, new Date()));
+
+  const weightCard = `<div class="card">
+    <h2>四源权重 <span class="tag">历史校准</span></h2>
+    <p class="lead">每个源的权重由它自己的历史 Brier 反解：越准权重越高。样本不足 3 条时退回先验权重（人类 35% / AI 25% / 市场 25% / 图谱 15%）。</p>
+    <div class="grid g4">
+      ${SOURCE_KEYS.map(k => {
+        const src = SOURCES.find(x => x.key === k);
+        const ps = sum.perSource[k] || {};
+        return `<div class="stat"><div class="k">${esc(src.label)}</div>
+        <div class="v" style="color:var(--accent-ink)">${pct(w[k])}</div>
+        <div class="d">Brier ${ps.brier != null ? fmt(ps.brier, 3) : '—'} · n=${ps.n || 0}</div></div>`;
+      }).join('')}
+    </div>
+    ${sum.collectiveBrier != null ? `<div class="matrix-note">集体读数 Brier ${fmt(sum.collectiveBrier, 3)} · 技巧分 ${fmt(sum.collectiveSkill, 2)}${sum.bestSourceBrier != null ? ` · 最佳单源 ${fmt(sum.bestSourceBrier, 3)}${sum.collectiveBrier < sum.bestSourceBrier ? '（聚合优于最佳单源 ✓）' : '（聚合未超过最佳单源）'}` : ''}</div>` : ''}
+  </div>`;
+
+  const overdueCard = overdueQs.length ? `<div class="card" style="border-color:var(--high-ink)">
+    <h2>到期待结算 <span class="tag" style="color:var(--high-ink);border-color:var(--high-ink)">${overdueQs.length}</span></h2>
+    ${overdueQs.map(q => `<div class="pred-card">
+      <div class="p-row"><span class="p-name">${esc(q.title)}</span><span class="p-meta">到期 ${q.dueAt}</span></div>
+      <div style="display:flex;gap:6px;margin-top:6px;align-items:center">
+        <span class="p-brier">结算后四源历史会更新，权重随之重算</span>
+        <span style="margin-left:auto"></span>
+        <button class="btn primary tiny" data-settle-q="${q.id}" data-outcome="1" type="button">成真 ✓</button>
+        <button class="btn tiny" data-settle-q="${q.id}" data-outcome="0" type="button">落空 ✗</button>
+      </div>
+    </div>`).join('')}
+  </div>` : '';
+
+  const qCard = (q) => {
+    const agg = aggregateNexus(q.values || {}, w);
+    const agr = agreement(agg.spread);
+    const done = typeof q.resolved === 'boolean';
+    return `<div class="pred-card" data-nexus="${q.id}">
+      <div class="p-row">
+        <span class="p-name">${esc(q.title)}</span>
+        <span class="p-meta">${done ? (q.resolved ? '<span style="color:var(--low-ink)">成真</span>' : '<span style="color:var(--severe-ink)">落空</span>') : `聚合 ${fmt(agg.p != null ? agg.p * 100 : null, 1)}%`}</span>
+      </div>
+      <div class="p-brier">
+        ${SOURCE_KEYS.filter(k => q.values && q.values[k] != null).map(k => {
+          const src = SOURCES.find(x => x.key === k);
+          return `${src.short} ${Math.round(q.values[k] * 100)}%`;
+        }).join(' · ')}
+        ${!done && agg.spread != null ? ` · <span style="color:${agr.level === 'high' ? 'var(--low-ink)' : agr.level === 'mid' ? 'var(--mid-ink)' : 'var(--severe-ink)'}">${esc(agr.label)}</span>` : ''}
+        · ${esc(q.dueAt || '无到期日')}
+      </div>
+    </div>`;
+  };
+
+  return `${demoBanner()}${weightCard}${overdueCard}
+  <div class="card">
+    <h2>待决问题 <span class="tag">${openQs.length}</span></h2>
+    <p class="lead">同一个问题，让人类、AI、市场价格、历史先验各给一个概率，在 log-odds 空间加权合并。概率在 0/1 附近是非线性的，直接平均会系统性拉向中间。</p>
+    ${openQs.length ? `<div class="actions" style="margin-bottom:10px"><button class="btn primary" id="addNexus" type="button">＋ 新建四源问题</button></div>` : ''}
+    ${openQs.map(qCard).join('') || `<div class="empty">还没有四源问题。<br>
+      <button class="btn primary" id="addNexus" type="button" style="margin-top:10px">＋ 新建第一条</button>
+      ${!isDemo() ? '<button class="btn" id="demoBtn" type="button" style="margin-top:10px">先看示例</button>' : ''}
+    </div>`}
+  </div>
+  ${settledQs.length ? `<div class="card">
+    <h2>已结算 <span class="tag">${settledQs.length}</span></h2>
+    ${settledQs.map(qCard).join('')}
+  </div>` : ''}`;
+}
+
+function settleNexus(id, outcome) {
+  const S = cur();
+  const q = (S.nexusQuestions || []).find(x => x.id === id);
+  if (!q) return;
+  const r = settleQuestion(q, outcome, new Date());
+  if (!r.changed) return toast('该问题已结算');
+  S.nexusQuestions = S.nexusQuestions.map(x => x.id === id ? r.q : x);
+  // 重算历史（权重随之更新）
+  S.nexusHistories = collectHistory(S.nexusQuestions);
+  commit();
+  toast('已结算，四源权重已重算');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   视图 4：统一画像（跨维度）
+   ═══════════════════════════════════════════════════════════════ */
+
+function viewProfile(S) {
+  const s = summarize(S);
+  const profile = domainProfile(S);
+  const rank = rankTitle(S);
+  const ach = achievements(S);
+  const evolution = cognitiveEvolution(S);
+  const pairs = (S.predictions || []).filter(p => typeof p.resolved === 'boolean').map(p => [p.p, p.resolved]);
+  const eceVal = ece(pairs);
+  const curve = calibrationCurve(pairs);
+
+  // 四源画像
+  const nq = S.nexusQuestions || [];
+  const nh = S.nexusHistories || { human: [], ai: [], market: [], graph: [] };
+  const nw = weights(nh);
+  const nsum = summarizeNexus(nq, nh);
+  const sp = sourceProfile(nq, 2);
+
+  const domainRows = profile.length ? profile.map(c => `<tr>
+    <td>${esc(CAT_LABEL[c.category] || c.category)}</td>
+    <td class="num">${c.settled}</td>
+    <td class="num" style="color:${c.biasPP > 10 ? 'var(--severe-ink)' : c.biasPP > 0 ? 'var(--high-ink)' : 'var(--low-ink)'}">${c.biasPP > 0 ? '+' : ''}${c.biasPP}pp</td>
+    <td class="num">${c.brier != null ? fmt(c.brier, 3) : '—'}</td>
+  </tr>`).join('') : '<tr><td colspan="4"><div class="empty" style="border:0">还没有已结算的预言——先去「个人预言」结算几笔</div></td></tr>';
+
+  const curveRows = curve.length ? `<div class="tw" style="margin-top:10px"><table>
+    <thead><tr><th>声称区间</th><th class="num">笔数</th><th class="num">实际成真率</th><th>校准</th></tr></thead><tbody>
+    ${curve.map(b => {
+      const diff = (b.actual - b.predicted) * 100;
+      return `<tr><td>${b.bucket}–${b.bucket + 10}%</td><td class="num">${b.n}</td>
+      <td class="num">${fmt(b.actual * 100, 0)}%</td>
+      <td style="color:${Math.abs(diff) > 15 ? 'var(--severe-ink)' : Math.abs(diff) > 8 ? 'var(--high-ink)' : 'var(--low-ink)'}">${diff > 0 ? '低估' : diff < 0 ? '高估' : '准'} ${fmt(Math.abs(diff), 0)}pp</td></tr>`;
+    }).join('')}
+    </tbody></table></div>` : '';
+
+  // 未获得的徽章用「灰边框 + 次级文字色」区分，不用 opacity——
+  // opacity 会同时压低文字对比度（实测 2.93:1，低于 4.5 门槛）。
+  const achList = ach.list.map(a => `<span style="display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:6px;background:${a.got ? 'var(--card2)' : 'transparent'};border:1px solid ${a.got ? 'var(--accent)' : 'var(--line)'};color:${a.got ? 'var(--fg)' : 'var(--fg3)'};font-size:12px;margin:3px" title="${esc(a.hint)}">${a.icon} ${esc(a.name)}</span>`).join('');
+
+  const evolutionCard = evolution ? `<div class="card">
+    <h2>认知进化 <span class="tag">近 ${evolution.splitDays} 天 vs 之前</span></h2>
+    <div class="grid g3">
+      <div class="stat"><div class="k">早期 Brier</div><div class="v">${fmt(evolution.early.brier, 3)}</div><div class="d">n=${evolution.early.n}</div></div>
+      <div class="stat"><div class="k">近期 Brier</div><div class="v">${fmt(evolution.late.brier, 3)}</div><div class="d">n=${evolution.late.n}</div></div>
+      <div class="stat"><div class="k">趋势</div><div class="v" style="color:${evolution.trend.startsWith('进步') ? 'var(--low-ink)' : evolution.trend.startsWith('退步') ? 'var(--severe-ink)' : 'var(--fg2)'}">${esc(evolution.trend)}</div><div class="d">Δ ${evolution.delta != null ? fmt(evolution.delta, 3) : '—'}</div></div>
+    </div>
+  </div>` : '';
+
+  const sourceRows = sp.cats.length ? sp.cats.map(cat => `<tr>
+    <td>${esc(CAT_LABEL[cat] || cat)}</td>
+    ${SOURCE_KEYS.map(k => {
+      const r = sp.perCat[cat][k];
+      if (r.brier == null) return `<td class="num" style="color:var(--fg3)">—</td>`;
+      const col = r.brier < 0.12 ? 'var(--low-ink)' : r.brier < 0.22 ? 'var(--mid-ink)' : 'var(--severe-ink)';
+      return `<td class="num" style="color:${col}">${fmt(r.brier, 3)}<span style="color:var(--fg3);font-size:12px"> n${r.n}</span></td>`;
+    }).join('')}
+  </tr>`).join('') : '';
+
+  return `${demoBanner()}<div class="rank-strip">
+    <span class="rank-icon">${rank.icon}</span>
+    <div style="flex:1">
+      <div class="rank-name">${esc(rank.title)}</div>
+      <div class="rank-detail">${rank.sealReason ? `⚠ ${esc(rank.sealReason)}` : `下一级：${esc(rank.next?.title || '已达顶')}${rank.next ? `（还差 ${rank.next.min - s.settled} 笔）` : ''}`}</div>
+    </div>
+  </div>
+  ${crossViewCard(S, nsum)}
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="stat"><div class="k">整体 Brier</div><div class="v">${s.brier != null ? fmt(s.brier, 3) : '—'}</div><div class="d">0 完美 / 0.25 瞎猜</div></div>
+    <div class="stat"><div class="k">ECE 校准误差</div><div class="v">${eceVal != null ? fmt(eceVal, 3) : '—'}</div><div class="d">越小越准</div></div>
+    <div class="stat"><div class="k">成真率</div><div class="v">${s.settled ? pct(s.wins / s.settled, 0) : '—'}</div><div class="d">${s.wins}/${s.settled}</div></div>
+    <div class="stat"><div class="k">失信</div><div class="v" style="color:${s.dishonest ? 'var(--severe-ink)' : 'inherit'}">${s.dishonest}</div><div class="d">逾期未结算</div></div>
+  </div>
+  <div class="card">
+    <h2>领域画像 <span class="tag">哪方面准</span></h2>
+    <p class="lead">偏差 = 平均声称概率 − 实际成真率。正 = 高估自己，负 = 低估自己。按偏差绝对值降序。</p>
+    <div class="tw" tabindex="0" role="region" aria-label="数据表（可横向滚动）"><table>
+      <thead><tr><th>领域</th><th class="num">已结算</th><th class="num">偏差</th><th class="num">Brier</th></tr></thead>
+      <tbody>${domainRows}</tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <h2>校准曲线 <span class="tag">${pairs.length} 笔</span></h2>
+    <p class="lead">你说「70% 会发生」的那些事，实际发生了多少？点落在对角线上 = 校准完美；上方 = 你比自己以为的更行；下方 = 你高估了自己。</p>
+    ${curve.length ? calibrationChart(curve, pairs.length) : '<div class="empty">还没有已结算的预言</div>'}
+    ${curveRows}
+  </div>
+  ${evolutionCard}
+  ${sourceRows ? `<div class="card">
+    <h2>四源领域画像 <span class="tag">谁在哪方面准</span></h2>
+    <p class="lead">同一源在不同领域可以差好几倍。绿色 Brier 低（准），红色高（不准）。</p>
+    <div class="tw" tabindex="0" role="region" aria-label="数据表（可横向滚动）"><table>
+      <thead><tr><th>领域</th>${SOURCE_KEYS.map(k => `<th class="num">${esc(SOURCES.find(s2 => s2.key === k).short)}</th>`).join('')}</tr></thead>
+      <tbody>${sourceRows}</tbody>
+    </table></div>
+  </div>` : ''}
+  <div class="card">
+    <h2>成就徽章 <span class="tag">${ach.got}/${ach.total}</span></h2>
+    <div style="display:flex;flex-wrap:wrap;gap:2px">${achList}</div>
+  </div>`;
+}
+
+/** 跨视角对照：这是「融合」真正的价值——三个视角各自准不准，差在哪。 */
+function crossViewCard(S, nsum) {
+  const selfSum = summarize(S);
+  const positions = S.agoraPositions || [];
+  const groupAgg = positions.length ? aggregate(positions, S.agoraBrierMap || {}) : null;
+
+  // 三个视角的「校准能力」：Brier 越低越准
+  const settledPos = positions.filter(p => typeof p.resolved === 'boolean');
+  const groupBrier = brierScore(settledPos.map(p => [p.p, p.resolved]));
+  const rows = [];
+  rows.push({
+    view: '个人预言', what: '预测自己的行为',
+    brier: selfSum.brier, n: selfSum.settled,
+    note: selfSum.settled >= 3 ? `成真率 ${pct(selfSum.wins / selfSum.settled, 0)}` : '样本不足',
+  });
+  rows.push({
+    view: '群体市场', what: '多人的判断聚合',
+    brier: groupBrier, n: settledPos.length,
+    note: settledPos.length
+      ? `${new Set(positions.map(p => p.title)).size} 个命题 · ${settledPos.length} 份已结算`
+      : (positions.length ? '持仓尚未结算' : '还没有持仓'),
+  });
+  rows.push({
+    view: '多源聚合', what: '人类/AI/市场/图谱',
+    brier: nsum.collectiveBrier, n: nsum.settledCount,
+    note: nsum.settledCount ? `技巧分 ${fmt(nsum.collectiveSkill, 2)}` : '还没有已结算问题',
+  });
+
+  const cells = rows.map(r => {
+    const col = r.brier == null ? 'var(--fg3)' : r.brier < 0.12 ? 'var(--low-ink)' : r.brier < 0.22 ? 'var(--mid-ink)' : 'var(--severe-ink)';
+    const ci = r.brier != null ? brierCI(r.brier, r.n) : null;
+    const ciText = ci && ci.reliable ? `95% 区间 ${fmt(ci.lo, 2)}–${fmt(ci.hi, 2)}` : (r.brier != null ? `n=${r.n}，样本不足以估区间` : '');
+    return `<div class="stat">
+      <div class="k">${esc(r.view)}</div>
+      <div class="v" style="color:${col}">${r.brier != null ? fmt(r.brier, 3) : '—'}</div>
+      <div class="d">${esc(r.note)}</div>
+      ${ciText ? `<div class="d" style="color:var(--fg3)">${esc(ciText)}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  // 跨视角结论：必须过统计检验，不能拿点估计直接比
+  const withData = rows.filter(r => r.brier != null && r.n >= 1);
+  const comparable = withData.filter(r => r.n >= 10);
+  let verdict = '';
+  if (comparable.length >= 2) {
+    const sorted = [...comparable].sort((a, b) => a.brier - b.brier);
+    const best = sorted[0];
+    const worst = sorted[sorted.length - 1];
+    const test = brierDiffers(worst.brier, worst.n, best.brier, best.n);
+    if (test.differs) {
+      verdict = `你在「${best.view}」上明显更准（Brier ${fmt(best.brier, 3)} vs ${fmt(worst.brier, 3)}），差距 ${fmt(worst.brier - best.brier, 3)} 已超出随机波动。`;
+    } else {
+      verdict = `三个视角的 Brier 差异（${fmt(worst.brier - best.brier, 3)}）在随机波动范围内，还看不出真实差别——继续积累样本。`;
+    }
+  } else if (withData.length >= 2) {
+    // 有数据但样本不足
+    const list = withData.map(r => `${r.view} ${fmt(r.brier, 3)}（n=${r.n}）`).join('、');
+    verdict = `目前 ${list}。样本量不足 10 笔，Brier 的点估计波动很大，暂不做跨视角排名。`;
+  } else if (withData.length === 1) {
+    verdict = `目前只有「${withData[0].view}」有读数，另外两个视角还需要更多数据。`;
+  } else {
+    verdict = '还没有任何一个视角积累到已结算样本——先写几条预言并到期结算。';
+  }
+
+  return `<div class="card">
+    <h2>跨视角对照 <span class="tag">融合的核心</span></h2>
+    <p class="lead">三个视角用同一套 Brier 口径衡量，所以可以直接比：你在哪个视角上判断更准？</p>
+    <div class="grid g3">${cells}</div>
+    <div class="matrix-note" style="color:var(--accent-ink)">${esc(verdict)}</div>
+  </div>`;
+}
+
+/** 校准曲线图：横轴=声称概率，纵轴=实际成真率。
+ *  对角线 = 完美校准；点在线上方=低估自己，下方=高估自己。
+ *
+ *  网格与对角线用 SVG（preserveAspectRatio=none + non-scaling-stroke，
+ *  避免非正方形元素上 CSS 渐变「对角线」被画成垂线），
+ *  数据点用 HTML 绝对定位（字号恒为真实 px，不随 viewBox 缩放）。 */
+function calibrationChart(curve) {
+  if (!curve.length) return '';
+  const dots = curve.map(b => {
+    const x = b.predicted * 100;
+    const y = b.actual * 100;
+    const r = 5 + Math.min(7, Math.sqrt(b.n) * 2.5);
+    const diff = (b.actual - b.predicted) * 100;
+    const col = Math.abs(diff) < 8 ? 'var(--low)' : diff > 0 ? 'var(--mid)' : 'var(--severe)';
+    return `<div title="${b.bucket}–${b.bucket + 10}%：声称 ${fmt(b.predicted * 100, 0)}% / 实际 ${fmt(b.actual * 100, 0)}% / ${b.n} 笔"
+      style="position:absolute;left:${x.toFixed(2)}%;bottom:${y.toFixed(2)}%;transform:translate(-50%,50%);
+      width:${r * 2}px;height:${r * 2}px;border-radius:50%;background:${col};opacity:.9;
+      border:2px solid var(--card);box-shadow:0 0 0 1px ${col}"></div>`;
+  }).join('');
+
+  const gridLines = [0.25, 0.5, 0.75].map(f => `
+    <line x1="${f * 100}" y1="0" x2="${f * 100}" y2="100" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".5"/>
+    <line x1="0" y1="${(1 - f) * 100}" x2="100" y2="${(1 - f) * 100}" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".5"/>`).join('');
+
+  return `<div style="position:relative;height:280px;margin:16px 0 8px">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible" aria-hidden="true">
+      ${gridLines}
+      <line x1="0" y1="100" x2="100" y2="0" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" opacity=".75"/>
+      <line x1="0" y1="100" x2="100" y2="100" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      <line x1="0" y1="0" x2="0" y2="100" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    </svg>
+    ${dots}
+    <div style="position:absolute;left:6px;top:2px;font-size:12px;color:var(--mid-ink)">↑ 低估自己（比你以为的更行）</div>
+    <div style="position:absolute;right:6px;bottom:2px;font-size:12px;color:var(--severe-ink)">↓ 高估自己</div>
+    <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;color:var(--accent-ink);opacity:.55;background:var(--card);padding:1px 6px;border-radius:4px">完美校准线</div>
+  </div>
+  <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--fg3);margin-bottom:4px">
+    <span>声称 0%</span><span>50%</span><span>声称 100%</span>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--low)"></i>校准良好（差 &lt;8pp）</span>
+    <span><i style="background:var(--mid)"></i>低估</span>
+    <span><i style="background:var(--severe)"></i>高估</span>
+    <span>点大小 = 样本量</span>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   视图 5：数据源（跨应用导入）
+   ═══════════════════════════════════════════════════════════════ */
+
+function viewSources(S) {
+  const detected = detectSources();
+  const anyAvailable = detected.some(d => d.available);
+
+  const rows = detected.map(d => `<div class="pred-card" style="cursor:default">
+    <div class="p-row">
+      <span class="p-name">${d.icon} ${esc(d.label)}</span>
+      <span class="p-meta">${d.available ? `${d.count} 条${d.what}` : '<span style="color:var(--fg3)">未检测到</span>'}</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap">
+      <span class="p-brier" style="flex:1;min-width:200px">浏览器本地键 <code style="font-size:12px">${esc(d.storageKey)}</code></span>
+      <a class="btn tiny ghost" href="${esc(d.url)}" target="_blank" rel="noopener">打开 ${esc(d.label)} ↗</a>
+      ${d.available ? `<button class="btn primary tiny" data-import-src="${d.key}" type="button">导入 ${d.count} 条</button>` : ''}
+    </div>
+  </div>`).join('');
+
+  const counts = {
+    echo: (S.predictions || []).filter(p => p.origin === 'echo').length,
+    agora: (S.agoraPositions || []).filter(p => p.origin === 'agora').length,
+    nexus: (S.nexusQuestions || []).filter(q => q.origin === 'nexus').length,
+  };
+
+  return `${demoBanner()}
+  <div class="card">
+    <h2>跨应用数据源 <span class="tag">只读</span></h2>
+    <p class="lead">
+      FATE 是 ECHO / AGORA·市 / NEXUS·枢 三个 app 的融合入口。你在那三个 app 里积累的历史，
+      可以直接导入这里继续用——<b>不会修改原 app 的任何数据</b>，导入是单向复制。
+    </p>
+    ${rows}
+    <div class="actions" style="margin-top:14px">
+      ${anyAvailable ? `<button class="btn primary" id="importAll" type="button">全部导入</button>` : ''}
+      <button class="btn" id="demoBtn" type="button">${isDemo() ? '重新载入示例' : '先看示例'}</button>
+    </div>
+    <div class="matrix-note">
+      导入是幂等的：同一条数据重复导入不会产生副本。
+      ${(counts.echo + counts.agora + counts.nexus) > 0
+        ? `已经导入：ECHO ${counts.echo} 条 · AGORA ${counts.agora} 条 · NEXUS ${counts.nexus} 条。`
+        : '还没有从任何来源导入过数据。'}
+    </div>
+  </div>
+  <div class="card" style="border-color:var(--high-ink)">
+    <h2>单向导入，不是同步</h2>
+    <p class="lead">
+      导入是从旧 app <b>复制一份</b>到 FATE。之后你在 FATE 里编辑、结算这些条目，
+      <b>不会</b>写回 ECHO / AGORA / NEXUS；反过来，在旧 app 里新增的内容也不会自动出现在这里。
+      想拿最新数据，回来再点一次「导入」即可（只会补新增的，不会重复）。
+    </p>
+    <p class="lead" style="margin-bottom:0">
+      这样设计的原因：三个 app 各自还有独立功能（ECHO 的结算纪律、AGORA 的排行榜、NEXUS 的图谱），
+      强行双向同步会在两边同时改写时产生冲突，而这里没有任何服务器来仲裁。
+    </p>
+  </div>
+  <div class="card">
+    <h2>数据边界</h2>
+    <p class="lead">这个应用没有任何服务器。</p>
+    <ul style="font-size:13px;color:var(--fg2);line-height:1.9;padding-left:20px;margin:0">
+      <li>所有数据只存在你这台设备的浏览器 localStorage 里（键 <code>fate.v1</code>）</li>
+      <li>导入只<b>读</b>原 app 的键，绝不写回——三个原 app 可以继续独立使用</li>
+      <li>导出按钮给你一份完整 JSON，可以自己备份或迁移</li>
+      <li>换浏览器 / 清缓存 = 数据消失，请定期导出</li>
+    </ul>
+  </div>`;
+}
+
+function importSource(which) {
+  if (isDemo()) return toast('示例模式下不可导入，请先「退出示例」');
+  const list = which === 'all' ? ['echo', 'agora', 'nexus'] : [which];
+  const r = mergeSources(state.store, list);
+  const parts = [];
+  if (r.echo) parts.push(`ECHO ${r.echo} 条`);
+  if (r.agora) parts.push(`AGORA ${r.agora} 条`);
+  if (r.nexus) parts.push(`NEXUS ${r.nexus} 条`);
+  if (!parts.length) {
+    commit();
+    return toast(r.skipped ? `没有新数据（${r.skipped} 条已导入过）` : '该来源没有可导入的数据');
+  }
+  commit();
+  toast(`已导入：${parts.join(' · ')}${r.skipped ? `（跳过 ${r.skipped} 条重复）` : ''}`);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   录入弹窗
+   ═══════════════════════════════════════════════════════════════ */
+
+function guardDemo() {
+  if (isDemo()) { toast('示例模式下不可编辑，请先「退出示例」'); return true; }
+  return false;
+}
+
+function closeForm() { const bd = $('#backdrop'); bd.classList.remove('on'); bd.innerHTML = ''; }
+
+function openPredForm(id) {
+  if (guardDemo()) return;
+  const S = state.store;
+  const r = id ? (S.predictions || []).find(p => p.id === id) : null;
+  if (r && typeof r.resolved === 'boolean') return toast('已结算的预言不可编辑');
+  const catOpts = CATEGORIES.map(c => `<option value="${c}"${r && r.category === c ? ' selected' : ''}>${esc(CAT_LABEL[c] || c)}</option>`).join('');
+  const defaultDue = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+  const bd = $('#backdrop');
+  bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="预言录入">
+    <h3>${r ? '编辑预言' : '写一条预言'}</h3>
+    <p class="lead">预测的是<b>你自己未来的行为</b>，不是外部事件。到期时系统会逼你面对结果。</p>
+    <div class="form">
+      <label class="f">命题<input type="text" id="fText" maxlength="200" value="${esc(r ? r.text : '')}" placeholder="例如：下周三前完成 3 次跑步"></label>
+      <div class="row f2">
+        <label class="f">类别<select id="fCat">${catOpts}</select></label>
+        <label class="f">到期日<input type="date" id="fDue" value="${r ? r.due : defaultDue}"></label>
+      </div>
+      <label class="f">为什么这么自信（可选，但高自信强烈建议写）<input type="text" id="fNote" maxlength="500" value="${esc(r ? r.note : '')}" placeholder="例如：因为上周已经开始每天跑步"></label>
+      <div class="row f2">
+        <label class="f">发生概率 <span class="rangev" id="pv">${r ? r.p : 70}%</span><input type="range" id="fP" min="50" max="99" value="${r ? r.p : 70}"></label>
+        <label class="f">抵押点数 <span class="rangev" id="sv">${r ? r.stake : 20}</span><input type="range" id="fStake" min="10" max="100" value="${r ? r.stake : 20}"></label>
+      </div>
+      <div id="liveScore"></div>
+    </div>
+    <div class="actions" style="margin-top:14px">
+      <button class="btn primary" id="fSave" type="button">保存</button>
+      <button class="btn ghost" id="fCancel" type="button">取消</button>
+      ${r ? `<button class="btn danger" id="fDel" type="button" style="margin-left:auto">删除</button>` : ''}
+    </div>
+  </div>`;
+  bd.classList.add('on');
+
+  const live = () => {
+    const draft = {
+      text: $('#fText').value, p: +$('#fP').value, stake: +$('#fStake').value,
+      due: $('#fDue').value, note: $('#fNote').value, category: $('#fCat').value,
+    };
+    const sc = scorePrediction(draft);
+    const warn = overconfidenceWarning({ p: draft.p, category: draft.category }, S);
+    const tips = matchPredictionTemplate(draft.text, S);
+    $('#liveScore').innerHTML = `
+      <div class="stat" style="background:var(--bg2)">
+        <div class="k">实时质量评分 <b style="color:${sc.grade === 'A' ? 'var(--low-ink)' : sc.grade === 'B' ? 'var(--mid-ink)' : 'var(--high-ink)'};font-size:14px">${sc.grade} · ${sc.score} 分</b></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--fg3)">
+          ${Object.entries(sc.parts).map(([k, v]) => `<span>${({ specificity: '具体', verifiable: '可验证', reasoning: '理由', calibration: '校准', timing: '时间', stakeMatch: '抵押', focus: '聚焦' })[k] || k} ${v}</span>`).join('')}
+        </div>
+        ${sc.advice.length ? `<div style="font-size:12px;color:var(--high-ink);margin-top:6px">${sc.advice.map(esc).join('；')}</div>` : ''}
+        ${warn ? `<div class="alert ${warn.level}" style="margin:8px 0 0"><span class="dot"></span><div>${esc(warn.message)}<br><span style="color:var(--fg3)">${esc(warn.suggestion)}</span></div></div>` : ''}
+        ${tips.length ? `<div style="font-size:12px;color:var(--mid-ink);margin-top:6px">⚠ <b>${esc(tips[0].template)}</b> · ${esc(tips[0].tip)}${tips[0].history ? `<br><span style="color:var(--severe-ink)">你的历史：${esc(tips[0].history.personal)}</span>` : ''}</div>` : ''}
+      </div>`;
+  };
+  $('#fP').oninput = () => { $('#pv').textContent = $('#fP').value + '%'; live(); };
+  $('#fStake').oninput = () => { $('#sv').textContent = $('#fStake').value; live(); };
+  ['#fText', '#fNote', '#fDue', '#fCat'].forEach(sel => { $(sel).oninput = live; $(sel).onchange = live; });
+  live();
+  $('#fSave').onclick = () => savePredForm(id);
+  $('#fCancel').onclick = closeForm;
+  if (r) $('#fDel').onclick = () => {
+    S.predictions = S.predictions.filter(p => p.id !== id);
+    commit(); closeForm(); toast('已删除');
+  };
+  setTimeout(() => $('#fText') && $('#fText').focus(), 40);
+}
+
+function savePredForm(id) {
+  const text = $('#fText').value.trim();
+  if (!text) return toast('命题不能为空');
+  const p = +$('#fP').value, stake = +$('#fStake').value, due = $('#fDue').value;
+  const category = $('#fCat').value, note = $('#fNote').value.trim();
+  const S = state.store;
+  if (id) {
+    const r = S.predictions.find(x => x.id === id);
+    const diff = stake - r.stake;
+    if (diff > S.balance) return toast('抵押超过当前点数');
+    const v = validateBet({ text, p, stake, due, balance: S.balance + r.stake });
+    if (!v.ok) return toast(v.errors.join('；'));
+    Object.assign(r, { text, p, stake, due, category, note });
+    S.balance = applyDelta(S.balance, -diff);
+  } else {
+    const r = placeBet(S, { text, p, stake, due, category, note });
+    if (r.errors.length) return toast(r.errors.join('；'));
+    S.predictions.push(r.bet);
+    S.balance = r.newBalance;
+  }
+  commit(); closeForm(); toast('已保存');
+}
+
+function openPosForm(id) {
+  if (guardDemo()) return;
+  const S = state.store;
+  const list = S.agoraPositions || [];
+  const r = id ? list.find(x => x.id === id) : null;
+  const titles = [...new Set(list.map(x => x.title).filter(Boolean))];
+  const bd = $('#backdrop');
+  bd.innerHTML = `<div class="sheet">
+    <h3>${r ? '编辑持仓' : '添加群体持仓'}</h3>
+    <p class="lead">一个命题下多人各自给概率。历史 Brier 越低的参与者，聚合时话语权越大。</p>
+    <div class="form">
+      <label class="f">命题<input type="text" id="mTitle" maxlength="200" value="${esc(r ? r.title : '')}" placeholder="例如：明年 AI 会取代 30% 初级编码工作" list="titleList"></label>
+      <datalist id="titleList">${titles.map(t => `<option value="${esc(t)}"></option>`).join('')}</datalist>
+      <div class="row f2">
+        <label class="f">参与者<input type="text" id="mUser" maxlength="30" value="${esc(r ? r.userId : '我')}"></label>
+        <label class="f">类别<select id="mCat">${CATEGORIES.map(c => `<option value="${c}"${r && r.category === c ? ' selected' : ''}>${esc(CAT_LABEL[c] || c)}</option>`).join('')}</select></label>
+      </div>
+      <div class="row f2">
+        <label class="f">概率 <span class="rangev" id="mpv">${r ? r.p : 60}%</span><input type="range" id="mP" min="50" max="99" value="${r ? r.p : 60}"></label>
+        <label class="f">抵押 <span class="rangev" id="msv">${r ? (r.stake || 10) : 10}</span><input type="range" id="mStake" min="10" max="100" value="${r ? (r.stake || 10) : 10}"></label>
+      </div>
+      <label class="f">历史 Brier（可选，留空 = 按 0.25 基准）<input type="number" id="mBrier" min="0" max="1" step="0.01" value="${r && S.agoraBrierMap && S.agoraBrierMap[r.userId] != null ? S.agoraBrierMap[r.userId] : ''}"></label>
+    </div>
+    <div class="actions" style="margin-top:14px">
+      <button class="btn primary" id="mSave" type="button">保存</button>
+      <button class="btn ghost" id="mCancel" type="button">取消</button>
+      ${r ? `<button class="btn danger" id="mDel" type="button" style="margin-left:auto">删除</button>` : ''}
+    </div>
+  </div>`;
+  bd.classList.add('on');
+  $('#mP').oninput = () => $('#mpv').textContent = $('#mP').value + '%';
+  $('#mStake').oninput = () => $('#msv').textContent = $('#mStake').value;
+  $('#mCancel').onclick = closeForm;
+  $('#mSave').onclick = () => {
+    const title = $('#mTitle').value.trim();
+    if (!title) return toast('命题不能为空');
+    const userId = $('#mUser').value.trim() || '匿名';
+    const p = +$('#mP').value, stake = +$('#mStake').value, category = $('#mCat').value;
+    const bv = $('#mBrier').value.trim();
+    S.agoraPositions = S.agoraPositions || [];
+    if (r) {
+      Object.assign(r, { title, userId, p, stake, category });
+    } else {
+      S.agoraPositions.push({ id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title, userId, p, stake, category });
+    }
+    if (bv !== '' && Number.isFinite(+bv)) {
+      S.agoraBrierMap = S.agoraBrierMap || {};
+      S.agoraBrierMap[userId] = Math.max(0, Math.min(1, +bv));
+    }
+    commit(); closeForm(); toast('已保存');
+  };
+  if (r) $('#mDel').onclick = () => {
+    S.agoraPositions = S.agoraPositions.filter(x => x.id !== id);
+    commit(); closeForm(); toast('已删除');
+  };
+  setTimeout(() => $('#mTitle') && $('#mTitle').focus(), 40);
+}
+
+function openNexusForm(id) {
+  if (guardDemo()) return;
+  const S = state.store;
+  const r = id ? (S.nexusQuestions || []).find(q => q.id === id) : null;
+  if (r && typeof r.resolved === 'boolean') return toast('已结算的问题不可编辑');
+  const v = (k) => r && r.values && r.values[k] != null ? Math.round(r.values[k] * 100) : '';
+  const bd = $('#backdrop');
+  bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="四源问题录入">
+    <h3>${r ? '编辑四源问题' : '新建四源问题'}</h3>
+    <p class="lead">至少填一个来源。留空的源在聚合时会被跳过（权重在有值的源之间重新归一）。</p>
+    <div class="form">
+      <label class="f">问题<input type="text" id="nTitle" maxlength="200" value="${esc(r ? r.title : '')}" placeholder="例如：明年 GDP 增速会超过 5% 吗？"></label>
+      <div class="row f2">
+        <label class="f">人类群体 %<input type="number" id="nHuman" min="1" max="99" value="${v('human')}" placeholder="0–100"></label>
+        <label class="f">AI 基准 %<input type="number" id="nAi" min="1" max="99" value="${v('ai')}" placeholder="0–100"></label>
+      </div>
+      <div class="row f2">
+        <label class="f">市场价格 %<input type="number" id="nMarket" min="1" max="99" value="${v('market')}" placeholder="0–100"></label>
+        <label class="f">图谱先验 %<input type="number" id="nGraph" min="1" max="99" value="${v('graph')}" placeholder="0–100"></label>
+      </div>
+      <div class="row f2">
+        <label class="f">类别<select id="nCat">${CATEGORIES.map(c => `<option value="${c}"${r && r.category === c ? ' selected' : ''}>${esc(CAT_LABEL[c] || c)}</option>`).join('')}</select></label>
+        <label class="f">到期日<input type="date" id="nDue" value="${r ? (r.dueAt || '') : new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10)}"></label>
+      </div>
+      <div id="nPreview"></div>
+    </div>
+    <div class="actions" style="margin-top:14px">
+      <button class="btn primary" id="nSave" type="button">保存</button>
+      <button class="btn ghost" id="nCancel" type="button">取消</button>
+      ${r ? `<button class="btn danger" id="nDel" type="button" style="margin-left:auto">删除</button>` : ''}
+    </div>
+  </div>`;
+  bd.classList.add('on');
+
+  const preview = () => {
+    const values = {};
+    for (const k of SOURCE_KEYS) {
+      const el = $('#n' + k.charAt(0).toUpperCase() + k.slice(1));
+      const n = +el.value;
+      if (el.value !== '' && Number.isFinite(n) && n >= 1 && n <= 99) values[k] = n / 100;
+    }
+    const w = weights(S.nexusHistories || { human: [], ai: [], market: [], graph: [] });
+    const agg = aggregateNexus(values, w);
+    const agr = agreement(agg.spread);
+    $('#nPreview').innerHTML = agg.p == null
+      ? '<div style="font-size:12px;color:var(--fg3)">填至少一个来源即可看到聚合结果</div>'
+      : `<div class="stat" style="background:var(--bg2)">
+          <div class="k">实时聚合</div>
+          <div class="v" style="color:var(--accent-ink)">${fmt(agg.p * 100, 1)}%</div>
+          <div class="d">用了 ${agg.used.length} 个源${agg.spread != null ? ` · ${esc(agr.label)}（离散 ${fmt(agg.spread * 100, 0)}pp）` : ''}</div>
+        </div>`;
+  };
+  ['nHuman', 'nAi', 'nMarket', 'nGraph'].forEach(id2 => { $('#' + id2).oninput = preview; });
+  preview();
+  $('#nCancel').onclick = closeForm;
+  $('#nSave').onclick = () => {
+    const title = $('#nTitle').value.trim();
+    const values = {};
+    for (const k of SOURCE_KEYS) {
+      const el = $('#n' + k.charAt(0).toUpperCase() + k.slice(1));
+      const n = +el.value;
+      if (el.value !== '' && Number.isFinite(n) && n >= 1 && n <= 99) values[k] = n / 100;
+    }
+    const dueAt = $('#nDue').value;
+    const category = $('#nCat').value;
+    const errs = validateQuestion({ title, values, dueAt });
+    if (errs.length) return toast(errs.join('；'));
+    S.nexusQuestions = S.nexusQuestions || [];
+    if (r) {
+      Object.assign(r, { title, values, dueAt, category });
+    } else {
+      S.nexusQuestions.push({ id: 'q' + Date.now().toString(36), title, values, dueAt, category, resolved: null, settledAt: '' });
+    }
+    S.nexusHistories = collectHistory(S.nexusQuestions);
+    commit(); closeForm(); toast('已保存');
+  };
+  if (r) $('#nDel').onclick = () => {
+    S.nexusQuestions = S.nexusQuestions.filter(x => x.id !== id);
+    S.nexusHistories = collectHistory(S.nexusQuestions);
+    commit(); closeForm(); toast('已删除');
+  };
+  setTimeout(() => $('#nTitle') && $('#nTitle').focus(), 40);
+}
+
+/* ── 启动 ── */
+function boot() {
+  state.store = load();
+  let th = null;
+  try { th = localStorage.getItem('fate.theme'); } catch {}
+  state.theme = th || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+
+  // 首次打开：结算超期预言（诚实纪律）
+  if ((state.store.predictions || []).length) {
+    const r = sweep(state.store, new Date());
+    if (r.forced.length) {
+      state.store.predictions = r.preds;
+      state.store.balance = applyDelta(state.store.balance, r.delta);
+      save(state.store);
+      setTimeout(() => toast(`${r.forced.length} 笔预言超过宽限期未结算，已按「落空」强制结算并记失信`), 400);
+    }
+  }
+  render();
+}
+
+boot();
+
+boot();</script>
+<script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

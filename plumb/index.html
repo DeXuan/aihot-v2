@@ -1,0 +1,4389 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="color-scheme" content="light dark">
+
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="PLUMB · 铅垂 — 价值观对齐审计仪。把你说在乎的东西，和你的时间账本吊在同一根铅垂线上。">
+<meta name="theme-color" content="#0b0d11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d11'/%3E%3Cline x1='16' y1='4' x2='16' y2='15' stroke='%237a8496' stroke-width='1.5'/%3E%3Cpath d='M16 15 L22 26 L10 26 Z' fill='%23d9a441'/%3E%3C/svg%3E" type="image/svg+xml">
+<title>PLUMB · 铅垂</title>
+<style>
+/**
+ * PLUMB · 铅垂 — 主题样式
+ *
+ * 视觉命题：一台测量仪器，不是一块仪表盘。
+ * 签名色是**黄铜**（--brass）——铅锤本体的材质；底色是**钢板灰**，
+ * 像一张建筑图纸。所有数字用等宽字体对齐，因为测量读数必须对齐。
+ *
+ * 规则：单主题（深色）。零外链、零字体下载。全部颜色在根变量，便于审阅。
+ */
+
+/* ═══════════════════ 变量 ═══════════════════ */
+:root {
+  --bg-deep: #0b0d11;        /* 图纸底 */
+  --bg-surface: #12151b;
+  --bg-card: #171b23;
+  --bg-input: #1c212a;
+  --grid-line: #1e242e;      /* 图纸网格线 */
+
+  --border: #272d38;
+  --border-active: #3d4553;
+
+  --text-primary: #edf0f5;
+  --text-secondary: #a8b2c2;   /* 8.06:1 on --bg-card */
+  --text-muted: #8992a2;       /* 5.50:1 on --bg-card —— 原 #79828f 只有 4.44:1，不达标 */
+
+  --brass: #d9a441;          /* 黄铜·铅锤本体 —— 签名色 */
+  --brass-dim: #8a6929;
+  --brass-ink: #e8bf72;      /* 文字专用黄铜（对比度安全） */
+  --amber-bright: #f0c46a;   /* 警告黄铜 —— 曾被引用却未定义，回退成灰字 */
+  --on-brass: #14100a;       /* 黄铜实底上的文字色（深色），主题级变量，不再散落硬编码 */
+
+  --steel: #7a8496;          /* 声明柱的描边（「说的」用虚线） */
+  --gap-color: #f0736f;      /* 言行落差 —— 需在自身 16% 着色底上仍达 4.5:1 */
+  --hidden-color: #4fa8d8;   /* 隐性主导 */
+  --bubble-color: #aa8ed8;   /* 宣言泡沫 —— 同上，原 #9a7fd1 只有 4.15:1 */
+  --ok-color: #4fbf8b;       /* 相符 */
+
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", system-ui, sans-serif;
+  --font-mono: "SF Mono", "Menlo", "Monaco", "Consolas", monospace;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+
+  --nav-h: 54px;
+  --tab-h: 58px;
+}
+
+/* ═══════════════════ Reset & Base ═══════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font);
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  /* 图纸网格：两重线性渐变，极低对比，只在细看时可见 */
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+a { color: var(--brass-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+input, select { font: inherit; color: inherit; }
+
+/* ═══════════════════ Typography ═══════════════════ */
+h1 { font-size: 1.55rem; font-weight: 600; letter-spacing: -.02em; }
+h2 { font-size: 1.15rem; font-weight: 600; letter-spacing: -.01em; }
+h3 { font-size: .95rem; font-weight: 500; color: var(--text-secondary); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.small { font-size: .82rem; color: var(--text-muted); }
+.tiny { font-size:12px; color: var(--text-muted); }
+
+/* 页头：标题与第一张卡之间要留呼吸，别贴脸 */
+.page-head { margin-bottom: 20px; }
+.page-head h1 { margin-bottom: 7px; }
+.page-head .small { margin: 0; max-width: 62ch; line-height: 1.6; }
+.brass { color: var(--brass-ink); }
+.gap { color: var(--gap-color); }
+.hidden-c { color: var(--hidden-color); }
+.bubble-c { color: var(--bubble-color); }
+.ok-c { color: var(--ok-color); }
+
+/* ═══════════════════ Layout ═══════════════════ */
+.app-shell { display: flex; flex-direction: column; min-height: 100dvh; }
+
+.top-nav {
+  height: var(--nav-h);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 20;
+}
+.logo { font-weight: 700; letter-spacing: .12em; font-size: 1.05rem; }
+.logo small { font-weight: 400; letter-spacing: .05em; color: var(--text-muted); margin-left: 6px; font-size: .8rem; }
+
+.main-area {
+  flex: 1;
+  padding: 22px 16px calc(var(--tab-h) + env(safe-area-inset-bottom) + 26px);
+  max-width: 940px;
+  width: 100%;
+  margin: 0 auto;
+}
+@media (min-width: 900px) {
+  .main-area { padding-bottom: 40px; max-width: 1000px; }
+}
+/* 宽屏：把侧栏之后的可用宽度用满，别让内容柱缩在左边浪费空间 */
+@media (min-width: 1200px) {
+  .main-area { max-width: 1400px; padding-left: 26px; padding-right: 26px; }
+}
+@media (min-width: 1600px) {
+  .main-area { max-width: 1520px; }
+}
+
+/* ═══════════════════ 底部标签（手机） ═══════════════════ */
+.bottom-tabs {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: calc(var(--tab-h) + env(safe-area-inset-bottom));
+  display: flex;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
+  z-index: 20;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tab {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px;
+  font-size:12px;
+  color: var(--text-muted);
+  min-height: 44px;
+}
+.tab .icon { font-size: 1.05rem; line-height: 1; }
+.tab.active { color: var(--brass-ink); }
+
+/* 桌面隐藏底栏 */
+@media (min-width: 900px) { .bottom-tabs { display: none; } }
+
+/* ── 桌面侧栏 ── */
+.side-nav { display: none; }
+@media (min-width: 900px) {
+  .app-shell { flex-direction: row; }
+  .side-nav {
+    display: flex; flex-direction: column;
+    width: 218px; flex-shrink: 0;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 12px;
+    gap: 4px;
+    position: sticky; top: 0; height: 100dvh;
+  }
+  .side-nav .logo { padding: 0 10px 18px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    text-align: left;
+    font-size: .92rem;
+    min-height: 40px;
+  }
+  .nav-item:hover { background: var(--bg-card); }
+  .nav-item.active { background: var(--bg-card); color: var(--brass-ink); }
+  .nav-item .mark { width: 1.1em; text-align: center; }
+  .top-nav { display: none; }
+  .side-foot { margin-top: auto; padding: 12px 10px 0; border-top: 1px solid var(--border); }
+}
+
+/* ═══════════════════ 卡片 ═══════════════════ */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+.card-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+}
+.card-title { font-size: 1rem; font-weight: 600; }
+.card-note { font-size: .8rem; color: var(--text-muted); }
+
+/* 「深入分析」折叠组：summary 可点击，展开后内部分析卡两栏 */
+#analysis-fold {
+  grid-column: 1 / -1;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+#analysis-fold > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+  margin-bottom: 0;
+  min-height: 44px;   /* 手机可点高度：28px 的 h2 行高太薄 */
+  padding: 6px 0;
+  border-radius: var(--radius-sm);
+}
+#analysis-fold[open] > summary { margin-bottom: 12px; }
+#analysis-fold > summary::-webkit-details-marker { display: none; }
+#analysis-fold > summary::before {
+  content: '▸';
+  color: var(--brass-ink);
+  margin-right: 8px;
+  transition: transform .15s ease;
+}
+#analysis-fold[open] > summary::before { transform: rotate(90deg); }
+#analysis-fold .analysis-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 4px;
+}
+#analysis-fold .analysis-grid > .card { margin-bottom: 0; }
+@media (min-width: 1100px) {
+  #analysis-fold .analysis-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ═══════════════════ 审计页桌面栅格 ═══════════════════
+ * 13 张卡片单列堆下来是 5000px 的长卷，桌面要滚很久。
+ * 宽屏改成两栏：铅垂仪与分布对比通栏，其余成对并排。
+ * 手机 / 平板保持单列，不改阅读顺序。
+ */
+@media (min-width: 1100px) {
+  #instrument-zone {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+  }
+  #instrument-zone > .card { margin-bottom: 0; }
+  #instrument-zone > .card.span-2 { grid-column: 1 / -1; }
+  /* 声明砝码编辑器：六行在通栏里拉成两列，别让输入框跑到天边 */
+  .realm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+
+  /* 铅垂仪通栏后别再让 340px 的 SVG 孤零零居中，改成左图右读数。
+     用 #instrument-zone 提高特异性，压过后面的基础规则。 */
+  #instrument-zone .plumb-stage {
+    flex-direction: row; gap: 34px;
+    justify-content: center; align-items: center;
+    padding: 4px 0 2px;
+  }
+  #instrument-zone .plumb-svg { max-width: 300px; flex: 0 0 auto; }
+  #instrument-zone .plumb-readout {
+    flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 0;
+  }
+  #instrument-zone .plumb-score { font-size: 3.6rem; }
+  #instrument-zone .plumb-stage + .score-bar { max-width: 560px; margin: 6px auto 0; }
+
+  /* 关于页：13 张方法卡同样从长卷改成两栏并排，与审计页同款 */
+  .about-zone {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+  }
+  .about-zone > .card { margin-bottom: 0; }
+  .about-zone > .card.span-2 { grid-column: 1 / -1; }
+  /* 末卡「边界」通栏后，八条诚实声明拉成两列，避免一行跑 1170px 读不下去 */
+  .about-zone > .card.span-2 .insight-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 34px;
+  }
+}
+
+/* ═══════════════════ 铅垂仪（签名视觉） ═══════════════════ */
+.plumb-stage {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 8px 0 4px;
+}
+.plumb-svg { width: 100%; max-width: 340px; height: auto; display: block; }
+.plumb-readout {
+  display: flex; align-items: baseline; gap: 10px; justify-content: center;
+  margin-top: 2px;
+}
+.plumb-score {
+  font-family: var(--font-mono);
+  font-size: 2.6rem; font-weight: 700;
+  color: var(--brass-ink);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.plumb-score-label { font-size: .84rem; color: var(--text-muted); }
+
+/* 分数条 */
+.score-bar {
+  height: 6px; border-radius: 3px; background: var(--bg-input);
+  overflow: hidden; margin-top: 12px;
+}
+.score-bar > i {
+  display: block; height: 100%;
+  background: linear-gradient(90deg, var(--gap-color), var(--brass), var(--ok-color));
+  border-radius: 3px;
+  transition: width .5s ease;
+}
+
+/* ═══════════════════ 分布对比条 ═══════════════════ */
+.dist-row { margin-bottom: 14px; }
+.dist-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; margin-bottom: 5px;
+}
+.dist-name { font-weight: 500; font-size: .92rem; }
+.dist-nums { font-family: var(--font-mono); font-size:12px; color: var(--text-muted); }
+.dist-track {
+  position: relative; height: 22px;
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+/* 声明（信念）用描边空心柱 —— 它是「说的」 */
+.dist-declared {
+  position: absolute; top: 0; left: 0; height: 100%;
+  border: 1.5px dashed var(--steel);
+  border-radius: var(--radius-sm);
+  background: transparent;
+}
+/* 实际（行为）用实心黄铜柱 —— 它是「做的」 */
+.dist-actual {
+  position: absolute; bottom: 0; left: 0; height: 11px;
+  background: var(--brass);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  opacity: .9;
+}
+/* 残差带：两条柱之间的错位区间，用严重度着色 */
+.dist-resid {
+  position: absolute; top: 0; height: 100%;
+  background: repeating-linear-gradient(
+    45deg, currentColor, currentColor 3px, transparent 3px, transparent 7px);
+  opacity: .28;
+}
+.dist-legend {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  font-size:12px; color: var(--text-muted);
+  margin-bottom: 14px;
+}
+.dist-legend .swatch {
+  display: inline-block; width: 13px; height: 9px;
+  vertical-align: middle; margin-right: 5px;
+}
+.sw-declared { border: 1.5px dashed var(--steel); background: transparent; }
+.sw-actual { background: var(--brass); }
+
+/* ═══════════════════ 诊断徽标 ═══════════════════ */
+.badge {
+  display: inline-block;
+  font-size:12px; font-weight: 600;
+  padding: 2px 7px; border-radius: 4px;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+.badge.gap { background: rgba(224,96,95,.16); color: var(--gap-color); }
+.badge.hidden { background: rgba(79,168,216,.16); color: var(--hidden-color); }
+.badge.bubble { background: rgba(154,127,209,.16); color: var(--bubble-color); }
+.badge.aligned { background: rgba(79,191,139,.14); color: var(--ok-color); }
+
+/* ═══════════════════ 洞察列表 ═══════════════════ */
+.insight-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.insight-list li {
+  padding-left: 16px; position: relative;
+  font-size: .9rem; line-height: 1.65;
+  color: var(--text-primary);
+}
+.insight-list li::before {
+  content: ''; position: absolute; left: 0; top: .62em;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--brass);
+}
+
+/* ═══════════════════ 编辑器 ═══════════════════ */
+.realm-edit {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 12px;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.realm-edit:last-of-type { border-bottom: none; }
+.realm-edit .name { font-size: .92rem; }
+.realm-edit .ctl { display: flex; align-items: center; gap: 6px; }
+
+/* 数字输入统一外观 */
+.num-input {
+  width: 74px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 9px;
+  font-family: var(--font-mono);
+  font-size: .88rem;
+  text-align: right;
+  min-height: 44px;
+  font-variant-numeric: tabular-nums;
+}
+.num-input:focus { outline: 2px solid var(--brass); outline-offset: 1px; border-color: var(--brass); }
+.num-input.wide { width: 90px; }
+
+/* 分段控件（注意力强度）已移除：账本改用原生 <select>（手机端系统选择器更好用、
+   自带 0–10 的 11 档、SR 语义完整）。原 .seg / .seg button 两条规则全站无引用，属死样式。 */
+
+/* 按钮 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  font-size: .88rem; font-weight: 500;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-primary);
+}
+.btn:hover { border-color: var(--border-active); }
+.btn-primary {
+  background: var(--brass); border-color: var(--brass);
+  color: var(--on-brass); font-weight: 700;
+}
+.btn-primary:hover { background: var(--brass-ink); border-color: var(--brass-ink); }
+.btn-danger { color: var(--gap-color); }
+.btn-sm { padding: 5px 10px; font-size:12px; min-height: 44px; }
+.btn:focus-visible, .tab:focus-visible, .nav-item:focus-visible,
+#analysis-fold > summary:focus-visible {
+  outline: 2px solid var(--brass); outline-offset: 2px;
+}
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+
+/* ═══════════════════ 表格（资源账本） ═══════════════════ */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -18px; padding: 0 18px;   /* 让横滑区贴到卡片边缘但不越界 */
+}
+table.ledger {
+  width: 100%; border-collapse: collapse;
+  font-size: .86rem;
+  min-width: 460px;
+}
+table.ledger th, table.ledger td {
+  padding: 9px 8px; text-align: right;
+  border-bottom: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+table.ledger th {
+  font-size:12px; font-weight: 600; color: var(--text-muted);
+  text-transform: none; white-space: nowrap;
+  position: sticky; top: 0; background: var(--bg-card);
+}
+table.ledger th:first-child, table.ledger td:first-child {
+  text-align: left; font-family: var(--font);
+}
+table.ledger td.num { font-family: var(--font-mono); }
+table.ledger tr:last-child td { border-bottom: none; }
+table.ledger tfoot td { border-top: 1px solid var(--border-active); border-bottom: none; color: var(--text-secondary); font-weight: 600; }
+
+/* ═══════════════════ 轨迹（SVG 折线） ═══════════════════ */
+.traj-wrap { margin-top: 6px; }
+.traj-svg { width: 100%; height: auto; display: block; }
+.traj-empty {
+  padding: 22px 0; text-align: center;
+  color: var(--text-muted); font-size: .86rem;
+}
+
+/* ═══════════════════ 分数归因 ═══════════════════ */
+.attr-row {
+  display: grid;
+  grid-template-columns: 1fr 58px;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.attr-row:last-child { border-bottom: none; }
+.attr-head {
+  display: flex; align-items: baseline; gap: 8px;
+  flex-wrap: wrap; min-width: 0;
+}
+.attr-name { font-size: .92rem; font-weight: 500; }
+.attr-pts { font-family: var(--font-mono); font-size: .86rem; color: var(--text-secondary); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* 带单位的读数（分/天、再动 X 个百分点）放不进 58px 定宽，改用自适应栏 */
+.attr-row.wide { grid-template-columns: 1fr auto; }
+.attr-bar {
+  grid-column: 1 / -1;
+  height: 7px; border-radius: 4px;
+  background: var(--bg-input);
+  overflow: hidden;
+}
+.attr-bar > i {
+  display: block; height: 100%; border-radius: 4px;
+  transition: width .4s ease;
+}
+
+/* ═══════════════════ 三维分歧 ═══════════════════ */
+.dim-grid { display: flex; flex-direction: column; gap: 10px; }
+.dim-line {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 10px; align-items: center;
+}
+.dim-tag {
+  font-size:12px; color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+.dim-bars { display: flex; flex-direction: column; gap: 3px; }
+.dim-bar {
+  position: relative; height: 9px;
+  background: var(--bg-input); border-radius: 4px; overflow: hidden;
+}
+.dim-bar > i { display: block; height: 100%; border-radius: 4px; }
+.dim-lead { font-size:12px; color: var(--text-secondary); }
+.dim-pairs { display: flex; flex-direction: column; gap: 5px; margin-top: 12px; }
+.dim-pair {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: .82rem; color: var(--text-secondary);
+  padding: 5px 0; border-bottom: 1px solid var(--border);
+}
+.dim-pair:last-child { border-bottom: none; }
+.dim-pair .v { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ═══════════════════ 反事实调整 ═══════════════════ */
+.plan-row {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 12px; padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.plan-row:last-child { border-bottom: none; }
+.plan-text { font-size: .88rem; line-height: 1.55; }
+.plan-text b { color: var(--brass-ink); font-weight: 600; }
+.plan-gain {
+  font-family: var(--font-mono); font-size: .9rem; font-weight: 700;
+  color: var(--ok-color); white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ═══════════════════ 分数稳健带 ═══════════════════ */
+.band-grid { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.band-row {
+  display: grid;
+  grid-template-columns: 52px 1fr 40px;
+  gap: 12px; align-items: center;
+}
+.band-name { font-size:12px; color: var(--text-muted); font-family: var(--font-mono); }
+.band-track { height: 9px; }
+/* 整条 0–100 的底轨，range 用暗黄铜标出三项的跨度区间，圆点是该项自己的分 */
+.band-range {
+  position: relative; height: 9px; border-radius: 4px;
+  background: var(--bg-input);
+}
+.band-range > i {
+  position: absolute; top: 2px; height: 5px; border-radius: 3px;
+  background: var(--brass-dim); opacity: .55;
+}
+.band-range > b {
+  position: absolute; top: 0; width: 4px; height: 9px; margin-left: -2px;
+  border-radius: 2px; background: var(--brass);
+}
+.band-score {
+  font-family: var(--font-mono); font-size: .86rem; font-weight: 700;
+  text-align: right; font-variant-numeric: tabular-nums;
+}
+
+/* ═══════════════════ 在场率校正 ═══════════════════ */
+.eff-grid { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.eff-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 12px; align-items: center;
+}
+.eff-name { font-size: .9rem; font-weight: 500; min-width: 0; }
+.eff-nums {
+  font-family: var(--font-mono); font-size:12px; color: var(--text-secondary);
+  text-align: right; font-variant-numeric: tabular-nums;
+}
+.eff-nums b { color: var(--text-primary); font-weight: 700; }
+.eff-share {
+  grid-column: 1 / -1;
+  font-family: var(--font-mono); font-size:12px; color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ═══════════════════ 敏感度 ═══════════════════ */
+.sens-band { display: grid; grid-template-columns: 26px 1fr 26px; gap: 8px; align-items: center; }
+.sens-cap { font-size:12px; color: var(--text-muted); text-align: center; font-variant-numeric: tabular-nums; }
+.sens-track {
+  position: relative; height: 9px; border-radius: 4px;
+  background: var(--bg-input);
+}
+.sens-track > i {
+  position: absolute; top: 2px; height: 5px; border-radius: 3px;
+  background: var(--steel); opacity: .6;
+}
+.sens-track > b {
+  position: absolute; top: 0; width: 4px; height: 9px; margin-left: -2px;
+  border-radius: 2px; background: var(--brass);
+}
+.sens-flips {
+  margin-top: 12px; padding: 9px 11px; border-radius: var(--radius-sm);
+  background: var(--bg-input); border: 1px solid var(--border);
+}
+.sens-flip {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  font-size: .8rem; padding: 4px 0;
+}
+.sens-flip + .sens-flip { border-top: 1px solid var(--border); }
+.sens-flip .mono { font-size:12px; color: var(--gap-color); font-variant-numeric: tabular-nums; }
+
+/* ═══════════════════ 一句话结论 ═══════════════════ */
+.verdict {
+  margin-top: 14px; padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  font-size: .88rem; line-height: 1.6;
+  border-left: 3px solid var(--border-active);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+}
+.verdict-ok { border-left-color: var(--ok-color); }
+.verdict-warn { border-left-color: var(--brass); }
+.verdict-bad { border-left-color: var(--gap-color); }
+
+/* 空账本空态：不给读数，只给下一步。视觉上与「有读数」的卡片明显区分，
+   避免用户把占位当测量。 */
+.empty-state {
+  padding: 26px 20px;
+  border: 1px dashed var(--border-active);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  text-align: center;
+}
+.empty-state-main {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.empty-state .small { margin: 0 0 6px; }
+
+/* ═══════════════════ 时间预算 ═══════════════════ */
+.bud-row { display: grid; grid-template-columns: 40px 1fr 40px; gap: 8px; align-items: center; }
+.bud-cap { font-size:12px; color: var(--text-muted); text-align: center; font-variant-numeric: tabular-nums; }
+.bud-track {
+  position: relative; height: 9px; border-radius: 4px;
+  background: var(--bg-input); overflow: hidden;
+}
+.bud-track > i {
+  display: block; height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, var(--steel), var(--brass));
+  transition: width .4s ease;
+}
+/* 超限时在右端画一道红标：不是警告，是「这已经超过物理上限」 */
+.bud-track > b {
+  position: absolute; top: 0; width: 3px; height: 100%;
+  margin-left: -3px; background: var(--gap-color);
+}
+
+/* ═══════════════════ 快照漂移 ═══════════════════ */
+.drift-up { color: var(--ok-color); }
+.drift-down { color: var(--gap-color); }
+.drift-flat { color: var(--text-muted); }
+
+/* ═══════════════════ 空状态 / 提示 ═══════════════════ */
+/* .empty 已移除：空态统一走 .empty-state（审计）与 .traj-empty（轨迹），.empty 无引用。 */
+.callout {
+  background: var(--bg-input);
+  border-left: 3px solid var(--brass);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 12px 14px;
+  font-size: .84rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+/* 跳过导航：视觉隐藏，聚焦时显现 */
+.skip-link {
+  position: absolute; left: 8px; top: -60px;
+  background: var(--brass); color: var(--on-brass);
+  padding: 9px 14px; border-radius: var(--radius-sm);
+  font-weight: 700; font-size: .86rem;
+  z-index: 100;
+  /* 过渡用 transform 而非 top：top 触发 layout，transform 只动合成层，不重排 */
+  transition: transform .15s ease;
+}
+.skip-link:focus { transform: translateY(68px); }
+
+/* 页脚说明 */
+.foot-note {
+  margin-top: 20px; padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size:12px; color: var(--text-muted); line-height: 1.7;
+}
+
+/* 响应式：手机收紧 */
+@media (max-width: 420px) {
+  .main-area { padding-left: 13px; padding-right: 13px; }
+  .card { padding: 15px; }
+  .plumb-score { font-size: 2.2rem; }
+  .table-scroll { margin: 0 -15px; padding: 0 15px; }
+}
+
+/* 超长无断点串（拉丁/URL）不撑破卡片 */
+.dist-name, .realm-edit .name, .attr-name, .plan-text, .verdict {
+  overflow-wrap: anywhere; min-width: 0;
+}
+.dist-head { flex-wrap: wrap; }
+
+/* 系统开启「减少动态效果」：所有旋转/宽度过渡一律关掉 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/plumb/"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="PLUMB · 铅垂"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/plumb/"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="每项诊断都离翻面线至少 3 个百分点——当前读数稳，不是悬在线上。"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "PLUMB · 铅垂", "description": "每项诊断都离翻面线至少 3 个百分点——当前读数稳，不是悬在线上。", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/plumb/", "url": "https://恭喜发财888.cn:9006/web/plumb/", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script>
+
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+</head>
+<body>
+<a class="skip-link" href="#main-view" id="skip">跳到主要内容</a>
+<!-- 读数变化对屏幕阅读器静默（WCAG 4.1.3）：放常驻 status，refresh 里 debounce 写入。
+     不能放 #main-view 内——路由切换会整体重建它，且会把 live 播报吞掉。 -->
+<div class="sr-only" role="status" aria-live="polite" id="live-score"></div>
+<div class="app-shell">
+  <!-- 桌面侧栏 -->
+  <nav class="side-nav" aria-label="主导航">
+    <div class="logo">PLUMB<small>· 铅垂</small></div>
+    <button class="nav-item active" data-route="audit" onclick="window.navigate('audit')">
+      <span class="mark" aria-hidden="true">⌖</span> 审计
+    </button>
+    <button class="nav-item" data-route="ledger" onclick="window.navigate('ledger')">
+      <span class="mark" aria-hidden="true">▤</span> 账本
+    </button>
+    <button class="nav-item" data-route="trace" onclick="window.navigate('trace')">
+      <span class="mark" aria-hidden="true">⌇</span> 轨迹
+    </button>
+    <button class="nav-item" data-route="about" onclick="window.navigate('about')">
+      <span class="mark" aria-hidden="true">◫</span> 方法
+    </button>
+    <div class="side-foot">
+      <div class="tiny" id="side-score">对齐分 —</div>
+    </div>
+  </nav>
+
+  <!-- 顶部栏（手机） -->
+  <header class="top-nav">
+    <span class="logo">PLUMB<small>· 铅垂</small></span>
+    <span class="mono small" id="top-score">—</span>
+  </header>
+
+  <main class="main-area" id="main-view" tabindex="-1"></main>
+
+  <!-- 底部标签（手机） -->
+  <nav class="bottom-tabs" aria-label="主导航">
+    <button class="tab active" data-route="audit" onclick="window.navigate('audit')">
+      <span class="icon" aria-hidden="true">⌖</span> 审计
+    </button>
+    <button class="tab" data-route="ledger" onclick="window.navigate('ledger')">
+      <span class="icon" aria-hidden="true">▤</span> 账本
+    </button>
+    <button class="tab" data-route="trace" onclick="window.navigate('trace')">
+      <span class="icon" aria-hidden="true">⌇</span> 轨迹
+    </button>
+    <button class="tab" data-route="about" onclick="window.navigate('about')">
+      <span class="icon" aria-hidden="true">◫</span> 方法
+    </button>
+  </nav>
+</div>
+
+<script>
+/* PLUMB · 铅垂 v1.5.0 — 全部内联，零外链，本地优先 */
+
+/* ===== engine.js ===== */
+/* PLUMB · 铅垂 — 核心引擎（纯函数，零副作用，可在 Node 中直接测试）
+ *
+ * 产品的一句话：把「你说在乎什么」和「你的资源实际流向哪」归一成同一份分布，
+ * 用总变差距离算出一个带小数点的「言行不一」。
+ *
+ * 本文件不触碰 DOM，不触碰 localStorage。所有函数输入什么、输出什么，可独立验证。
+ */
+
+/* ───────────────────────── 1. 分布归一化 ───────────────────────── */
+
+/** 把一组非负权重归一成概率分布。全零时返回均匀分布（避免除零）。 */
+function normalize(values) {
+  const xs = values.map(v => (Number.isFinite(v) && v > 0 ? v : 0));
+  const sum = xs.reduce((a, b) => a + b, 0);
+  if (sum <= 0) {
+    const n = xs.length;
+    return n === 0 ? [] : xs.map(() => 1 / n);
+  }
+  return xs.map(v => v / sum);
+}
+
+/* ───────────────────────── 2. 距离度量 ───────────────────────── */
+
+/**
+ * 总变差距离 TV(p, q) = ½ · Σ|pᵢ − qᵢ|，值域 [0, 1]。
+ *
+ * 为什么选它而不是 KL 散度：
+ *   - 对称：TV(p,q) === TV(q,p)，KL 不对称；
+ *   - 不发散：qᵢ = 0 时 KL → ∞，而「声明了却零投入」（宣言泡沫）正是本产品
+ *     最想捕捉的情形，KL 在那里直接爆掉，TV 则给出最大为 (pᵢ+qᵢ) 的有限贡献；
+ *   - 有界：上界 1 使分数天然可归一到 0–100，无需人为设上限。
+ */
+function totalVariation(p, q) {
+  if (!p || !q) return 0;
+  // 补零对齐：长度不等意味着某一侧有「声明了但没数据」或「有数据但没声明」的项。
+  // 绝不能把长度不等静默当 0——那是「两份分布完全相同」的假象，会给出满分。
+  // 与 diagnose 的 `p[i] ?? 0` 语义保持一致：缺失侧按 0 处理。
+  const n = Math.max(p.length, q.length);
+  let s = 0;
+  for (let i = 0; i < n; i++) s += Math.abs((p[i] ?? 0) - (q[i] ?? 0));
+  return s / 2;
+}
+
+/** 对齐分 = (1 − TV) × 100，值域 [0, 100]。100 = 言行完全一致。 */
+function alignScore(p, q) {
+  return (1 - totalVariation(p, q)) * 100;
+}
+
+/* ───────────────────────── 3. 输入 → 两份分布 ───────────────────────── */
+
+/**
+ * 声明分布 p：由每项价值的「信念砝码」归一而来。
+ * @param {Array<{id:string, weight:number}>} realms
+ */
+function declaredDistribution(realms) {
+  return normalize(realms.map(r => r.weight));
+}
+
+/**
+ * 实际分布 q：三项资源各自归一成份额，再对**已填写**的资源等权平均。
+ *
+ * 只对「有数据」的资源求平均是刻意的：用户可能只填得起时间（无收入记账、
+ * 不想评注意力强度），此时不应把空缺项当作零份额稀释掉真实信号。
+ *
+ * @param {Array<{id:string, time:number, money:number, attention:number}>} actuals
+ * @returns {{q:number[], used:string[]}} q 为分布，used 为参与平均的资源名
+ */
+/**
+ * 实际分布 q。
+ *
+ * @param {Array<{id,label,weight}>} realms 声明的价值列表——**唯一的规范顺序**。
+ *   q 的每个下标对应 realms 的下标（q[i] 是 realms[i] 的份额）。
+ * @param {Array<{id,time,money,attention}>} actuals 账本行。
+ *
+ * 关键契约：q 与 realms **按 id 对齐**，不是按数组位置。账本行可以乱序、可以缺失、
+ * 可以多出未知 id（导入文件无需遵守「一行一价值」的并行不变量）——
+ * 这里按 realms 顺序重排、缺失补零行、未知 id 丢弃。
+ * 没有这个对齐，任何「顺序不同」的导入都会让分数与诊断整条管线错位（曾实测：
+ * 账本反序 → q=[0.75,0.25]，真实应为 [0,1]；分数 85，真实 40）。
+ */
+function actualDistribution(realms, actuals) {
+  // 兼容旧签名 actualDistribution(actuals)：第二个参数缺省时，没有规范顺序可用，
+  // 退化为「按实际数组成员顺序」。新代码请显式传 (realms, actuals)。
+  if (actuals === undefined) {
+    actuals = realms;
+    realms = actuals.map(a => ({ id: a.id, label: a.id, weight: 1 }));
+  }
+  // 按 id 归一到 realms 顺序，缺失项补零行，多余行丢弃
+  const byId = new Map(actuals.map(a => [a.id, a]));
+  const aligned = realms.map(r => byId.get(r.id) || { id: r.id, time: 0, money: 0, attention: 0 });
+  const n = aligned.length;
+  if (n === 0) return { q: [], used: [] };
+
+  const dims = ['time', 'money', 'attention'];
+  // 只保留「总和 > 0」的资源维度
+  const active = dims.filter(d => aligned.some(a => Number.isFinite(a[d]) && a[d] > 0));
+  if (active.length === 0) {
+    return { q: aligned.map(() => 1 / n), used: [] };
+  }
+
+  const shares = active.map(d => normalize(aligned.map(a => a[d])));
+  const q = new Array(n).fill(0);
+  for (let i = 0; i < n; i++) {
+    let acc = 0;
+    for (const s of shares) acc += s[i];
+    q[i] = acc / active.length;
+  }
+  return { q, used: active };
+}
+
+/* ───────────────────────── 4. 诊断 ───────────────────────── */
+const DIAG = {
+  ALIGNED: 'aligned',    // 声明与实际相符
+  GAP: 'gap',            // 言行落差：说得多，做得少
+  HIDDEN: 'hidden',      // 隐性主导：做得比说得多的多
+  BUBBLE: 'bubble',      // 宣言泡沫：声明了，投入为零
+};
+
+/** 判定阈值（份额差）。10% 份额以下的差视为噪声。 */
+const EPS = 0.10;
+const BUBBLE_EPS = 0.02;
+
+const LABEL = {
+  aligned: '大致相符',
+  gap: '言行落差',
+  hidden: '隐性主导',
+  bubble: '宣言泡沫',
+};
+
+/**
+ * 逐项诊断。
+ * @returns {Array<{id, declared, actual, delta, type, label, severity}>}
+ *   delta = p − q（正 = 说得多；负 = 做得多）
+ *   severity = |delta|，用于排序
+ */
+function diagnose(realms, p, q) {
+  return realms.map((r, i) => {
+    const declared = p[i] ?? 0;
+    const actual = q[i] ?? 0;
+    const delta = declared - actual;
+
+    let type = DIAG.ALIGNED;
+    if (declared > BUBBLE_EPS && actual <= BUBBLE_EPS) {
+      type = DIAG.BUBBLE;
+    } else if (delta > EPS) {
+      type = DIAG.GAP;
+    } else if (delta < -EPS) {
+      type = DIAG.HIDDEN;
+    }
+
+    return {
+      id: r.id,
+      label: r.label,
+      declared,
+      actual,
+      delta,
+      severity: Math.abs(delta),
+      type,
+      label_of_type: LABEL[type],
+    };
+  });
+}
+
+/** 按严重程度降序（用于「最需要看的一项」）。 */
+function bySeverity(diags) {
+  return [...diags].sort((a, b) => b.severity - a.severity);
+}
+
+/* ───────────────────────── 5. 洞察句子（确定性生成） ───────────────────────── */
+
+const pct = x => (x * 100).toFixed(1) + '%';
+
+/**
+ * 从残差结构直接生成人类可读的句子。不调用任何模型——
+ * 分布比较的全部结论都可从数字确定推出，AI 只会引入幻觉。
+ */
+function insightSentences(diags, score) {
+  const out = [];
+  const ranked = bySeverity(diags).filter(d => d.type !== DIAG.ALIGNED);
+
+  const worst = ranked.find(d => d.type === DIAG.GAP);
+  if (worst) {
+    out.push(
+      `「${worst.label}」——你在它身上押了 ${pct(worst.declared)} 的信念，` +
+      `只给了 ${pct(worst.actual)} 的资源。这是你最大的一处言行落差。`
+    );
+  }
+
+  const hidden = ranked.find(d => d.type === DIAG.HIDDEN);
+  if (hidden) {
+    out.push(
+      `「${hidden.label}」——你声称它只占 ${pct(hidden.declared)}，` +
+      `实际吃掉了 ${pct(hidden.actual)}。你比自己承认的更在乎它。`
+    );
+  }
+
+  const bubbles = diags.filter(d => d.type === DIAG.BUBBLE);
+  if (bubbles.length) {
+    out.push(
+      `${bubbles.map(b => `「${b.label}」`).join('、')}——声明了，投入为零。` +
+      `这是${bubbles.length > 1 ? '几个' : '一个'}宣言泡沫。`
+    );
+  }
+
+  if (ranked.length === 0) {
+    out.push('所有价值的声明与实际都在 10% 份额以内吻合。这份账本上没有言行落差。');
+  }
+
+  out.push(
+    `当前对齐分 ${score.toFixed(0)}。` +
+    `按总变差距离，你的声明分布与行为分布相距 ${(100 - score).toFixed(0)}%。`
+  );
+  return out;
+}
+
+/* ───────────────────────── 6. 时间维度 ───────────────────────── */
+
+/**
+ * 对齐轨迹：多次审计形成的序列。
+ * @param {Array<{at:string, score:number}>} snapshots 按时间升序
+ * @returns {{points, trend:'up'|'down'|'flat', delta, n}}
+ */
+function trajectory(snapshots) {
+  const pts = snapshots
+    .filter(s => Number.isFinite(s.score))
+    .map(s => ({ at: s.at, score: s.score }));
+  if (pts.length < 2) {
+    return { points: pts, trend: 'flat', delta: 0, n: pts.length };
+  }
+  const delta = pts[pts.length - 1].score - pts[0].score;
+  const trend = delta > 1 ? 'up' : delta < -1 ? 'down' : 'flat';
+  return { points: pts, trend, delta, n: pts.length };
+}
+
+/**
+ * 一句话结论。九张卡片摊开之后，人需要一个入口——
+ * 先说哪个数字在拖后腿，其余细节才有人愿意往下读。
+ *
+ * 只用分布里已有的量，不做任何推断。tone 供视图选色。
+ */
+function verdict(diags, score) {
+  const lost = 100 - score;
+  const ranked = attribution(diags);
+  const top = ranked[0];
+
+  if (lost < 1) {
+    return { tone: 'ok', text: '声明与行为几乎重合，这份账本上没有值得追的落差。' };
+  }
+
+  const gapN = diags.filter(d => d.type === DIAG.GAP).length;
+  const hidN = diags.filter(d => d.type === DIAG.HIDDEN).length;
+  const bubN = diags.filter(d => d.type === DIAG.BUBBLE).length;
+  const parts = [];
+  if (gapN) parts.push(`${gapN} 项说得多做得少`);
+  if (hidN) parts.push(`${hidN} 项做得比说得多`);
+  if (bubN) parts.push(`${bubN} 项声明了却零投入`);
+
+  const tail = parts.length
+    ? `；${parts.join('，')}。`
+    : '。';
+
+  const lead = top
+    ? `分数主要卡在「${top.label}」——这一项就占了 ${(top.share * 100).toFixed(0)}% 的落差`
+    : '';
+
+  return {
+    tone: score >= 75 ? 'ok' : score >= 50 ? 'warn' : 'bad',
+    text: `${lead}，对齐分 ${score.toFixed(0)}${tail}`,
+  };
+}
+
+/* ───────────────────────── 7. 分数归因 ───────────────────────── */
+
+/**
+ * 把「100 − 对齐分」精确拆到每一项上。
+ *
+ * 数学依据：TV = ½·Σ|pᵢ−qᵢ| = Σ (|pᵢ−qᵢ| / 2)，因此每一项的 |pᵢ−qᵢ|/2
+ * 就是它对总变差距离的**精确**贡献，求和恰好等于 TV。
+ * 不需要「按占比分摊」之类的近似——那种做法会凭空引入假设。
+ *
+ * @returns {Array<{id,label,type,label_of_type,points,share}>}
+ *   points = 它让对齐分少掉了多少分（各项求和 = 100 − score）
+ *   share  = 占全部落差的比重
+ */
+function attribution(diags) {
+  const raw = diags.map(d => ({ ...d, contrib: Math.abs(d.delta) / 2 }));
+  const total = raw.reduce((a, d) => a + d.contrib, 0);
+  return raw
+    .map(d => ({
+      id: d.id,
+      label: d.label,
+      type: d.type,
+      label_of_type: d.label_of_type,
+      delta: d.delta,
+      points: d.contrib * 100,
+      share: total > 0 ? d.contrib / total : 0,
+    }))
+    .sort((a, b) => b.points - a.points);
+}
+
+/* ───────────────────────── 8. 三维分歧 ───────────────────────── */
+const DIM_LABEL = { time: '时间', money: '金钱', attention: '注意力' };
+
+/**
+ * 时间、金钱、注意力各自归一后的分布（各自内部归一，不互相混合）。
+ * 三者可能讲完全不同的故事——等权平均会把它抹平，这里单独拿出来看。
+ */
+/**
+ * 逐维度份额视图（每个维度一条与 realms 同序、同长的分布）。
+ *
+ * 与 actualDistribution 同一契约：**按 id 对齐 realms，不按数组位置**。
+ * 缺失的账本行补零、未知 id 丢弃——否则 views[d] 与 realms 长度不等，
+ * dimensionDivergence 的 realms[bi] 越界崩溃、scoreBand 的逐维分数错位。
+ */
+function dimensionViews(realms, actuals) {
+  // 兼容旧签名 dimensionViews(actuals)：第二个参数缺省时退化按成员顺序。
+  if (actuals === undefined) {
+    actuals = realms;
+    realms = actuals.map(a => ({ id: a.id, label: a.id, weight: 1 }));
+  }
+  const byId = new Map(actuals.map(a => [a.id, a]));
+  const aligned = realms.map(r => byId.get(r.id) || { id: r.id, time: 0, money: 0, attention: 0 });
+  const out = {};
+  for (const d of ['time', 'money', 'attention']) {
+    const total = aligned.reduce((a, x) => a + (Number(x[d]) || 0), 0);
+    out[d] = total > 0 ? normalize(aligned.map(x => x[d])) : null;
+  }
+  return out;
+}
+
+/** 分歧阈值：TV ≥ 0.20 意味着要把两成份额挪动才能对齐，已不是噪声。 */
+const DIVERGE_EPS = 0.20;
+
+/**
+ * 三项资源两两之间的分歧。
+ * @returns {{views, active, pairs, maxTV, divergent, leaders}}
+ *   leaders[d] = 该维度份额最高的一项（「时间主要给了谁」）
+ */
+function dimensionDivergence(realms, actuals) {
+  const views = dimensionViews(realms, actuals);
+  const active = Object.keys(views).filter(k => views[k]);
+
+  const leaders = {};
+  for (const d of active) {
+    let bi = 0;
+    views[d].forEach((v, i) => { if (v > views[d][bi]) bi = i; });
+    leaders[d] = { id: realms[bi].id, label: realms[bi].label, share: views[d][bi] };
+  }
+
+  if (active.length < 2) {
+    return { views, active, pairs: [], maxTV: 0, divergent: false, leaders };
+  }
+
+  const pairs = [];
+  for (let i = 0; i < active.length; i++) {
+    for (let j = i + 1; j < active.length; j++) {
+      const a = active[i], b = active[j];
+      pairs.push({ a, b, tv: totalVariation(views[a], views[b]) });
+    }
+  }
+  const maxTV = Math.max(...pairs.map(x => x.tv));
+  return { views, active, pairs, maxTV, divergent: maxTV >= DIVERGE_EPS, leaders };
+}
+
+/* ───────────────────────── 9. 反事实调整 ───────────────────────── */
+
+/** 用一份（可能被改过的）账本重算对齐分。 */
+function scoreFrom(realms, actuals) {
+  const p = declaredDistribution(realms);
+  const { q } = actualDistribution(realms, actuals);
+  return alignScore(p, q);
+}
+
+/** 各维度的模拟步长：时间按半小时、金钱按 50 元、注意力按 1 档。 */
+const TRANSFER_STEP = { time: 0.5, money: 50, attention: 1 };
+
+/**
+ * 「把某项的资源挪给另一项」的最优调整。
+ *
+ * 这是**真模拟**：构造改动后的 actuals，重跑一遍完整管线算分。
+ * 不做「按份额差直接换算」的解析近似——因为移动资源会同时改变
+ * 来源项与目标项的份额，还可能改变参与平均的维度集合，
+ * 解析式在边界上会给出错的答案。
+ *
+ * @param {object} opts {dims, limit}
+ * @returns {Array<{dim,from,fromLabel,to,toLabel,amount,score,gain,base}>}
+ *   按 gain 降序，同一目标项只保留最好的一条
+ */
+function transferPlans(realms, actuals, opts = {}) {
+  // 默认只模拟时间与金钱：注意力是主观 0–10 评分，不是可加的资源量，
+  // 「把 3 点注意力挪过去」在语义上站不住，故不默认参与。
+  const dims = opts.dims || ['time', 'money'];
+  const limit = opts.limit ?? 3;
+  const base = scoreFrom(realms, actuals);
+  const plans = [];
+
+  for (const dim of dims) {
+    const total = actuals.reduce((a, x) => a + (Number(x[dim]) || 0), 0);
+    if (!(total > 0)) continue;
+    const step = TRANSFER_STEP[dim] || 1;
+
+    for (const to of realms) {
+      for (const from of realms) {
+        if (from.id === to.id) continue;
+        const src = actuals.find(a => a.id === from.id);
+        const fromVal = src ? Number(src[dim]) || 0 : 0;
+        if (fromVal < step) continue;
+
+        let best = null;
+        for (let d = step; d <= fromVal + 1e-9; d += step) {
+          const sim = actuals.map(a => {
+            const v = Number(a[dim]) || 0;
+            if (a.id === from.id) return { ...a, [dim]: v - d };
+            if (a.id === to.id) return { ...a, [dim]: v + d };
+            return a;
+          });
+          const s = scoreFrom(realms, sim);
+          if (!best || s > best.score) best = { score: s, amount: d };
+        }
+
+        if (best && best.score > base + 0.5) {
+          plans.push({
+            dim,
+            from: from.id, fromLabel: from.label,
+            to: to.id, toLabel: to.label,
+            amount: Math.round(best.amount * 10) / 10,
+            // 代价可见性：挪完之后来源项还剩多少、目标项变成多少
+            fromBefore: fromVal,
+            fromAfter: Math.round((fromVal - best.amount) * 10) / 10,
+            toBefore: Math.round(((actuals.find(a => a.id === to.id) || {})[dim] || 0) * 10) / 10,
+            toAfter: Math.round((((actuals.find(a => a.id === to.id) || {})[dim] || 0) + best.amount) * 10) / 10,
+            score: best.score,
+            gain: best.score - base,
+            base,
+          });
+        }
+      }
+    }
+  }
+
+  plans.sort((a, b) => b.gain - a.gain);
+  // 同一目标项 × 同一维度只留最好的一条，避免列表被同一个目标刷屏
+  const seen = new Set();
+  const uniq = [];
+  for (const p of plans) {
+    const k = p.to + '|' + p.dim;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    uniq.push(p);
+  }
+  return uniq.slice(0, limit);
+}
+
+/* ───────────────────────── 10. 快照逐项漂移 ───────────────────────── */
+
+/** 快照要记下的逐项数据。 */
+function perItem(realms, p, q) {
+  return realms.map((r, i) => ({ id: r.id, label: r.label, p: p[i] ?? 0, q: q[i] ?? 0 }));
+}
+
+/**
+ * 两次快照之间的逐项变化。
+ *
+ * 老快照没有 per 字段时返回 null——诚实显示「无逐项数据」，
+ * 而不是把缺失当成 0 假装算出变化。
+ *
+ * @returns {Array<{id,label,before,after,change}>|null}
+ *   before/after = 该项的落差分数（|p−q|/2×100），change 为负 = 落差缩小 = 变好
+ */
+function drift(prev, cur) {
+  if (!prev || !cur || !Array.isArray(prev.per) || !Array.isArray(cur.per)) return null;
+  const byId = new Map(prev.per.map(x => [x.id, x]));
+  const rows = [];
+  for (const c of cur.per) {
+    const b = byId.get(c.id);
+    if (!b) continue;
+    const before = Math.abs(b.p - b.q) / 2 * 100;
+    const after = Math.abs(c.p - c.q) / 2 * 100;
+    rows.push({ id: c.id, label: c.label || b.label || c.id, before, after, change: after - before });
+  }
+  return rows.sort((a, b) => a.change - b.change);
+}
+
+/* ───────────────────────── 11. 声明侧反事实 ───────────────────────── */
+
+/**
+ * 铅垂线有两端：一端是「实际做了什么」，另一端是「你说在乎什么」。
+ * transferPlans 挪的是前者；这里挪的是后者——调整信念砝码。
+ *
+ * 为什么这不算投机取巧：本仪器从不说哪个是错的。投入大于声明（隐性主导）
+ * 既可能是你在自我美化，也可能是你低估了自己真正在乎的东西。
+ * 「改声明」和「改行为」是两条同样正当的路，仪器把两条都算给你看。
+ *
+ * 与资源转移不同，砝码是纯权重、无单位、纯可加，所以这里不需要步长概念——
+ * 直接按来源项砝码的固定比例移动，天然与总砝码规模无关。
+ */
+const BELIEF_FRACTIONS = [0.2, 0.4, 0.6, 0.8];
+function beliefPlans(realms, actuals, opts = {}) {
+  const limit = opts.limit ?? 3;
+  const base = scoreFrom(realms, actuals);
+  const weights = realms.map(r => Math.max(0, Number(r.weight) || 0));
+  const idx = new Map(realms.map((r, i) => [r.id, i]));
+  const plans = [];
+
+  for (const from of realms) {
+    const iFrom = idx.get(from.id);
+    const wFrom = weights[iFrom];
+    if (!(wFrom > 0)) continue;
+
+    for (const to of realms) {
+      if (to.id === from.id) continue;
+      const iTo = idx.get(to.id);
+      const wTo = weights[iTo];
+
+      let best = null;
+      for (const f of BELIEF_FRACTIONS) {
+        const d = wFrom * f;
+        const sim = realms.map((r, i) => {
+          if (i === iFrom) return { ...r, weight: wFrom - d };
+          if (i === iTo) return { ...r, weight: wTo + d };
+          return r;
+        });
+        const s = scoreFrom(sim, actuals);
+        if (!best || s > best.score) best = { score: s, amount: d, frac: f };
+      }
+
+      if (best && best.score > base + 0.5) {
+        // p 归一后才是用户真正看到的「说 X%」，砝码本身只是相对量
+        const totalBefore = weights.reduce((a, b) => a + b, 0);
+        const newFrom = wFrom - best.amount, newTo = wTo + best.amount;
+        const totalAfter = totalBefore;   // 移动不改变总量
+        plans.push({
+          from: from.id, fromLabel: from.label,
+          to: to.id, toLabel: to.label,
+          amount: Math.round(best.amount * 10) / 10,
+          frac: best.frac,
+          fromBefore: Math.round(wFrom * 10) / 10,
+          fromAfter: Math.round(newFrom * 10) / 10,
+          toBefore: Math.round(wTo * 10) / 10,
+          toAfter: Math.round(newTo * 10) / 10,
+          shareFromBefore: totalBefore > 0 ? wFrom / totalBefore : 0,
+          shareFromAfter: totalAfter > 0 ? newFrom / totalAfter : 0,
+          shareToBefore: totalBefore > 0 ? wTo / totalBefore : 0,
+          shareToAfter: totalAfter > 0 ? newTo / totalAfter : 0,
+          score: best.score,
+          gain: best.score - base,
+          base,
+        });
+      }
+    }
+  }
+
+  plans.sort((a, b) => b.gain - a.gain);
+  // 同一个「牺牲项」只留最好的那条——否则列表会被「从同一处挪」刷屏
+  const seen = new Set();
+  const uniq = [];
+  for (const p of plans) {
+    if (seen.has(p.from)) continue;
+    seen.add(p.from);
+    uniq.push(p);
+  }
+  return uniq.slice(0, limit);
+}
+
+/* ───────────────────────── 12. 分数稳健带 ───────────────────────── */
+
+/**
+ * 混合分布 q 是三项资源份额的等权平均。但平均会**抵消矛盾**：
+ * p=[.5,.5]、时间全给 A、金钱全给 B，两项各自距离 50%，混合后距离 0——
+ * 分数反而变成满分。这不是 bug，是 TV 的凸性：TV(p, q̄) ≤ 平均TV(p, qᵢ)。
+ *
+ * 所以「71 分」这个数字有多可信，取决于三项资源各自单独算出来是什么。
+ * 把它们并排给出，让用户看见平均抹掉了多少。
+ *
+ * @returns {{mixed, rows:[{dim,score}], lo, hi, span, single}}
+ *   single = 只有一项资源时的维度名（此时 band 退化，无交叉验证可言）
+ */
+function scoreBand(realms, actuals) {
+  const p = declaredDistribution(realms);
+  const views = dimensionViews(realms, actuals);
+  const dims = ['time', 'money', 'attention'].filter(d => views[d]);
+  const rows = dims.map(d => ({ dim: d, score: alignScore(p, views[d]) }));
+  const mixed = alignScore(p, actualDistribution(realms, actuals).q);
+
+  if (!rows.length) {
+    return { mixed, rows: [], lo: mixed, hi: mixed, span: 0, single: null };
+  }
+  const scores = rows.map(r => r.score);
+  return {
+    mixed,
+    rows,
+    lo: Math.min(...scores),
+    hi: Math.max(...scores),
+    span: Math.max(...scores) - Math.min(...scores),
+    single: dims.length === 1 ? dims[0] : null,
+  };
+}
+
+/* ───────────────────────── 13. 有效时间（注意力加权） ───────────────────────── */
+
+/**
+ * 时间会撒谎。
+ *
+ * 账本页的文案一直是这么写的：「陪家人 2 小时但心不在，时间是会撒谎的」。
+ * 但在 v1.2 之前，注意力只是被当作第三根独立支柱参与平均，从没被用来
+ * **校正时间本身**——文案承诺了、功能没兑现。这一节兑现它。
+ *
+ * 有效时间 = 时间 × (注意力 / 10)。
+ *
+ * 刻意不做插补：注意力为 0 的项，有效时间就是 0。那可能真的是「在场但缺席」，
+ * 也可能是「还没评」。工具不猜，只在 UI 里把这两类项点名，让用户自己去账本页补。
+ * 插补会凭空发明数据，而这个工具的全部价值就在于不编故事。
+ *
+ * @returns {{
+ *   available:boolean, reason?:string,
+ *   rows:Array<{id,label,raw,att,eff,rawShare,effShare,delta}>,
+ *   q:number[]|null, score:number|null, rawScore:number|null,
+ *   rose:{id,label,delta}|null, fell:{id,label,delta}|null,
+ *   rawTotal:number, effTotal:number, zeroAttention:string[]
+ * }}
+ */
+function effectiveTime(realms, actuals) {
+  const base = realms.map(r => {
+    const a = actuals.find(x => x.id === r.id) || {};
+    const raw = Number(a.time) || 0;
+    const att = Math.max(0, Math.min(10, Number(a.attention) || 0));
+    return { id: r.id, label: r.label, raw, att, eff: raw * (att / 10) };
+  });
+
+  const rawTotal = base.reduce((s, x) => s + x.raw, 0);
+  if (!(rawTotal > 0)) {
+    return { available: false, reason: 'no-time', rows: [], q: null, score: null, rawScore: null,
+      rose: null, fell: null, rawTotal: 0, effTotal: 0, zeroAttention: [] };
+  }
+
+  const effTotal = base.reduce((s, x) => s + x.eff, 0);
+  if (!(effTotal > 0)) {
+    // 有时间但注意力全是 0：校正后没有任何份额可言，不硬算
+    return { available: false, reason: 'all-zero-attention', rows: [], q: null, score: null, rawScore: null,
+      rose: null, fell: null, rawTotal, effTotal: 0,
+      zeroAttention: base.filter(x => x.raw > 0).map(x => x.label) };
+  }
+
+  const p = declaredDistribution(realms);
+  const rawShare = base.map(x => x.raw / rawTotal);
+  const effShare = base.map(x => x.eff / effTotal);
+
+  const rows = base.map((x, i) => ({
+    ...x,
+    rawShare: rawShare[i],
+    effShare: effShare[i],
+    // delta > 0：按在场算它更重要（被纯时间榜低估）；delta < 0：被纯时间榜高估
+    delta: effShare[i] - rawShare[i],
+  }));
+
+  const byDelta = [...rows].sort((a, b) => a.delta - b.delta);
+  const fell = byDelta[0];
+  const rose = byDelta[byDelta.length - 1];
+
+  // 把「时间」这一维整体换成有效时间份额，其余维度不动，重跑综合分。
+  // 这是**真模拟**：构造替换后的账本、重跑完整管线，而不是拿两个不同口径的
+  // 分数并排比较——后者会让人误读成「校正让分数掉了 29 分」。
+  const simActuals = actuals.map(a => {
+    const row = base.find(x => x.id === a.id);
+    return { ...a, time: row ? row.eff : 0 };
+  });
+  const compositeScore = alignScore(p, actualDistribution(realms, simActuals).q);
+
+  return {
+    available: true,
+    rows: [...rows].sort((a, b) => b.effShare - a.effShare),
+    q: effShare,
+    score: alignScore(p, effShare),        // 单看时间这一维：原始时长
+    rawScore: alignScore(p, rawShare),     // 单看时间这一维：有效时间
+    compositeScore,                        // 时间维换成有效时间后的综合分
+    compositeBase: alignScore(p, actualDistribution(realms, actuals).q),
+    // 只在位次/比重确实变了时才点名，避免「0.4% 的差」被说成重大发现
+    rose: rose && rose.delta > 0.02 ? { id: rose.id, label: rose.label, delta: rose.delta } : null,
+    fell: fell && fell.delta < -0.02 ? { id: fell.id, label: fell.label, delta: fell.delta } : null,
+    rawTotal,
+    effTotal,
+    zeroAttention: rows.filter(x => x.raw > 0 && x.att === 0).map(x => x.label),
+  };
+}
+
+/* ───────────────────────── 14. 敏感度：这个分数抖不抖 ───────────────────────── */
+
+/**
+ * 账本里的每个数字都是估出来的。时间「大概 48 小时」，金额「差不多 500」。
+ * 那么 71 分到底是 71，还是 66–75 之间的某个偶然值？
+ *
+ * 做法：对每个非零输入施加 ±delta 的相对抖动（注意力是 0–10 整数评分，
+ * 改用 ±1.5 档的整数抖动——对主观档位做比例扰动在语义上站不住），
+ * 重跑完整管线 runs 次，看分数的分布与诊断类型翻面的频率。
+ *
+ * 只扰动 > 0 的值：0 是一个确定性陈述（「完全没投入」），
+ * 从 0 抖出正数等于凭空造出资源，那会让分数虚假地变稳。
+ *
+ * 用固定种子的确定性 PRNG（mulberry32），同一份账本每次得到同一组结果——
+ * 否则用户每刷新一次就换一个「分数可信度」，那本身就在说谎。
+ */
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const SENSE_DIMS = ['time', 'money', 'attention'];
+
+/**
+ * @param {object} opts {runs=200, delta=0.15, seed=20261029}
+ * @returns {{
+ *   base:number, p05:number, p50:number, p95:number, span:number,
+ *   runs:number, delta:number,
+ *   items:Array<{id,label,flipRate,stable}>,
+ *   unstable:Array<{id,label,flipRate,stable}>
+ * }}
+ */
+function sensitivity(realms, actuals, opts = {}) {
+  const runs = Math.max(50, Math.min(1000, Math.round(opts.runs ?? 200)));
+  const d = Math.max(0.01, Math.min(0.5, Number(opts.delta ?? 0.15)));
+  const seed = opts.seed ?? 20261029;
+
+  const p = declaredDistribution(realms);
+  const base = alignScore(p, actualDistribution(realms, actuals).q);
+  const baseDiag = diagnose(realms, p, actualDistribution(realms, actuals).q);
+
+  const rnd = mulberry32(seed);
+  const scores = [];
+  const flips = realms.map(() => 0);
+
+  for (let k = 0; k < runs; k++) {
+    const sim = actuals.map(a => {
+      const o = { id: a.id };
+      for (const dim of SENSE_DIMS) {
+        const v = Number(a[dim]) || 0;
+        if (!(v > 0)) { o[dim] = 0; continue; }
+        if (dim === 'attention') {
+          const jitter = (rnd() * 2 - 1) * 1.5;
+          o[dim] = Math.max(0, Math.min(10, Math.round(v + jitter)));
+        } else {
+          o[dim] = v * (1 + (rnd() * 2 - 1) * d);
+        }
+      }
+      return o;
+    });
+
+    const q = actualDistribution(realms, sim).q;
+    scores.push(alignScore(p, q));
+
+    const dg = diagnose(realms, p, q);
+    for (let i = 0; i < dg.length; i++) {
+      if (dg[i].type !== baseDiag[i].type) flips[i]++;
+    }
+  }
+
+  const sorted = [...scores].sort((a, b) => a - b);
+  const at = f => sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(f * (sorted.length - 1))))];
+  const p05 = at(0.05), p50 = at(0.5), p95 = at(0.95);
+
+  const items = realms.map((r, i) => {
+    const rate = flips[i] / runs;
+    return { id: r.id, label: r.label, flipRate: rate, stable: rate < 0.2 };
+  });
+
+  // 退化检测：某个资源维度只有 ≤1 项非零时，该维度份额恒定（1 或 0），
+  // 抖动根本改变不了它——不是「稳」，是「没得抖」。若所有参与维度都如此，
+  // span=0 就不是「读数稳」，而是「测不到任何东西」，视图必须诚实降级。
+  const dimActive = ['time', 'money', 'attention']
+    .map(dim => actuals.filter(a => Number(a[dim]) > 0).length)
+    .filter(n => n > 0);
+  const degen = dimActive.length > 0 && dimActive.every(n => n <= 1);
+
+  return {
+    base, p05, p50, p95,
+    span: p95 - p05,
+    runs, delta: d,
+    items,
+    unstable: items.filter(x => !x.stable).sort((a, b) => b.flipRate - a.flipRate),
+    degen,
+  };
+}
+
+/* ───────────────────────── 15. 长期趋势（逐项斜率） ───────────────────────── */
+
+/**
+ * drift() 只比最近两次快照——那回答「上次到现在变了没有」，
+ * 但回答不了「这三个月是在持续恶化，还是只是这次偶然抖了一下」。
+ *
+ * 这里对每项落差做最小二乘拟合。
+ *
+ * **横轴用真实时间（天），不是「第几次」。** 一周存五次、之后一个月不存，
+ * 若按次数当横轴，「每次」这个单位会把最后那一个月压缩成一步，
+ * 斜率在时间意义上完全是假的。快照带 ISO 时间戳，就按它算。
+ * 只有当所有快照挤在同一天（跨度 < 0.5 天）时，才退回按次数——
+ * 那时「每天」这个单位会因为除以接近零而爆炸，按次反而更稳。
+ *
+ * 至少 3 个带逐项数据的快照才算——2 个点连不成趋势，只能连成一条线，
+ * 而那条线的斜率是 100% 由两端的噪声决定的。
+ *
+ * @returns {{available:boolean, need?:number, unit:'day'|'index', spanDays:number,
+ *   rows:Array<{id,label,first,last,slope,dir,n}>, ns:number}}
+ */
+function driftTrend(snapshots, opts = {}) {
+  const minPts = Math.max(3, opts.minPts ?? 3);
+  const snaps = (snapshots || []).filter(s => Array.isArray(s.per) && s.per.length);
+
+  if (snaps.length < minPts) {
+    return { available: false, need: minPts - snaps.length, rows: [], ns: snaps.length,
+      unit: 'index', spanDays: 0 };
+  }
+
+  // 横轴：真实天数；时间戳缺失或全挤在一天内则退回序号
+  const times = snaps.map(s => Date.parse(s.at));
+  const timeOk = times.every(Number.isFinite);
+  const spanDays = timeOk ? (times[times.length - 1] - times[0]) / 86400000 : 0;
+  const useDays = timeOk && spanDays >= 0.5;
+  const xs = useDays ? times.map(t => (t - times[0]) / 86400000) : snaps.map((_, i) => i);
+
+  // 阈值随单位变：每天 0.05 分 ≈ 每周 0.35 分；按次沿用 0.3 分/次
+  const THRESH = useDays ? 0.05 : 0.3;
+
+  const labels = new Map();
+  for (const s of snaps) for (const it of s.per) if (!labels.has(it.id)) labels.set(it.id, it.label || it.id);
+
+  const rows = [];
+  for (const [id, label] of labels) {
+    const pts = [];
+    snaps.forEach((s, i) => {
+      const it = s.per.find(x => x.id === id);
+      if (it && Number.isFinite(it.p) && Number.isFinite(it.q)) {
+        pts.push({ x: xs[i], y: Math.abs(it.p - it.q) / 2 * 100 });
+      }
+    });
+    if (pts.length < minPts) continue;
+
+    const n = pts.length;
+    const mx = pts.reduce((a, b) => a + b.x, 0) / n;
+    const my = pts.reduce((a, b) => a + b.y, 0) / n;
+    let num = 0, den = 0;
+    for (const pt of pts) {
+      num += (pt.x - mx) * (pt.y - my);
+      den += (pt.x - mx) * (pt.x - mx);
+    }
+    const slope = den > 0 ? num / den : 0;
+
+    // 拟合可信度：R² 说明这条直线解释了多少波动，
+    // 斜率标准误说明「斜率本身有多不确定」——光看斜率方向，会把噪声当趋势。
+    let sse = 0, sst = 0;
+    for (const pt of pts) {
+      const pred = my + slope * (pt.x - mx);
+      sse += (pt.y - pred) * (pt.y - pred);
+      sst += (pt.y - my) * (pt.y - my);
+    }
+    const r2 = sst > 0 ? Math.max(0, Math.min(1, 1 - sse / sst)) : 0;
+    const se = n > 2 && den > 0 ? Math.sqrt(sse / (n - 2) / den) : 0;
+
+    rows.push({
+      id, label,
+      first: pts[0].y,
+      last: pts[n - 1].y,
+      slope,
+      r2,
+      se,
+      // 噪声拟合：R² 太低时，方向只是巧合。斜率幅度也须超过 2 倍标准误才敢称趋势。
+      noisy: r2 < 0.3 || (se > 0 && Math.abs(slope) < 2 * se),
+      dir: slope < -THRESH ? 'improving' : slope > THRESH ? 'worsening' : 'flat',
+      n,
+    });
+  }
+
+  return { available: true, unit: useDays ? 'day' : 'index', spanDays,
+    rows: rows.sort((a, b) => a.slope - b.slope), ns: snaps.length };
+}
+
+/* ───────────────────────── 16. 诊断临界距离 ───────────────────────── */
+
+/**
+ * 徽标是二元的：要么「言行落差」，要么「大致相符」。可事实是连续的——
+ * 「内心」这一项可能只差 1.2 个百分点就要翻面。10% 这条线是仪器定的，
+ * 不是天定的；一个「大致相符」若只差 0.3 个点，就不该被当成结论读。
+ *
+ * 这里算的是：这一项的判定，离最近的翻面线还有多少份额。
+ * 只在**这一项自身**的 (pᵢ, qᵢ) 上量距离（假设另一侧不动），
+ * 是一个局部的、可解释的读数，不是对整份账本做扰动。
+ *
+ * @returns {Array<{id,label,type,label_of_type,marginPts,flipTo,flipLabel,near}>}
+ *   marginPts = 还需移动多少个百分点才会改变诊断（越小越脆弱）
+ */
+function flipMargins(realms, p, q, diags) {
+  return diags.map((d, i) => {
+    const pi = p[i] ?? 0;
+    const qi = q[i] ?? 0;
+    const delta = pi - qi;
+    const cand = [];
+
+    if (d.type === DIAG.GAP) {
+      cand.push({ to: DIAG.ALIGNED, v: delta - EPS });
+    } else if (d.type === DIAG.HIDDEN) {
+      cand.push({ to: DIAG.ALIGNED, v: -delta - EPS });
+    } else if (d.type === DIAG.BUBBLE) {
+      // 离开泡沫有两条路：q 涨到 2% 以上，或 p 跌到 2% 以下
+      cand.push({ to: delta > EPS ? DIAG.GAP : DIAG.ALIGNED,
+        v: Math.min(BUBBLE_EPS - qi, pi - BUBBLE_EPS) });
+    } else {
+      cand.push({ to: DIAG.GAP, v: EPS - delta });
+      cand.push({ to: DIAG.HIDDEN, v: EPS + delta });
+      if (pi > BUBBLE_EPS) cand.push({ to: DIAG.BUBBLE, v: qi - BUBBLE_EPS });
+    }
+
+    let best = null;
+    for (const c of cand) {
+      const v = Math.max(0, c.v);
+      if (!best || v < best.v) best = { to: c.to, v };
+    }
+
+    const marginPts = best ? best.v * 100 : 0;
+    return {
+      id: d.id,
+      label: d.label,
+      type: d.type,
+      label_of_type: d.label_of_type,
+      marginPts,
+      flipTo: best ? best.to : null,
+      flipLabel: best ? LABEL[best.to] : '',
+      near: marginPts < 3,
+    };
+  });
+}
+
+/* ───────────────────────── 17. 时间预算 ───────────────────────── */
+
+/** 一周的小时数。账本用「每周」作单位，这是一个硬上限。 */
+const WEEK_HOURS = 168;
+
+/**
+ * 时间预算。账本页的脚注一直写着「合计若远超 168，说明这些数字有重叠
+ * 或估算偏松」——但此前它只是句话，从不真的算。这里把它算出来。
+ *
+ * 注意这不判对错：一周 168 小时里包含睡眠、通勤、排队，
+ * 「合计 190」更可能是把同一段时间记进了两项，而不是你在撒谎。
+ * 它只负责让账本自己说话。
+ *
+ * @returns {{total, effTotal, cap, over, overBy, share, top}}
+ *   top = 时间最多的一项（判断「是不是某一项记重复了」的入口）
+ */
+function timeBudget(realms, actuals) {
+  const rows = realms.map(r => {
+    const a = actuals.find(x => x.id === r.id) || {};
+    const t = Number(a.time) || 0;
+    const att = Math.max(0, Math.min(10, Number(a.attention) || 0));
+    return { id: r.id, label: r.label, time: t, eff: t * (att / 10) };
+  });
+  const total = rows.reduce((a, x) => a + x.time, 0);
+  const effTotal = rows.reduce((a, x) => a + x.eff, 0);
+  const top = [...rows].sort((a, b) => b.time - a.time)[0] || null;
+
+  return {
+    total: Math.round(total * 10) / 10,
+    effTotal: Math.round(effTotal * 10) / 10,
+    cap: WEEK_HOURS,
+    over: total > WEEK_HOURS,
+    overBy: Math.round((total - WEEK_HOURS) * 10) / 10,
+    share: WEEK_HOURS > 0 ? total / WEEK_HOURS : 0,
+    top,
+  };
+}
+
+/* ───────────────────────── 18. 结构变更检测 ───────────────────────── */
+
+/**
+ * 快照之间增删价值项时，逐项比较的语义会悄悄变掉：
+ * 删掉一项之后，剩下的分布被重新归一，分数变动里有一部分只是「分母变了」。
+ *
+ * 这个函数不阻止任何事，只负责把变更点找出来，让轨迹页能说一句
+ * 「第 3 次快照时删除了「友情」——跨这段时间的比较要打折扣」。
+ *
+ * @returns {Array<{index, at, added:string[], removed:string[]}>}
+ */
+function schemaDrift(snapshots) {
+  const snaps = (snapshots || []).filter(s => Array.isArray(s.per) && s.per.length);
+  const out = [];
+  for (let i = 1; i < snaps.length; i++) {
+    const prev = new Set(snaps[i - 1].per.map(x => x.id));
+    const cur = new Set(snaps[i].per.map(x => x.id));
+    const addedIds = [...cur].filter(x => !prev.has(x));
+    const removedIds = [...prev].filter(x => !cur.has(x));
+    if (!addedIds.length && !removedIds.length) continue;
+    const lab = id => {
+      const c = snaps[i].per.find(x => x.id === id);
+      const b = snaps[i - 1].per.find(x => x.id === id);
+      return (c && c.label) || (b && b.label) || id;
+    };
+    out.push({
+      index: i,
+      at: snaps[i].at,
+      added: addedIds.map(lab),
+      removed: removedIds.map(lab),
+    });
+  }
+  return out;
+}
+
+/* ───────────────────────── 20. 组合反事实 ───────────────────────── */
+
+/**
+ * transferPlans 只给单步最优。但单步最优 ≠ 全局最优：
+ * 挪完一次之后，账本变了，第二有效的一步通常也变了——
+ * 有时第二步几乎不涨（边际收益枯竭），有时第一步把路堵死了。
+ *
+ * 这里做贪心两步／三步路径：每一步都在**上一步的结果上**重新找最优，
+ * 并把每步的实际增益单独记下来。曲线变平就是在告诉你：到这里为止了。
+ *
+ * @returns {{base, steps:Array, totalGain, finalScore}}
+ *   steps[i].gain 是**该步自己的**增益，cumulative 是累计增益
+ */
+function compoundPlans(realms, actuals, opts = {}) {
+  const maxSteps = Math.max(1, opts.steps ?? 3);
+  const minStepGain = opts.minStepGain ?? 0.5;
+  const base = scoreFrom(realms, actuals);
+  let cur = actuals.map(a => ({ ...a }));
+  let curRealms = realms.map(r => ({ ...r }));
+  let curScore = base;
+  const steps = [];
+  const usedKeys = new Set();
+
+  for (let i = 0; i < maxSteps; i++) {
+    // 行为侧候选（挪资源）与声明侧候选（挪信念砝码）各取最优，按增益择优混排。
+    const behavior = transferPlans(curRealms, cur, { limit: realms.length * 3 });
+    // 声明侧仅在真实资源非空时参与——空账本时实际分布是占位均匀 q，
+    // 挪声明去对齐占位是空转（没有可对齐的行为），不是有效路径。
+    const hasReal = cur.some(a => ['time', 'money', 'attention'].some(d => Number(a[d]) > 0));
+    const belief = hasReal ? beliefPlans(curRealms, cur, { limit: realms.length * 3 }) : [];
+    const bPick = behavior.length
+      ? (behavior.find(p => !usedKeys.has('b:' + p.to + '|' + p.dim)) || behavior[0])
+      : null;
+    const sPick = belief.length
+      ? (belief.find(p => !usedKeys.has('s:' + p.to)) || belief[0])
+      : null;
+
+    // 两侧增益同单位（都是绝对分差），直接比较；声明侧 gain 已含在 beliefPlans。
+    let side = null, pick = null;
+    if (bPick && (!sPick || bPick.gain >= sPick.gain)) { side = 'behavior'; pick = bPick; }
+    else if (sPick) { side = 'belief'; pick = sPick; }
+
+    if (!pick) break;
+
+    let nextScore;
+    if (side === 'behavior') {
+      cur = cur.map(a => {
+        const v = Number(a[pick.dim]) || 0;
+        if (a.id === pick.from) return { ...a, [pick.dim]: Math.max(0, v - pick.amount) };
+        if (a.id === pick.to) return { ...a, [pick.dim]: v + pick.amount };
+        return a;
+      });
+      nextScore = scoreFrom(curRealms, cur);
+    } else {
+      // 声明侧：挪信念砝码。pick.amount 是砝码量（from 减、to 加）。
+      curRealms = curRealms.map(r => {
+        if (r.id === pick.from) return { ...r, weight: Math.max(0, (Number(r.weight) || 0) - pick.amount) };
+        if (r.id === pick.to) return { ...r, weight: (Number(r.weight) || 0) + pick.amount };
+        return r;
+      });
+      nextScore = scoreFrom(curRealms, cur);
+    }
+
+    const gain = nextScore - curScore;
+    if (gain < minStepGain) break;   // 边际收益枯竭就停，不凑步骤
+
+    steps.push({
+      side,
+      dim: pick.dim,
+      from: pick.from, fromLabel: pick.fromLabel,
+      to: pick.to, toLabel: pick.toLabel,
+      amount: pick.amount,
+      gain: Math.round(gain * 10) / 10,
+      score: Math.round(nextScore * 10) / 10,
+      cumulative: Math.round((nextScore - base) * 10) / 10,
+    });
+    usedKeys.add((side === 'behavior' ? 'b:' : 's:') + (side === 'behavior' ? pick.to + '|' + pick.dim : pick.to));
+    curScore = nextScore;
+  }
+
+  return {
+    base: Math.round(base * 10) / 10,
+    steps,
+    finalScore: Math.round(curScore * 10) / 10,
+    totalGain: Math.round((curScore - base) * 10) / 10,
+  };
+}
+
+/* ───────────────────────── 21. 测量节奏 ───────────────────────── */
+
+/**
+ * 这条仪器不联网、不推送，所以「该再量一次了」只能由它自己算出来。
+ *
+ * 更重要的是诚实：一次审计和下一次之间隔了半年，那条连线不是趋势，
+ * 是两端的两个瞬间。间隔越不规律，斜率越不可信——这一点必须说出来。
+ *
+ * @returns {{available, n, daysSince, intervalDays, stale, regular, spanDays}}
+ *   stale = 距上次已超过 2× 自己的中位间隔（无节奏时改为 30 天）
+ */
+function reviewCadence(snapshots, opts = {}) {
+  const snaps = (snapshots || []).filter(s => s && Number.isFinite(Date.parse(s.at)));
+  const now = opts.now !== undefined ? Date.parse(opts.now) : Date.now();
+  const n = snaps.length;
+  if (!n) {
+    return { available: false, n: 0, daysSince: null, intervalDays: null,
+      stale: false, regular: null, spanDays: 0 };
+  }
+
+  const times = snaps.map(s => Date.parse(s.at)).sort((a, b) => a - b);
+  const daysSince = Math.max(0, (now - times[n - 1]) / 86400000);
+
+  let intervalDays = null;
+  if (n >= 2) {
+    const gaps = [];
+    for (let i = 1; i < n; i++) gaps.push((times[i] - times[i - 1]) / 86400000);
+    gaps.sort((a, b) => a - b);
+    intervalDays = gaps[Math.floor(gaps.length / 2)];
+  }
+
+  const stale = intervalDays != null
+    ? daysSince > Math.max(intervalDays * 2, 3)
+    : daysSince > 30;
+
+  return {
+    available: true,
+    n,
+    daysSince: Math.round(daysSince * 10) / 10,
+    intervalDays: intervalDays == null ? null : Math.round(intervalDays * 10) / 10,
+    regular: intervalDays != null && intervalDays > 0 && intervalDays <= 31,
+    stale,
+    spanDays: Math.round((times[n - 1] - times[0]) / 86400000 * 10) / 10,
+  };
+}
+
+/* ───────────────────────── 22. 校验 ───────────────────────── */
+function validateRealm({ label, weight }) {
+  const errs = [];
+  if (!label || !String(label).trim()) errs.push('价值名称不能为空');
+  if (!Number.isFinite(weight) || weight <= 0) errs.push('信念砝码必须是正数');
+  return errs;
+}
+
+/** 砝码总量建议值——分布比较看重的是比例，总量本身只是可读性锚点。 */
+const WEIGHT_POOL = 100;
+
+/* ===== store.js ===== */
+/* PLUMB · 铅垂 — 状态层。localStorage 持久化，本地优先，无网络。 */
+
+const KEY = 'plumb.v1';
+
+/**
+ * 信任边界常量。
+ *
+ * 本工具的所有外部输入只有两处：localStorage 里那份可能被手改/损坏的 JSON，
+ * 以及用户导入的 JSON 文件。两处都必须当成不可信数据——校验不是给攻击者看的，
+ * 是给「半年前的我手改了一下试试」和「选错了文件」兜底。
+ *
+ * MAX_WEIGHT：砝码是相对比重，50/50 与 5/5 等价，没有理由超过一亿。
+ * 更关键的是溢出：normalize 里 sum = 1e308 + 1e308 = Infinity，
+ * 于是每项 v/Infinity = 0，整份声明坍缩成全零——一个合法数组算出全零分布。
+ */
+const MAX_WEIGHT = 1e8;
+/** 快照无上限会撞 localStorage 配额（约 5MB），进而触发静默写入失败。 */
+const MAX_SNAPSHOTS = 500;
+/** 导入文件上限：整份账本连十年快照也到不了这个量级。 */
+const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const num = (v, fallback = 0) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+};
+
+/** 一条价值项：id/label 必须可读，weight 有限、非负、不溢出。不合法返回 null。 */
+function sanitizeRealm(r) {
+  if (!r || typeof r !== 'object') return null;
+  if (typeof r.id !== 'string' || !r.id.trim()) return null;
+  if (typeof r.label !== 'string' || !r.label.trim()) return null;
+  return {
+    id: r.id,
+    label: r.label.trim().slice(0, 40),
+    weight: clamp(num(r.weight, 0), 0, MAX_WEIGHT),
+  };
+}
+
+/** 一条账本：三项资源都钳到非负；注意力另钳到 0–10。
+ *  账本输入来自用户手敲的数字，理论上可以输入 1e308 这样的巨值；
+ *  单个值本身不会让 normalize 溢出（v/sum 恒 ≤ 1），但若同一账本里塞进
+ *  多个近 MAX 的量（导入文件、或跨标签同步进来的坏数据），sum 会撞 Infinity，
+ *  整份声明坍缩成全零——和 MAX_WEIGHT 防的是同一种溢出。这里加一道数值上限。 */
+const MAX_ACTUAL = 1e12;
+function sanitizeActual(a, ids) {
+  if (!a || typeof a !== 'object' || typeof a.id !== 'string' || !ids.has(a.id)) return null;
+  return {
+    id: a.id,
+    time: clamp(num(a.time, 0), 0, MAX_ACTUAL),
+    money: clamp(num(a.money, 0), 0, MAX_ACTUAL),
+    attention: clamp(num(a.attention, 0), 0, 10),
+  };
+}
+
+/** 一条快照：score 必须有限；at 必须能解析成时间，否则按现在算。 */
+function sanitizeSnapshot(s) {
+  if (!s || typeof s !== 'object' || !Number.isFinite(Number(s.score))) return null;
+  const at = typeof s.at === 'string' && !Number.isNaN(Date.parse(s.at))
+    ? s.at : new Date().toISOString();
+  const o = { at, score: clamp(Number(s.score), 0, 100) };
+  if (Array.isArray(s.per)) o.per = s.per.filter(x => x && typeof x.id === 'string');
+  return o;
+}
+
+/** 价值列表去重（保留首次出现）：重复 id 会让逐项漂移按 id 折叠，静默丢项。 */
+function uniqueRealms(list) {
+  const seen = new Set();
+  const out = [];
+  for (const r of list) {
+    if (seen.has(r.id)) continue;
+    seen.add(r.id);
+    out.push(r);
+  }
+  return out;
+}
+
+/** 六项默认价值——覆盖长期/关系/身体/心智/事业/精神，冷启动即可用。 */
+const DEFAULT_REALMS = [
+  { id: 'health',   label: '健康',   weight: 20 },
+  { id: 'family',   label: '家庭',   weight: 20 },
+  { id: 'growth',   label: '学习',   weight: 15 },
+  { id: 'career',   label: '事业',   weight: 20 },
+  { id: 'friends',  label: '友情',   weight: 10 },
+  { id: 'spirit',   label: '内心',   weight: 15 },
+];
+
+/**
+ * 种子实际数据：让产品开箱即有一个**真实的、带落差的**账本，
+ * 而不是一张空表。数值刻意体现「说得多做得少」的典型形态。
+ */
+/* P0 诚实性：默认账本归零。开箱不再伪造「带落差的账本」，
+   空态逻辑（m.used.length===0）自动生效 → 显示「账本还是空的，量不出对齐分」。
+   演示数值移入 loadDemo()，只有用户点「载入示例数据」才填入。 */
+const DEFAULT_ACTUALS = [
+  { id: 'health',   time: 0, money: 0, attention: 0 },
+  { id: 'family',   time: 0, money: 0, attention: 0 },
+  { id: 'growth',   time: 0, money: 0, attention: 0 },
+  { id: 'career',   time: 0, money: 0, attention: 0 },
+  { id: 'friends',  time: 0, money: 0, attention: 0 },
+  { id: 'spirit',   time: 0, money: 0, attention: 0 },
+];
+
+function seed() {
+  return {
+    realms: DEFAULT_REALMS.map(r => ({ ...r })),
+    actuals: DEFAULT_ACTUALS.map(a => ({ ...a })),
+    snapshots: [],
+    createdAt: new Date().toISOString(),
+  };
+}
+
+/** P0 诚实性：载入示例数据（演示账本 + 声明砝码）。仅当用户显式点击时调用。 */
+function loadDemo() {
+  const demo = [
+    { id: 'health',   time: 3,  money: 200,  attention: 5 },
+    { id: 'family',   time: 14, money: 600,  attention: 4 },
+    { id: 'growth',   time: 6,  money: 300,  attention: 7 },
+    { id: 'career',   time: 48, money: 500,  attention: 9 },
+    { id: 'friends',  time: 0,  money: 0,    attention: 0 },
+    { id: 'spirit',   time: 2,  money: 0,    attention: 3 },
+  ];
+  const s = seed();
+  s.actuals = demo;
+  state = s;
+  persist();
+  _rev++;
+  return state;
+}
+
+let state = null;
+
+/* 状态修订号：每次写入/放弃缓存都自增。
+   views 层用它做 currentModel() 的 memo——同一份 state 一屏只算一次完整管线
+   （敏感度 200 次蒙特卡洛 + 三组反事实是重活），而不是每次 refresh 算两遍。 */
+let _rev = 0;
+function getRev() { return _rev; }
+
+/**
+ * 从任意来源（localStorage / 导入文件）构造一份可信 state。
+ * 不抛错：任何一处不合法就丢弃该项，绝不把坏数据带进引擎。
+ */
+function fromRaw(parsed) {
+  if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.realms)) return null;
+  const realms = uniqueRealms(parsed.realms.map(sanitizeRealm).filter(Boolean));
+  if (realms.length === 0) return null;
+  const ids = new Set(realms.map(r => r.id));
+  const actuals = Array.isArray(parsed.actuals)
+    ? parsed.actuals.map(a => sanitizeActual(a, ids)).filter(Boolean) : [];
+  const snapshots = Array.isArray(parsed.snapshots)
+    ? parsed.snapshots.map(sanitizeSnapshot).filter(Boolean).slice(-MAX_SNAPSHOTS) : [];
+  return {
+    realms,
+    actuals,
+    snapshots,
+    createdAt: typeof parsed.createdAt === 'string' ? parsed.createdAt : new Date().toISOString(),
+  };
+}
+
+function load() {
+  if (state) return state;
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const next = fromRaw(JSON.parse(raw));
+      if (next) {
+        state = next;
+        return state;
+      }
+    }
+  } catch (e) { /* 损坏数据 → 回落到种子，不抛错阻塞启动 */ }
+  state = seed();
+  persist();
+  return state;
+}
+
+let warnPersist = false;
+
+function persist() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    if (warnPersist) { warnPersist = false; }
+    _rev++;
+  } catch (e) {
+    // 隐私模式/配额满：内存态继续可用，但必须让用户知道刷新会丢。
+    // 只提示一次，避免每次输入都弹。
+    if (!warnPersist) {
+      warnPersist = true;
+      console.warn('PLUMB 保存失败（隐私模式或配额满）：数据只在本次会话内存在。', e);
+      alert('保存失败：这台设备的浏览器拒绝写入，改动只在本次会话内有效，刷新即丢。');
+    }
+  }
+}
+function getState() {
+  return load();
+}
+
+/** 放弃内存缓存：跨标签 storage 事件后调用，下次 getState 从 localStorage 重读。 */
+function reload() {
+  state = null;
+  _rev++;
+}
+function getRealms() {
+  return load().realms;
+}
+function getActuals() {
+  return load().actuals;
+}
+function setWeight(id, weight) {
+  const s = load();
+  const r = s.realms.find(x => x.id === id);
+  if (r) r.weight = weight;
+  persist();
+}
+function setActual(id, dim, value) {
+  const s = load();
+  let a = s.actuals.find(x => x.id === id);
+  if (!a) {
+    a = { id, time: 0, money: 0, attention: 0 };
+    s.actuals.push(a);
+  }
+  a[dim] = value;
+  persist();
+}
+function addRealm(label, weight) {
+  const s = load();
+  const id = 'r' + Date.now().toString(36);
+  s.realms.push({ id, label, weight });
+  s.actuals.push({ id, time: 0, money: 0, attention: 0 });
+  persist();
+  return id;
+}
+function removeRealm(id) {
+  const s = load();
+  s.realms = s.realms.filter(r => r.id !== id);
+  s.actuals = s.actuals.filter(a => a.id !== id);
+  persist();
+}
+
+/**
+ * 存一次审计快照，形成对齐轨迹。
+ *
+ * 同时记下逐项 p/q，这样两次快照之间才能算出「是哪一项在变好/变差」。
+ * 老快照（v1.0 存的）没有 per 字段，读取侧会诚实降级为「无逐项数据」。
+ *
+ * @param {number} score
+ * @param {Array<{id,label,p,q}>} [per] 逐项分布，可选
+ */
+function snapshot(score, per) {
+  const s = load();
+  const snap = { at: new Date().toISOString(), score: clamp(num(score, 0), 0, 100) };
+  if (Array.isArray(per) && per.length) snap.per = per;
+  s.snapshots.push(snap);
+  // 有上限：无上限会撞 localStorage 配额 → 触发 persist 的静默失败。
+  // 裁剪旧端，趋势只看最近 500 条，足够十年周频。
+  if (s.snapshots.length > MAX_SNAPSHOTS) {
+    s.snapshots = s.snapshots.slice(-MAX_SNAPSHOTS);
+  }
+  persist();
+}
+function resetAll() {
+  state = seed();
+  state.snapshots = [];
+  persist();
+}
+
+/* ─────────────── 快照管理 ─────────────── */
+
+/**
+ * 删掉一条快照。存错一次不该永久污染趋势——
+ * 在 v1.4 之前，唯一的清理手段是 resetAll()，那会把账本一起清空。
+ *
+ * 用 at（ISO 时间戳）定位而不是数组下标：轨迹页展示时是倒序的，
+ * 下标很容易在两次渲染之间错位，删错一条比删不掉更糟。
+ */
+function removeSnapshotAt(at) {
+  const s = load();
+  const before = s.snapshots.length;
+  s.snapshots = s.snapshots.filter(x => x.at !== at);
+  if (s.snapshots.length === before) return false;
+  persist();
+  return true;
+}
+function clearSnapshots() {
+  const s = load();
+  s.snapshots = [];
+  persist();
+}
+
+/* ─────────────── 导出 / 导入 ─────────────── */
+
+/**
+ * 导出成一份可读的 JSON 文本。
+ *
+ * 单文件、零网络的工具最怕的不是被偷，是被清：
+ * 清一次浏览器缓存，几个月的快照就没了。数据留在本机的前提，
+ * 是用户随时能把它带走。导出不含任何设备指纹或时间以外的信息。
+ */
+function exportJSON() {
+  const s = load();
+  return JSON.stringify({
+    app: 'plumb',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    realms: s.realms,
+    actuals: s.actuals,
+    snapshots: s.snapshots,
+    createdAt: s.createdAt,
+  }, null, 2);
+}
+
+/**
+ * 导入。先完整校验再替换——半截写入会让用户既失去旧数据也得不到新的。
+ *
+ * @returns {{ok:boolean, err?:string, counts?:{realms, actuals, snapshots}}}
+ */
+/**
+ * 解析并校验一份导入文本，但**不落地**。
+ * 返回 {ok, data} 或 {ok:false, err}。确认在 UI 层做——导入是破坏性替换，
+ * 必须先给用户看清「会覆盖什么、得到什么」，确认后才 commit。
+ */
+function parseImportJSON(text) {
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch (e) {
+    return { ok: false, err: '不是合法的 JSON：' + e.message };
+  }
+  if (!parsed || typeof parsed !== 'object') return { ok: false, err: '顶层必须是一个对象。' };
+  if (parsed.app !== undefined && parsed.app !== 'plumb') {
+    return { ok: false, err: '这不是 PLUMB 的导出文件（app 标记为 ' + JSON.stringify(parsed.app) + '）。' };
+  }
+  const next = fromRaw(parsed);
+  if (!next) return { ok: false, err: '缺少合法的 realms（价值列表）。' };
+  return { ok: true, data: next };
+}
+
+/** 把 parseImportJSON 校验过的数据落为当前状态。只应在确认后调用。 */
+function applyImport(data) {
+  state = data;
+  persist();
+  return {
+    ok: true,
+    counts: { realms: state.realms.length, actuals: state.actuals.length, snapshots: state.snapshots.length },
+  };
+}
+
+/** 单步兼容入口：解析即落地（无确认）。测试与内部回退用。 */
+function importJSON(text) {
+  const r = parseImportJSON(text);
+  if (!r.ok) return r;
+  return applyImport(r.data);
+}
+
+/* ===== views-audit.js ===== */
+/* PLUMB · 铅垂 — 视图层。全部纯字符串生成，无框架、无虚拟 DOM。
+ *
+ * 关键工程约束（来自同类产品的教训）：输入控件所在的区域**绝不**参与重渲染。
+ * 因此页面被切成「派生区」（#instrument-zone，随输入重算）与「编辑区」（输入框本身）。
+ * 输入事件只刷新派生区，焦点因此天然保留，无需手工交还。
+ */
+
+/* ───────────────────────── 小工具 ───────────────────────── */
+
+const esc = s => String(s).replace(/[&<>"']/g,
+  c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const fmtPct = x => (x * 100).toFixed(1) + '%';
+const fmtScore = x => x.toFixed(0);
+/** 带符号的数字：负号自带，正数补 +。 */
+const signed = x => (x >= 0 ? '+' : '') + x.toFixed(1);
+
+const DIAG_CLASS = { gap: 'gap', hidden: 'hidden', bubble: 'bubble', aligned: 'aligned' };
+const DIAG_COLOR = {
+  gap: 'var(--gap-color)', hidden: 'var(--hidden-color)',
+  bubble: 'var(--bubble-color)', aligned: 'var(--ok-color)',
+};
+
+/* currentModel() 一屏会被调用多次（render / instrumentZone / refresh / 顶栏读数），
+   而它内部触发敏感度（200 次蒙特卡洛）+ 三组反事实（transfer/compound/belief）
+   的完整重算——这是一屏最重的活。同一份 state 只算一次：
+   键 = 状态修订号（每次写入/跨标签同步都自增），值缓存 model。
+   注意 realms/actuals 是 store 里的同一批引用，rev 不变即内容不变。 */
+let _modelCache = null;
+let _modelRev = -1;
+function currentModel() {
+  const rev = getRev();
+  if (_modelCache && _modelRev === rev) return _modelCache;
+  const realms = getRealms();
+  const actuals = getActuals();
+  const p = declaredDistribution(realms);
+  const { q, used } = actualDistribution(realms, actuals);
+  const score = alignScore(p, q);
+  const diags = diagnose(realms, p, q);
+  // 声明全零：normalize 会返回占位均匀 p，与账本占位 q 配对又成一个「假想 vs 假想」的假分。
+  // 与空账本同族——必须拦，否则「声明清零 + 账本有数」会得出无意义的对齐分。
+  const noDeclared = !realms.some(r => Number(r.weight) > 0);
+  _modelCache = { realms, actuals, p, q, used, score, diags, noDeclared };
+  _modelRev = rev;
+  return _modelCache;
+}
+
+/* ───────────────────────── 签名视觉：铅垂仪 ───────────────────────── */
+
+/**
+ * 建筑工人用铅垂线检查墙砌得正不正：
+ * 铅垂线（重力真垂直）= 你的声明；墙面的实际倾斜 = 你的行为；
+ * 两者夹角 = 你的对齐残差。
+ */
+function plumbSVG(model) {
+  const { score } = model;
+  const tv = 1 - score / 100;
+
+  const CX = 170, Y0 = 38, L = 196;
+  const MAX_ANGLE = 26 * Math.PI / 180;
+  const th = tv * MAX_ANGLE;
+
+  const declEnd = { x: CX, y: Y0 + L };
+  const actEnd = { x: CX + L * Math.sin(th), y: Y0 + L * Math.cos(th) };
+
+  // 残差弧
+  const R = 74;
+  const arcFrom = { x: CX, y: Y0 + R };
+  const arcTo = { x: CX + R * Math.sin(th), y: Y0 + R * Math.cos(th) };
+
+  // 墙面砖缝刻度（沿实际线每 28px 一道）
+  const ticks = [];
+  for (let d = 30; d < L; d += 28) {
+    const px = CX + d * Math.sin(th), py = Y0 + d * Math.cos(th);
+    const nx = Math.cos(th) * 5, ny = -Math.sin(th) * 5;
+    ticks.push(`<line x1="${(px - nx).toFixed(1)}" y1="${(py - ny).toFixed(1)}"
+      x2="${(px + nx).toFixed(1)}" y2="${(py + ny).toFixed(1)}"
+      stroke="var(--steel)" stroke-width="1" opacity=".38"/>`);
+  }
+
+  // 铅锤（黄铜锥体），吊在真垂线的末端
+  const bob = `
+    <line x1="${CX}" y1="${declEnd.y}" x2="${CX}" y2="${declEnd.y + 14}"
+      stroke="var(--brass-dim)" stroke-width="1.2"/>
+    <path d="M ${CX - 13} ${declEnd.y + 14} L ${CX + 13} ${declEnd.y + 14}
+             L ${CX} ${declEnd.y + 40} Z"
+      fill="var(--brass)" stroke="var(--brass-ink)" stroke-width="1"/>`;
+
+  // 偏差测量括号：真垂线末端 ↔ 实际线末端
+  const devX = actEnd.x - CX;
+  const devLabel = devX > 26
+    ? `<text x="${CX + devX / 2 + 4}" y="${declEnd.y + 52}" font-size="10.5"
+         fill="var(--gap-color)" font-family="var(--font-mono)">↔ ${(tv * 100).toFixed(0)}%</text>`
+    : '';
+
+  return `
+  <svg class="plumb-svg" viewBox="0 0 340 300" role="img"
+       aria-label="铅垂仪：声明与行为分布相距 ${(tv * 100).toFixed(0)}%，对齐分 ${fmtScore(score)}">
+    <\!-- 顶部横梁（钉子） -->
+    <line x1="40" y1="${Y0}" x2="300" y2="${Y0}" stroke="var(--border-active)" stroke-width="1.5"/>
+    <rect x="${CX - 18}" y="${Y0 - 12}" width="36" height="12" rx="2"
+      fill="var(--bg-input)" stroke="var(--border-active)"/>
+    <circle cx="${CX}" cy="${Y0}" r="3.5" fill="var(--steel)"/>
+
+    <\!-- 真垂线（声明）——虚线，因为它是「说的」 -->
+    <line x1="${CX}" y1="${Y0}" x2="${declEnd.x}" y2="${declEnd.y}"
+      stroke="var(--steel)" stroke-width="1.6" stroke-dasharray="4 4" opacity=".85"/>
+
+    <\!-- 实测墙线（行为）——实线 -->
+    <line x1="${CX}" y1="${Y0}" x2="${actEnd.x.toFixed(1)}" y2="${actEnd.y.toFixed(1)}"
+      stroke="var(--steel)" stroke-width="3.4" stroke-linecap="round"/>
+    ${ticks.join('')}
+
+    <\!-- 残差弧 -->
+    <path d="M ${arcFrom.x} ${arcFrom.y} A ${R} ${R} 0 0 1 ${arcTo.x.toFixed(1)} ${arcTo.y.toFixed(1)}"
+      fill="none" stroke="var(--brass)" stroke-width="3" stroke-linecap="round"/>
+    <text x="${CX + R * Math.sin(th / 2) + 12}" y="${Y0 + R * Math.cos(th / 2) + 3}"
+      font-size="12" font-weight="700" fill="var(--brass-ink)"
+      font-family="var(--font-mono)">${(tv * 100).toFixed(0)}%</text>
+
+    ${bob}
+    ${devLabel}
+
+    <\!-- 底部标注 -->
+    <text x="${CX}" y="288" font-size="10.5" text-anchor="middle" fill="var(--text-muted)">
+      虚线＝你说在乎的　实线＝你实际做的
+    </text>
+  </svg>`;
+}
+
+/* ───────────────────────── 分布对比条 ───────────────────────── */
+
+function distBlock(model) {
+  const { realms, p, q, diags } = model;
+  const rows = realms.map((r, i) => {
+    const d = diags[i];
+    const pd = p[i] ?? 0, qd = q[i] ?? 0;
+    const lo = Math.min(pd, qd), hi = Math.max(pd, qd);
+    const c = DIAG_COLOR[d.type];
+    // 残差带：两柱错位的那一段
+    const resid = hi - lo > 0.005
+      ? `<span class="dist-resid" style="left:${(lo * 100).toFixed(2)}%;width:${((hi - lo) * 100).toFixed(2)}%;color:${c}"></span>`
+      : '';
+    return `
+    <div class="dist-row">
+      <div class="dist-head">
+        <span class="dist-name">${esc(r.label)} <span class="badge ${DIAG_CLASS[d.type]}">${esc(d.label_of_type)}</span></span>
+        <span class="dist-nums">说 ${fmtPct(pd)}　做 ${fmtPct(qd)}
+          <span style="color:${c}">${d.delta > 0 ? '+' : ''}${fmtPct(d.delta)}</span></span>
+      </div>
+      <div class="dist-track" role="img"
+        aria-label="${esc(r.label)}：声明 ${fmtPct(pd)}，实际 ${fmtPct(qd)}，${d.label_of_type}">
+        <span class="dist-declared" style="width:${Math.max(pd * 100, 0.8).toFixed(2)}%"></span>
+        <span class="dist-actual" style="width:${Math.max(qd * 100, 0.8).toFixed(2)}%"></span>
+        ${resid}
+      </div>
+    </div>`;
+  }).join('');
+
+  return `
+  <div class="dist-legend">
+    <span><i class="swatch sw-declared"></i>虚线框＝声明（信念砝码）</span>
+    <span><i class="swatch sw-actual"></i>实心＝实际资源流向</span>
+    <span><i class="swatch" style="background:repeating-linear-gradient(45deg,var(--gap-color),var(--gap-color) 2px,transparent 2px,transparent 5px)"></i>斜纹＝残差</span>
+  </div>
+  ${rows}`;
+}
+
+/* ───────────────────────── 诊断临界距离 ───────────────────────── */
+
+/**
+ * 徽标是二元的，但事实是连续的。「大致相符」和「言行落差」之间
+ * 隔着一条人为的 10% 线。一个只差 0.3 个百分点就要翻面的项，
+ * 不该被当成安稳的结论读。这里把每条诊断距翻面线还有多少算出来。
+ */
+function marginBlock(model) {
+  const margins = flipMargins(model.realms, model.p, model.q, model.diags);
+  const fragile = margins.filter(x => x.near);
+
+  if (!fragile.length) {
+    return `<p class="small" style="margin:0">
+      每项诊断都离翻面线至少 3 个百分点——当前读数稳，不是悬在线上。
+    </p>`;
+  }
+
+  return `
+  <p class="small" style="margin-bottom:12px">
+    下面这几项<b>离翻面线很近</b>：只需再动这么多，它的诊断就会改变。
+    这不是预测，是把「10% 是仪器定的线，不是天定的」这句话摊开。
+  </p>
+  ${fragile.map(f => `
+    <div class="attr-row wide">
+      <div class="attr-head">
+        <span class="attr-name">${esc(f.label)}</span>
+        <span class="tiny">当前：${esc(f.label_of_type)}</span>
+      </div>
+      <span class="attr-pts" style="color:var(--brass-ink)">再动 ${f.marginPts.toFixed(1)} 个百分点</span>
+      <div class="attr-bar"><i style="width:${Math.min(f.marginPts * 10, 100).toFixed(1)}%;
+        background:var(--brass)"></i></div>
+    </div>`).join('')}
+  <p class="tiny" style="margin-top:10px">
+    距离按这一项的 (声明, 实际) 两点局部量得，假设另一侧不动。翻面后它们会变成
+    ${fragile.map(f => `「${esc(f.flipLabel)}」`).join('、')}——不是变好，只是换一种解释。
+  </p>`;
+}
+
+/* ───────────────────────── 分数归因 ───────────────────────── */
+
+/**
+ * 「100 − 对齐分」精确拆到每一项。因为 TV = Σ|pᵢ−qᵢ|/2，
+ * 每项的 |pᵢ−qᵢ|/2 就是它丢掉的分数，求和恰好等于 100 − score。
+ */
+function attributionBlock(model) {
+  const rows = attribution(model.diags);
+  const lost = 100 - model.score;
+  const top = rows[0];
+
+  if (lost < 0.5) {
+    return `<p class="small" style="margin:0">
+      当前几乎没有落差可分——声明与行为几乎重合。
+    </p>`;
+  }
+
+  return `
+  <p class="small" style="margin-bottom:12px">
+    对齐分丢掉的 <strong class="mono">${lost.toFixed(1)}</strong> 分，可以精确拆到每一项上
+    （各项之和恰为 ${lost.toFixed(1)}）。${top && top.share >= 0.4
+      ? `其中「${esc(top.label)}」一项就占了 ${fmtPct(top.share)}。` : ''}
+  </p>
+  ${rows.map(r => {
+    const c = DIAG_COLOR[r.type];
+    // 归因行不用诊断徽标：一个「大致相符」的项照样会丢分，摆出徽标反而自相矛盾。
+    // 这里说的是「它因为往哪个方向偏而丢分」，与诊断阈值无关。
+    const dir = r.delta > 0
+      ? `说得多 ${fmtPct(r.delta)}`
+      : r.delta < 0
+        ? `做得多 ${fmtPct(-r.delta)}`
+        : '两侧持平';
+    const dim = r.points < 1 ? 'opacity:.55' : '';
+    return `
+    <div class="attr-row" style="${dim}">
+      <div class="attr-head">
+        <span class="attr-name">${esc(r.label)}</span>
+        <span class="tiny">${dir}</span>
+        <span class="tiny">· 占 ${fmtPct(r.share)}</span>
+      </div>
+      <span class="attr-pts">−${r.points.toFixed(1)}</span>
+      <div class="attr-bar"><i style="width:${(r.share * 100).toFixed(1)}%;background:${c}"></i></div>
+    </div>`;
+  }).join('')}`;
+}
+
+/* ───────────────────────── 三维分歧 ───────────────────────── */
+
+const DIM_ORDER = ['time', 'money', 'attention'];
+const DIM_COLOR = { time: 'var(--brass)', money: 'var(--hidden-color)', attention: 'var(--bubble-color)' };
+
+function divergenceBlock(model) {
+  const { realms, actuals } = model;
+  const dv = dimensionDivergence(realms, actuals);
+
+  if (dv.active.length === 0) {
+    return `<p class="small" style="margin:0">还没有录入任何资源数据。</p>`;
+  }
+
+  // 每条维度一根横向堆叠条：按份额画出各价值占的比重。
+  // 段与段之间不能只靠同色不同透明度区分（色盲与低亮度屏都读不出来），
+  // 因此用同一色相的不同明度阶梯，并在条下写出前三名。
+  const lines = DIM_ORDER.filter(d => dv.views[d]).map(d => {
+    const v = dv.views[d];
+    // 按份额排序后给前几名分配明度档；其余压到最暗
+    const order = v.map((share, i) => ({ share, i }))
+      .filter(x => x.share > 0.005)
+      .sort((a, b) => b.share - a.share);
+    const rankOf = new Map(order.map((x, k) => [x.i, k]));
+    const ALPHA = [1, 0.62, 0.4, 0.26, 0.18];
+    const segs = v.map((share, i) => {
+      if (share <= 0.005) return '';
+      const k = rankOf.get(i) ?? 9;
+      return `<span title="${esc(realms[i].label)} ${fmtPct(share)}"
+        style="position:absolute;left:${(v.slice(0, i).reduce((a, b) => a + b, 0) * 100).toFixed(2)}%;
+        width:${(share * 100).toFixed(2)}%;height:100%;
+        background:${DIM_COLOR[d]};opacity:${ALPHA[k] ?? 0.14};
+        border-right:1px solid var(--bg-card)"></span>`;
+    }).join('');
+
+    const top3 = order.slice(0, 3).map(x =>
+      `${esc(realms[x.i].label)} ${fmtPct(x.share)}`).join(' · ');
+
+    return `
+    <div class="dim-line">
+      <span class="dim-tag">${DIM_LABEL[d]}</span>
+      <div class="dim-bars">
+        <div class="dim-bar" role="img"
+          aria-label="${DIM_LABEL[d]}分布：${top3}">${segs}</div>
+        <span class="dim-lead">${top3}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  const pairRows = dv.pairs.map(p => {
+    const hot = p.tv >= 0.20;
+    return `
+    <div class="dim-pair">
+      <span>${DIM_LABEL[p.a]} ↔ ${DIM_LABEL[p.b]}</span>
+      <span class="v" style="color:${hot ? 'var(--gap-color)' : 'var(--text-secondary)'}">
+        ${hot ? '分歧 ' : '接近 '}${(p.tv * 100).toFixed(0)}%</span>
+    </div>`;
+  }).join('');
+
+  return `
+  <p class="small" style="margin-bottom:12px">
+    三项资源各自归一后的分布。它们可能讲<b>完全不同的故事</b>——
+    上面的对齐分把三者等权平均了，这里单独看谁在唱反调。
+  </p>
+  <div class="dim-grid">${lines}</div>
+  ${dv.pairs.length ? `<div class="dim-pairs">${pairRows}</div>` : ''}
+  <div class="callout" style="margin-top:14px">
+    ${dv.active.length < 2
+      ? `<b>只填了一类资源（${DIM_LABEL[dv.active[0]]}）。</b>
+         三维分歧需要至少两类资源才能比较，现在这个数只是单维度本身，
+         不是「时间、金钱、注意力讲同一个故事」的证据。`
+      : dv.divergent
+        ? `<b>三类资源之间存在明显分歧（最大 ${(dv.maxTV * 100).toFixed(0)}%）。</b>
+           这通常意味着有一类资源被结构性挤占了——比如时间给了工作，钱却花在别处。
+           分歧本身不是错误，但它解释了为什么平均分掩盖了真实矛盾。`
+        : `<b>三类资源讲的是同一个故事（最大分歧 ${(dv.maxTV * 100).toFixed(0)}%）。</b>
+           时间、金钱、注意力指向同一批价值，说明这份账本内部自洽，
+           平均出来的对齐分可信度更高。`}
+  </div>`;
+}
+
+/* ───────────────────────── 反事实调整 ───────────────────────── */
+
+function transferBlock(model) {
+  const { realms, actuals } = model;
+  const plans = transferPlans(realms, actuals, { limit: 3 });
+
+  if (!plans.length) {
+    return `<p class="small" style="margin:0">
+      在当前账本上，没有哪一次「把资源挪给另一项」能明显提高对齐分。
+      要么已经对齐，要么要改的是声明而不是投入。
+    </p>`;
+  }
+
+  const dimWord = { time: '小时/周', money: '元/月' };
+  return `
+  <p class="small" style="margin-bottom:12px">
+    下面每一条都是<b>真模拟</b>：把资源从一项挪到另一项，重跑完整管线算出的新分数。
+    不是按差额反推的估算。每条都标出挪完之后的代价。
+  </p>
+  ${plans.map(p => `
+    <div class="plan-row">
+      <span class="plan-text">
+        把「${esc(p.fromLabel)}」的 <b>${p.amount} ${dimWord[p.dim]}</b>
+        挪给「${esc(p.toLabel)}」
+        <span class="tiny" style="display:block;margin-top:3px">
+          ${esc(p.fromLabel)} ${p.fromBefore} → ${p.fromAfter}　·　${esc(p.toLabel)} ${p.toBefore} → ${p.toAfter} ${dimWord[p.dim]}
+        </span>
+      </span>
+      <span class="plan-gain">+${p.gain.toFixed(1)} 分</span>
+    </div>`).join('')}
+  <div class="callout" style="margin-top:14px">
+    这是<b>数学上的最优解，不是人生建议</b>。仪器只回答「怎么挪分最高」，
+    至于该不该挪，取决于你愿不愿意接受那个代价。
+  </div>`;
+}
+
+/* ───────────────────────── 组合反事实 ───────────────────────── */
+
+/**
+ * 单步最优 ≠ 全局最优：挪完之后账本变了，第二步通常也跟着变。
+ * 这里把贪心路径（每步都在上一步的结果上重新找最优）摊开，
+ * 并单独列出**每一步自己的增益**——曲线变平就是在告诉你：到这里为止了。
+ */
+function compoundBlock(model) {
+  const { realms, actuals } = model;
+  const c = compoundPlans(realms, actuals, { steps: 3 });
+  const dimWord = { time: '小时/周', money: '元/月' };
+
+  if (!c.steps.length) {
+    return `<p class="small" style="margin:0">
+      在当前账本上，挪一次资源都提不动分数。剩下的落差只能靠改声明或重新分配，
+      而不是「再挪一次」。
+    </p>`;
+  }
+
+  const rows = c.steps.map((s, i) => {
+    const cls = s.gain <= 1 ? 'drift-flat' : 'drift-up';
+    const unit = s.side === 'belief' ? '砝码' : (dimWord[s.dim] || '');
+    const sideWord = s.side === 'belief' ? '改声明' : '挪资源';
+    return `
+    <div class="attr-row wide">
+      <div class="attr-head">
+        <span class="attr-name">第 ${i + 1} 步（${sideWord}）：把「${esc(s.fromLabel)}」挪给「${esc(s.toLabel)}」</span>
+        <span class="tiny">${s.amount} ${unit}　→　${s.score.toFixed(1)} 分</span>
+      </div>
+      <span class="attr-pts ${cls}">${i === 0 ? '＋' : ''}${s.gain.toFixed(1)} 分</span>
+      <div class="attr-bar"><i style="width:${Math.min(s.gain * 20, 100).toFixed(1)}%;
+        background:${s.gain <= 1 ? 'var(--steel)' : 'var(--ok-color)'}"></i></div>
+    </div>`;
+  }).join('');
+
+  const last = c.steps[c.steps.length - 1];
+  const tail = last.gain <= 1
+    ? `再往后挪，增益只剩 ${last.gain.toFixed(1)} 分——<b>边际收益已经枯竭</b>，到这里为止了。`
+    : `三步累计 <span class="mono">${c.totalGain.toFixed(1)}</span> 分，还剩 ${c.steps.length} 步没走到头。`;
+
+  return `
+  <p class="small" style="margin-bottom:12px">
+    每一步都在<b>上一步的结果上</b>重新算，不是把第一条重复三次。
+    单步最优不是全局最优——挪完一次，最有效的一步通常也换了。
+  </p>
+  ${rows}
+  <p class="small" style="margin-top:12px">
+    从 <span class="mono">${c.base.toFixed(1)}</span> 分出发，贪心三步后到
+    <span class="mono" style="color:var(--ok-color)">${c.finalScore.toFixed(1)}</span> 分（${signed(c.totalGain)}）。${tail}
+  </p>
+  <div class="callout" style="margin-top:12px">
+    这些增益都是<b>数学方向，不是行动顺序</b>。第一步的代价最小，
+    但真正的顺序取决于你愿意先承担哪个代价。
+  </div>`;
+}
+
+/* ───────────────────────── 分数稳健带 ───────────────────────── */
+
+/**
+ * 「71 分」这个数字有多可信？TV 是凸的：TV(p, q̄) ≤ 平均 TV(p, qᵢ)，
+ * 所以混合平均分天然 ≥ 各项单独算。三项各自算出来落差越大，
+ * 平均分就越是「把矛盾抹平了」的结果——不是谎言，但要打折扣。
+ * 这里把三项并排，让用户亲眼看抹掉了多少。
+ */
+function scoreBandBlock(model) {
+  const band = scoreBand(model.realms, model.actuals);
+  const dimWord = { time: '时间', money: '金钱', attention: '注意力' };
+
+  if (!band.rows.length) {
+    return `<p class="small" style="margin:0">还没有录入任何资源数据，无从检验分数的稳健性。</p>`;
+  }
+
+  if (band.single) {
+    return `
+    <p class="small" style="margin-bottom:10px">
+      目前只填了<b>${dimWord[band.single]}</b>一项资源，分数完全由它决定，
+      不存在「另一项在唱反调」的问题。填得越全，交叉验证越强。
+    </p>
+    <div class="band-row">
+      <span class="band-name">${dimWord[band.single]}</span>
+      <span class="band-score" style="color:var(--brass-ink)">${band.rows[0].score.toFixed(0)}</span>
+    </div>`;
+  }
+
+  const bar = band.rows.map(r => {
+    // 与平均分的差：正的说明它被平均「抬上去」了
+    const diff = r.score - band.mixed;
+    const c = Math.abs(diff) < 3 ? 'var(--text-muted)'
+      : diff > 0 ? 'var(--ok-color)' : 'var(--gap-color)';
+    return `
+    <div class="band-row">
+      <span class="band-name">${dimWord[r.dim]}</span>
+      <div class="band-track">
+        <div class="band-range">
+          <i style="left:${band.lo.toFixed(1)}%;width:${band.span.toFixed(1)}%"></i>
+          <b style="left:${r.score.toFixed(1)}%"></b>
+        </div>
+      </div>
+      <span class="band-score" style="color:${c}">${r.score.toFixed(0)}</span>
+    </div>`;
+  }).join('');
+
+  return `
+  <p class="small" style="margin-bottom:10px">
+    三项资源<b>各自单独</b>与声明比一次，看平均分抹掉了多少矛盾。
+    <span class="mono">${band.lo.toFixed(0)}–${band.hi.toFixed(0)}</span>
+    ，跨度 <span class="mono">${band.span.toFixed(0)}</span> 分。
+    ${band.span >= 15
+      ? `<b style="color:var(--gap-color)">跨度大——三项讲的故事不一样，${band.mixed.toFixed(0)} 分是把它们平均后的妥协值。</b>`
+      : `<b style="color:var(--ok-color)">跨度小——三项指向同一结论，${band.mixed.toFixed(0)} 分可信度高。</b>`}
+  </p>
+  <div class="band-grid">${bar}</div>`;
+}
+
+/* ───────────────────────── 声明侧反事实 ───────────────────────── */
+
+function beliefBlock(model) {
+  const plans = beliefPlans(model.realms, model.actuals, { limit: 3 });
+  if (!plans.length) {
+    return `<p class="small" style="margin:0">
+      在当前声明上，没有哪次「把信念砝码挪给另一项」能明显提高对齐分。
+      要么已经对齐，要么问题出在行为这一端。
+    </p>`;
+  }
+  return `
+  <p class="small" style="margin-bottom:12px">
+    上面挪的是<b>资源</b>（行为侧）；这里挪的是<b>信念砝码</b>（声明侧）——
+    同样是真的：改完砝码、重跑完整管线。每条都标出你说的比重怎么变。
+  </p>
+  ${plans.map(p => `
+    <div class="plan-row">
+      <span class="plan-text">
+        把「${esc(p.fromLabel)}」的信念 <b>${p.amount} 砝码</b>
+        挪给「${esc(p.toLabel)}」
+        <span class="tiny" style="display:block;margin-top:3px">
+          说的比重 ${fmtPct(p.shareFromBefore)} → ${fmtPct(p.shareFromAfter)}　·　${esc(p.toLabel)} ${fmtPct(p.shareToBefore)} → ${fmtPct(p.shareToAfter)}
+        </span>
+      </span>
+      <span class="plan-gain">+${p.gain.toFixed(1)} 分</span>
+    </div>`).join('')}
+  <div class="callout" style="margin-top:14px">
+    <b>改声明不是作弊，是与改行为并列的另一条路。</b>
+    隐性主导既可能是你在自我美化，也可能是你低估了自己真正在乎的东西。
+    仪器不预设哪端该改——两条路都算给你看，哪条近、代价多大，你自己权衡。
+  </div>`;
+}
+
+/* ───────────────────────── 有效时间（注意力校正） ───────────────────────── */
+
+/**
+ * 兑现账本页那句一直没兑现的承诺：「陪家人 2 小时但心不在，时间是会撒谎的」。
+ * 有效时间 = 时间 × 注意力/10。零注意力不插补——工具不发明数据。
+ */
+function effectiveBlock(model) {
+  const eff = effectiveTime(model.realms, model.actuals);
+
+  if (!eff.available) {
+    if (eff.reason === 'no-time') {
+      return `<p class="small" style="margin:0">账本里还没有时间数据，谈不上校正。</p>`;
+    }
+    return `<p class="small" style="margin:0">
+      账本里有时长，但${esc(eff.zeroAttention.join('、'))}的注意力都是 0。
+      校正后没有任何份额可言——请先到「账本」页给这些项评一个注意力强度。
+    </p>`;
+  }
+
+  const diff = eff.compositeScore - eff.compositeBase;
+  const words = Math.abs(diff) < 1
+    ? `综合分几乎不变，说明这两周你的时间基本是<b>在场</b>的——效率问题不在这里。`
+    : diff < 0
+      ? `综合分<b>下降 ${Math.abs(diff).toFixed(1)} 分</b>——你的时间分配里有相当一部分是「在场但缺席」。`
+      : `综合分反而<b>上升 ${diff.toFixed(1)} 分</b>——你在某些项上花的时间不多，但很专注。`;
+
+  // 校正后谁被高估 / 低估：rose/fell 只给 {id,label,delta}，份额要从 rows 里取。
+  // ±2% 才算显著，否则不提（delta 很小只是噪声）。
+  const ROSE_EPS = 0.02;
+  const shareOf = (id) => (eff.rows.find((r) => r.id === id) || {}).effShare;
+  const rose = eff.rose && eff.rose.delta > ROSE_EPS ? eff.rose : null;
+  const fell = eff.fell && eff.fell.delta < -ROSE_EPS ? eff.fell : null;
+  let shiftNote = '';
+  if (rose || fell) {
+    const bits = [];
+    if (rose) bits.push(`「${esc(rose.label)}」被纯时长榜<b>低估</b>了（在场后约占 ${fmtPct(shareOf(rose.id))}）`);
+    if (fell) bits.push(`「${esc(fell.label)}」被<b>高估</b>了（在场后只剩 ${fmtPct(shareOf(fell.id))}）`);
+    shiftNote = `<p class="small" style="margin-top:8px">按在场率重算，${bits.join('；')}。</p>`;
+  }
+
+  const rows = eff.rows.map(r => {
+    const up = r.delta > 0.005, down = r.delta < -0.005;
+    const c = up ? 'var(--ok-color)' : down ? 'var(--gap-color)' : 'var(--text-muted)';
+    const mark = up ? '↑' : down ? '↓' : '·';
+    return `
+    <div class="eff-row">
+      <span class="eff-name">${esc(r.label)}</span>
+      <span class="eff-nums mono">${r.raw.toFixed(1)}h × ${r.att}/10 = <b>${r.eff.toFixed(1)}h</b></span>
+      <span class="eff-share mono" style="color:${c}">
+        ${fmtPct(r.rawShare)} → ${fmtPct(r.effShare)}　${mark}
+      </span>
+    </div>`;
+  }).join('');
+
+  return `
+  <p class="small" style="margin-bottom:12px">
+    <b>时间会撒谎。</b>同样 2 小时，心在不在场是天壤之别。这里把每项时长乘以
+    <span class="mono">注意力/10</span> 得到「有效时间」，再把时间这一维整个换成它、
+    重跑一次完整管线，看综合分怎么变：
+    <span class="mono">${eff.compositeBase.toFixed(0)}</span> →
+    <span class="mono">${eff.compositeScore.toFixed(0)}</span> 分。
+  </p>
+  <div class="eff-grid">${rows}</div>
+  <p class="small" style="margin-top:12px">${words}</p>
+  ${shiftNote}
+  <p class="tiny" style="margin-top:8px">
+    只比较时间这一维时，原始时长 <span class="mono">${eff.rawScore.toFixed(0)}</span> 分、
+    有效时间 <span class="mono">${eff.score.toFixed(0)}</span> 分。这个单一维度的数字与上面
+    综合分口径不同，不可直接相减。
+  </p>
+  ${eff.zeroAttention.length ? `
+  <div class="callout" style="margin-top:12px">
+    ${esc(eff.zeroAttention.join('、'))} 有时间投入但注意力记为 0。这既可能是
+    「人在心不在」，也可能是<b>还没评</b>——工具不替你猜，请到账本页确认。
+  </div>` : ''}`;
+}
+
+/* ───────────────────────── 敏感度 ───────────────────────── */
+
+/**
+ * 71 分是 71，还是 66–75 里的某个偶然值？账本里每个数字都是估出来的。
+ */
+function sensitivityBlock(model) {
+  const s = sensitivity(model.realms, model.actuals, { runs: 200, delta: 0.15 });
+
+  // 退化：某维度只有一项非零时份额恒定，抖动改变不了分布。
+  // 此时 span=0 不是「稳」，而是「没得抖」——必须说清楚，否则是最危险的一种假读数。
+  if (s.degen) {
+    return `<p class="small" style="margin:0">
+      目前每个资源维度都只落在一项价值上，份额恒为 100%——无论怎么抖动，
+      分布形状都不会变，因此<b>测不出敏感度</b>。这不是「读数稳」，是「没有可扰动的分布」。
+      把资源分摊到至少两项之后，这张卡才有意义。
+    </p>`;
+  }
+
+  const rel = (s.span / Math.max(1, s.base)) * 100;
+  const verdict = s.span < 3
+    ? { c: 'var(--ok-color)', t: '稳。' }
+    : s.span < 8
+      ? { c: 'var(--brass-ink)', t: '尚可。' }
+      : { c: 'var(--gap-color)', t: '不稳。' };
+
+  const flipRows = s.unstable.length
+    ? s.unstable.map(u => `
+      <div class="sens-flip">
+        <span>${esc(u.label)}</span>
+        <span class="mono">${Math.round(u.flipRate * 100)}% 的扰动下诊断会翻面</span>
+      </div>`).join('')
+    : `<p class="tiny" style="margin:6px 0 0">所有项的诊断在扰动下都保持稳定。</p>`;
+
+  return `
+  <p class="small" style="margin-bottom:12px">
+    账本里的每个数字都是估的。这里对每个非零输入施加 ±${Math.round(s.delta * 100)}%
+    的随机抖动（注意力按 ±1.5 档取整），重跑 ${s.runs} 次完整管线。
+  </p>
+  <div class="sens-band">
+    <span class="sens-cap mono">${s.p05.toFixed(0)}</span>
+    <div class="sens-track">
+      <i style="left:${s.p05.toFixed(1)}%;width:${Math.max(0.8, s.span).toFixed(1)}%"></i>
+      <b style="left:${s.base.toFixed(1)}%"></b>
+    </div>
+    <span class="sens-cap mono">${s.p95.toFixed(0)}</span>
+  </div>
+  <p class="small" style="margin-top:10px">
+    <b style="color:${verdict.c}">${verdict.t}</b>
+    ${s.base.toFixed(0)} 分在这种抖动下落在
+    <span class="mono">${s.p05.toFixed(0)}–${s.p95.toFixed(0)}</span>
+    （跨度 ${s.span.toFixed(1)} 分，约 ${rel.toFixed(0)}%）。
+    ${s.span >= 8
+      ? '跨度这么宽，说明账本里估得不准的数字太多——先把「大概」改成「大概多少」，比纠结分数更有用。'
+      : '读数对估算误差不敏感，可以当结论用。'}
+  </p>
+  <div class="sens-flips">
+    <span class="tiny" style="display:block;margin-bottom:6px">诊断稳定性</span>
+    ${flipRows}
+  </div>
+  <p class="tiny" style="margin-top:10px">
+    用固定种子生成，同一份账本每次都得到同一结果——否则刷新一次换一个「可信度」，本身就在说谎。
+  </p>`;
+}
+
+function instrumentZone() {
+  const m = currentModel();
+  const insights = insightSentences(m.diags, m.score);
+  const v = verdict(m.diags, m.score);
+  const scoreColor = m.score >= 75 ? 'var(--ok-color)'
+    : m.score >= 50 ? 'var(--brass-ink)' : 'var(--gap-color)';
+
+  // 空账本：任何资源维度都没有非零数据。此时 actualDistribution 返回占位均匀 q
+  // （每项 1/n），对齐分会是「声明的声明 vs 假想均匀」——一个看似正常实则无意义的分。
+  // 不能把占位当读数。整区只留一张诚实空态，不做任何推导。
+  // 声明全零同理：normalize 返回占位均匀 p，「假想声明 vs 真实行为」同样不是测量。
+  if (m.used.length === 0 || m.noDeclared) {
+    const isLedger = m.used.length === 0;
+    return `
+  <section class="card span-2" aria-labelledby="h-empty">
+    <div class="card-head">
+      <h2 class="card-title" id="h-empty">铅垂仪读数</h2>
+      <span class="card-note">声明分布与行为分布的夹角</span>
+    </div>
+    <div class="empty-state" role="status">
+      <p class="empty-state-main">${isLedger ? '账本还是空的，量不出对齐分。' : '声明还是空的，量不出对齐分。'}</p>
+      <p class="small">${isLedger
+        ? '对齐分需要你真实投入的证据：时间、金钱、注意力至少填一项非零。'
+        : '对齐分需要你先声明在乎什么：信念砝码至少有一项为正。'}</p>
+      <p class="small" style="margin-bottom:0">
+        ${isLedger
+          ? '请到<b>账本</b>页把这一周的时间（或预算、注意力）填进去，回来这里看读数。'
+          : '请在上面的<b>声明</b>编辑器里给至少一项价值一个正的砝码，回来这里看读数。'}
+      </p>
+      <p class="small" style="margin:12px 0 0">
+        只想先看看这台仪器长什么样？<button class="btn btn-sm" onclick="PLUMB.loadDemo()" style="margin-left:4px">载入示例数据</button>
+        <span class="tiny" style="display:block;margin-top:6px">示例数据是虚构的演示账本，不代表你的真实投入；随时可「清空全部数据」重来。</span>
+      </p>
+    </div>
+  </section>`;
+  }
+
+  return `
+  <section class="card span-2" aria-labelledby="h-instrument">
+    <div class="card-head">
+      <h2 class="card-title" id="h-instrument">铅垂仪读数</h2>
+      <span class="card-note">声明分布与行为分布的夹角</span>
+    </div>
+    <div class="plumb-stage">
+      ${plumbSVG(m)}
+      <div class="plumb-readout">
+        <span class="plumb-score" style="color:${scoreColor}">${fmtScore(m.score)}</span>
+        <span class="plumb-score-label">对齐分 / 100</span>
+      </div>
+    </div>
+    <div class="score-bar"><i style="width:${m.score.toFixed(1)}%"></i></div>
+    <p class="tiny" style="text-align:center;margin-top:8px">
+      按总变差距离，你的声明分布与行为分布相距 ${(100 - m.score).toFixed(0)}%
+    </p>
+    <p class="verdict verdict-${v.tone}">${esc(v.text)}</p>
+  </section>
+
+  <section class="card span-2" aria-labelledby="h-insight">
+    <div class="card-head">
+      <h2 class="card-title" id="h-insight">审计结论</h2>
+      <span class="card-note">先看这个，细节在下面</span>
+    </div>
+    <ul class="insight-list" role="list">
+      ${insights.map(s => `<li>${esc(s)}</li>`).join('')}
+    </ul>
+  </section>
+
+  <details class="analysis-fold" id="analysis-fold">
+    <summary class="card-head">
+      <h2 class="card-title">深入分析</h2>
+      <span class="card-note">分布 · 在场率 · 归因 · 分歧 · 可信度 · 敏感度 · 反事实 · 点击展开</span>
+    </summary>
+
+    <div class="analysis-grid">
+      <section class="card sub" aria-labelledby="h-dist2">
+        <div class="card-head">
+          <h2 class="card-title" id="h-dist2">分布对比</h2>
+          <span class="card-note">参与资源：${m.used.length ? m.used.map(u => DIM_LABEL[u]).join(' + ') : '尚未录入'}</span>
+        </div>
+        ${distBlock(m)}
+      </section>
+
+      <section class="card sub" aria-labelledby="h-eff">
+        <div class="card-head">
+          <h2 class="card-title" id="h-eff">在场率校正：时间会撒谎</h2>
+          <span class="card-note">有效时间 = 时长 × 注意力/10</span>
+        </div>
+        ${effectiveBlock(m)}
+      </section>
+
+      <section class="card sub" aria-labelledby="h-margin">
+        <div class="card-head">
+          <h2 class="card-title" id="h-margin">哪几项悬在诊断线上</h2>
+          <span class="card-note">距离翻面还有多远</span>
+        </div>
+        ${marginBlock(m)}
+      </section>
+
+      <section class="card sub" aria-labelledby="h-attr">
+        <div class="card-head">
+          <h2 class="card-title" id="h-attr">落差归因</h2>
+          <span class="card-note">可加分解，精确到项</span>
+        </div>
+        ${attributionBlock(m)}
+      </section>
+
+      <section class="card sub" aria-labelledby="h-dim2">
+        <div class="card-head">
+          <h2 class="card-title" id="h-dim2">三项资源是否讲同一个故事</h2>
+          <span class="card-note">平均之前，先看分歧</span>
+        </div>
+        ${divergenceBlock(m)}
+      </section>
+
+      <section class="card sub" aria-labelledby="h-band">
+        <div class="card-head">
+          <h2 class="card-title" id="h-band">这个分数有多可信</h2>
+          <span class="card-note">三项资源各自算一遍</span>
+        </div>
+        ${scoreBandBlock(m)}
+      </section>
+
+      <section class="card sub" aria-labelledby="h-sens">
+        <div class="card-head">
+          <h2 class="card-title" id="h-sens">这个数字抖不抖</h2>
+          <span class="card-note">账本误差下的敏感度</span>
+        </div>
+        ${sensitivityBlock(m)}
+      </section>
+
+      <section class="card sub" aria-labelledby="h-plan">
+        <div class="card-head">
+          <h2 class="card-title" id="h-plan">如果要提高分数，挪什么最有效</h2>
+          <span class="card-note">反事实模拟</span>
+        </div>
+        ${transferBlock(m)}
+      </section>
+
+      <section class="card sub" aria-labelledby="h-compound">
+        <div class="card-head">
+          <h2 class="card-title" id="h-compound">几步挪完，最高能到哪</h2>
+          <span class="card-note">贪心路径</span>
+        </div>
+        ${compoundBlock(m)}
+      </section>
+
+      <section class="card sub" aria-labelledby="h-belief">
+        <div class="card-head">
+          <h2 class="card-title" id="h-belief">另一条路：调整你说在乎的比重</h2>
+          <span class="card-note">声明侧反事实</span>
+        </div>
+        ${beliefBlock(m)}
+      </section>
+    </div>
+  </details>`;
+}
+
+/* 派生区刷新合并：oninput 连发时（拖动数字框箭头、跨标签连写），每帧只跑一次完整
+   refresh（含敏感度 200 次蒙特卡洛 + 三组反事实）。否则按住箭头一秒触发几十次重算，
+   页面被卡到输入延迟。rAF 天然只在浏览器可见帧调度，后台标签不跑。 */
+let _pendingFrame = false;
+function scheduleRefresh() {
+  if (_pendingFrame) return;
+  _pendingFrame = true;
+  requestAnimationFrame(() => {
+    _pendingFrame = false;
+    refresh();
+  });
+}
+
+/** 只刷新派生区 + 导航读数，不触碰任何输入控件。 */
+function refresh() {
+  // 记住「深入分析」折叠状态：refresh 会重写 instrumentZone，不记会每次刷新都收起
+  const fold = document.getElementById('analysis-fold');
+  const wasOpen = fold ? fold.open : false;
+  const z = document.getElementById('instrument-zone');
+  if (z) {
+    z.innerHTML = instrumentZone();
+    const next = document.getElementById('analysis-fold');
+    if (next) next.open = wasOpen;
+  }
+
+  // 账本页：合计行是派生数字，改任一输入都要重算（否则表格自相矛盾）
+  const foot = document.querySelector('table.ledger tfoot');
+  if (foot) {
+    const realms = getRealms();
+    const actuals = getActuals();
+    const get = id => actuals.find(a => a.id === id) || {};
+    const sum = dim => realms.reduce((a, r) => a + (Number(get(r.id)[dim]) || 0), 0);
+    const cells = foot.querySelectorAll('td');
+    if (cells.length === 4) {
+      cells[1].textContent = sum('time');
+      cells[2].textContent = sum('money');
+      cells[3].textContent = sum('attention');
+    }
+  }
+
+  const m = currentModel();
+  const label = (m.used.length && !m.noDeclared) ? '对齐分 ' + fmtScore(m.score) : '对齐分 —';
+  const t = document.getElementById('top-score');
+  const sd = document.getElementById('side-score');
+  if (t) t.textContent = label;
+  if (sd) sd.textContent = label;
+  announceScore(m);
+  if (typeof syncNavActive === 'function') syncNavActive();
+}
+
+/* ───────────────────────── 屏幕阅读器播报 ───────────────────────── */
+
+/**
+ * 把读数变化告诉屏幕阅读器，但要防轰炸：每次按键都播「对齐分 87」会让 SR
+ * 用户被连续播报淹没（WCAG 4.1.3 要求感知，不是要求每次变化都播）。
+ * 500ms debounce，只播最终稳定值。live 区常驻 body，不随路由重建。
+ */
+let announceTimer = null;
+function announceScore(m) {
+  const live = document.getElementById('live-score');
+  if (!live) return;
+  const text = (m.used.length && !m.noDeclared)
+    ? `对齐分 ${fmtScore(m.score)}` : '对齐分暂无测量';
+  clearTimeout(announceTimer);
+  announceTimer = setTimeout(() => { live.textContent = text; }, 500);
+}
+
+/* ───────────────────────── 视图：审计 ───────────────────────── */
+
+function renderAudit() {
+  const realms = getRealms();
+  const total = realms.reduce((a, r) => a + (Number(r.weight) || 0), 0);
+
+  const rows = realms.map(r => `
+    <div class="realm-edit" data-realm="${esc(r.id)}">
+      <span class="name">${esc(r.label)}</span>
+      <span class="ctl">
+        <input class="num-input" type="number" inputmode="numeric" min="1" max="999"
+          value="${Number(r.weight) || 0}"
+          aria-label="${esc(r.label)} 的信念砝码"
+          oninput="PLUMB.setWeight('${esc(r.id)}', this.value)">
+        <button class="btn btn-sm btn-danger" aria-label="删除价值 ${esc(r.label)} ✕"
+          onclick="PLUMB.removeRealm('${esc(r.id)}')">✕</button>
+      </span>
+    </div>`).join('');
+
+  return `
+  <header class="page-head">
+    <h1>价值观对齐审计</h1>
+    <p class="small">
+      左边是你说在乎的比重，下面是你实际把资源花在了哪。铅垂仪量的是这两者的夹角。
+    </p>
+  </header>
+
+  <div id="instrument-zone">${instrumentZone()}</div>
+
+  <section class="card" aria-labelledby="h-decl">
+    <div class="card-head">
+      <h2 class="card-title" id="h-decl">声明：你给每项价值多少信念砝码</h2>
+      <span class="card-note">合计 <strong class="mono" id="weight-total">${total}</strong></span>
+    </div>
+    <p class="small" style="margin-bottom:10px">
+      砝码是相对比重，总量多少不影响结果——50/50 与 5/5 等价。
+      但<b>分砝码</b>而不是<b>排序</b>，因为排序会丢掉幅度。
+    </p>
+    <div class="realm-grid">
+    ${rows}
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="PLUMB.addRealm()">+ 增加一项价值</button>
+      <button class="btn btn-primary" onclick="PLUMB.saveSnapshot(this)">存为快照</button>
+    </div>
+  </section>
+
+  <p class="foot-note">
+    存快照会把这时的对齐分记入轨迹，用于看你在变好还是在自我欺骗上越走越远。
+    数据只存在你这台设备的浏览器里，没有任何网络请求。
+  </p>`;
+}
+
+/* ───────────────────────── 视图：账本 ───────────────────────── */
+
+function renderLedger() {
+  const realms = getRealms();
+  const actuals = getActuals();
+
+  const get = id => actuals.find(a => a.id === id) || { id, time: 0, money: 0, attention: 0 };
+
+  const rows = realms.map(r => {
+    const a = get(r.id);
+    const opts = Array.from({ length: 11 }, (_, i) =>
+      `<option value="${i}"${Number(a.attention) === i ? ' selected' : ''}>${i}</option>`).join('');
+    return `
+    <tr>
+      <td>${esc(r.label)}</td>
+      <td><input class="num-input" type="number" inputmode="decimal" min="0" step="0.5"
+        value="${Number(a.time) || 0}" aria-label="${esc(r.label)} 每周投入小时数"
+        oninput="PLUMB.setActual('${esc(r.id)}','time',this.value)"></td>
+      <td><input class="num-input wide" type="number" inputmode="decimal" min="0" step="10"
+        value="${Number(a.money) || 0}" aria-label="${esc(r.label)} 每月投入金额"
+        oninput="PLUMB.setActual('${esc(r.id)}','money',this.value)"></td>
+      <td><select class="num-input" aria-label="${esc(r.label)} 注意力强度 0 到 10"
+        onchange="PLUMB.setActual('${esc(r.id)}','attention',this.value)">${opts}</select></td>
+    </tr>`;
+  }).join('');
+
+  const sum = (dim) => realms.reduce((a, r) => a + (Number(get(r.id)[dim]) || 0), 0);
+  const tT = sum('time'), tM = sum('money'), tA = sum('attention');
+
+  const bud = timeBudget(realms, actuals);
+  const budColor = bud.over ? 'var(--gap-color)' : 'var(--ok-color)';
+  const budBar = `
+    <div class="bud-row">
+      <span class="bud-cap mono">0</span>
+      <div class="bud-track">
+        <i style="width:${Math.min(100, bud.share * 100).toFixed(1)}%"></i>
+        ${bud.over ? `<b style="left:100%"></b>` : ''}
+      </div>
+      <span class="bud-cap mono">168h</span>
+    </div>`;
+
+  const budText = bud.total <= 0
+    ? `还没有填时间。一周只有 168 小时——这个上限是所有分配问题真正的起点。`
+    : bud.over
+      ? `合计 <span class="mono">${bud.total}</span> 小时，超过一周的 168 小时共
+         <b style="color:${budColor}">${bud.overBy}</b> 小时（${(bud.share * 100).toFixed(0)}%）。
+         这多半不是撒谎，而是<b>有重叠</b>——同一段时间被记进了两项，
+         最常见的来源是「${esc(bud.top ? bud.top.label : '—')}」（${bud.top ? bud.top.time : 0} 小时）。
+         也可能只是估得偏松。工具不裁剪你的账本，只让这个数自己浮出来。`
+      : `合计 <span class="mono">${bud.total}</span> 小时，占一周 168 小时的
+         ${(bud.share * 100).toFixed(0)}%。剩下的 ${(168 - bud.total).toFixed(1)} 小时是睡眠、
+         通勤与无法归类的时间。注意力加权后的有效时间合计
+         <span class="mono">${bud.effTotal}</span> 小时。`;
+
+  return `
+  <header class="page-head">
+    <h1>资源账本</h1>
+    <p class="small">
+      三项资源各自归一成份额，再对填了的项等权平均。<b>注意力</b>是主观 1–10——
+      它用来区分「在场」与「缺席」：陪家人 2 小时但心不在，时间是会撒谎的。
+    </p>
+  </header>
+
+  <section class="card" aria-labelledby="h-ledger">
+    <div class="card-head">
+      <h2 class="card-title" id="h-ledger">每周时间 · 每月金钱 · 注意力强度</h2>
+      <span class="card-note">改完立刻重算</span>
+    </div>
+    <div class="table-scroll" tabindex="0" role="group" aria-label="资源账本，可横向滚动">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">价值</th>
+            <th scope="col">时间（小时/周）</th>
+            <th scope="col">金钱（元/月）</th>
+            <th scope="col">注意力（0–10）</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+        <tfoot>
+          <tr>
+            <td>合计</td>
+            <td class="num">${tT}</td>
+            <td class="num">${tM}</td>
+            <td class="num">${tA}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-budget">
+    <div class="card-head">
+      <h2 class="card-title" id="h-budget">一周只有 168 小时</h2>
+      <span class="card-note">${bud.total} / 168 小时</span>
+    </div>
+    ${budBar}
+    <p class="small" style="margin-top:12px">${budText}</p>
+  </section>
+
+  <section class="card">
+    <div class="callout">
+      <b>只填得起一部分也没关系。</b>只填时间、不填金钱和注意力，工具就只用时间算——
+      不会把空缺项当作零份额稀释掉你的真实信号。但填得越全，交叉验证越强：
+      时间和金钱很难同时撒谎。
+    </div>
+  </section>
+
+  <p class="foot-note">
+    数据只存在这台设备的浏览器里。清理浏览器数据会把它一起清掉——
+    到「轨迹」页可以导出成 JSON 带走，也可以把之前导出的文件导回来。
+  </p>`;
+}
+
+/* ───────────────────────── 快照漂移 ───────────────────────── */
+
+/**
+ * 最近两次快照的逐项对比。老快照没有 per 字段时诚实降级，
+ * 不把缺失当 0 假装算出变化。
+ */
+function driftBlock(st) {
+  const snaps = st.snapshots.filter(s => Number.isFinite(s.score));
+  if (snaps.length < 2) {
+    return `<p class="small" style="margin:0">
+      需要至少两个快照才能比较逐项变化。
+    </p>`;
+  }
+
+  const cur = snaps[snaps.length - 1];
+  const prev = snaps[snaps.length - 2];
+  const rows = drift(prev, cur);
+
+  if (!rows) {
+    return `<p class="small" style="margin:0">
+      这两次快照里至少有一次是在旧版本存的，没有逐项数据，只能比较总分。
+      从下一次快照开始，这里会显示是哪一项在变好、哪一项在变差。
+    </p>`;
+  }
+
+  const scored = rows.filter(r => Math.abs(r.change) >= 0.5);
+
+  return `
+  <p class="small" style="margin-bottom:12px">
+    比较最近两次快照（${new Date(prev.at).toLocaleDateString('zh-CN')} →
+    ${new Date(cur.at).toLocaleDateString('zh-CN')}）的逐项落差。
+    负数＝落差缩小（变好），正数＝落差扩大（变差）。
+  </p>
+  ${rows.map(r => {
+    const cls = r.change < -0.5 ? 'drift-up' : r.change > 0.5 ? 'drift-down' : 'drift-flat';
+    const arrow = r.change < -0.5 ? '↓' : r.change > 0.5 ? '↑' : '→';
+    return `
+    <div class="attr-row">
+      <div class="attr-head">
+        <span class="attr-name">${esc(r.label)}</span>
+        <span class="tiny">落差 ${r.before.toFixed(1)} → ${r.after.toFixed(1)}</span>
+      </div>
+      <span class="attr-pts ${cls}">${arrow} ${r.change >= 0 ? '+' : ''}${r.change.toFixed(1)}</span>
+      <div class="attr-bar"><i style="width:${Math.min(Math.abs(r.change) * 8, 100).toFixed(1)}%;
+        background:${r.change < 0 ? 'var(--ok-color)' : 'var(--gap-color)'}"></i></div>
+    </div>`;
+  }).join('')}
+  ${scored.length === 0
+    ? `<p class="tiny" style="margin-top:12px">各项落差变化都在 0.5 分以内，实质上是持平的。</p>`
+    : (() => {
+        // 只有真变差的项才配叫「扩大最多」——把 +0.0 说成扩大是在编故事
+        const improved = scored.filter(r => r.change < -0.5);
+        const worsened = scored.filter(r => r.change > 0.5);
+        const parts = [];
+        if (improved.length) {
+          parts.push(`落差缩小最多的是「${esc(improved[0].label)}」（${signed(improved[0].change)}）`);
+        }
+        if (worsened.length) {
+          parts.push(`扩大最多的是「${esc(worsened[worsened.length - 1].label)}」（${signed(worsened[worsened.length - 1].change)}）`);
+        }
+        if (!worsened.length) parts.push('没有任何一项的落差扩大');
+        return `<p class="small" style="margin-top:12px">${parts.join('；')}。</p>`;
+      })()}`;
+}
+
+/* ───────────────────────── 长期趋势 ───────────────────────── */
+
+/**
+ * drift() 只比最近两次，回答不了「是持续恶化还是这次偶然」。
+ * 对每项落差做最小二乘拟合，斜率单位＝每次审计的分数变化。
+ * 需要至少 3 个带逐项数据的快照——2 个点连成的线，斜率 100% 由两端噪声决定。
+ */
+function trendBlock(st) {
+  const t = driftTrend(st.snapshots);
+
+  if (!t.available) {
+    const need = t.need ?? 3;
+    return `<p class="small" style="margin:0">
+      需要至少 ${need} 个带逐项数据的快照才能拟合趋势（目前 ${t.ns} 个）。
+      两个点只能连成一条线，而那条线的斜率完全由两端的噪声决定——
+      那不是趋势，是巧合。到「审计」页多存几次快照。
+    </p>`;
+  }
+
+  const isDay = t.unit === 'day';
+  const unitWord = isDay ? '分/天' : '分/次';
+  const thresh = isDay ? 0.05 : 0.3;
+
+  const rows = t.rows.map(r => {
+    const cls = r.dir === 'improving' ? 'drift-up'
+      : r.dir === 'worsening' ? 'drift-down' : 'drift-flat';
+    const arrow = r.dir === 'improving' ? '↘' : r.dir === 'worsening' ? '↗' : '→';
+    const sign = r.slope >= 0 ? '+' : '';
+    // R² 太低时方向只是巧合——把拟合强度标在斜率旁边，不把噪声当趋势。
+    const fit = r.noisy
+      ? `<span class="tiny" style="color:var(--brass-ink)">（R²=${r.r2.toFixed(2)}，方向可能是噪声）</span>`
+      : `<span class="tiny">R²=${r.r2.toFixed(2)} ±${r.se.toFixed(2)}</span>`;
+    return `
+    <div class="attr-row wide">
+      <div class="attr-head">
+        <span class="attr-name">${esc(r.label)}</span>
+        <span class="tiny">落差 ${r.first.toFixed(1)} → ${r.last.toFixed(1)}（${r.n} 个快照）　${fit}</span>
+      </div>
+      <span class="attr-pts ${cls}">${arrow} ${sign}${r.slope.toFixed(2)} ${unitWord}</span>
+      <div class="attr-bar"><i style="width:${Math.min(Math.abs(r.slope) / thresh * 33, 100).toFixed(1)}%;
+        background:${r.dir === 'improving' ? 'var(--ok-color)' : r.dir === 'worsening' ? 'var(--gap-color)' : 'var(--steel)'}"></i></div>
+    </div>`;
+  }).join('');
+
+  // 只把「方向可信」的项称为持续改善/恶化——R² 太低的方向只是巧合。
+  const worst = t.rows.filter(r => r.dir === 'worsening' && !r.noisy);
+  const best = t.rows.filter(r => r.dir === 'improving' && !r.noisy);
+  const noiseN = t.rows.filter(r => r.noisy).length;
+  const parts = [];
+  if (best.length) parts.push(`改善最快的是「${esc(best[0].label)}」`);
+  if (worst.length) parts.push(`持续恶化的是「${esc(worst[worst.length - 1].label)}」`);
+  if (!worst.length) parts.push('没有任何一项在持续恶化');
+  if (!best.length) parts.push('没有任何一项在持续改善');
+  if (noiseN) parts.push(`${noiseN} 项的方向只是噪声（R² 太低），不算数`);
+
+  const axisNote = isDay
+    ? `横轴是<b>真实天数</b>（跨度 ${t.spanDays.toFixed(0)} 天），不是「第几次」——
+       一周存五次、之后一个月不存，按次数算出来的斜率在时间意义上是假的。`
+    : `所有快照都挤在同一天内（跨度 ${t.spanDays.toFixed(1)} 天），按「次」作横轴——
+       此时按天算会除以接近零，反而失真。`;
+
+  return `
+  <p class="small" style="margin-bottom:12px">
+    对每项落差做最小二乘拟合（${t.ns} 个快照）。斜率单位是<b>${isDay ? '每天' : '每次审计'}的分数变化</b>
+    ——负＝落差在缩小（变好），正＝在扩大（变差）。
+    阈值 ±${thresh} ${unitWord}，低于阈值一律记为持平，不把噪声当趋势。
+  </p>
+  ${rows}
+  <p class="small" style="margin-top:12px">${parts.join('；')}。</p>
+  <div class="callout" style="margin-top:12px">
+    <b>斜率比差值可信。</b>「这次比上次差 4 分」可能是偶然；
+    「连续 ${t.ns} 次都在变差」就是一条可以被认真对待的曲线了。<br>
+    ${axisNote}
+  </div>`;
+}
+
+/* ───────────────────────── 视图：轨迹 ───────────────────────── */
+
+function trajSVG(points) {
+  if (points.length < 2) return '';
+  const W = 340, H = 168, PL = 34, PR = 12, PT = 14, PB = 26;
+  const n = points.length;
+  const x = i => PL + (i / (n - 1)) * (W - PL - PR);
+  const y = s => PT + (1 - s / 100) * (H - PT - PB);
+
+  const path = points.map((p, i) => `${i ? 'L' : 'M'} ${x(i).toFixed(1)} ${y(p.score).toFixed(1)}`).join(' ');
+  const area = `${path} L ${x(n - 1).toFixed(1)} ${y(0).toFixed(1)} L ${x(0).toFixed(1)} ${y(0).toFixed(1)} Z`;
+
+  const grid = [0, 25, 50, 75, 100].map(v => `
+    <line x1="${PL}" y1="${y(v).toFixed(1)}" x2="${W - PR}" y2="${y(v).toFixed(1)}"
+      stroke="var(--border)" stroke-width="1"/>
+    <text x="${PL - 6}" y="${(y(v) + 3.5).toFixed(1)}" font-size="9" text-anchor="end"
+      fill="var(--text-muted)" font-family="var(--font-mono)">${v}</text>`).join('');
+
+  const dots = points.map((p, i) => `
+    <circle cx="${x(i).toFixed(1)}" cy="${y(p.score).toFixed(1)}" r="${i === n - 1 ? 4.5 : 3}"
+      fill="var(--brass)" stroke="var(--bg-card)" stroke-width="1.5"/>`).join('');
+
+  const last = points[n - 1];
+
+  return `
+  <svg class="traj-svg" viewBox="0 0 ${W} ${H}" role="img"
+       aria-label="对齐分轨迹，共 ${n} 次审计，最新 ${last.score.toFixed(0)} 分">
+    ${grid}
+    <path d="${area}" fill="var(--brass)" opacity=".1"/>
+    <path d="${path}" fill="none" stroke="var(--brass)" stroke-width="2.2"
+      stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}
+  </svg>`;
+}
+
+function renderTrace() {
+  const st = getState();
+  const t = trajectory(st.snapshots);
+  const trendText = {
+    up: '在变好',
+    down: '在变差',
+    flat: '基本持平',
+  }[t.trend];
+
+  // 测量节奏：这条仪器不联网，所以「该再量一次了」只能由它自己算出来。
+  const cadence = reviewCadence(st.snapshots);
+  let cadenceNote = '';
+  if (cadence.available && cadence.n >= 2) {
+    const since = cadence.daysSince < 1
+      ? '就在今天'
+      : cadence.daysSince < 2 ? '昨天'
+      : `距上次 ${Math.round(cadence.daysSince)} 天`;
+    const regular = cadence.intervalDays != null
+      ? `，你上一次是每约 ${Math.round(cadence.intervalDays)} 天量一次`
+      : '';
+    if (cadence.stale) {
+      cadenceNote = `<div class="callout" style="margin-top:14px">
+        <b>${since}没量了。</b>那条趋势线是两端两个瞬间的连线，中间这段没有观测——
+        它比看起来脆弱得多。规律的量法（${Math.round(cadence.spanDays)} 天里 ${cadence.n} 个快照）
+        才能把「偶然」和「趋势」分开。
+      </div>`;
+    } else if (cadence.regular) {
+      cadenceNote = `<p class="tiny" style="margin-top:12px">${since}${regular}，节奏还算规律。</p>`;
+    } else {
+      cadenceNote = `<p class="tiny" style="margin-top:12px;color:var(--amber-bright)">${since}${regular}，但<b>间隔不规律</b>——中位数间隔不可靠，斜率应打折。</p>`;
+    }
+  }
+
+  const list = t.points.length
+    ? [...t.points].reverse().map(p => {
+        const dt = new Date(p.at);
+        const label = dt.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })
+          + ' ' + dt.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+        return `<tr>
+          <td>${esc(label)}</td>
+          <td class="num">${p.score.toFixed(1)}</td>
+          <td><button class="btn btn-sm btn-danger" style="min-height:28px;padding:3px 8px"
+            aria-label="删除 ${esc(label)} 的快照 ✕"
+            onclick="PLUMB.removeSnapshot('${esc(p.at)}')">✕</button></td>
+        </tr>`;
+      }).join('')
+    : '';
+
+  // 结构变更（增删价值项）会悄悄改变逐项比较的语义，轨迹页要点名
+  const schemas = schemaDrift(st.snapshots);
+  const schemaNote = schemas.length
+    ? `<div class="callout" style="margin-top:14px">
+        <b>注意：期间的价值列表变过。</b>
+        ${schemas.map(s => {
+          const dt = new Date(s.at);
+          const dstr = dt.toLocaleDateString('zh-CN');
+          const parts = [];
+          if (s.removed.length) parts.push(`删除了「${esc(s.removed.join('、'))}」`);
+          if (s.added.length) parts.push(`增加了「${esc(s.added.join('、'))}」`);
+          return `${dstr}：${parts.join('，')}`;
+        }).join('；')}。
+        增删项会重新归一分布，跨过这个时间点的「逐项漂移」要打折扣看。
+      </div>`
+    : '';
+
+  const io = `
+  <section class="card" aria-labelledby="h-io">
+    <div class="card-head">
+      <h2 class="card-title" id="h-io">带走你的数据</h2>
+      <span class="card-note">数据只存在本机</span>
+    </div>
+    <div class="actions" style="margin-top:0">
+      <button class="btn" onclick="PLUMB.exportData()">导出 JSON</button>
+      <button class="btn" onclick="document.getElementById('import-file').click()">导入 JSON</button>
+      <input id="import-file" type="file" accept="application/json,.json" style="display:none"
+        onchange="PLUMB.importFile(this)">
+      <button class="btn btn-danger" onclick="PLUMB.clearSnapshots()">清空全部快照</button>
+    </div>
+    <p class="tiny" style="margin-top:10px">
+      导出会把账本、声明与全部快照存成一个 JSON 文件。清一次浏览器数据，
+      几个月的记录就没了——数据留在这台设备的前提，是你能随时把它带走。
+    </p>
+  </section>`;
+
+  return `
+  <header class="page-head">
+    <h1>对齐轨迹</h1>
+    <p class="small">
+      每次审计存一个快照。一次分数说明不了什么，一串分数才能回答：你在变好，
+      还是在自我欺骗上越走越远。
+    </p>
+  </header>
+
+  <section class="card" aria-labelledby="h-traj">
+    <div class="card-head">
+      <h2 class="card-title" id="h-traj">对齐分随时间</h2>
+      <span class="card-note">${t.n} 个快照</span>
+    </div>
+    ${t.n >= 2
+      ? `<div class="traj-wrap">${trajSVG(t.points)}</div>
+         <p class="small" style="margin-top:10px;text-align:center">
+           最近 ${t.delta >= 0 ? '+' : ''}${t.delta.toFixed(1)} 分——${trendText}。趋势判定阈值 ±1 分。
+         </p>`
+      : `<div class="traj-empty">
+           还需要 ${2 - t.n} 个快照才能画出轨迹。<br>
+           到「审计」页点「存为快照」记下当前读数。
+         </div>`}
+    ${cadenceNote}
+  </section>
+  ${schemaNote}
+
+  ${t.points.length ? `
+  <section class="card" aria-labelledby="h-drift">
+    <div class="card-head">
+      <h2 class="card-title" id="h-drift">逐项漂移</h2>
+      <span class="card-note">最近两次快照</span>
+    </div>
+    ${driftBlock(st)}
+  </section>
+
+  <section class="card" aria-labelledby="h-trend">
+    <div class="card-head">
+      <h2 class="card-title" id="h-trend">长期趋势</h2>
+      <span class="card-note">每次审计的斜率</span>
+    </div>
+    ${trendBlock(st)}
+  </section>
+
+  <section class="card" aria-labelledby="h-snaps">
+    <div class="card-head">
+      <h2 class="card-title" id="h-snaps">快照记录</h2>
+      <span class="card-note">最新在前</span>
+    </div>
+    <div class="table-scroll" tabindex="0" role="group" aria-label="快照记录，可横向滚动">
+      <table class="ledger">
+        <thead><tr>
+          <th scope="col">时间</th><th scope="col">对齐分</th><th scope="col"><span class="sr-only">操作</span></th>
+        </tr></thead>
+        <tbody>${list}</tbody>
+      </table>
+    </div>
+    <p class="tiny" style="margin-top:10px">
+      存错一次不该永久污染趋势。删掉那一条即可，账本本身不受影响。
+    </p>
+  </section>` : ''}
+
+  ${io}
+
+  <section class="card">
+    <div class="actions" style="margin-top:0">
+      <button class="btn btn-primary" onclick="PLUMB.saveSnapshot(this)">存为快照</button>
+      <button class="btn" onclick="PLUMB.loadDemo()">载入示例数据</button>
+      <button class="btn btn-danger" onclick="PLUMB.resetAll()">清空全部数据</button>
+    </div>
+    <p class="tiny" style="margin-top:10px">
+      清空会删除账本、声明与全部快照，恢复到出厂种子数据。不可撤销。
+    </p>
+  </section>`;
+}
+
+/* ───────────────────────── 视图：方法 ───────────────────────── */
+
+function renderAbout() {
+  return `
+  <header class="page-head">
+    <h1>这台仪器怎么量</h1>
+    <p class="small">把方法摊开写，是为了让读数可以被质疑。</p>
+  </header>
+
+  <div class="about-zone">
+
+  <section class="card">
+    <h2 class="card-title" style="margin-bottom:10px">1 · 两份分布</h2>
+    <p class="small" style="margin-bottom:12px">
+      <b>声明分布 p</b>：你给每项价值分的信念砝码，归一成概率分布。<br>
+      <b>实际分布 q</b>：时间、金钱、注意力三项各自归一成份额，再对<b>已填写</b>的项等权平均。
+    </p>
+    <div class="callout">
+      只对填了的项求平均是刻意的。你可能只填得起时间（无记账习惯、不想评注意力强度），
+      这时不应把空缺项当作零份额，把真实信号稀释掉。
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title" style="margin-bottom:10px">2 · 距离用总变差，不用 KL 散度</h2>
+    <p class="mono" style="margin-bottom:12px;font-size:.9rem">
+      TV(p, q) = ½ · Σᵢ |pᵢ − qᵢ|　∈ [0, 1]<br>
+      对齐分 = (1 − TV) × 100　∈ [0, 100]
+    </p>
+    <p class="small" style="margin-bottom:12px">选它有三个具体理由：</p>
+    <ul class="insight-list" role="list">
+      <li><b>对称。</b>TV(p,q) = TV(q,p)。KL 散度不对称，方向不同结果不同，而「谁偏谁」在这里不该有方向。</li>
+      <li><b>不发散。</b>KL 在 qᵢ = 0 处趋于无穷。而「声明了却零投入」正是本仪器最想捕捉的情形——
+        用 KL 会直接爆掉，用 TV 则给出一个有限且合理的贡献。</li>
+      <li><b>有上界。</b>TV 最大为 1，所以分数天然落在 0–100，不需要人为设上限。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title" style="margin-bottom:10px">3 · 三类诊断</h2>
+    <div class="table-scroll" tabindex="0" role="group" aria-label="诊断类型，可横向滚动">
+      <table class="ledger">
+        <thead><tr><th scope="col">诊断</th><th scope="col">条件</th><th scope="col">含义</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge gap">言行落差</span></td><td class="num">p − q &gt; 10%</td><td style="text-align:left">嘴上最重、手上最轻</td></tr>
+          <tr><td><span class="badge hidden">隐性主导</span></td><td class="num">q − p &gt; 10%</td><td style="text-align:left">你以为不在乎，身体很诚实地在乎</td></tr>
+          <tr><td><span class="badge bubble">宣言泡沫</span></td><td class="num">p &gt; 2%, q ≈ 0</td><td style="text-align:left">声明了，但从没开始过</td></tr>
+          <tr><td><span class="badge aligned">大致相符</span></td><td class="num">|p − q| ≤ 10%</td><td style="text-align:left">声明与行为吻合</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout" style="margin-top:14px">
+      <b>本仪器不为「隐性主导」判罪。</b>投入大于声明的项，可能是你低估了自己真正在乎的东西
+      （该改声明），也可能是生存性支出挤占了它（该改现实）。工具只呈现残差，
+      <b>不预设哪个是错的</b>——这是它与所有说教型产品的分界线。
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title" style="margin-bottom:10px">4 · 落差归因与反事实</h2>
+    <p class="small" style="margin-bottom:12px">
+      <b>归因是精确的。</b>因为 TV = ½·Σ|pᵢ−qᵢ| = Σ(|pᵢ−qᵢ|/2)，
+      每一项的 |pᵢ−qᵢ|/2 就是它对总变差距离的贡献，各项之和恰为 100 − 对齐分。
+      不存在「按占比分摊」这类近似。
+    </p>
+    <p class="small" style="margin-bottom:12px">
+      <b>反事实是真模拟。</b>「把 5 小时从事业挪给家庭」不是按差额反推，
+      而是构造改动后的账本、重跑一遍完整管线算分。因为移动资源会同时改变
+      来源项与目标项的份额，还可能改变参与平均的维度集合，解析近似在边界上会出错。
+    </p>
+    <div class="callout">
+      反事实只模拟<b>时间与金钱</b>。注意力是主观 0–10 评分，不是可加的资源量，
+      「把 3 点注意力挪过去」在语义上站不住，因此不参与。
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title" style="margin-bottom:10px">5 · 另一端也能量：改声明</h2>
+    <p class="small" style="margin-bottom:12px">
+      铅垂线有两端：一端是实际投入，一端是声明的信念。反事实模拟把<b>两端都算</b>——
+      挪资源（行为侧）与挪信念砝码（声明侧）。后者同样是真模拟：改砝码、重新归一、重跑完整管线。
+    </p>
+    <div class="callout">
+      <b>为什么「改声明」不算作弊：</b>隐性主导可能说明你在自我美化，也可能说明你低估了
+      自己真正在乎的东西。仪器只呈现残差，不预设哪端该改——两条路都摆出来，由你权衡代价。
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title" style="margin-bottom:10px">6 · 分数有多可信：稳健带</h2>
+    <p class="small" style="margin-bottom:12px">
+      混合分布 q 是三项资源份额的等权平均，而平均会<b>抵消矛盾</b>。这不是缺陷，是 TV 的凸性：
+    </p>
+    <p class="mono" style="margin-bottom:12px;font-size:.9rem">
+      TV(p, q̄) ≤ 平均ᵢ TV(p, qᵢ)
+    </p>
+    <p class="small" style="margin-bottom:12px">
+      于是三项资源各自单独算出来的分数，可能相差很远；混合分是它们的妥协值，
+      甚至可能高于三者中的最高分（当两项反向偏移时，平均把两边都拉回中间）。
+      审计页把三项并排显示，跨度越大，越应把混合分当作参考而不是判决。
+    </p>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title" style="margin-bottom:10px">7 · 时间会撒谎：在场率校正</h2>
+    <p class="small" style="margin-bottom:12px">
+      同样 2 小时，心在不在是天壤之别。审计页把每项时长乘以 <span class="mono">注意力/10</span>
+      得到<b>有效时间</b>，再与声明比一次：
+    </p>
+    <p class="mono" style="margin-bottom:12px;font-size:.9rem">
+      有效时间 = 时长 × (注意力 / 10)
+    </p>
+    <p class="small" style="margin-bottom:12px">
+      为什么它不是「第四项资源」：注意力不是另一种投入，它是<b>时间的折射率</b>——
+      同一段时间经过它之后，剩下的才是真正到场的时间。把它当独立支柱求平均，
+      会让「3 小时 × 全神贯注」和「3 小时 × 全程刷手机」看起来一样。
+    </p>
+    <div class="callout">
+      <b>不做插补。</b>注意力记为 0 的项，有效时间就是 0。那可能真的是「人在心不在」，
+      也可能是「还没评」。工具不猜，只在界面里把这些项点名，请你自己去账本部补。
+      插补会凭空发明数据，而这个工具的全部价值就在于不编故事。
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title" style="margin-bottom:10px">8 · 这个分数抖不抖：敏感度</h2>
+    <p class="small" style="margin-bottom:12px">
+      账本里的每个数字都是估的——「大概 48 小时」「差不多 500 块」。那么 71 分是 71，
+      还是 66–75 之间的某个偶然值？做法是：对每个非零输入施加 ±15% 的随机抖动
+      （注意力是 0–10 整数档，改用 ±1.5 档取整），重跑 200 次完整管线，看分数落在哪。
+    </p>
+    <div class="callout">
+      <b>只扰动大于 0 的值。</b>0 是一个确定性陈述（「完全没投入」），
+      从 0 抖出正数等于凭空造出资源，那会让分数虚假地变稳。<br>
+      <b>固定种子。</b>同一份账本每次都得到同一组结果——否则刷新一次换一个「可信度」，本身就在说谎。
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title" style="margin-bottom:10px">9 · 诊断临界距离</h2>
+    <p class="small" style="margin-bottom:12px">
+      三类诊断的阈值（10% 份额差、2% 泡沫线）是仪器定的，不是天定的。
+      一项恰好悬在 9.8% 上，随时可能翻面——徽标说「大致相符」，但那是巧合不是结论。
+      审计页把离翻面线不足 3 个百分点的项单独列出，距离按该点自身的
+      (声明, 实际) 局部量得，不做整本扰动。
+    </p>
+    <div class="callout">
+      这不是预测。「再动 1.2 个百分点就会翻面」不是说它真的会动，
+      只是说当前读数<b>悬在线附近</b>——读它的时候心里该有个折扣。
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title" style="margin-bottom:10px">10 · 一周只有 168 小时</h2>
+    <p class="small" style="margin-bottom:12px">
+      账本以「每周」为时间单位，所以 168 是一个硬上限。把时间合计与它对照，
+      是为了让<b>账本自己说话</b>：超过 168 多半意味着重叠（同一段时间记进了两项），
+      而不是你在撒谎。工具不裁剪、不纠正，只把数浮出来。
+    </p>
+    <div class="callout">
+      有效时间合计（时间 × 注意力/10）与原始合计<b>口径不同</b>，
+      两者之差不是「被浪费的时间」，是「在场率折损后的等效量」。
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title" style="margin-bottom:10px">11 · 趋势的横轴</h2>
+    <p class="small" style="margin-bottom:12px">
+      长期趋势的斜率以<b>真实天数</b>为横轴，不是「第几次」。理由：
+      一周存五次、之后一个月不存，按次数压缩时间轴，斜率在时间意义上就是假的。
+      只有所有快照挤在同一天（跨度 &lt; 0.5 天）时才退回按次——此时按天会除以接近零。
+    </p>
+    <div class="callout">
+      阈值随单位变：每天 0.05 分 ≈ 每周 0.35 分；按次沿用 0.3 分/次。
+      阈值的意义是「不把噪声当趋势」，不是「变好/变差的分界线」。
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title" style="margin-bottom:10px">12 · 增删价值项之后</h2>
+    <p class="small" style="margin-bottom:12px">
+      增删一项价值会重新归一化整份分布。跨过那个时间点的「逐项漂移」与「长期趋势」，
+      有一部分变动只是分母变了，不是行为变了。轨迹页会把变更点标出来，
+      提醒你跨这段时间的比较要打折扣——工具不阻止增删，只负责让你知道它发生过。
+    </p>
+  </section>
+
+  <section class="card span-2">
+    <h2 class="card-title" style="margin-bottom:10px">13 · 边界（诚实声明）</h2>
+    <ul class="insight-list" role="list">
+      <li>对齐分依赖<b>自我报告</b>的实际投入，因此可被自欺污染。缓解：三项资源交叉验证——
+        时间和金钱很难同时撒谎。且本工具<b>不奖励高分</b>，没有人有动机美化数字。</li>
+      <li>注意力是主观 0–10，不是客观测量。已在界面明确标注。</li>
+      <li>项数太少（&lt; 4）时 TV 距离分辨率低。建议 5–8 项。</li>
+      <li>本工具说「差多远」，<b>不说「为什么差」</b>。不做因果推断。</li>
+      <li>敏感度用的是<b>均匀随机抖动</b>，假设各格误差同分布；真实误差可能相关（比如整体系统性低估）。
+        它测的是「账本估得准不准」，不是「你的生活稳不稳」。</li>
+      <li>「临界距离」只量这一项自身的两点，不假设你会在现实中真的挪动它——
+        所以它是<b>解释读数</b>，不是行动计划。</li>
+      <li>趋势斜率的阈值（±0.05 分/天）是惯例值，不是统计学显著线。
+        它过滤的是小抖动，过滤不了「你其实在系统性变差但每步都很小」的情形。</li>
+      <li>全部数据只存在本机浏览器。<b>没有任何网络请求</b>——构建时会校验源码里不含 fetch 与 XMLHttpRequest。
+        正因如此，请定期用「导出 JSON」备份，清理浏览器数据会把它一起清掉。</li>
+    </ul>
+  </section>
+
+  </div>
+
+  <p class="foot-note">
+    PLUMB · 铅垂　v1.5.0　MIT　零依赖单文件　数据不出本机<br>
+    与 ECHO（你了解自己的未来吗）配成一把尺子的两端——它问的是「你了解现在的自己吗」。
+  </p>`;
+}
+
+/* ===== app.js ===== */
+/* PLUMB · 铅垂 — 入口：路由、焦点管理、全局动作。
+
+焦点策略（同类产品踩过的坑）：
+  · 路由切换后把焦点送到目的地 h1，否则焦点掉回 body，键盘用户要 Tab 几十次；
+  · 但**首次渲染不抢焦点**，否则页面载入就把辅助技术的阅读位置挪走；
+  · 跳过导航链接里的 #main-view 会被当成本地锚点——点击时 preventDefault 再手动 focus()。
+*/
+
+const ROUTES = ['audit', 'ledger', 'trace', 'about'];
+const TITLES = { audit: '审计', ledger: '账本', trace: '轨迹', about: '方法' };
+const RENDER = {
+  audit: renderAudit,
+  ledger: renderLedger,
+  trace: renderTrace,
+  about: renderAbout,
+};
+
+let currentRoute = null;
+let firstRender = true;
+
+function parseHash() {
+  const h = (location.hash || '').replace(/^#\/?/, '').split('?')[0];
+  return ROUTES.includes(h) ? h : 'audit';
+}
+
+function syncNavActive() {
+  document.querySelectorAll('[data-route]').forEach(el => {
+    const on = el.dataset.route === currentRoute;
+    el.classList.toggle('active', on);
+    if (on) el.setAttribute('aria-current', 'page');
+    else el.removeAttribute('aria-current');
+  });
+}
+
+function render() {
+  const route = parseHash();
+  const view = document.getElementById('main-view');
+  if (!view) return;
+
+  view.innerHTML = RENDER[route]();
+  currentRoute = route;
+  syncNavActive();
+
+  const m = currentModel();
+  // 空账本或声明全零不给读数：占位均匀分布算出来的分不是测量结果
+  const label = (m.used.length && !m.noDeclared) ? '对齐分 ' + fmtScore(m.score) : '对齐分 —';
+  const t = document.getElementById('top-score');
+  const sd = document.getElementById('side-score');
+  if (t) t.textContent = label;
+  if (sd) sd.textContent = label;
+  if (typeof announceScore === 'function') announceScore(m);
+
+  document.title = `PLUMB · 铅垂 — ${TITLES[route]}`;
+
+  // 焦点：首次渲染不抢；路由切换送到 h1；同路由刷新交还来源
+  if (firstRender) {
+    firstRender = false;
+  } else if (route !== previousRoute) {
+    const h1 = view.querySelector('h1');
+    if (h1) {
+      h1.setAttribute('tabindex', '-1');
+      h1.focus({ preventScroll: false });
+    }
+  } else if (document.activeElement === document.body || !document.activeElement) {
+    // 同路由重渲染（删除价值/存快照/导入）：innerHTML 重建销毁了触发按钮的焦点，
+    // 焦点掉回 body，键盘用户要从页首重新 Tab 几十次。送回当前页 h1。
+    // 只在焦点真被销毁时救——若用户正在输入框里打字（如跨标签 storage 事件触发重渲染），
+    // 不能抢焦点。
+    const h1 = view.querySelector('h1');
+    if (h1) {
+      h1.setAttribute('tabindex', '-1');
+      h1.focus({ preventScroll: false });
+    }
+  }
+  previousRoute = route;
+}
+
+let previousRoute = null;
+
+/* ── 路由切换 ── */
+window.navigate = function (route) {
+  if (!ROUTES.includes(route)) route = 'audit';
+  if (parseHash() === route) {
+    render();  // 同路由：重渲染（例如删除项后）
+    return;
+  }
+  location.hash = '#/' + route;
+};
+
+/* ── 哈希变化 ── */
+window.addEventListener('hashchange', render);
+
+/* ── 跨标签页：另一标签改了数据，本标签要看到，否则双向覆写丢数据 ── */
+let storageTimer = null;
+window.addEventListener('storage', e => {
+  if (e.key !== 'plumb.v1') return;
+  // 连点/多标签同时写入会在一秒内连发多次 storage 事件，每次都 render 会重建
+  // 整棵 DOM（含所有输入框）。合并成一个 debounce，只对最终状态重建一次。
+  clearTimeout(storageTimer);
+  storageTimer = setTimeout(() => {
+    reload();  // 无条件清缓存：即使本标签正打字不重渲染，下次写入也要读到最新状态，
+               // 否则用陈旧 state 整体覆写会把另一标签的改动冲掉。
+    // 本标签正在输入框里打字：此刻重渲染会销毁输入焦点，先不重建视图。
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT' || ae.tagName === 'TEXTAREA')) return;
+    render();
+  }, 120);
+});
+
+/* ── 跳过导航：路由会吃掉 #main-view，必须手动处理 ── */
+document.addEventListener('DOMContentLoaded', () => {
+  const skip = document.getElementById('skip');
+  if (skip) {
+    skip.addEventListener('click', e => {
+      e.preventDefault();
+      const main = document.getElementById('main-view');
+      if (main) {
+        main.focus();
+        main.scrollIntoView({ block: 'start' });
+      }
+    });
+  }
+});
+
+/* ── 全局动作（供内联 onclick 调用） ── */
+window.PLUMB = {
+  setWeight(id, value) {
+    const v = Number(value);
+    setWeight(id, Number.isFinite(v) && v > 0 ? v : 0);
+    updateWeightTotal();      // 合计是轻量同步量，立刻更新，不等派生区
+    scheduleRefresh();        // 派生区（含 200 次敏感度模拟）合并到下一帧，连打不重复算
+  },
+
+  setActual(id, dim, value) {
+    const v = Number(value);
+    setActual(id, dim, Number.isFinite(v) && v >= 0 ? v : 0);
+    updateWeightTotal();
+    scheduleRefresh();
+  },
+
+  addRealm() {
+    const label = prompt('新价值的名称（例如：健康、家庭、学习、创造）');
+    if (!label || !label.trim()) return;
+    const w = prompt('它占多少信念砝码？（数字，相对比重）', '10');
+    const weight = Number(w);
+    if (!Number.isFinite(weight) || weight <= 0) {
+      alert('砝码必须是正数。');
+      return;
+    }
+    const errs = validateRealm({ label, weight });
+    if (errs.length) { alert(errs.join('；')); return; }
+    addRealm(label.trim(), weight);
+    render();
+  },
+
+  removeRealm(id) {
+    const realms = getRealms();
+    if (realms.length <= 2) {
+      alert('至少要保留两项价值，否则无法比较分布。');
+      return;
+    }
+    const r = realms.find(x => x.id === id);
+    if (!confirm(`删除「${r ? r.label : id}」？它的实际数据也会一并删除。`)) return;
+    removeRealm(id);
+    render();
+  },
+
+  saveSnapshot(btn) {
+    const m = currentModel();
+    // 空账本或声明全零：占位均匀分布不是测量，绝不能写进轨迹（会永久污染趋势）
+    if (m.used.length === 0) {
+      alert('账本还是空的，没有可对齐的实际分布。先到账本页填入时间、金钱或注意力。');
+      return;
+    }
+    if (m.noDeclared) {
+      alert('声明还是空的，没有可对齐的声明分布。先在审计页给至少一项价值一个正的砝码。');
+      return;
+    }
+    snapshot(m.score, perItem(m.realms, m.p, m.q));
+    // 显式接收触发按钮（onclick="PLUMB.saveSnapshot(this)"）。早先用全局 window.event：
+    // Firefox 不暴露它，成功反馈「已存 ✓」在那里永远不会出现——用户点了没反应。
+    if (!btn && typeof event !== 'undefined' && event && event.target) btn = event.target;
+    if (btn && btn.tagName === 'BUTTON') {
+      const old = btn.textContent;
+      btn.textContent = '已存 ✓';
+      btn.disabled = true;
+      setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 1200);
+    }
+    if (currentRoute === 'trace') render();
+  },
+
+  removeSnapshot(at) {
+    if (!confirm('删除这条快照？账本与声明不受影响，但趋势会按剩余快照重算。')) return;
+    removeSnapshotAt(at);
+    render();
+  },
+
+  clearSnapshots() {
+    const n = getState().snapshots.length;
+    if (!n) { alert('目前没有快照。'); return; }
+    if (!confirm(`删除全部 ${n} 条快照？账本与声明不受影响。此操作不可撤销。`)) return;
+    clearSnapshots();
+    render();
+  },
+
+  exportData() {
+    const text = exportJSON();
+    const blob = new Blob([text], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const d = new Date();
+    const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    a.href = url;
+    a.download = `plumb-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    // 立刻 revoke 会让部分浏览器的下载中断，留一拍
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  },
+
+  importFile(input) {
+    const f = input && input.files && input.files[0];
+    if (!f) return;
+    if (f.size > MAX_IMPORT_BYTES) {
+      input.value = '';
+      alert(`文件太大（${(f.size / 1024 / 1024).toFixed(1)}MB）——导入的是账本和快照，不该超过 5MB。`);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const res = parseImportJSON(String(reader.result || ''));
+      input.value = '';
+      if (!res.ok) { alert('导入失败：' + res.err); return; }
+      const c = res.data;
+      const cur = getState().snapshots.length;
+      if (!confirm(`导入将<b>覆盖</b>当前全部账本、声明与 ${cur} 条快照。\n` +
+        `将得到：${c.realms.length} 项价值、${c.actuals.length} 条账本、${c.snapshots.length} 条快照。继续？`)) return;
+      applyImport(c);
+      render();
+      alert(`导入成功：${c.realms.length} 项价值、${c.actuals.length} 条账本、${c.snapshots.length} 条快照。`);
+    };
+    reader.onerror = () => { input.value = ''; alert('读文件失败。'); };
+    reader.readAsText(f);
+  },
+
+  resetAll() {
+    if (!confirm('清空全部数据并恢复出厂种子？此操作不可撤销。')) return;
+    resetAll();
+    render();
+  },
+  loadDemo() {
+    loadDemo();
+    render();
+  },
+};
+
+function updateWeightTotal() {
+  const el = document.getElementById('weight-total');
+  if (!el) return;
+  const total = getRealms().reduce((a, r) => a + (Number(r.weight) || 0), 0);
+  el.textContent = total;
+}
+
+/* ── 启动 ── */
+render();
+</script>
+<script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

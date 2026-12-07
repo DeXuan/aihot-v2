@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04040f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="星空旋律">
+<title>星空旋律 · Starry Melody</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+  html,body{height:100%;overflow:hidden;position:fixed;inset:0;width:100%;
+    overscroll-behavior:none;background:#04040f;color:#dfe6ff;
+    font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  #game{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+
+  .screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:18px;text-align:center;
+    padding:calc(20px + var(--sat)) 20px calc(20px + var(--sab));
+    background:radial-gradient(ellipse at center,rgba(8,10,30,.15) 0%,rgba(3,3,14,.8) 100%)}
+  .screen>*{animation:riseIn .55s cubic-bezier(.22,1,.36,1) backwards}
+  .screen>*:nth-child(1){animation-delay:.02s}
+  .screen>*:nth-child(2){animation-delay:.08s}
+  .screen>*:nth-child(3){animation-delay:.14s}
+  .screen>*:nth-child(4){animation-delay:.2s}
+  .screen>*:nth-child(5){animation-delay:.26s}
+  .screen>*:nth-child(6){animation-delay:.32s}
+  .screen>*:nth-child(n+7){animation-delay:.38s}
+  @keyframes riseIn{from{opacity:0;transform:translateY(14px)}}
+  .hidden{display:none!important}
+
+  h1.logo{font-size:clamp(38px,12vw,54px);letter-spacing:14px;text-indent:14px;font-weight:700;
+    background:linear-gradient(180deg,#ffffff,#8ab4ff 60%,#6f7dff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 24px rgba(110,140,255,.35))}
+  .sub{letter-spacing:6px;color:#9fb0e8;font-size:15px}
+  .hint{color:#7d8ac0;font-size:13px;line-height:2.2}
+  kbd{display:inline-block;min-width:26px;padding:2px 6px;margin:0 3px;
+    border:1px solid rgba(160,180,255,.4);border-bottom-width:2px;border-radius:6px;
+    background:rgba(120,140,255,.12);color:#cdd8ff;font-family:inherit;font-size:12px}
+
+  button{pointer-events:auto;cursor:pointer;font-size:18px;letter-spacing:8px;text-indent:8px;
+    min-height:48px;padding:14px 46px;border-radius:999px;border:1px solid rgba(150,175,255,.45);
+    touch-action:manipulation;
+    background:rgba(90,115,255,.14);color:#e8eeff;transition:.2s;backdrop-filter:blur(4px)}
+  button:hover{background:rgba(110,140,255,.28);box-shadow:0 0 24px rgba(110,140,255,.45);
+    transform:translateY(-1px)}
+  button:active{transform:scale(.96)}
+  button:focus-visible{outline:2px solid #8ab4ff;outline-offset:3px}
+
+  #hud{position:fixed;top:calc(10px + var(--sat));left:0;right:0;z-index:5;
+    pointer-events:none;text-align:center;animation:fadeIn .5s ease}
+  #score{font-size:36px;font-weight:700;color:#eaf0ff;text-shadow:0 0 18px rgba(120,150,255,.6)}
+  #combo{margin-top:2px;font-size:15px;letter-spacing:3px;color:#ffd97d;
+    text-shadow:0 0 12px rgba(255,200,100,.5);min-height:20px}
+  #combo.bump{animation:bump .28s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes bump{30%{transform:scale(1.35)}}
+
+  #diff-picker{display:flex;gap:14px}
+  .diff{--dc:#8ab4ff;min-height:0;min-width:0;padding:10px 26px;font-size:16px;
+    letter-spacing:4px;text-indent:4px;border-radius:999px;
+    border:1px solid rgba(150,175,255,.22);background:rgba(255,255,255,.04);color:#9fb0e8}
+  .diff.on{border-color:var(--dc);color:var(--dc);background:rgba(255,255,255,.07);
+    box-shadow:0 0 18px color-mix(in srgb,var(--dc) 40%,transparent);transform:scale(1.05)}
+  #diff-desc{font-size:12px;letter-spacing:2px;color:#7d8ac0;min-height:18px}
+
+  #song-picker{display:flex;gap:14px}
+  .song{min-height:0;padding:8px 20px;font-size:14px;letter-spacing:2px;text-indent:2px}
+
+  .ghost{min-height:0;padding:9px 24px;font-size:14px;letter-spacing:3px;text-indent:3px;
+    background:rgba(255,255,255,.03);border-color:rgba(150,175,255,.22);color:#9fb0e8}
+  .btn-row{display:flex;gap:12px}
+  #lb-save{display:flex;gap:10px;align-items:center}
+  #lb-name{width:210px;padding:11px 18px;border-radius:999px;font-size:16px;
+    font-family:inherit;letter-spacing:1px;text-align:center;color:#eaf0ff;outline:none;
+    background:rgba(255,255,255,.06);border:1px solid rgba(150,175,255,.35);
+    user-select:text;-webkit-user-select:text}
+  #lb-name:focus{border-color:#8ab4ff;box-shadow:0 0 14px rgba(110,140,255,.35)}
+  #lb-save-btn{min-height:0;padding:11px 22px;font-size:14px;letter-spacing:2px;text-indent:2px}
+  #lb-save-btn:disabled{opacity:.75;cursor:default;box-shadow:none;transform:none}
+  .overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+    padding:calc(20px + var(--sat)) 20px calc(20px + var(--sab));
+    background:rgba(2,3,10,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    animation:fadeIn .22s ease}
+  .overlay.hidden{display:none!important}
+  .modal{position:relative;width:min(92vw,440px);max-height:100%;display:flex;
+    flex-direction:column;gap:14px;padding:26px 22px 20px;border-radius:24px;text-align:center;
+    background:linear-gradient(165deg,rgba(24,30,64,.92),rgba(10,13,32,.94));
+    border:1px solid rgba(150,175,255,.22);
+    box-shadow:0 24px 80px rgba(0,0,0,.55),0 0 60px rgba(110,140,255,.12),
+      inset 0 1px 0 rgba(255,255,255,.06);
+    animation:popIn .3s cubic-bezier(.34,1.4,.5,1)}
+  @keyframes fadeIn{from{opacity:0}}
+  @keyframes popIn{from{opacity:0;transform:translateY(16px) scale(.94)}}
+  .x{position:absolute;top:14px;right:14px;min-height:0;padding:0;width:32px;height:32px;
+    border-radius:50%;font-size:14px;letter-spacing:0;text-indent:0;color:#8a93b8;
+    background:rgba(255,255,255,.05);border-color:rgba(150,175,255,.18)}
+  .x:hover{color:#eaf0ff;box-shadow:0 0 14px rgba(110,140,255,.3);transform:none}
+  .board-title{font-size:24px;letter-spacing:10px;text-indent:10px;font-weight:600;
+    color:#eaf0ff;text-shadow:0 0 24px rgba(120,150,255,.45)}
+  #board-tabs{display:flex;gap:10px;justify-content:center}
+  #board-tabs .diff{padding:8px 20px;font-size:14px}
+  #board-list{width:100%;max-height:min(46vh,420px);overflow-y:auto;padding:2px;
+    display:flex;flex-direction:column;gap:8px;
+    scrollbar-width:thin;scrollbar-color:rgba(140,165,255,.35) transparent}
+  #board-list::-webkit-scrollbar{width:5px}
+  #board-list::-webkit-scrollbar-thumb{background:rgba(140,165,255,.3);border-radius:3px}
+  #board-empty{margin:8px 0;padding:26px 0}
+  .row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;
+    padding:10px 12px;border-radius:14px;text-align:left;
+    background:rgba(255,255,255,.035);border:1px solid rgba(150,175,255,.10);
+    animation:rowIn .3s ease backwards}
+  @keyframes rowIn{from{opacity:0;transform:translateX(-10px)}}
+  .row.hl{border-color:rgba(255,201,77,.55);background:rgba(255,201,77,.07);
+    box-shadow:0 0 18px rgba(255,201,77,.15)}
+  .rk{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:13px;font-weight:700;color:#9fb0e8;
+    background:rgba(255,255,255,.06);border:1px solid rgba(150,175,255,.16)}
+  .rk.r1{color:#3a2c07;background:linear-gradient(160deg,#ffe9a8,#f5b73d);
+    border-color:#ffd76a;box-shadow:0 0 14px rgba(255,200,80,.4)}
+  .rk.r2{color:#2b3247;background:linear-gradient(160deg,#f2f5ff,#b9c4dd);border-color:#dfe6ff}
+  .rk.r3{color:#3d2308;background:linear-gradient(160deg,#f0c29a,#cd8f52);border-color:#e0a370}
+  .mid{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .nm{font-size:14px;font-weight:600;color:#eaf0ff;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ex{font-size:12px;color:#8a93b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sc{font-size:18px;font-weight:700;color:#eaf0ff;text-shadow:0 0 12px rgba(120,150,255,.35)}
+
+  #pause-btn{position:fixed;top:calc(12px + var(--sat));
+    right:calc(14px + env(safe-area-inset-right,0px));z-index:6;
+    width:40px;height:40px;min-height:0;padding:0;border-radius:50%;
+    font-size:14px;letter-spacing:0;text-indent:0;color:#c6d0f5;
+    background:rgba(10,14,32,.5);border-color:rgba(150,175,255,.2);backdrop-filter:blur(6px)}
+  #fc-badge{font-size:15px;letter-spacing:6px;text-indent:6px;color:#ffd76a;
+    text-shadow:0 0 18px rgba(255,200,80,.6);animation:fcGlow 1.6s ease-in-out infinite alternate}
+  @keyframes fcGlow{to{text-shadow:0 0 32px rgba(255,200,80,.95)}}
+  #new-best{font-size:13px;letter-spacing:3px;color:#ffd76a;
+    text-shadow:0 0 14px rgba(255,200,80,.5);min-height:18px}
+  #pb-line{font-size:12px;letter-spacing:2px;color:#95a3d6;min-height:18px}
+
+  #rank{font-size:96px;font-weight:800;line-height:1;text-shadow:0 0 40px currentColor;
+    animation:rankIn .6s cubic-bezier(.34,1.56,.64,1) .3s backwards}
+  @keyframes rankIn{from{opacity:0;transform:scale(.3) rotate(-8deg)}}
+  .stats{display:grid;gap:8px;min-width:270px}
+  .stats>div{display:flex;justify-content:space-between;gap:40px;font-size:14px;color:#9fb0e8;
+    border-bottom:1px dashed rgba(140,160,220,.2);padding:6px 2px}
+  .stats b{color:#eaf0ff;font-size:15px;font-weight:600}
+  .stats i{font-style:normal}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms!important;animation-iteration-count:1!important;
+      transition-duration:.01ms!important}
+  }
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Ctext%20y%3D%27.9em%27%20font-size%3D%2790%27%3E%26%23127925%3B%3C/text%3E%3C/svg%3E"><style>.back-bar{position:fixed;top:0;left:0;right:0;height:46px;z-index:99999;display:flex;align-items:center;gap:10px;padding:0 16px;background:rgba(15,23,42,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(99,102,241,.35);font-size:13px;box-sizing:border-box}.back-bar .brand{color:#f1f5f9;font-weight:700}.back-bar a{color:#a5b4fc;text-decoration:none;font-weight:600}.back-bar .sep{color:#475569}.back-bar .to{margin-left:auto}/* 把游戏顶部 HUD 与暂停键下移，避开返回条 */#hud{top:calc(56px + var(--sat)) !important}#pause-btn{top:calc(58px + env(safe-area-inset-right,0px)) !important;right:calc(14px + env(safe-area-inset-right,0px))}/*game-hotarea-20261020*/@media (max-width:719px){
+  .back-bar{height:auto!important;min-height:52px!important;padding:4px 12px!important}
+  .back-bar a{min-height:44px!important;display:inline-flex!important;align-items:center!important;box-sizing:border-box!important}
+  #lb-view-btn{min-height:44px!important;box-sizing:border-box!important}
+  #song-picker button,.song-picker button{min-height:44px!important;box-sizing:border-box!important}
+}
+</style><div class="v2-pv-badge" style="position:fixed;top:64px;right:12px;z-index:99;font-size:12px;padding:4px 10px;border-radius:12px;background:rgba(30,41,59,.72);color:#f1f5f9;border:1px solid rgba(99,102,241,.4);backdrop-filter:blur(6px);font-variant-numeric:tabular-nums;pointer-events:none;">&#x1f441; 4</div><link rel="canonical" href="https://恭喜发财888.cn:9006/web/starry-music.html"><meta name="description" content="音符化作星辰，沿四条音轨落下 星光触及判定线时，按 DFJK 或点击对应音轨 · Esc 暂停 每首两段变奏 · 第二段升八度并加速"><meta property="og:title" content="星空旋律 · Starry Melody"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/starry-music.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="音符化作星辰，沿四条音轨落下 星光触及判定线时，按 DFJK 或点击对应音轨 · Esc 暂停 每首两段变奏 · 第二段升八度并加速"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "星空旋律 · Starry Melody", "description": "音符化作星辰，沿四条音轨落下 星光触及判定线时，按 DFJK 或点击对应音轨 · Esc 暂停 每首两段变奏 · 第二段升八度并加速", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/starry-music.html", "url": "https://恭喜发财888.cn:9006/web/starry-music.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"></head>
+<body><main style="display:contents">
+<div class="back-bar"><span class="brand">&#127925; AI 每日晨报</span><span class="sep">/</span><a href="/web/">&#8592; 返回首页</a><a class="to" href="/web/">恭喜发财888.cn:9004/web</a></div>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="score">0</div>
+  <div id="combo"></div>
+</div>
+<button id="pause-btn" class="hidden" type="button" aria-label="暂停">⏸</button>
+
+<div id="title-screen" class="screen">
+  <h1 class="logo">星空旋律</h1>
+  <p class="sub">跟随落星 · 奏响夜空</p>
+  <p class="hint" id="hint-text">
+    音符化作星辰，沿四条音轨落下<br>
+    星光触及判定线时，按 <kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd> 或点击对应音轨 · <kbd>Esc</kbd> 暂停<br>
+    每首两段变奏 · 第二段升八度并加速
+  </p>
+  <div id="song-picker">
+    <button class="diff song" type="button" data-song="star">♪ 小星星</button>
+    <button class="diff song" type="button" data-song="joy">♪ 欢乐颂</button>
+  </div>
+  <div id="diff-picker">
+    <button class="diff" type="button" data-diff="bronze">青铜</button>
+    <button class="diff" type="button" data-diff="gold">黄金</button>
+    <button class="diff" type="button" data-diff="king">王者</button>
+  </div>
+  <p id="diff-desc"></p>
+  <p id="pb-line"></p>
+  <button id="start-btn" type="button">开 始</button>
+  <button id="lb-view-btn" type="button" class="ghost lb-view">查看排行榜</button>
+</div>
+
+<div id="result-screen" class="screen hidden">
+  <div id="rank">S</div>
+  <h2>演奏结束 · <span id="result-diff"></span></h2>
+  <div id="fc-badge" class="hidden">✦ FULL COMBO ✦</div>
+  <p id="new-best" class="hidden"></p>
+  <div class="stats">
+    <div><span>得分</span><b id="final-score">0</b></div>
+    <div><span>最大连击</span><b id="max-combo">0</b></div>
+    <div><span>准确率</span><b id="accuracy">0%</b></div>
+    <div><span>完美 / 良好 / 错过</span><b><i id="count-perfect">0</i> / <i id="count-good">0</i> / <i id="count-miss">0</i></b></div>
+  </div>
+  <div id="lb-save" class="hidden">
+    <input id="lb-name" maxlength="8" autocomplete="off" placeholder="留下名字，登上榜单">
+    <button id="lb-save-btn" type="button">上榜</button>
+  </div>
+  <div class="btn-row">
+    <button id="retry-btn" type="button">再来一次</button>
+    <button type="button" class="ghost lb-view">排行榜</button>
+  </div>
+</div>
+
+<div id="pause-screen" class="screen hidden">
+  <h2 class="board-title">暂停中</h2>
+  <p class="hint">旋律已冻结 · 星河静候</p>
+  <button id="resume-btn" type="button">继 续</button>
+  <div class="btn-row">
+    <button id="restart-btn" type="button" class="ghost">重新开始</button>
+    <button id="quit-btn" type="button" class="ghost">回到标题</button>
+  </div>
+</div>
+
+<div id="board-screen" class="overlay hidden">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="星空排行榜">
+    <button id="board-close" class="x" type="button" aria-label="关闭排行榜">✕</button>
+    <h2 class="board-title">星空排行榜</h2>
+    <div id="board-tabs">
+      <button class="diff" type="button" data-bd="bronze">青铜</button>
+      <button class="diff" type="button" data-bd="gold">黄金</button>
+      <button class="diff" type="button" data-bd="king">王者</button>
+    </div>
+    <div id="board-list"></div>
+    <p id="board-empty" class="hint">✦ 暂无记录 · 快去创造第一个纪录吧</p>
+    <button id="board-back" type="button" class="ghost">关 闭</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ================= 画布 ================= */
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0, DPR = 1, bgCanvas = null;
+let SAFE_BOTTOM = 0, sabProbe = null;
+/* 背景星（像素坐标在 resize 时缓存，避免每帧浮点乘法与随机数重算） */
+const bgStars = [];
+for(let i=0;i<150;i++) bgStars.push({
+  x:Math.random(), y:Math.random(), r:0.4+Math.random()*1.6,
+  ph:Math.random()*Math.PI*2, sp:0.4+Math.random()*1.6, warm:Math.random()<0.18
+});
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if(!sabProbe){  // env() 无法在 JS 直接解析，用隐藏探针元素读取真实安全区高度
+    sabProbe = document.createElement('div');
+    sabProbe.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom,0px);width:1px;pointer-events:none;visibility:hidden';
+    document.body.appendChild(sabProbe);
+  }
+  SAFE_BOTTOM = sabProbe.offsetHeight || 0;
+  for(const s of bgStars){ s.px = s.x*W; s.py = s.y*H; }
+  renderBg();
+}
+function renderBg(){   // 静态夜空（天空+星云+月亮）一次性烘焙，省去每帧多个全屏渐变填充
+  bgCanvas = document.createElement('canvas');
+  bgCanvas.width = W * DPR; bgCanvas.height = H * DPR;
+  const b = bgCanvas.getContext('2d');
+  b.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const sky = b.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#040410'); sky.addColorStop(0.55,'#0a0f2a'); sky.addColorStop(1,'#141a3f');
+  b.fillStyle = sky; b.fillRect(0,0,W,H);
+  let g = b.createRadialGradient(W*0.22,H*0.28,0, W*0.22,H*0.28, Math.max(W,H)*0.45);
+  g.addColorStop(0,'rgba(90,60,180,0.16)'); g.addColorStop(1,'rgba(90,60,180,0)');
+  b.fillStyle = g; b.fillRect(0,0,W,H);
+  g = b.createRadialGradient(W*0.78,H*0.65,0, W*0.78,H*0.65, Math.max(W,H)*0.4);
+  g.addColorStop(0,'rgba(40,120,190,0.13)'); g.addColorStop(1,'rgba(40,120,190,0)');
+  b.fillStyle = g; b.fillRect(0,0,W,H);
+  const mx = W*0.84, my = H*0.16, r = Math.min(W,H)*0.055;
+  g = b.createRadialGradient(mx,my,r*0.2, mx,my,r*3.2);
+  g.addColorStop(0,'rgba(255,246,220,0.35)'); g.addColorStop(1,'rgba(255,246,220,0)');
+  b.fillStyle = g; b.beginPath(); b.arc(mx,my,r*3.2,0,Math.PI*2); b.fill();
+  b.fillStyle = '#fdf6df'; b.beginPath(); b.arc(mx,my,r,0,Math.PI*2); b.fill();
+  b.fillStyle = 'rgba(220,205,170,0.5)';
+  b.beginPath(); b.arc(mx-r*0.3,my-r*0.2,r*0.18,0,Math.PI*2); b.fill();
+  b.beginPath(); b.arc(mx+r*0.25,my+r*0.3,r*0.12,0,Math.PI*2); b.fill();
+}
+window.addEventListener('resize', resize);
+resize();
+if(window.visualViewport) visualViewport.addEventListener('resize', resize);
+window.addEventListener('orientationchange', resize);
+
+/* ================= 移动端适配 ================= */
+const IS_TOUCH = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+function safeBottom(){
+  // 探针实测值优先（真实 iPhone 安全区），静态常量 0 兜底；无安全区设备自然回落
+  return SAFE_BOTTOM || 0;
+}
+if(IS_TOUCH){
+  const h = document.getElementById('hint-text');
+  if(h) h.innerHTML = '音符化作星辰，沿四条音轨落下<br>用手指点击对应音轨，接住落星即可奏响音符<br>每首两段变奏 · 第二段升八度并加速';
+}
+document.addEventListener('gesturestart', e=>e.preventDefault());
+document.addEventListener('dblclick', e=>e.preventDefault());
+
+/* ================= 音乐数据 ================= */
+const FREQ = { C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00 };
+const LANE_OF = { C4:0, D4:1, E4:2, F4:3, G4:2, A4:3 };   // 音高 → 音轨
+const HUE_OF  = { C4:212, D4:180, E4:150, F4:46, G4:272, A4:320 }; // 音高 → 星色
+// 《小星星》：[音名, 拍数]
+const MELODY = [
+  ['C4',1],['C4',1],['G4',1],['G4',1],['A4',1],['A4',1],['G4',2],
+  ['F4',1],['F4',1],['E4',1],['E4',1],['D4',1],['D4',1],['C4',2],
+  ['G4',1],['G4',1],['F4',1],['F4',1],['E4',1],['E4',1],['D4',2],
+  ['G4',1],['G4',1],['F4',1],['F4',1],['E4',1],['E4',1],['D4',2],
+  ['C4',1],['C4',1],['G4',1],['G4',1],['A4',1],['A4',1],['G4',2],
+  ['F4',1],['F4',1],['E4',1],['E4',1],['D4',1],['D4',1],['C4',2],
+];
+// 《欢乐颂》
+const JOY = [
+  ['E4',1],['E4',1],['F4',1],['G4',1],
+  ['G4',1],['F4',1],['E4',1],['D4',1],
+  ['C4',1],['C4',1],['D4',1],['E4',1],
+  ['E4',1],['D4',1],['D4',2],
+  ['E4',1],['E4',1],['F4',1],['G4',1],
+  ['G4',1],['F4',1],['E4',1],['D4',1],
+  ['C4',1],['C4',1],['D4',1],['E4',1],
+  ['D4',1],['C4',1],['C4',2],
+];
+const SONGS = {
+  star: { name:'小星星', color:'#8ab4ff', melody: MELODY,
+          roots:['C4','F4','F4','G4','G4','C4','G4','C4','C4','F4','F4','G4'] },
+  joy:  { name:'欢乐颂', color:'#f2a0b5', melody: JOY,
+          roots:['C4','G4','C4','G4','C4','G4','C4','C4'] },
+};
+for(const k in SONGS) SONGS[k].beats = SONGS[k].melody.reduce((a,[,b])=>a+b, 0);
+let songKey = 'star';
+try{ const sv = localStorage.getItem('starry_song'); if(sv && SONGS[sv]) songKey = sv; }catch(_){}
+/* ================= 难度 ================= */
+const DIFFS = {
+  bronze: { name:'青铜', color:'#d99a5b', travel:3.3,
+            perfect:0.13, good:0.24, bpm:[88,104], fills:false,
+            desc:'慢速下落 · 判定宽松 · 新手友好' },
+  gold:   { name:'黄金', color:'#ffc94d', travel:2.3,
+            perfect:0.09, good:0.18, bpm:[100,118], fills:false,
+            desc:'标准速度 · 经典手感' },
+  king:   { name:'王者', color:'#b18cff', travel:1.6,
+            perfect:0.06, good:0.12, bpm:[116,136], fills:true,
+            desc:'高速下落 · 判定严苛 · 长音带连打' },
+};
+let diffKey = 'gold';
+try{
+  const saved = localStorage.getItem('starry_diff');
+  if(saved && DIFFS[saved]) diffKey = saved;
+}catch(_){}
+
+function buildChart(){
+  const s = SONGS[songKey], d = DIFFS[diffKey];
+  const chart = []; let t = 0;
+  [0,1].forEach(i=>{
+    const beat = 60/d.bpm[i]; let acc = 0;
+    for(const [n,b] of s.melody){
+      chart.push({ time: t + acc*beat, note:n, up:i });
+      if(d.fills && b===2) chart.push({ time: t + (acc+1)*beat, note:n, up:i, fill:true });
+      acc += b;
+    }
+    t += acc*beat + beat*2;
+  });
+  return chart;
+}
+const LEAD_IN = 3.3;  // 开场倒计时
+
+/* ================= 音频 ================= */
+let AC = null, master = null, songBus = null, echo = null;
+function ensureAudio(){
+  if(!AC){
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    master = AC.createGain(); master.gain.value = 0.6;
+    master.connect(AC.destination);
+    // 轻回声：给星空一点空间感（低音不走回声，避免浑浊）
+    echo = AC.createDelay(0.5); echo.delayTime.value = 0.27;
+    const fb = AC.createGain(); fb.gain.value = 0.3;
+    const wet = AC.createGain(); wet.gain.value = 0.16;
+    echo.connect(fb); fb.connect(echo); echo.connect(wet); wet.connect(master);
+  }
+  iosUnlock();
+}
+/* iOS Safari Web Audio 解锁：必须在 resume() 完成（state 变 running）之后、再 start() 一个节点才算解锁。
+   iOS 拒绝在 AC 仍为 suspended 时 start 节点，故解锁脉冲必须放在 resume().then() 内。
+   增益 0.05、时长 0.05s 的极短脉冲，人耳几乎听不到，但足以激活 iOS 音频硬件。 */
+function iosUnlock(){
+  if(!AC) return;
+  const kick = function(){
+    try{
+      // iOS Safari 解锁必须用静音 BufferSource（Howler.js 验证方案）；Oscillator 在部分 iOS 版本上不触发解锁
+      const buf = AC.createBuffer(1, 1, 22050);
+      const src = AC.createBufferSource();
+      src.buffer = buf; src.connect(AC.destination);
+      src.start(0);
+      setTimeout(function(){ try{ src.disconnect(); }catch(_){} }, 1000);
+    }catch(_){}
+  };
+  if(AC.state === 'suspended'){
+    const p = AC.resume();
+    if(p && p.then) p.then(kick).catch(kick); else kick();
+  } else {
+    kick();
+  }
+}
+['touchstart','pointerdown','mousedown','keydown'].forEach(function(ev){
+  document.addEventListener(ev, function(){ ensureAudio(); }, {passive:true});
+});
+function tone(freq, t0, dur, vol, type, pan, dest){
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  let node = g;
+  if(pan !== undefined && AC.createStereoPanner){
+    const p = AC.createStereoPanner(); p.pan.value = pan;
+    g.connect(p); node = p;
+  }
+  if(echo && freq > 220) node.connect(echo);   // 高频送一点回声
+  o.connect(g); node.connect(dest || master);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function playNote(freq, lane, up, perfect){
+  const t = AC.currentTime, f = up ? freq*2 : freq;
+  const pan = AC.createStereoPanner ? (lane - 1.5)/2.2 : undefined;
+  tone(f,     t, 1.2, 0.30, 'sine',     pan, songBus);   // 基音
+  tone(f*2,   t, 0.6, 0.10, 'sine',     pan, songBus);   // 泛音
+  tone(f*0.5, t, 0.9, 0.10, 'triangle', pan, songBus);   // 低八度铺垫
+  if(perfect) tone(f*3, t, 0.35, 0.05, 'sine', pan, songBus);  // 完美：高泛音提亮
+}
+function playTick(t, hi){ tone(hi?1318:880, t, 0.15, 0.22, 'sine', undefined, songBus); }
+function playMiss(){ try{ tone(98, AC.currentTime, 0.18, 0.18, 'sine', undefined, songBus); }catch(_){} }
+
+/* ================= 游戏状态 ================= */
+const S = {
+  state: 'title',            // title | playing | result
+  paused: false, healAt: 0, doneAt: 0,
+  chart: [], d: DIFFS[diffKey], travel: DIFFS[diffKey].travel,
+  songBeats: 48, nextIdx: 0,
+  stars: [], effects: [], particles: [],
+  score: 0, combo: 0, maxCombo: 0,
+  perfect: 0, good: 0, miss: 0,
+  startTime: 0,
+};
+const laneFlash = [0,0,0,0];
+const KEY_LABEL = ['D','F','J','K'];
+function field(){
+  const w = Math.min(W*0.94, 560), x = (W - w)/2;
+  const bottomPad = (W > H ? 72 : 130) + safeBottom();  // 横屏压缩、竖屏留出拇指区，避开 Home 横条
+  return { x, w, laneW: w/4, hitY: H - bottomPad };
+}
+function gameNow(){ return AC ? AC.currentTime - S.startTime : 0; }
+function beatPulse(now){          // 节拍脉冲：随 BPM 收缩，连击越高越明显
+  if(now < 0) return 0;
+  const d1 = S.songBeats * 60 / S.d.bpm[0];
+  const bl = now < d1 ? 60/S.d.bpm[0] : 60/S.d.bpm[1];
+  const t = now < d1 ? now : now - d1;
+  return Math.pow(1 - (t % bl)/bl, 3) * (0.4 + 0.6*Math.min(1, S.combo/20));
+}
+
+/* ================= 背景星与流星 ================= */
+let shoot = null, shootTimer = 3 + Math.random()*5;
+
+/* ================= 流程控制 ================= */
+let lastStart = -9999;
+function startGame(){
+  const now = performance.now();
+  if(now - lastStart < 300) return;
+  lastStart = now;
+  S.paused = false;                       // 重开强制解除暂停（restart 从暂停界面进来时）
+  document.getElementById('pause-screen').classList.add('hidden');
+  ensureAudio();
+  // 每局独立音频总线：重开即弃旧总线，掐灭上一局尚未播完的调度音
+  if(songBus){ try{ songBus.disconnect(); }catch(_){} }
+  songBus = AC.createGain(); songBus.gain.value = 1; songBus.connect(master);
+  Object.assign(S, { state:'playing', nextIdx:0, stars:[], effects:[], particles:[],
+    score:0, combo:0, maxCombo:0, perfect:0, good:0, miss:0, healAt:0, doneAt:0,
+    chart: buildChart(), d: DIFFS[diffKey], travel: DIFFS[diffKey].travel,
+    songBeats: SONGS[songKey].beats });
+  dispScore = 0;
+  elScore.textContent = '0';   // 显式清零，否则滚动逻辑因 0===0 跳过写入，残留上局分数
+  laneFlash.fill(0);
+  S.startTime = AC.currentTime + LEAD_IN;
+  for(let i=3;i>=1;i--) playTick(S.startTime - i, false);
+  playTick(S.startTime, true);
+  document.getElementById('title-screen').classList.add('hidden');
+  document.getElementById('result-screen').classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('pause-btn').classList.remove('hidden');
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  // 低音铺底：每小节根音，随难度 BPM 预先调度
+  const song = SONGS[songKey];
+  [0,1].forEach(i=>{
+    const beat = 60 / DIFFS[diffKey].bpm[i];
+    const passStart = S.startTime + i * (song.beats + 2) * beat;
+    song.roots.forEach((r,m)=>{
+      tone(FREQ[r]/2, passStart + m*4*beat, beat*4.4, 0.06, 'triangle', undefined, songBus);
+    });
+  });
+  updateHUD();
+}
+function finish(){
+  if(S.state === 'result') return;   // 防重入：quit 后旧局再触发结算
+  S.state = 'result';
+  const total = S.chart.length || 1;
+  const acc = (S.perfect + S.good*0.6) / total;
+  const rank = acc>=0.97?'S':acc>=0.9?'A':acc>=0.75?'B':'C';
+  const rd = document.getElementById('result-diff');
+  rd.textContent = SONGS[songKey].name + ' · ' + S.d.name;
+  rd.style.color = S.d.color;
+  document.getElementById('pause-btn').classList.add('hidden');
+  const fullCombo = S.miss === 0 && (S.perfect + S.good) === total;
+  document.getElementById('fc-badge').classList.toggle('hidden', !fullCombo);
+  const prev = getBest(diffKey);
+  const newBest = S.score > 0 && (!prev || S.score > prev.score);
+  const nb = document.getElementById('new-best');
+  nb.classList.toggle('hidden', !newBest);
+  if(newBest){
+    nb.textContent = prev ? '✦ 新纪录！超越个人最佳 ' + Number(prev.score).toLocaleString()
+                          : '✦ 首次纪录已诞生';
+    setBest(diffKey, { score: S.score, rank: rank });
+  }
+  const qualified = qualifies(diffKey, S.score);
+  document.getElementById('lb-save').classList.toggle('hidden', !qualified);
+  lbSaved = false;
+  if(qualified){
+    document.getElementById('lb-name').value = savedName;
+    const sb = document.getElementById('lb-save-btn');
+    sb.textContent = '上榜';
+    sb.disabled = false;
+  }
+  const el = id => document.getElementById(id);
+  el('rank').textContent = rank;
+  el('rank').style.color = { S:'#ffd76a', A:'#8ef0c0', B:'#8ab4ff', C:'#9aa3c4' }[rank];
+  el('final-score').textContent = S.score;
+  el('max-combo').textContent = S.maxCombo;
+  el('accuracy').textContent = Math.round(acc*100) + '%';
+  el('count-perfect').textContent = S.perfect;
+  el('count-good').textContent = S.good;
+  el('count-miss').textContent = S.miss;
+  el('hud').classList.add('hidden');
+  el('result-screen').classList.remove('hidden');
+}
+
+/* ================= 判定 ================= */
+function pressLane(l){
+  laneFlash[l] = 1;
+  const now = gameNow();
+  let best = null, bestDt = 1;
+  for(const st of S.stars){
+    if(st.lane !== l || st.judged) continue;
+    const dt = Math.abs(st.hitTime - now);
+    if(dt < bestDt){ bestDt = dt; best = st; }
+  }
+  if(best && bestDt <= S.d.good && S.state === 'playing' && !S.paused){
+    best.judged = true;
+    S.stars.splice(S.stars.indexOf(best), 1);
+    judge(bestDt <= S.d.perfect ? 'perfect' : 'good', best);
+  }
+}
+function judge(kind, st){
+  const f = field(), x = f.x + st.lane*f.laneW + f.laneW/2;
+  const hue = HUE_OF[st.note];
+  if(kind === 'perfect'){
+    S.perfect++; S.combo++;
+    S.score += 100 + Math.min(S.combo,100)*2;
+    S.effects.push({ type:'ring', x, y:f.hitY, t:0, hue });
+    S.effects.push({ type:'text', x, y:f.hitY-46, t:0, text:'完美', color:'#7df0ff' });
+    burst(x, f.hitY, hue, 14);
+  } else {
+    S.good++; S.combo++;
+    S.score += 60 + Math.min(S.combo,100);
+    S.effects.push({ type:'text', x, y:f.hitY-46, t:0, text:'良好', color:'#ffd97d' });
+    burst(x, f.hitY, hue, 8);
+  }
+  playNote(FREQ[st.note], st.lane, st.up, kind === 'perfect');
+  S.maxCombo = Math.max(S.maxCombo, S.combo);
+  if(S.combo > 0 && S.combo % 10 === 0){        // 连击里程碑：光波 + 星辉和弦
+    S.effects.push({ type:'wave', t:0 });
+    const t = AC.currentTime;
+    tone(1046, t, 0.4, 0.10, 'sine', undefined, songBus);
+    tone(1318, t, 0.4, 0.08, 'sine', undefined, songBus);
+    tone(1568, t, 0.5, 0.08, 'sine', undefined, songBus);
+  }
+  updateHUD();
+}
+function burst(x, y, hue, n){
+  if(heavy) n = Math.max(3, Math.floor(n*0.5));   // 低端机自动减半
+  for(let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2, v = 60 + Math.random()*160;
+    S.particles.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v-40,
+      life:0.5+Math.random()*0.4, t:0, hue });
+  }
+}
+
+/* ================= 输入 ================= */
+const KEYMAP = { KeyD:0, KeyF:1, KeyJ:2, KeyK:3 };
+window.addEventListener('keydown', e=>{
+  if(e.repeat) return;
+  const tag = ((document.activeElement && document.activeElement.tagName) || '').toLowerCase();
+  if(tag === 'input'){
+    if(e.code === 'Enter') document.getElementById('lb-save-btn').click();
+    return;
+  }
+  if(!document.getElementById('board-screen').classList.contains('hidden')){
+    if(e.code==='Escape' || e.code==='Enter' || e.code==='Space') closeBoard();
+    return;
+  }
+  if(S.state === 'playing' && (e.code === 'Escape' || e.code === 'KeyP')){
+    setPaused(!S.paused); return;
+  }
+  if((S.state==='title' || S.state==='result') &&
+     (e.code==='Space' || e.code==='Enter')){ startGame(); return; }
+  const l = KEYMAP[e.code];
+  if(l !== undefined && S.state==='playing') pressLane(l);
+});
+canvas.addEventListener('pointerdown', e=>{
+  if(S.state !== 'playing' || S.paused) return;
+  const f = field();
+  if(e.clientX < f.x || e.clientX > f.x + f.w) return;
+  pressLane(Math.min(3, Math.floor((e.clientX - f.x)/f.laneW)));
+});
+document.getElementById('start-btn').addEventListener('click', startGame);
+document.getElementById('retry-btn').addEventListener('click', startGame);
+document.getElementById('diff-picker').addEventListener('click', e=>{
+  const btn = e.target.closest('.diff');
+  if(!btn) return;
+  diffKey = btn.dataset.diff;
+  try{ localStorage.setItem('starry_diff', diffKey); }catch(_){}
+  ensureAudio();
+  if(AC) tone(diffKey==='king'?1318:880, AC.currentTime + 0.001, 0.15, 0.22, 'sine');
+  refreshDiffUI();
+});
+function refreshDiffUI(){
+  document.querySelectorAll('#diff-picker .diff').forEach(btn=>{
+    btn.classList.toggle('on', btn.dataset.diff === diffKey);
+    btn.style.setProperty('--dc', DIFFS[btn.dataset.diff].color);
+  });
+  const desc = document.getElementById('diff-desc');
+  desc.textContent = DIFFS[diffKey].desc;
+  desc.style.color = DIFFS[diffKey].color;
+  const best = getBest(diffKey);
+  document.getElementById('pb-line').textContent =
+    best && best.score > 0 ? '个人最佳：' + Number(best.score).toLocaleString() + ' · ' + best.rank
+                           : '暂无纪录 · 虚位以待';
+}
+refreshDiffUI();
+
+/* ================= 曲目选择 ================= */
+document.getElementById('song-picker').addEventListener('click', e=>{
+  const btn = e.target.closest('.song');
+  if(!btn || btn.dataset.song === songKey) return;
+  songKey = btn.dataset.song;
+  try{ localStorage.setItem('starry_song', songKey); }catch(_){}
+  ensureAudio();
+  if(AC) tone(SONGS[songKey] === SONGS.joy ? 987 : 784, AC.currentTime + 0.001, 0.2, 0.2, 'sine');
+  refreshSongUI();
+});
+function refreshSongUI(){
+  document.querySelectorAll('#song-picker .song').forEach(btn=>{
+    btn.classList.toggle('on', btn.dataset.song === songKey);
+    btn.style.setProperty('--dc', SONGS[btn.dataset.song].color);
+  });
+}
+refreshSongUI();
+
+/* ================= 排行榜 ================= */
+let savedName = '';
+try{ savedName = localStorage.getItem('starry_name') || ''; }catch(_){}
+let lbSaved = false;
+let boardDiff = diffKey;
+const LB = { scores: loadScores(), highlight: null };
+function loadScores(){
+  try{
+    const s = JSON.parse(localStorage.getItem('starry_scores'));
+    if(s && typeof s === 'object' && !Array.isArray(s)) return s;
+  }catch(_){}
+  return {};
+}
+function getBoard(k){ if(!LB.scores[k]) LB.scores[k] = []; return LB.scores[k]; }
+function saveScores(){ try{ localStorage.setItem('starry_scores', JSON.stringify(LB.scores)); }catch(_){} }
+function getBest(k){
+  try{ return (JSON.parse(localStorage.getItem('starry_best')) || {})[k] || null; }catch(_){ return null; }
+}
+function setBest(k, rec){
+  try{
+    const all = JSON.parse(localStorage.getItem('starry_best')) || {};
+    if(!all || typeof all !== 'object' || Array.isArray(all)) all = {};  // 容错：损坏数据重置
+    all[k] = rec;
+    localStorage.setItem('starry_best', JSON.stringify(all));
+  }catch(_){}
+}
+function qualifies(k, score){
+  if(score <= 0) return false;
+  const b = getBoard(k);
+  return b.length < 10 || score > b[b.length-1].score;
+}
+function addScore(k, entry){
+  const b = getBoard(k);
+  b.push(entry);
+  b.sort((a,c)=>c.score - a.score);
+  if(b.length > 10) b.length = 10;
+  saveScores();
+  return b.indexOf(entry);
+}
+function escName(s){
+  return String(s).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+}
+function renderBoard(){
+  document.querySelectorAll('#board-tabs .diff').forEach(btn=>{
+    btn.classList.toggle('on', btn.dataset.bd === boardDiff);
+    btn.style.setProperty('--dc', DIFFS[btn.dataset.bd].color);
+  });
+  const b = getBoard(boardDiff);
+  document.getElementById('board-empty').style.display = b.length ? 'none' : '';
+  document.getElementById('board-list').innerHTML = b.map((e,i)=>{
+    const d = new Date(e.ts);
+    const date = d.getFullYear() + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' +
+                 String(d.getDate()).padStart(2,'0');
+    const hl = LB.highlight && LB.highlight.diff === boardDiff && LB.highlight.ts === e.ts;
+    const rk = i + 1;
+    const sub = (e.song ? '〔' + escName(e.song) + '〕' : '') + 'x' + e.combo + ' 连击 · ' +
+      e.acc + '%' + (e.fc ? ' · <b style="color:#ffd76a">FC</b>' : '') + ' · ' + date;
+    return '<div class="row' + (hl?' hl':'') + '" style="animation-delay:' + (i*45) + 'ms">' +
+      '<span class="rk' + (rk<=3 ? ' r'+rk : '') + '">' + rk + '</span>' +
+      '<span class="mid"><span class="nm">' + escName(e.name) + '</span>' +
+      '<span class="ex">' + sub + '</span></span>' +
+      '<span class="sc">' + Number(e.score).toLocaleString() + '</span></div>';
+  }).join('');
+}
+function openBoard(){
+  boardDiff = diffKey;
+  renderBoard();
+  document.getElementById('board-screen').classList.remove('hidden');
+}
+function closeBoard(){ document.getElementById('board-screen').classList.add('hidden'); }
+document.querySelectorAll('.lb-view').forEach(btn=>
+  btn.addEventListener('click', openBoard));
+document.getElementById('board-back').addEventListener('click', closeBoard);
+document.getElementById('board-close').addEventListener('click', closeBoard);
+document.getElementById('board-screen').addEventListener('click', e=>{
+  if(e.target.id === 'board-screen') closeBoard();   // 点空白处关闭
+});
+document.getElementById('board-tabs').addEventListener('click', e=>{
+  const btn = e.target.closest('.diff');
+  if(!btn) return;
+  boardDiff = btn.dataset.bd;
+  renderBoard();
+});
+document.getElementById('lb-save-btn').addEventListener('click', ()=>{
+  if(lbSaved) return;
+  const name = document.getElementById('lb-name').value.trim() || '无名星使';
+  try{ localStorage.setItem('starry_name', name); }catch(_){}
+  savedName = name;
+  const fc = S.miss === 0 && (S.perfect + S.good) === S.chart.length;
+  const entry = { name, score: S.score, combo: S.maxCombo, song: SONGS[songKey].name,
+    acc: Math.round((S.perfect + S.good*0.6) / S.chart.length * 100), fc, ts: Date.now() };
+  const idx = addScore(diffKey, entry);
+  LB.highlight = { diff: diffKey, ts: entry.ts };
+  lbSaved = true;
+  const sb = document.getElementById('lb-save-btn');
+  sb.textContent = idx >= 0 ? '已上榜 · 第' + (idx+1) + '名' : '已保存';
+  sb.disabled = true;
+});
+document.addEventListener('visibilitychange', ()=>{
+  if(!AC) return;
+  if(document.hidden){
+    if(AC.state==='running') AC.suspend();
+    // 时钟冻结后由 update() 的自愈逻辑接管：600ms 救不回来自动弹暂停界面
+  } else if(S.state==='playing' && !S.paused){
+    AC.resume();
+  }
+});
+
+/* ================= HUD ================= */
+const elScore = document.getElementById('score');
+const elCombo = document.getElementById('combo');
+let dispScore = 0;
+function updateHUD(){
+  elCombo.textContent = S.combo >= 2 ? S.combo + ' 连击' : '';
+  if(S.combo >= 2){
+    elCombo.classList.remove('bump');
+    void elCombo.offsetWidth;          // 重启动画
+    elCombo.classList.add('bump');
+  }
+}
+
+/* ================= 更新 ================= */
+function update(){
+  if(S.state !== 'playing') return;
+  // 暂停时冻结整局：不消费谱面、不判 miss、不跑自愈（AC 已被 suspend，时钟已冻结）
+  if(S.paused) return;
+  // 音频时钟失联自愈（iOS 来电/切后台等中断）：0.6s 救不回来就自动转暂停，点「继续」恢复
+  if(AC && AC.state !== 'running'){
+    if(!S.paused){
+      if(!S.healAt){
+        S.healAt = performance.now();
+        const p = AC.resume(); if(p && p.catch) p.catch(()=>{});
+      } else if(performance.now() - S.healAt > 600){
+        S.healAt = 0;
+        setPaused(true);
+      }
+    }
+  } else {
+    S.healAt = 0;
+  }
+  const now = gameNow();
+  while(S.nextIdx < S.chart.length && S.chart[S.nextIdx].time - S.travel <= now){
+    const c = S.chart[S.nextIdx++];
+    S.stars.push({ hitTime:c.time, lane:LANE_OF[c.note], note:c.note, up:c.up,
+      fill:!!c.fill, judged:false });
+  }
+  for(let i=S.stars.length-1;i>=0;i--){
+    const st = S.stars[i];
+    if(!st.judged && now > st.hitTime + S.d.good){
+      S.stars.splice(i,1);
+      S.miss++; S.combo = 0; playMiss();
+      const f = field(), x = f.x + st.lane*f.laneW + f.laneW/2;
+      S.effects.push({ type:'text', x, y:f.hitY-46, t:0, text:'错过', color:'#8a93b8' });
+      updateHUD();
+    }
+  }
+  if(S.nextIdx >= S.chart.length && S.stars.length===0){
+    if(!S.doneAt) S.doneAt = performance.now();
+    // 时钟异常也有兜底：全部音符处理完，最多再等 3 秒真实时间必结算
+    if(now > S.chart[S.chart.length-1].time + 1.2 ||
+       performance.now() - S.doneAt > 3000) finish();
+  } else {
+    S.doneAt = 0;
+  }
+}
+
+/* ================= 绘制 ================= */
+/* 帧率自适应：低端机连续低帧时自动截断粒子/特效数量，保护主循环 */
+let heavy = false, slowFrames = 0, fpsAcc = 0, fpsCnt = 0;
+/* 星形精灵烘焙：shadowBlur 是 canvas 最贵的操作，按 hue 预先烘焙到离屏画布，
+   主循环只 drawImage，避免每星每帧的阴影栅格化 */
+const STAR_SPRITE = {};
+const SPR_R = 16;                       // 精灵基准半径
+function starSprite(hue){
+  let sp = STAR_SPRITE[hue];
+  if(sp) return sp;
+  const pad = 22, N = (SPR_R + pad)*2;   // 留白容纳光晕外溢
+  sp = document.createElement('canvas');
+  sp.width = N; sp.height = N;
+  const b = sp.getContext('2d');
+  b.translate(N/2, N/2);
+  b.beginPath();
+  for(let i=0;i<5;i++){
+    const a = i*2*Math.PI/5 - Math.PI/2, c = a + Math.PI/5;
+    b.lineTo(Math.cos(a)*SPR_R, Math.sin(a)*SPR_R);
+    b.lineTo(Math.cos(c)*SPR_R*0.45, Math.sin(c)*SPR_R*0.45);
+  }
+  b.closePath();
+  b.shadowColor = `hsla(${hue},95%,68%,0.9)`;
+  b.shadowBlur = 16;
+  b.fillStyle = `hsl(${hue},95%,78%)`;
+  b.fill();
+  b.shadowBlur = 0;
+  b.fillStyle = 'rgba(255,255,255,0.9)';
+  b.beginPath(); b.arc(0,0,SPR_R*0.22,0,Math.PI*2); b.fill();
+  STAR_SPRITE[hue] = sp;
+  return sp;
+}
+function drawStarShape(x, y, r, rot, hue){
+  const sp = starSprite(hue);
+  const k = r/SPR_R;   // 精灵半径 16 → 目标半径 r 的缩放
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot % (Math.PI*2));
+  ctx.drawImage(sp, -sp.width*k/2, -sp.height*k/2, sp.width*k, sp.height*k);
+  ctx.restore();
+}
+function updateShoot(dt){
+  if(shoot){
+    shoot.x += shoot.vx*dt; shoot.y += shoot.vy*dt; shoot.t += dt;
+    if(shoot.t > shoot.life) shoot = null;
+  } else {
+    shootTimer -= dt;
+    if(shootTimer <= 0){
+      shootTimer = 4 + Math.random()*7;
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      shoot = { x: Math.random()*W*0.7 + W*0.15, y: Math.random()*H*0.3 + 30,
+        vx: dir*(300+Math.random()*250), vy: 140+Math.random()*120, t:0, life:1.1 };
+    }
+  }
+}
+function drawShoot(){
+  if(!shoot) return;
+  const a = Math.sin(Math.PI * shoot.t / shoot.life);
+  const g = ctx.createLinearGradient(shoot.x, shoot.y,
+    shoot.x - shoot.vx*0.18, shoot.y - shoot.vy*0.18);
+  g.addColorStop(0, `rgba(255,255,255,${0.9*a})`);
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(shoot.x, shoot.y);
+  ctx.lineTo(shoot.x - shoot.vx*0.18, shoot.y - shoot.vy*0.18);
+  ctx.stroke();
+}
+function drawField(time, dt, pulse){
+  const f = field();
+  const lanes = [];
+  for(let l=0;l<4;l++){
+    const x = f.x + l*f.laneW;
+    lanes.push(x);
+    ctx.fillStyle = l%2 ? 'rgba(255,255,255,0.022)' : 'rgba(255,255,255,0.045)';
+    ctx.fillRect(x, 0, f.laneW, H);
+    if(laneFlash[l] > 0.01){
+      ctx.fillStyle = `rgba(140,170,255,${0.10*laneFlash[l]})`;
+      ctx.fillRect(x, 0, f.laneW, H);
+    }
+    laneFlash[l] = Math.max(0, laneFlash[l] - dt*4);
+  }
+  ctx.strokeStyle = 'rgba(160,180,255,0.10)'; ctx.lineWidth = 1;
+  for(let l=0;l<=4;l++){
+    const x = f.x + l*f.laneW;
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+  }
+  const hg = ctx.createLinearGradient(f.x,0,f.x+f.w,0);
+  hg.addColorStop(0,'rgba(120,150,255,0)');
+  hg.addColorStop(0.5,'rgba(170,195,255,0.9)');
+  hg.addColorStop(1,'rgba(120,150,255,0)');
+  ctx.strokeStyle = hg; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(f.x,f.hitY); ctx.lineTo(f.x+f.w,f.hitY); ctx.stroke();
+  if(pulse > 0.02){                    // 节拍脉动光晕
+    const g = ctx.createRadialGradient(W/2, f.hitY, 0, W/2, f.hitY, f.w*0.65);
+    g.addColorStop(0, `rgba(150,180,255,${0.14*pulse})`);
+    g.addColorStop(1, 'rgba(150,180,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(f.x, f.hitY - f.w*0.5, f.w, f.w);
+  }
+  for(let l=0;l<4;l++){
+    const cx = f.x + l*f.laneW + f.laneW/2;
+    const glow = 0.25 + laneFlash[l]*0.75;
+    ctx.beginPath(); ctx.arc(cx, f.hitY, 26, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(20,26,60,0.55)'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = `rgba(150,180,255,${glow})`; ctx.stroke();
+    ctx.fillStyle = `rgba(200,215,255,${0.5 + laneFlash[l]*0.5})`;
+    if(IS_TOUCH){
+      ctx.beginPath(); ctx.arc(cx, f.hitY, 5 + laneFlash[l]*4, 0, Math.PI*2); ctx.fill();
+    } else {
+      ctx.font = '600 16px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(KEY_LABEL[l], cx, f.hitY + 1);
+    }
+  }
+  const now = gameNow();
+  /* 对每个音符：命中前 0.22s 显示“接近判定”提示光点（触屏友好：落点时刻可预期） */
+  for(const st of S.stars){
+    const dt = st.hitTime - now;
+    if(dt > 0 && dt <= 0.22){
+      const x = f.x + st.lane*f.laneW + f.laneW/2;
+      const a = 0.3 + 0.4 * (1 - dt/0.22);
+      ctx.fillStyle = `hsla(${HUE_OF[st.note]},95%,78%,${a})`;
+      ctx.beginPath(); ctx.arc(x, f.hitY, 3 + 2*a, 0, Math.PI*2); ctx.fill();
+    }
+  }
+  const hueCache = {};   // 按 hue 缓存拖尾颜色，避免每星每帧模板字符串拼接
+  for(const st of S.stars){
+    const p = 1 - (st.hitTime - now)/S.travel;
+    const y = -60 + (f.hitY + 60)*p;
+    const x = f.x + st.lane*f.laneW + f.laneW/2;
+    const hue = HUE_OF[st.note] + (st.up ? 40 : 0);
+    const near = Math.max(0, 1 - Math.abs(st.hitTime - now)/0.5);
+    /* 拖尾用单色 + globalAlpha，替代每星每帧 createLinearGradient，砍掉主要渐变开销 */
+    const trailA = 0.22 + 0.30*near;
+    const tc = hueCache[hue] || (hueCache[hue] = `hsl(${hue},90%,70%)`);
+    ctx.save();
+    ctx.globalAlpha = trailA;
+    ctx.strokeStyle = tc; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x, y-90); ctx.lineTo(x, y); ctx.stroke();
+    ctx.restore();
+    drawStarShape(x, y, (st.fill?10:13) + near*3, time*1.5 + st.hitTime, hue);
+  }
+  if(now < 0){
+    const n = Math.min(3, Math.ceil(-now));
+    const p = (-now) % 1;              // 本数字显示进度 0→1
+    const sc = 1.35 - 0.35 * (1 - Math.pow(1 - p, 3));
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, p/0.15) * 0.9;
+    ctx.translate(W/2, H*0.38);
+    ctx.scale(sc, sc);
+    ctx.font = '700 72px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(220,230,255,0.9)';
+    ctx.shadowColor = 'rgba(140,170,255,0.8)'; ctx.shadowBlur = 24;
+    ctx.fillText(String(n), 0, 0);
+    ctx.restore();
+  }
+  const endT = S.chart[S.chart.length-1].time + 1.2;
+  const prog = Math.max(0, Math.min(1, now / endT));
+  ctx.fillStyle = 'rgba(255,255,255,0.07)';          // 顶端曲目进度细线
+  ctx.fillRect(0, 0, W, 3);
+  if(prog > 0){
+    ctx.fillStyle = 'rgba(150,180,255,0.6)';
+    ctx.fillRect(0, 0, W*prog, 3);
+  }
+}
+function drawEffects(dt){
+  /* 特效上限兜底：极端连打时防止数组无限累积拖垮渲染 */
+  if(S.effects.length > 70){ S.effects.splice(0, S.effects.length - 70); }
+  if(S.particles.length > 260){ S.particles.splice(0, S.particles.length - 260); }
+  for(let i=S.effects.length-1;i>=0;i--){
+    const e = S.effects[i]; e.t += dt;
+    if(e.type === 'ring'){
+      const p = e.t/0.4;
+      if(p >= 1){ S.effects.splice(i,1); continue; }
+      ctx.strokeStyle = `hsla(${e.hue},95%,75%,${1-p})`;
+      ctx.lineWidth = 3*(1-p)+1;
+      ctx.beginPath(); ctx.arc(e.x, e.y, 8+p*70, 0, Math.PI*2); ctx.stroke();
+    } else if(e.type === 'wave'){       // 每 10 连击：判定线光波
+      const p = e.t/0.6;
+      if(p >= 1){ S.effects.splice(i,1); continue; }
+      const f = field();
+      ctx.fillStyle = `rgba(255,215,130,${0.28*(1-p)})`;
+      ctx.fillRect(f.x, f.hitY - 70*p, f.w, 2);
+      ctx.fillRect(f.x, f.hitY + 70*p, f.w, 2);
+    } else {
+      const p = e.t/0.8;
+      if(p >= 1){ S.effects.splice(i,1); continue; }
+      const tsc = 1 + 0.45 * Math.max(0, 1 - e.t/0.12);
+      ctx.globalAlpha = 1 - p;
+      ctx.font = '700 ' + Math.round(20*tsc) + 'px "PingFang SC","Microsoft YaHei","Segoe UI",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = e.color;
+      ctx.fillText(e.text, e.x, e.y - p*36);
+      ctx.globalAlpha = 1;
+    }
+  }
+  for(let i=S.particles.length-1;i>=0;i--){
+    const pt = S.particles[i]; pt.t += dt;
+    if(pt.t >= pt.life){ S.particles.splice(i,1); continue; }
+    pt.x += pt.vx*dt; pt.y += pt.vy*dt; pt.vy += 420*dt;
+    const a = 1 - pt.t/pt.life;
+    ctx.fillStyle = `hsla(${pt.hue},95%,75%,${a})`;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.4*a + 0.6, 0, Math.PI*2); ctx.fill();
+  }
+}
+function draw(time, dt){
+  ctx.drawImage(bgCanvas, 0, 0, W, H);   // 烘焙夜空一次贴图
+  const pulse = S.state === 'playing' ? beatPulse(gameNow()) : 0;
+  // 缓存像素坐标后免去每帧 150 次乘法；150 颗星星太疏也省到 96，观感依旧
+  for(const s of bgStars){
+    const a = 0.25 + 0.75*Math.abs(Math.sin(s.ph + time*s.sp));
+    ctx.fillStyle = s.warm ? `rgba(255,220,180,${a})` : `rgba(210,225,255,${a})`;
+    ctx.beginPath(); ctx.arc(s.px, s.py, s.r, 0, Math.PI*2); ctx.fill();
+  }
+  updateShoot(dt); drawShoot();
+  if(S.state === 'playing') drawField(time, dt, pulse);
+  drawEffects(dt);
+}
+
+/* ================= 暂停 ================= */
+const pauseBtn = document.getElementById('pause-btn');
+function setPaused(on){
+  if(S.state !== 'playing' && on) return;   // 非对局中忽略暂停请求（含防呆器在结算后的补刀）
+  if(on === S.paused) return;
+  S.paused = on;
+  if(on){
+    if(AC && AC.state==='running') AC.suspend();   // 冻结音频时钟 = 冻结游戏时间
+    pauseBtn.classList.add('hidden');
+    document.getElementById('pause-screen').classList.remove('hidden');
+  } else {
+    if(AC && AC.state==='suspended') AC.resume();
+    pauseBtn.classList.remove('hidden');
+    document.getElementById('pause-screen').classList.add('hidden');
+  }
+}
+pauseBtn.addEventListener('click', ()=>setPaused(true));
+document.getElementById('resume-btn').addEventListener('click', ()=>setPaused(false));
+document.getElementById('restart-btn').addEventListener('click', ()=>{
+  S.paused = false;
+  document.getElementById('pause-screen').classList.add('hidden');
+  startGame();
+});
+document.getElementById('quit-btn').addEventListener('click', ()=>{
+  S.paused = false;
+  document.getElementById('pause-screen').classList.add('hidden');
+  pauseBtn.classList.add('hidden');
+  document.getElementById('hud').classList.add('hidden');
+  S.state = 'title';
+  S.stars = []; S.effects = []; S.particles = [];
+  if(songBus){ try{ songBus.disconnect(); }catch(_){} songBus = null; }  // 掐灭余音
+  document.getElementById('title-screen').classList.remove('hidden');
+});
+
+/* ================= 主循环 ================= */
+let lastT = performance.now();
+function frame(t){
+  const dt = Math.min(0.05, (t - lastT)/1000); lastT = t;
+  /* 帧率自适应判定：约 1.2s 窗口，均 <48fps 判定为低端环境 */
+  fpsAcc += dt; fpsCnt++;
+  if(fpsAcc >= 1.2){
+    if(fpsCnt / fpsAcc < 48){ slowFrames++; if(slowFrames >= 3) heavy = true; }
+    else slowFrames = 0;
+    fpsAcc = 0; fpsCnt = 0;
+  }
+  update();
+  draw(t/1000, S.paused ? 0 : dt);   // 暂停 = 特效/流星/粒子一并冻结
+  if(dispScore !== S.score){          // 分数滚动（暂停时冻结）
+    if(S.paused){ dispScore = S.score; }
+    else {
+      dispScore += (S.score - dispScore) * Math.min(1, dt*8);
+      if(Math.abs(S.score - dispScore) < 1) dispScore = S.score;
+    }
+    elScore.textContent = Math.round(dispScore);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</main></body>
+</html>

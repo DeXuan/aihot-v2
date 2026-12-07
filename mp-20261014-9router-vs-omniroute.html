@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>两个 AI 网关我都装了一下午：9Router 0.5.99 和 OmniRoute 3.8.51，到底差在哪</title>
+<style>
+  :root,[data-theme="dark"]{
+    --bg:#0f172a; --bg2:#1e293b; --bg3:#334155;
+    --text:#f1f5f9; --text2:#94a3b8; --card:#1e293b; --border:#334155; --border-strong:#475569;
+    --primary:#6366f1; --primary-dark:#4f46e5; --primary2:#8b5cf6;
+    --accent:#f59e0b; --success:#10b981; --danger:#ef4444; --info:#3b82f6;
+    --gradient1:linear-gradient(135deg,#6366f1,#8b5cf6);
+    --gradient2:linear-gradient(135deg,#f59e0b,#ef4444);
+    --gradient3:linear-gradient(135deg,#10b981,#3b82f6);
+    --code-bg:#0d1117; --code-text:#c9d1d9;
+    --chip-bg:rgba(99,102,241,.15); --chip-ink:#a5b4fc;
+    --pill-bg:rgba(245,158,11,.15); --pill-ink:#fbbf24;
+    --shadow:0 1px 3px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.45);
+  }
+  [data-theme="light"]{
+    --bg:#f5f5f7; --bg2:#ffffff; --bg3:#e3e3e6;
+    --text:#1d1d1f; --text2:#6e6e73; --card:#ffffff; --border:#e3e3e6; --border-strong:#c7c7cc;
+    --primary:#0066cc; --primary-dark:#004a99; --primary2:#7c3aed;
+    --accent:#d97706; --success:#16a34a; --danger:#dc2626; --info:#2563eb;
+    --gradient1:linear-gradient(135deg,#0066cc,#7c3aed);
+    --gradient2:linear-gradient(135deg,#d97706,#dc2626);
+    --gradient3:linear-gradient(135deg,#16a34a,#2563eb);
+    --code-bg:#f6f8fa; --code-text:#24292e;
+    --chip-bg:#e8f1fd; --chip-ink:#0066cc;
+    --pill-bg:#f1ecfb; --pill-ink:#af52de;
+    --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.8;font-size:15px;padding:0 0 60px}
+  .container{max-width:860px;margin:0 auto;padding:0 20px}
+  .hero{padding:64px 20px 36px;text-align:center;background:linear-gradient(180deg,rgba(99,102,241,.16) 0%,transparent 100%)}
+  .hero .kicker{font-size:13px;letter-spacing:.16em;color:var(--text2);text-transform:uppercase;font-weight:600}
+  .hero h1{font-size:clamp(26px,5vw,40px);font-weight:800;margin:10px 0 8px;
+    background:var(--gradient1);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .date{font-size:15px;color:var(--text2)}
+  .content{margin-top:28px}
+  .content h2{font-size:22px;font-weight:700;margin:30px 0 12px;display:flex;align-items:center;gap:10px}
+  .content h2::before{content:'';width:5px;height:22px;background:var(--gradient1);border-radius:3px}
+  .content h3{font-size:18px;font-weight:650;margin:22px 0 10px;color:var(--text)}
+  .content p{margin:12px 0;color:var(--text)}
+  .content ul,.content ol{margin:12px 0 12px 22px;color:var(--text)}
+  .content li{margin:6px 0}
+  .content a{color:var(--primary);text-decoration:none}
+  .content a:hover{text-decoration:underline}
+  .content code{background:var(--code-bg);color:var(--code-text);padding:2px 6px;border-radius:6px;font-family:"JetBrains Mono",Consolas,monospace;font-size:13px}
+  .content pre{background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;margin:12px 0;font-size:13px;line-height:1.6}
+  .content blockquote{border-left:4px solid var(--primary);background:var(--card);padding:12px 16px;margin:14px 0;border-radius:0 10px 10px 0;color:var(--text2)}
+  .card-block{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:var(--shadow)}
+  .chip{display:inline-block;background:var(--chip-bg);color:var(--chip-ink);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;margin:0 6px 6px 0}
+  .pill{display:inline-block;background:var(--pill-bg);color:var(--pill-ink);font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+  .author-note{border:1px dashed var(--border-strong);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:13px;color:var(--text2);line-height:1.75;background:var(--bg2)}
+  .t-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0}
+  table{border-collapse:collapse;width:100%;min-width:520px;font-size:14px}
+  th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:var(--bg3);font-weight:650;white-space:nowrap}
+  .grad-card{background:var(--gradient3);color:#fff;border:none;border-radius:14px;padding:20px 22px;margin:18px 0;box-shadow:var(--shadow)}
+  .grad-card h3{color:#fff;margin-top:0}
+  .grad-card p{color:rgba(255,255,255,.94)}
+  .grad-card li{color:rgba(255,255,255,.94)}
+  footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--text2)}
+  .theme-toggle{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
+    width:46px;height:46px;border-radius:50%;background:var(--card);color:var(--text);
+    display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;
+    border:1px solid var(--border);box-shadow:var(--shadow);z-index:9999;transition:.25s;padding:0}
+  .theme-toggle:hover{transform:translateY(-2px);border-color:var(--primary)}
+  .theme-toggle:active{transform:scale(.94)}
+  @media (max-width:640px){ .theme-toggle{right:calc(16px + env(safe-area-inset-right));width:42px;height:42px;font-size:18px} .hero{padding:48px 16px 28px} }
+</style>
+<div class="v2-pv-badge" style="position:fixed;top:64px;right:12px;z-index:99;font-size:12px;padding:4px 10px;border-radius:12px;background:rgba(30,41,59,.72);color:#f1f5f9;border:1px solid rgba(99,102,241,.4);backdrop-filter:blur(6px);font-variant-numeric:tabular-nums;pointer-events:none;">&#x1f441; 54</div>
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/mp-20261014-9router-vs-omniroute.html"><meta name="description" content="都是 20128。9Router 先占着，OmniRoute 起不来。就这么一个小冲突，让我决定把这两个东西认真对比一遍——因为它们的定位看着很像，实际路线完全不是一条。"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="两个 AI 网关我都装了一下午：9Router 0.5.99 和 OmniRoute 3.8.51，到底差在哪"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/mp-20261014-9router-vs-omniroute.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="都是 20128。9Router 先占着，OmniRoute 起不来。就这么一个小冲突，让我决定把这两个东西认真对比一遍——因为它们的定位看着很像，实际路线完全不是一条。"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "两个 AI 网关我都装了一下午：9Router 0.5.99 和 OmniRoute 3.8.51，到底差在哪", "description": "都是 20128。9Router 先占着，OmniRoute 起不来。就这么一个小冲突，让我决定把这两个东西认真对比一遍——因为它们的定位看着很像，实际路线完全不是一条。", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/mp-20261014-9router-vs-omniroute.html", "url": "https://恭喜发财888.cn:9006/web/mp-20261014-9router-vs-omniroute.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script></head>
+<body>
+<div class="hero">
+  <div class="container">
+    <div class="kicker">AI 每日晨报 · 公众号爆款 / 工具评测</div>
+    <h1>两个 AI 网关我都装了一下午：9Router 0.5.99 和 OmniRoute 3.8.51，到底差在哪</h1>
+    <div class="date">2026 年 10 月 14 日</div>
+  </div>
+</div>
+<main class="container content">
+
+<div class="author-note">
+编辑说明：选题与观点由人工确定，AI 只负责检索、实测与排版。本文所有版本号、依赖数、解包体积均于 2026 年 10 月 14 日从 npm registry 实拉；性能与 CLI 数据均在同一台 Windows 机器上实测复现，测试脚本与判据写在正文里，你可以自己再跑一遍。凡属厂商自述的一律标注「官方口径」，凡未公布的一律写「信息暂缺」。
+</div>
+
+<p>上周我同时装了两个 AI 网关，然后发现它们默认端口撞了。</p>
+
+<p>都是 20128。9Router 先占着，OmniRoute 起不来。就这么一个小冲突，让我决定把这两个东西认真对比一遍——因为它们的定位看着很像，实际路线完全不是一条。</p>
+
+<div class="card-block">
+<strong>一句话结论前置：</strong>9Router 是「把你已有的订阅和免费额度榨干」的省钱路由；OmniRoute 是「一个端点吞下 358 家 provider」的全能网关。选型不看功能多少，看你要不要那 500MB 依赖和 86 条 CLI 命令。详细结论在最后一节。
+</div>
+
+<h2>一、版本与体量：先把硬指标摆出来</h2>
+
+<p>我实测时的版本：<span class="pill">9Router 0.5.99</span> <span class="pill">OmniRoute 3.8.51</span>。这两个数字都是当天从 npm registry 拉的 <code>dist-tags.latest</code>，不是我猜的。</p>
+
+<div class="t-wrap">
+<table>
+<thead>
+<tr><th>硬指标</th><th>9Router 0.5.99</th><th>OmniRoute 3.8.51</th></tr>
+</thead>
+<tbody>
+<tr><td>npm 最新版发布日</td><td>2026-10-08</td><td>2026-09-30</td></tr>
+<tr><td>运行时依赖数</td><td>6 个</td><td>83 个（另 59 个 devDependencies）</td></tr>
+<tr><td>解包后体积 / 文件数</td><td>约 55 MB / 3,460 个</td><td>约 546 MB / 26,761 个</td></tr>
+<tr><td>Node 版本要求</td><td><code>&gt;=18.0.0</code></td><td><code>&gt;=22.22.2 &lt;23 || &gt;=24.0.0 &lt;27</code></td></tr>
+<tr><td>默认端口</td><td>20128</td><td>20128</td></tr>
+<tr><td>本机安装后占用</td><td>约 69 MB</td><td>信息暂缺（<code>du</code>未跑完，仅以解包体积推算）</td></tr>
+<tr><td>License</td><td>MIT</td><td>MIT</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>这张表第一眼就能看出一件事：<strong>OmniRoute 的体积是 9Router 的十倍</strong>。十倍不只是磁盘，还有升级时的爆炸半径和 CVE 暴露面。如果你的部署环境是 1C1G 的小机器，这一行比任何功能列表都重要。</p>
+
+<p>Node 版本那条也别忽略。9Router 只要 18+，OmniRoute 卡死要 22.22.2 以上。我在一台还跑着 Node 20 的老机器上试过，OmniRoute 直接不启动——这是硬门槛，不是建议。</p>
+
+<h2>二、产品定位：一个想帮你省钱，一个想包办一切</h2>
+
+<h3>9Router：三层漏斗，把订阅榨到最后一滴</h3>
+
+<p>官方口径写得很直白：60+ 家 provider、9 类服务、10+ 款 CLI 工具、三层自动回退。三层是这样分的：</p>
+
+<ul>
+<li><strong>Tier 1 订阅层</strong>——Claude Code、OpenAI Codex、GitHub Copilot、Cursor、Kilo Code、Cline，走 OAuth。</li>
+<li><strong>Tier 2 廉价层</strong>——GLM、Kimi、MiniMax、DeepSeek、Groq、xAI、Mistral、Azure OpenAI，按量付费。</li>
+<li><strong>Tier 3 免费层</strong>——Kiro、OpenCode Free、OpenRouter、NVIDIA NIM、Gemini、Cloudflare AI 等。</li>
+</ul>
+
+<p>额度耗尽就自动往下掉。官方给的算账示例是：每月 1 亿 token 的编码负载，60M 走 Gemini 免费档 + 30M 走 Claude Code 订阅 + 8M 走 GLM + 2M 走 MiniMax，合计 <strong>5.20 美元/月</strong>。这是官方口径，不是我的账单，但量级感是对的。</p>
+
+<p>服务面也很宽：一个端点同时管 chat、embeddings、TTS、STT、图像生成、视觉理解、视频生成、网页搜索、网页抓取。</p>
+
+<h3>OmniRoute：358 家 provider 全塞一个端点</h3>
+
+<p>OmniRoute 的官方口径是 358 家 provider、150+ 免费层、19 种路由策略。它甚至把「免费额度」本身做成了一个可审计的数字：官方称每月约 <strong>16.2 亿免费 token</strong>，来自 35 个周期性额度池、489 条免费档目录，去重后由 17 个有公开月度正向额度的池加 5 个 Groq 单模型上限构成，并称每两周重新审计一次。</p>
+
+<p>压缩这块两家都在喊：9Router 官方称 RTK + Caveman 省 20–65% token（另一个 npm 发行包 <code>9router-hono</code> 写的是 20–40%）；OmniRoute 官方称堆叠压缩省 15–95%，均值约 89%。<strong>这两个数字都是厂商自述，我都没有独立复现</strong>，列在这里只作为「宣传口径差异」参考。</p>
+
+<blockquote>有一处需要提醒：9router-hono 的 README 明确写了 iFlow、Qwen Code、Gemini CLI 的免费层在 2026 年已停止，Kiro 改为每月 50 额度。所以任何「永久免费」的清单都要按月份核对，我引用时已按这条更正过。</blockquote>
+
+<h2>三、路由性能与稳定性：我实测了什么</h2>
+
+<p>两台机器同一时间、同一条 <code>curl</code>，各打一次最小请求（<code>Say exactly: PONG</code>，<code>max_tokens=20</code>）。</p>
+
+<div class="t-wrap">
+<table>
+<thead>
+<tr><th>实测项</th><th>9Router 0.5.99</th><th>OmniRoute 3.8.51</th></tr>
+</thead>
+<tbody>
+<tr><td>首页 <code>/</code> 未登录</td><td>307 跳登录</td><td>307 跳登录</td></tr>
+<tr><td><code>/v1/models</code> 不带 key</td><td><strong>HTTP 200</strong>，返回全部模型清单</td><td><strong>HTTP 401</strong>，要求鉴权</td></tr>
+<tr><td>真实推理（PONG）</td><td>HTTP 200 / 0.71s</td><td>HTTP 200 / 1.25s</td></tr>
+<tr><td>该次请求的 prompt token</td><td>SSE 报 2075，本地库记录 75</td><td>21</td></tr>
+<tr><td>是否注入系统提示</td><td><strong>是</strong>，见下</td><td>本次未见</td></tr>
+<tr><td>冷启动就绪</td><td>托盘常驻，无冷启动</td><td>8.6 秒就绪</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>关于那 2075 和 75 的差</h3>
+
+<p>这是我在 9Router 的请求明细表里翻出来的。同一次 PONG 请求，SSE 回给客户端的 <code>usage.prompt_tokens</code> 是 <strong>2075</strong>，而落库记录是 <strong>75</strong>。差在 2000 左右。</p>
+
+<p>更要紧的是 <code>providerRequest.system</code> 字段。里面躺着一条固定注入：</p>
+
+<pre>You are Claude Code, Anthropic's official CLI for Claude.
+（附带 cache_control: ephemeral, ttl=1h）</pre>
+
+<p>关键点：<strong>这台实例的 RTK 总开关 <code>rtkEnabled</code> 已经是 <code>false</code>，Caveman、Ponytail、headroom 三个也全是 false</strong>——我逐个读的 settings，58 个配置项挨个看过。也就是说，关掉 Token Saver 并不能阻止这条系统提示注入。</p>
+
+<p>这条注入有实际影响：它对所有上游都声称「你是 Claude Code」。如果你的客户端不是 Claude Code，服务端可能按 Claude Code 的能力给你返回，也可能在日志里记错客户端身份。我倾向把它当成一个需要知情的默认行为，而不是 bug——但它确实该写进文档，而我没在公开文档里找到说明。</p>
+
+<div class="card-block">
+<strong>诚实的边界说明：</strong>这两次推理打的是不同上游（9Router 走商汤 <code>st/sensenova-6.8-flash-lite</code>，OmniRoute 走 NVIDIA <code>nemotron-3-ultra-550b-a55b</code>），所以 0.71s vs 1.25s、75 vs 21 <strong>不构成严格同条件对比</strong>，不能据此说谁更快或更省。能确认的只有两条：9Router 确实注入固定系统提示，OmniRoute 这次没有。
+</div>
+
+<h3>一个安全差异，比性能更值得注意</h3>
+
+<p><code>/v1/models</code> 不带 key 的表现：9Router 返回 200 全量清单，OmniRoute 返回 401。前者意味着任何能摸到 20128 端口的人都能拉走你的模型目录——包括你接了哪些 provider。如果 9Router 绑在 0.0.0.0 上，这条要知道。</p>
+
+<p>反过来 OmniRoute 也有自己的告警：启动时它会明确提示「正在 0.0.0.0 监听且推理面不要求 API key，任何能路由到本机的设备都能花你的钱」，并建议设 <code>REQUIRE_API_KEY=true</code> 或用 <code>OMNIROUTE_SERVER_HOST=127.0.0.1</code>。但我实测 <code>/v1/models</code> 是 401——<strong>这条启动告警和我的实测不完全一致</strong>，说明不同接口的鉴权策略不统一，用之前要自己逐个端点确认。</p>
+
+<h2>四、配置易用性：CLI 是分水岭</h2>
+
+<p>9Router 的配置面相对克制：一个 Next.js 仪表盘 + 一套管理 API，我这次读配置走的是 <code>x-9r-cli-token</code> 头（由 machineId 与 cli-secret 算出的 16 位 token），一次 GET 拿到 58 个配置项，合并式 PATCH 热改，不用重启。</p>
+
+<p>OmniRoute 的 CLI 是另一个量级：官方称 <strong>86 个顶层命令</strong>。我逐条试了五个，结果如下——<strong>这不是我挑刺，是原样输出</strong>：</p>
+
+<ul>
+<li><code>providers list</code> → 正常，列出 3 个连接（nvidia×2、opencode×1）</li>
+<li><code>keys list</code> → 正常，2 把 NVIDIA key，脱敏显示</li>
+<li><code>simulate</code> → 正常，返回「No matching combo found」并给出下一步命令</li>
+<li><code>nodes list</code> → <strong>401</strong>，附一句 <code>[CLI_TOKEN] machine-id resolution failed, CLI auth disabled</code></li>
+<li><code>compression status</code> → <strong>403</strong>，<code>Local only: CLI token required</code></li>
+<li><code>resilience status</code> → <strong>401</strong></li>
+</ul>
+
+<p>一半能用一半不能用的 CLI，对自动化脚本是个真实的坑：你没法假设「命令存在就能用」。好消息是 <code>simulate</code> 这个干跑路由的命令是好的——它在不调用上游的前提下告诉你请求会落到哪家，这个设计我很欣赏，排障时能省一堆 token。</p>
+
+<p>安装体验上还有个细节：OmniRoute 每次执行都会打三行环境提示，其中一条明确警告「<code>.env</code> 放在安装目录内，升级会被替换，请移到用户目录」。这是它自己知道并主动告知的坑，算诚实。</p>
+
+<h2>五、扩展性与外部集成：这一节差距最大</h2>
+
+<p>如果说前面几节还能算互有胜负，外部集成这一节基本是单向的。</p>
+
+<h3>9Router 有的</h3>
+
+<ul>
+<li>Combos：把多个 provider 串成一个虚拟 provider，带 sticky round-robin 和自动回退</li>
+<li>Translator：OpenAI / Anthropic / Gemini 三种格式互转，任意工具配任意 provider</li>
+<li>多账号：同 provider 多账户 round-robin 负载均衡</li>
+<li>Cloud Sync + Tunnel：Cloudflare 边缘隧道，300+ 节点，随处访问</li>
+<li>Proxy Pools：出站代理、IP 轮换，应对区域限制的 provider</li>
+<li>MITM Bridge：拦截 Antigravity / Copilot / Kiro 的 IDE 流量</li>
+</ul>
+
+<h3>OmniRoute 有的</h3>
+
+<ul>
+<li><strong>MCP 三形态</strong>：stdio（<code>omniroute --mcp</code>）、HTTP（<code>/api/mcp/stream</code>，官方称 110 个工具、33 个 scope）、SSE（<code>/api/mcp/sse</code>）</li>
+<li><strong>A2A v0.3</strong>：<code>/.well-known/agent.json</code>，JSON-RPC 2.0 + SSE，官方称 6 个 skill</li>
+<li><strong>Webhooks</strong>：请求/额度事件推到 Slack、Discord、Telegram 或任意 URL</li>
+<li><strong>Batch + Files API</strong>：OpenAI 兼容的批处理与文件接口</li>
+<li><strong>语义响应缓存</strong>、<strong>可开关的对话记忆</strong>（int8 向量量化 + 类型衰减，支持 <code>x-omniroute-no-memory</code> 逐请求关闭）</li>
+<li><strong>Obsidian 集成</strong>（官方称 22 个 MCP 工具）、插件框架 + 市场、ACP agent 发现</li>
+<li><strong>部署形态</strong>：Docker（AMD64 + ARM64 多架构）、Electron 桌面端（Win/macOS/Linux）、PWA、Termux</li>
+<li><strong>VS Code 代理</strong>：<code>/vscode/YOUR_KEY/</code> 直接吐 OpenAI / Ollama 兼容目录</li>
+</ul>
+
+<p>MCP 和 A2A 这两条是质差。如果你的目标是「让 agent 自己管网关」——查额度、切 combo、读缓存——9Router 目前没有对等的机器可操作面，OmniRoute 有完整的一套。反过来，如果你的目标就是「让 Claude Code 别在半夜因为限流停下来」，9Router 那套三层漏斗更直接。</p>
+
+<h3>代码与供应链</h3>
+
+<p>OmniRoute 有公开 GitHub 仓库、Docker Hub 镜像、39,000+ 条静态测试声明。9Router 的 npm 包没有登记 repository 和 homepage 字段（<strong>源码开放程度信息暂缺</strong>），但有官方站 9router.com 和文档站 9router.github.io。这一项对需要过安全评审的团队可能是硬门槛。</p>
+
+<p>另外两处需要你自己判断的：OmniRoute README 里有一条 AgentRouter 的推荐注册链接（官方标注为联盟推广，称送 100 美元额度）和一位「开源伙伴」的赞助鸣谢；它的宣传对比图直接拿 9Router、OpenRouter、CLIProxyAPI、LiteLLM 做 13 项能力横评。<strong>厂商自己画的对比表，参考可以，当依据不行。</strong></p>
+
+<h2>六、适用场景与选型建议</h2>
+
+<div class="card-block">
+<h3>选 9Router，如果你——</h3>
+<ul>
+<li>已经花钱买了 Claude Code / Codex / Copilot 订阅，想把额度榨干</li>
+<li>主力场景是编码，需要一个端点同时喂 Cursor、Cline、Claude Code</li>
+<li>部署环境苛刻：老 Node、小磁盘、不想背 546MB 依赖</li>
+<li>需要 MITM 拦截 IDE 订阅流量、或 Cloudflare 隧道远程访问</li>
+<li>对「机器可操作面」没有需求，人看仪表盘就够</li>
+</ul>
+</div>
+
+<div class="card-block">
+<h3>选 OmniRoute，如果你——</h3>
+<ul>
+<li>要接的 provider 数量远超 60 家，或需要冷门/区域性的源</li>
+<li>需要 MCP / A2A 把网关本身交给 agent 操作</li>
+<li>要批处理、文件、语义缓存、webhook 事件这类企业面</li>
+<li>需要 Docker 多架构或 Electron 桌面分发</li>
+<li>能接受 Node 22.22.2+ 和十倍依赖体积</li>
+</ul>
+</div>
+
+<div class="card-block">
+<h3>两个都别选的两种情况</h3>
+<ul>
+<li><strong>机器上已占用 20128</strong>——两家默认端口一样，OmniRoute 必须显式 <code>--port</code> 改掉，否则起不来。我就是这么发现的。</li>
+<li><strong>只用一个 provider</strong>——这种场景直连最快，中间加一层只会多一个故障点和一次 token 口径不一致。</li>
+</ul>
+</div>
+
+<div class="grad-card">
+<h3>选型结论</h3>
+<p><strong>我的结论是：9Router 是更好的「生产网关」，OmniRoute 是更强的「集成平台」。</strong></p>
+<p>判据不是功能数量，是「为一个目标多背多少东西」。9Router 用 6 个依赖、55MB、Node 18+，解决了「订阅别浪费、限流别停摆」这一个明确问题，而且解决得干净：三层漏斗、格式互转、多账号轮询，每一项都指向同一个目标。</p>
+<p>OmniRoute 用 83 个依赖、546MB、Node 22.22.2+，把 358 家 provider、MCP/A2A、批处理、缓存、记忆、桌面端全装进一个盒子。能力半径确实大一个量级，但你同时接住了十倍升级爆炸半径、一条「一半命令 401/403」的 CLI，和一个需要自己核实的安全默认值。</p>
+<p><strong>落地建议：</strong>个人开发者、以编码为主、只有一两台机器——选 9Router，今天就能用。需要对接 agent 工具链、要多架构分发、要过安全审计、团队共用——选 OmniRoute，但先把 <code>REQUIRE_API_KEY</code> 和 <code>OMNIROUTE_SERVER_HOST</code> 配好，并把 CLI 401 的那几条命令在你自己的环境里先验一遍。</p>
+<p>如果你和我一样两个都想留：<strong>改端口，别共存 20128</strong>。我这边 OmniRoute 跑在 20140，9Router 继续 20128，两套都留着，按场景切。</p>
+</div>
+
+<h2>附：本次实测的判据</h2>
+<ul>
+<li>版本与依赖：npm registry <code>dist-tags.latest</code> 实时拉取（2026-10-14）</li>
+<li>性能：同机同时段各一次最小请求，<code>curl</code> 计时，未做同上游严格对照</li>
+<li>注入判定：读 9Router 本地请求明细表的 <code>providerRequest.system</code> 字段与 settings 全量 58 项</li>
+<li>CLI 判定：原样执行 6 条命令，记录返回码与原文，未做任何修饰</li>
+<li>厂商口径：一律标注「官方称/官方口径」，未独立复现的一律说明</li>
+</ul>
+
+<p style="color:var(--text2);font-size:13px">声明：本文为公开信息整理与实测记录，不构成采购建议。版本与价格以各项目官方发布为准。</p>
+<p class="v2-gov-sig">结论怎么变、方法留不留得住，最后靠的是我这条核对流程，这是别人抄不走的东西。</p>
+</main>
+<footer>
+  <div class="container">由 AI 自动化任务生成 · 数据以原始来源为准 · <a href="/web/">返回 AI 每日晨报</a></div>
+</footer>
+<button class="theme-toggle" id="themeToggle" aria-label="切换浅色/深色" title="切换浅色 / 深色">🌙</button>
+<script>
+(function(){
+  var KEY="aihot_theme_v1";
+  function apply(t){document.documentElement.setAttribute("data-theme",t);
+    var b=document.getElementById("themeToggle");if(b)b.textContent=(t==="light")?"☀️":"🌙";}
+  var s=null;try{s=localStorage.getItem(KEY);}catch(e){}
+  if(!s){s=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}
+  apply(s);
+  var b=document.getElementById("themeToggle");
+  if(b)b.addEventListener("click",function(){var c=document.documentElement.getAttribute("data-theme");
+    var n=(c==="light")?"dark":"light";apply(n);try{localStorage.setItem(KEY,n);}catch(e){}});
+})();
+</script>
+<script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script><!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-ai-tools.html">AI 工具与办公</a></p><ul><li><a href="/web/mp-20261014-ai-codex-deepseek-bench.html">上周我把 5 个私活同时扔给 Codex 5.3 和 DeepSeek V4，账单差了一倍</a><time>2026-10-14</time></li><li><a href="/web/mp-20261014-china-token-leads.html">中国AI连续24周全球第一：我把这172万亿的词元账算了算</a><time>2026-10-14</time></li><li><a href="/web/mp-20261014-chatgpt-visual-ads.html">你用 ChatGPT 画图等那几秒，OpenAI 已经把广告塞进去了</a><time>2026-10-14</time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+</body>
+</html>

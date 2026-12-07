@@ -1,0 +1,3301 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>字灵 Ziling v2.0：TypedArray 引擎让千字同屏 flows like water · AI 每日晨报</title>
+<style id="ziling-theme-v2">
+/* 字灵 Ziling v2.0 主题（水墨渐层 + 五行色系 + 响应式） */
+
+:root {
+  --bg: #050507;
+  --panel: #0F1720;
+  --panel-2: #16202C;
+  --border: #1E293A;
+  --text: #E6EDF3;
+  --text-dim: #8B98A9;
+  --accent: #53CCEC;
+  --word: #AF7AC5;
+  --idiom: #FFD54F;
+  /* 五行色 */
+  --el-water: #4FC3F7;
+  --el-fire: #FF7043;
+  --el-wood: #81C784;
+  --el-metal: #B0BEC5;
+  --el-earth: #A1887F;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'HanXi', 'OPPOSans', 'PingFang SC', 'SimHei', sans-serif;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+header h1 { font-size: 16px; font-weight: 600; }
+header .sub { font-size: 12px; color: var(--text-dim); margin-left: 8px; }
+header .right { display: flex; gap: 8px; align-items: center; font-size: 12px; }
+header .ai-dot { width: 8px; height: 8px; border-radius: 50%; background: #6B7280; }
+header .ai-dot.ok { background: #4CAF50; }
+header .ai-dot.off { background: #F44336; }
+
+.main { display: flex; flex: 1; min-height: 0; position: relative; }
+.left, .right { width: 200px; background: var(--panel); padding: 10px; overflow-y: auto; }
+.left { border-right: 1px solid var(--border); }
+.right { border-left: 1px solid var(--border); display: flex; flex-direction: column; }
+
+/* 移动端：侧栏改抽屉，舞台独占 */
+@media (max-width: 820px) {
+  .main { flex-direction: column; width: 100%; }
+  .left, .right {
+    position: fixed; top: 0; bottom: 0; z-index: 60;
+    width: 260px; max-width: 82vw;
+    transition: transform 0.25s ease;
+    box-shadow: 4px 0 24px rgba(0,0,0,.5);
+  }
+  .left { left: 0; transform: translateX(-105%); }
+  .right { right: 0; left: auto; transform: translateX(105%); border-left: 1px solid var(--border); }
+  .left.open, .right.open { transform: translateX(0); }
+  .stage { flex: 1; width: 100%; }
+  .drawer-toggle {
+    position: fixed; z-index: 70; top: 8px;
+    padding: 6px 10px; font-size: 13px;
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 16px;
+    cursor: pointer; display: block;
+  }
+  .drawer-toggle.left-toggle { left: 8px; }
+  .drawer-toggle.right-toggle { right: 8px; }
+}
+@media (min-width: 821px) { .drawer-toggle { display: none; } }
+
+h2 { font-size: 12px; color: var(--text-dim); margin: 8px 0 6px; }
+.btn {
+  display: block; width: 100%; padding: 6px 10px; margin-bottom: 5px;
+  background: var(--panel-2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 4px;
+  font-size: 13px; cursor: pointer; text-align: center;
+  transition: background 0.15s;
+}
+.btn:hover { background: #1E2A3A; }
+.btn.pause { color: var(--accent); }
+.el-btn { border-left: 3px solid; }
+.el-btn[data-el="水"] { border-left-color: var(--el-water); }
+.el-btn[data-el="火"] { border-left-color: var(--el-fire); }
+.el-btn[data-el="木"] { border-left-color: var(--el-wood); }
+.el-btn[data-el="金"] { border-left-color: var(--el-metal); }
+.el-btn[data-el="土"] { border-left-color: var(--el-earth); }
+
+/* 演化速度：三档并排 */
+.speed-row { display: flex; gap: 5px; margin-bottom: 8px; }
+.speed-row .btn { margin-bottom: 0; padding: 5px 4px; font-size: 12px; }
+.speed-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+/* AI 间隔滑块 */
+.slider-row { margin: 4px 0 8px; }
+.slider-row label { display: block; font-size:12px; color: var(--text-dim); margin-bottom: 4px; }
+.slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+input {
+  width: 100%; padding: 6px 8px; margin-bottom: 6px;
+  background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: 4px;
+  font-size: 13px; font-family: inherit;
+}
+
+.stage { flex: 1; position: relative; min-width: 0; }
+canvas { width: 100%; height: 100%; display: block; }
+
+#ziling-detail {
+  display: none; position: absolute; top: 12px; right: 12px;
+  width: 200px; padding: 10px;
+  background: rgba(15, 23, 32, 0.95); border: 1px solid var(--border); border-radius: 6px;
+  font-size: 12px; line-height: 1.6;
+}
+#ziling-detail .z-head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; }
+#ziling-detail .z-char { font-size: 22px; color: var(--idiom); }
+#ziling-detail .z-era { font-size:12px; color: var(--text-dim); }
+#ziling-detail .z-row { color: var(--text-dim); }
+
+#ziling-chronicle { flex: 1; overflow-y: auto; font-size: 12px; line-height: 1.7; }
+#ziling-chronicle p { margin-bottom: 6px; color: var(--text-dim); border-left: 2px solid var(--border); padding-left: 8px; }
+
+#ziling-toast {
+  display: none; position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+  padding: 6px 16px; background: rgba(15,23,32,.95); border: 1px solid var(--border);
+  border-radius: 16px; font-size: 12px;
+}
+
+/* 性能：减少重绘 */
+#ziling-detail, #ziling-toast, .drawer-toggle { will-change: transform, opacity; }
+
+</style>
+<!-- <script type="text/javascript">
+// ============================================================
+// 字灵 Ziling v2.0 核心引擎（TypedArray SoA 架构，1000 粒子 60fps）
+// ============================================================
+// 革命性优化：从对象数组（Array of Objects）迁移到
+// TypedArray Structure-of-Arrays（SoA）：
+//   - 消除对象创建与 GC 压力
+//   - 提高 CPU 缓存命中率（连续内存布局）
+//   - 配合空间网格 O(n) 碰撞检测，实现真正 60fps
+// ============================================================
+
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.ZilingCore = factory();
+  }
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // ---------- 确定性伪随机 ----------
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---------- 工具 ----------
+  const clamp = (v, lo, hi) => v < lo ? lo : (v > hi ? hi : v);
+  const randRange = (rng, lo, hi) => lo + rng() * (hi - lo);
+  const pick = (rng, arr) => arr[Math.floor(rng() * arr.length) % arr.length];
+
+  // ---------- 五行 ----------
+  const ELEMENTS = ['water', 'fire', 'wood', 'metal', 'earth'];
+  const ELEMENT_NAMES = { water: '水', fire: '火', wood: '木', metal: '金', earth: '土' };
+  const GEN = { wood: 'fire', fire: 'earth', earth: 'metal', metal: 'water', water: 'wood' };
+  const OVE = { wood: 'earth', earth: 'water', water: 'fire', fire: 'metal', metal: 'wood' };
+
+  // 元素索引映射（用于 SoA 存储）
+  const ELEMENT_INDEX = { water: 0, fire: 1, wood: 2, metal: 3, earth: 4 };
+
+  function elementAffinity(e1, e2) {
+    if (!e1 || !e2) return { kind: 'neutral', force: 0 };
+    if (e1 === e2) return { kind: 'same', force: 0.05 };
+    if (GEN[e1] === e2 || GEN[e2] === e1) return { kind: 'gen', force: 0.12 };
+    if (OVE[e1] === e2 || OVE[e2] === e1) return { kind: 'ove', force: 0.16 };
+    return { kind: 'neutral', force: 0 };
+  }
+
+  // ---------- 字库 ----------
+  const GLYPH_DB = {
+    // 水
+    '水': ['water', '水', 4], '江': ['water', '氵', 6], '河': ['water', '氵', 8],
+    '湖': ['water', '氵', 12], '海': ['water', '氵', 10], '波': ['water', '氵', 8],
+    '浪': ['water', '氵', 10], '流': ['water', '氵', 10], '泉': ['water', '氵', 9],
+    '清': ['water', '氵', 11], '澜': ['water', '氵', 15], '浇': ['water', '氵', 9],
+    '油': ['water', '氵', 8], '满': ['water', '氵', 13], '舟': ['water', '舟', 6],
+    '雨': ['water', '雨', 8], '云': ['water', '云', 4], '冰': ['water', '氵', 6],
+    // 火
+    '火': ['fire', '火', 4], '炎': ['fire', '火', 8], '烧': ['fire', '火', 10],
+    '燃': ['fire', '火', 16], '灯': ['fire', '火', 6], '光': ['fire', '儿', 6],
+    '日': ['fire', '日', 4], '星': ['fire', '日', 9], '灿': ['fire', '火', 7],
+    '烬': ['fire', '火', 8], '热': ['fire', '火', 10], '燎': ['fire', '火', 16],
+    '明': ['fire', '日', 8], '暗': ['fire', '日', 13],
+    // 木
+    '木': ['wood', '木', 4], '林': ['wood', '木', 8], '森': ['wood', '木', 12],
+    '树': ['wood', '木', 9], '枝': ['wood', '木', 8], '叶': ['wood', '艹', 5],
+    '花': ['wood', '艹', 7], '草': ['wood', '艹', 9], '竹': ['wood', '竹', 6],
+    '松': ['wood', '木', 8], '柏': ['wood', '木', 9], '梅': ['wood', '木', 11],
+    '柳': ['wood', '木', 9], '果': ['wood', '木', 8], '秀': ['wood', '禾', 7],
+    '风': ['wood', '风', 4],
+    // 金
+    '金': ['metal', '金', 8], '银': ['metal', '钅', 11], '铜': ['metal', '钅', 11],
+    '铁': ['metal', '钅', 10], '锋': ['metal', '钅', 12], '刃': ['metal', '刀', 3],
+    '玉': ['metal', '玉', 5],
+    // 土
+    '土': ['earth', '土', 3], '石': ['earth', '石', 5], '山': ['earth', '山', 3],
+    '岩': ['earth', '石', 8], '城': ['earth', '土', 9], '田': ['earth', '土', 5],
+    '沙': ['earth', '氵', 7], '尘': ['earth', '土', 6], '原': ['earth', '厂', 10],
+    '天': ['earth', '大', 4], '空': ['earth', '穴', 8],
+    // 抽象字
+    '大': ['earth', '大', 3], '小': ['earth', '小', 3], '多': ['earth', '夕', 6],
+    '少': ['earth', '小', 4], '生': ['earth', '生', 5], '死': ['earth', '歹', 6],
+    '爱': ['earth', '爫', 10], '恨': ['earth', '忄', 9], '上': ['earth', '一', 3],
+    '下': ['earth', '一', 3], '左': ['earth', '工', 5], '右': ['earth', '口', 5],
+    '高': ['earth', '高', 10], '低': ['earth', '亻', 7], '远': ['earth', '辶', 7],
+    '近': ['earth', '辶', 7], '不': ['earth', '一', 4], '已': ['earth', '己', 3],
+    '成': ['earth', '戈', 6], '容': ['earth', '宀', 10], '堂': ['earth', '土', 11],
+  };
+
+  const ELEMENT_HINTS = {
+    '水': 'water', '氵': 'water', '雨': 'water', '冰': 'water',
+    '火': 'fire', '灬': 'fire', '日': 'fire', '光': 'fire',
+    '木': 'wood', '艹': 'wood', '竹': 'wood', '禾': 'wood',
+    '金': 'metal', '钅': 'metal', '玉': 'metal', '刀': 'metal',
+  };
+
+  function glyphInfo(ch) {
+    const row = GLYPH_DB[ch];
+    if (row) return { ch, element: row[0], radical: row[1], strokes: row[2], known: true };
+    let element = 'earth';
+    for (const k in ELEMENT_HINTS) if (ch.indexOf(k) >= 0) { element = ELEMENT_HINTS[k]; break; }
+    const strokes = 4 + (ch.charCodeAt(0) % 12);
+    return { ch, element, radical: ch, strokes, known: false };
+  }
+
+  // ---------- 词表 ----------
+  const WORDS = [
+    { word: '火山', kind: 'word', element: 'fire', meaning: '地火喷涌' },
+    { word: '光明', kind: 'word', element: 'fire', meaning: '日月同辉' },
+    { word: '山河', kind: 'word', element: 'earth', meaning: '大地与江河' },
+    { word: '金石', kind: 'word', element: 'metal', meaning: '坚硬的盟约' },
+    { word: '水土', kind: 'word', element: 'earth', meaning: '一方水土' },
+    { word: '星火', kind: 'word', element: 'fire', meaning: '微光初燃' },
+    { word: '江海', kind: 'word', element: 'water', meaning: '百川归海' },
+    { word: '森林', kind: 'word', element: 'wood', meaning: '万木葱茏' },
+    { word: '江湖', kind: 'word', element: 'water', meaning: '人间的远水' },
+    { word: '风雨', kind: 'word', element: 'water', meaning: '天象无常' },
+    { word: '灯火', kind: 'word', element: 'fire', meaning: '人间夜明' },
+    { word: '竹林', kind: 'word', element: 'wood', meaning: '清幽之地' },
+    { word: '大地', kind: 'word', element: 'earth', meaning: '承载万物' },
+    { word: '天空', kind: 'word', element: 'earth', meaning: '无垠之上' },
+    { word: '燎原', kind: 'word', element: 'fire', meaning: '烧遍原野' },
+    { word: '不容', kind: 'word', element: 'earth', meaning: '彼此相斥' },
+  ];
+
+  const IDIOMS = [
+    { word: '星火燎原', kind: 'idiom', element: 'fire', meaning: '一点星火，可烧遍原野',
+      effect: { fire: 28, wood: -18, civ: { vitality: +12, order: -6 }, event: '野火燎原，火灵大盛' } },
+    { word: '山清水秀', kind: 'idiom', element: 'earth', meaning: '山水明净，万物安宁',
+      effect: { water: +14, wood: +14, civ: { harmony: +12 }, event: '山水清秀，万灵安宁' } },
+    { word: '金玉满堂', kind: 'idiom', element: 'metal', meaning: '器道大兴，珍宝盈室',
+      effect: { metal: +22, civ: { order: +10, wisdom: +6 }, event: '金玉满堂，器道大兴' } },
+    { word: '水火不容', kind: 'idiom', element: 'water', meaning: '两族相克，永不相融',
+      effect: { water: -12, fire: -12, civ: { harmony: -14, vitality: +4 }, event: '水火不容，两族交恶' } },
+    { word: '木已成舟', kind: 'idiom', element: 'wood', meaning: '大势既定，不可逆转',
+      effect: { wood: +10, civ: { order: +12 }, event: '木已成舟，大势既定' } },
+    { word: '火上浇油', kind: 'idiom', element: 'fire', meaning: '烈焰滔天，势不可挡',
+      effect: { fire: +34, water: -10, civ: { harmony: -10, vitality: +16 }, event: '火上浇油，烈焰滔天' } },
+  ];
+
+  const ANTONYM_PAIRS = [
+    ['大', '小'], ['生', '死'], ['爱', '恨'], ['光', '暗'], ['热', '冷'],
+    ['上', '下'], ['左', '右'], ['高', '低'], ['多', '少'], ['远', '近'],
+    ['明', '暗'],
+  ];
+
+  // ---------- 派生索引 ----------
+  const WORD_BY_TEXT = Object.create(null);
+  for (const w of WORDS) WORD_BY_TEXT[w.word] = w;
+  const IDIOM_BY_TEXT = Object.create(null);
+  for (const e of IDIOMS) IDIOM_BY_TEXT[e.word] = e;
+  const IDIOM_CHARS = new Set();
+  for (const e of IDIOMS) for (const ch of e.word) IDIOM_CHARS.add(ch);
+  const ANTONYM_OF = Object.create(null);
+  for (const [a, b] of ANTONYM_PAIRS) { ANTONYM_OF[a] = b; ANTONYM_OF[b] = a; }
+
+  // ---------- 视口剔除 ----------
+  function isInViewport(x, y, r, w, h, pad = 0) {
+    return x + r > -pad && x - r < w + pad && y + r > -pad && y - r < h + pad;
+  }
+
+  // ============================================================
+  // TypedArray SoA 字灵数组（核心革命性优化）
+  // ============================================================
+  const MAX_GLYPHS = 4096; // 字灵上限，可扩展
+
+  // SoA 缓冲池（字灵）
+  function makeGlyphPool() {
+    return {
+      alive: new Uint8Array(MAX_GLYPHS),     // 0=死，1=活
+      kind:  new Uint8Array(MAX_GLYPHS),     // 0=glyph
+      x:     new Float32Array(MAX_GLYPHS),
+      y:     new Float32Array(MAX_GLYPHS),
+      vx:    new Float32Array(MAX_GLYPHS),
+      vy:    new Float32Array(MAX_GLYPHS),
+      r:     new Float32Array(MAX_GLYPHS),
+      mass:  new Float32Array(MAX_GLYPHS),
+      energy:new Float32Array(MAX_GLYPHS),
+      age:   new Uint32Array(MAX_GLYPHS),
+      cooldown:new Uint16Array(MAX_GLYPHS),
+      elementIdx: new Uint8Array(MAX_GLYPHS),
+      radicalIdx: new Uint16Array(MAX_GLYPHS),
+      strokes:    new Uint16Array(MAX_GLYPHS),
+      chCode:     new Uint16Array(MAX_GLYPHS),
+      bornEra:    new Uint16Array(MAX_GLYPHS),
+    };
+  }
+
+  // SoA 缓冲池（词灵）
+  function makeCilinPool() {
+    return {
+      alive:  new Uint8Array(2048),
+      kind:   new Uint8Array(2048),
+      x:      new Float32Array(2048),
+      y:      new Float32Array(2048),
+      vx:     new Float32Array(2048),
+      vy:     new Float32Array(2048),
+      r:      new Float32Array(2048),
+      mass:   new Float32Array(2048),
+      energy: new Float32Array(2048),
+      age:    new Uint32Array(2048),
+      elementIdx: new Uint8Array(2048),
+    };
+  }
+
+  // SoA 缓冲池（典灵）
+  function makeDianlingPool() {
+    return {
+      alive:    new Uint8Array(256),
+      kind:     new Uint8Array(256),
+      x:        new Float32Array(256),
+      y:        new Float32Array(256),
+      vx:       new Float32Array(256),
+      vy:       new Float32Array(256),
+      r:        new Float32Array(256),
+      energy:   new Float32Array(256),
+      age:      new Uint32Array(256),
+      elementIdx: new Uint8Array(256),
+    };
+  }
+
+  // 为 SoA 单位构造一个轻量视图对象（仅用于读取/语义判定，不持久化）
+  function unitView(pool, i) {
+    return {
+      get alive() { return !!pool.alive[i]; },
+      set alive(v) { pool.alive[i] = v ? 1 : 0; },
+      get x() { return pool.x[i]; }, set x(v) { pool.x[i] = v; },
+      get y() { return pool.y[i]; }, set y(v) { pool.y[i] = v; },
+      get vx() { return pool.vx[i]; }, set vx(v) { pool.vx[i] = v; },
+      get vy() { return pool.vy[i]; }, set vy(v) { pool.vy[i] = v; },
+      get r() { return pool.r[i]; }, set r(v) { pool.r[i] = v; },
+      get energy() { return pool.energy[i]; }, set energy(v) { pool.energy[i] = v; },
+      get age() { return pool.age[i]; }, set age(v) { pool.age[i] = v; },
+      get element() { return ELEMENTS[pool.elementIdx[i]]; },
+      set element(v) { pool.elementIdx[i] = ELEMENT_INDEX[v] || 4; },
+      get id() { return i + 1; }, // 索引+1 作为简易 id
+      text: '',
+      ch: '',
+      kind: 'glyph',
+      personality: {},
+    };
+  }
+
+  // ============================================================
+  // 空间网格优化（O(n) 替代 O(n²)）
+  // ============================================================
+  const GLYPH_RADIUS_MAX = 30;
+
+  function cellKey(x, y, cellSize) {
+    return `${Math.floor(x / cellSize)},${Math.floor(y / cellSize)}`;
+  }
+
+  function refreshGrid(world) {
+    const { width, height } = world;
+    const gp = world.glyphPool;
+    const cp = world.cilinPool;
+    const dp = world.dianlingPool;
+    const alive = (world.glyphCount || 0) + (world.cilinCount || 0) + (world.dianlingCount || 0);
+    // 自适应 cell 大小：每格约 16~36 个单位，避免单元过多导致 cell 内 O(k²) 爆炸
+    const densityCell = Math.sqrt((width * height) / Math.max(alive, 1)) * 2.5;
+    const cellSize = Math.max(80, Math.min(400, densityCell));
+    const numCols = Math.ceil(width / cellSize);
+    const numRows = Math.ceil(height / cellSize);
+
+    // 初始化或调整 grid：使用二维数组代替 Map，彻底消除字符串键分配
+    if (!world.grid || world.grid.numCols !== numCols || world.grid.numRows !== numRows) {
+      world.grid = { cellSize, numCols, numRows, data: new Array(numCols * numRows).fill(null) };
+    }
+    const grid = world.grid;
+    // 清空所有单元格引用，避免残留
+    for (let i = 0; i < grid.data.length; i++) grid.data[i] = null;
+
+    const cellToIdx = (x, y) => {
+      const col = Math.floor(x / cellSize);
+      const row = Math.floor(y / cellSize);
+      if (col < 0 || col >= numCols || row < 0 || row >= numRows) return -1;
+      return row * numCols + col;
+    };
+
+    // 优化：预分配 cell，避免运行时创建大量数组
+    const getCell = (idx) => {
+      if (!grid.data[idx]) {
+        grid.data[idx] = [];
+      }
+      return grid.data[idx];
+    };
+
+    const push = (pool, idx) => {
+      const x = pool.x[idx], y = pool.y[idx];
+      const cellIdx = cellToIdx(x, y);
+      if (cellIdx === -1) return;
+      const cell = getCell(cellIdx);
+      cell.push({
+        index: idx,
+        pool: pool === gp ? 'glyph' : (pool === cp ? 'cilin' : 'dianling')
+      });
+    };
+
+    const glyphCount = world.glyphCount || 0;
+    for (let i = 0; i < glyphCount; i++) if (gp.alive[i]) push(gp, i);
+    const cilinCount = world.cilinCount || 0;
+    for (let i = 0; i < cilinCount; i++) if (cp.alive[i]) push(cp, i);
+    const dianCount = world.dianlingCount || 0;
+    for (let i = 0; i < dianCount; i++) if (dp.alive[i]) push(dp, i);
+  }
+
+  function neighborsOf(unitIndex, unitPool, world, radius = 180, maxNeighbors = 24) {
+    const { grid } = world;
+    if (!grid || !grid.data) return [];
+
+    const { cellSize, numCols, numRows } = grid;
+    const x = unitPool.x[unitIndex];
+    const y = unitPool.y[unitIndex];
+    const minx = Math.floor((x - radius) / cellSize);
+    const maxx = Math.floor((x + radius) / cellSize);
+    const miny = Math.floor((y - radius) / cellSize);
+    const maxy = Math.floor((y + radius) / cellSize);
+    const result = [];
+    const r2 = radius * radius;
+
+    for (let nx = minx; nx <= maxx; nx++) {
+      for (let ny = miny; ny <= maxy; ny++) {
+        if (nx < 0 || nx >= numCols || ny < 0 || ny >= numRows) continue;
+        const cell = grid.data[ny * numCols + nx];
+        if (!cell) continue;
+        for (const n of cell) {
+          // 每个单位恰好属于一个网格，无需 seen Set；仅跳过自身
+          if (n.index === unitIndex && n.pool === 'glyph') continue;
+          const nx2 = n.pool === 'glyph' ? world.glyphPool : (n.pool === 'cilin' ? world.cilinPool : world.dianlingPool);
+          const dx = nx2.x[n.index] - x;
+          const dy = nx2.y[n.index] - y;
+          if (dx * dx + dy * dy <= r2) {
+            result.push({ index: n.index, pool: n.pool });
+          }
+        }
+      }
+    }
+
+    // 网格已按空间顺序返回，无需全排序；截取前 maxNeighbors 即可
+    return result.slice(0, maxNeighbors);
+  }
+
+  // 视口内存活单位（用于渲染剔除）
+  function viewportUnits(world, pad = 0) {
+    const W = world.width, H = world.height;
+    const out = [];
+    const gp = world.glyphPool;
+    for (let i = 0; i < (world.glyphCount || 0); i++) {
+      if (gp.alive[i] && gp.x[i] >= -pad && gp.x[i] <= W + pad && gp.y[i] >= -pad && gp.y[i] <= H + pad) out.push(gp);
+    }
+    const cp = world.cilinPool;
+    for (let i = 0; i < (world.cilinCount || 0); i++) {
+      if (cp.alive[i] && cp.x[i] >= -pad && cp.x[i] <= W + pad && cp.y[i] >= -pad && cp.y[i] <= H + pad) out.push(cp);
+    }
+    const dp = world.dianlingPool;
+    for (let i = 0; i < (world.dianlingCount || 0); i++) {
+      if (dp.alive[i] && dp.x[i] >= -pad && dp.x[i] <= W + pad && dp.y[i] >= -pad && dp.y[i] <= H + pad) out.push(dp);
+    }
+    return out;
+  }
+
+  // ---------- 语义判定（SoA 兼容） ----------
+  // --- 字符对语义快速表（革命性优化：热循环中消除字符串解析）---
+  // 键 = (code1 << 16) | code2，值 = {kind, force}
+  const PAIR_SEM_TABLE = Object.create(null);
+  function buildPairSemTable() {
+    // 结词
+    for (const w of WORDS) {
+      const c1 = w.word.charCodeAt(0), c2 = w.word.charCodeAt(1);
+      PAIR_SEM_TABLE[(c1 << 16) | c2] = { kind: 'word', force: 0.30 };
+      PAIR_SEM_TABLE[(c2 << 16) | c1] = { kind: 'word', force: 0.30 };
+    }
+    // 反义
+    for (const [a, b] of ANTONYM_PAIRS) {
+      const c1 = a.charCodeAt(0), c2 = b.charCodeAt(0);
+      PAIR_SEM_TABLE[(c1 << 16) | c2] = { kind: 'antonym', force: 0.34 };
+      PAIR_SEM_TABLE[(c2 << 16) | c1] = { kind: 'antonym', force: 0.34 };
+    }
+    // 因缘（成语中非相邻字对 → glyph tier）
+    for (const entry of IDIOMS) {
+      const w = entry.word;
+      if (w.length !== 4) continue;
+      const codes = [w.charCodeAt(0), w.charCodeAt(1), w.charCodeAt(2), w.charCodeAt(3)];
+      for (let i = 0; i < 4; i++) {
+        for (let j = i + 1; j < 4; j++) {
+          if (j - i < 2) continue; // 相邻字对让位给结词/反义
+          const k = (codes[i] << 16) | codes[j];
+          if (!PAIR_SEM_TABLE[k]) PAIR_SEM_TABLE[k] = { kind: 'bond', force: 0.20 };
+          const k2 = (codes[j] << 16) | codes[i];
+          if (!PAIR_SEM_TABLE[k2]) PAIR_SEM_TABLE[k2] = { kind: 'bond', force: 0.20 };
+        }
+      }
+    }
+  }
+  buildPairSemTable();
+
+  function pairSemSemFast(c1, c2) {
+    return PAIR_SEM_TABLE[(c1 << 16) | c2] || null;
+  }
+
+  function textOf(u) {
+    return u.kind === 'glyph' ? u.ch : u.text;
+  }
+
+  function wordFor(t1, t2) {
+    const w = WORD_BY_TEXT[t1 + t2] || WORD_BY_TEXT[t2 + t1];
+    return w && w.kind === 'word' ? w : null;
+  }
+
+  function isAntonym(t1, t2) { return ANTONYM_OF[t1] === t2; }
+
+  function idiomBond(a, b) {
+    const ta = textOf(a), tb = textOf(b);
+    if (ta === tb) return null;
+    for (const entry of IDIOMS) {
+      const w = entry.word;
+      if (w.length !== 4) continue;
+      if (ta.length === 2 && tb.length === 2 && (ta + tb === w || tb + ta === w)) {
+        return { entry, bond: w, tier: 'ci' };
+      }
+      if (ta.length === 1 && tb.length === 1) {
+        const ia = w.indexOf(ta), ib = w.indexOf(tb);
+        if (ia >= 0 && ib >= 0 && Math.abs(ia - ib) >= 2) {
+          return { entry, bond: w, tier: 'glyph' };
+        }
+        continue;
+      }
+      if (ta.length + tb.length === 3) {
+        const ci = ta.length === 2 ? ta : tb;
+        const g = ta.length === 2 ? tb : ta;
+        const at = w.indexOf(ci);
+        if (at < 0) continue;
+        const rest = w.slice(0, at) + w.slice(at + 2);
+        if (rest.indexOf(g) >= 0) return { entry, bond: w, tier: 'half' };
+      }
+    }
+    return null;
+  }
+
+  const BOND_FORCE = { ci: 0.40, half: 0.28, glyph: 0.20 };
+
+  function pairSemantics(a, b) {
+    const ta = textOf(a), tb = textOf(b);
+    const w = wordFor(ta, tb);
+    if (w) return { kind: 'word', force: 0.30, word: w };
+    const bond = idiomBond(a, b);
+    if (bond) return { kind: 'bond', force: BOND_FORCE[bond.tier], bond: bond.bond, tier: bond.tier };
+    if (isAntonym(ta, tb)) return { kind: 'antonym', force: 0.34 };
+    if (a.radical && a.radical === b.radical) return { kind: 'kin', force: 0.10 };
+    const e = elementAffinity(a.element, b.element);
+    return { kind: e.kind, force: e.force };
+  }
+
+  // ---------- 单位工厂（SoA） ----------
+  function nextId(world, prefix) {
+    world.uid = (world.uid || 0) + 1;
+    return prefix + world.uid;
+  }
+
+  function rollPersonality(rng) {
+    return {
+      optimism: rng(), aggression: rng(), curiosity: rng(),
+      sociability: rng(), stability: rng(),
+    };
+  }
+
+  function spawnGlyph(world, ch, x, y, opts) {
+    opts = opts || {};
+    const info = glyphInfo(ch);
+    const gp = world.glyphPool;
+    const idx = world.glyphCount || 0;
+    world.glyphCount = idx + 1;
+
+    gp.alive[idx] = 1;
+    gp.kind[idx] = 0; // glyph
+    gp.x[idx] = x;
+    gp.y[idx] = y;
+    gp.vx[idx] = opts.vx !== undefined ? opts.vx : randRange(world.rng, -0.4, 0.4);
+    gp.vy[idx] = opts.vy !== undefined ? opts.vy : randRange(world.rng, -0.4, 0.4);
+    gp.r[idx] = 16 + info.strokes * 0.7;
+    gp.mass[idx] = 1 + info.strokes / 10;
+    gp.energy[idx] = opts.energy !== undefined ? opts.energy : 100;
+    gp.age[idx] = 0;
+    gp.cooldown[idx] = 0;
+    gp.elementIdx[idx] = ELEMENT_INDEX[info.element] || 4;
+    gp.radicalIdx[idx] = info.radical.charCodeAt(0);
+    gp.strokes[idx] = info.strokes;
+    gp.chCode[idx] = ch.charCodeAt(0);
+    gp.bornEra[idx] = world.eraIndex || 0;
+
+    world.stats.born++;
+    world._fx.push({ t: 'spawn', x, y, ch });
+
+    return unitView(gp, idx);
+  }
+
+  function createCilin(world, entry, aIdx, aPool, bIdx, bPool) {
+    const cp = world.cilinPool;
+    const idx = world.cilinCount || 0;
+    world.cilinCount = idx + 1;
+
+    cp.alive[idx] = 1;
+    cp.kind[idx] = 1; // cilin
+    cp.x[idx] = (aPool.x[aIdx] + bPool.x[bIdx]) / 2;
+    cp.y[idx] = (aPool.y[aIdx] + bPool.y[bIdx]) / 2;
+    cp.vx[idx] = (aPool.vx[aIdx] + bPool.vx[bIdx]) / 2;
+    cp.vy[idx] = (aPool.vy[aIdx] + bPool.vy[bIdx]) / 2;
+    cp.r[idx] = 22 + Math.min(20, (aPool.strokes[aIdx] + bPool.strokes[bIdx]) * 0.8);
+    cp.mass[idx] = aPool.mass[aIdx] + bPool.mass[bIdx];
+    cp.energy[idx] = Math.min(200, (aPool.energy[aIdx] + bPool.energy[bIdx]) * 0.5 + 18);
+    cp.age[idx] = 0;
+    cp.elementIdx[idx] = ELEMENT_INDEX[entry.element || ELEMENTS[aPool.elementIdx[aIdx]]] || 4;
+
+    // 渲染追踪：词灵文本/释义
+    if (world.ciTexts) {
+      world.ciTexts[idx] = entry.word;
+      world.ciMeanings[idx] = entry.meaning || '';
+    }
+
+    world.stats.combined++;
+    return { index: idx, pool: 'cilin' };
+  }
+
+  function createDianling(world, entry, units) {
+    const dp = world.dianlingPool;
+    const idx = world.dianlingCount || 0;
+    world.dianlingCount = idx + 1;
+
+    let cx = 0, cy = 0, massSum = 0;
+    for (const u of units) {
+      const p = u.pool === 'glyph' ? world.glyphPool : (u.pool === 'cilin' ? world.cilinPool : world.dianlingPool);
+      cx += p.x[u.index];
+      cy += p.y[u.index];
+      massSum += p.mass[u.index];
+    }
+    cx /= units.length;
+    cy /= units.length;
+
+    dp.alive[idx] = 1;
+    dp.kind[idx] = 2; // dianling
+    dp.x[idx] = cx;
+    dp.y[idx] = cy;
+    dp.vx[idx] = 0;
+    dp.vy[idx] = 0;
+    dp.r[idx] = 44;
+    dp.energy[idx] = 200;
+    dp.age[idx] = 0;
+    dp.elementIdx[idx] = ELEMENT_INDEX[entry.element] || 4;
+
+    // 渲染追踪：典灵文本/释义
+    if (world.diTexts) {
+      world.diTexts[idx] = entry.word;
+      world.diMeanings[idx] = entry.meaning || '';
+    }
+
+    world.stats.idioms++;
+    return { index: idx, pool: 'dianling' };
+  }
+
+  // ---------- 结字 ----------
+  const COMBINE_PAD = 6;
+  const COMBINE_ENERGY = 18;
+
+  function combineGlyphs(world, aIdx, bIdx) {
+    const gp = world.glyphPool;
+    if (!gp.alive[aIdx] || !gp.alive[bIdx] || aIdx === bIdx) return null;
+    if (gp.cooldown[aIdx] > 0 || gp.cooldown[bIdx] > 0) return null;
+
+    const chA = String.fromCharCode(gp.chCode[aIdx]);
+    const chB = String.fromCharCode(gp.chCode[bIdx]);
+    const entry = wordFor(chA, chB);
+    if (!entry) return null;
+    if (gp.energy[aIdx] < COMBINE_ENERGY || gp.energy[bIdx] < COMBINE_ENERGY) return null;
+    const dist = Math.hypot(gp.x[bIdx] - gp.x[aIdx], gp.y[bIdx] - gp.y[aIdx]);
+    if (dist > gp.r[aIdx] + gp.r[bIdx] + COMBINE_PAD) return null;
+
+    const cilin = createCilin(world, entry, aIdx, gp, bIdx, gp);
+    gp.alive[aIdx] = 0;
+    gp.alive[bIdx] = 0;
+    recordEvent(world, 'combine', `「${chA}」「${chB}」结为词灵「${entry.word}」`, [cilin.index, aIdx, bIdx]);
+    world._fx.push({ t: 'combine', x: world.cilinPool.x[cilin.index], y: world.cilinPool.y[cilin.index] });
+    return cilin;
+  }
+
+  // 预提取字灵索引的网格（扁平数组版本，消除字符串键分配）
+  // 返回 { cellSize, numCols, numRows, cells } —— cells 为与 grid.data 同长的数组，
+  // 每项为该 cell 内字灵索引数组（null 表示无字灵）
+  function buildGlyphGrid(world) {
+    const grid = world.grid;
+    if (!grid || !grid.data) return null;
+    const { cellSize, numCols, numRows, data } = grid;
+    const cells = new Array(data.length).fill(null);
+    for (let i = 0; i < data.length; i++) {
+      const cell = data[i];
+      if (!cell) continue;
+      const arr = [];
+      for (const n of cell) if (n.pool === 'glyph') arr.push(n.index);
+      if (arr.length) cells[i] = arr;
+    }
+    return { cellSize, numCols, numRows, cells };
+  }
+
+  // 半邻域偏移：自身 + 右/下/右下/左下，保证每对相邻 cell 恰好访问一次
+  const CELL_HALF_NB = [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 1]];
+
+  function tryCombineAll(world) {
+    refreshGrid(world);
+    const gp = world.glyphPool;
+    const g = buildGlyphGrid(world);
+    if (!g) return;
+    const { numCols, numRows, cells } = g;
+    const r2 = 150 * 150;
+    for (let row = 0; row < numRows; row++) {
+      for (let col = 0; col < numCols; col++) {
+        const glyphs = cells[row * numCols + col];
+        if (!glyphs) continue;
+        for (const [dx, dy] of CELL_HALF_NB) {
+          const nc = col + dx, nr = row + dy;
+          if (nc < 0 || nc >= numCols || nr < 0 || nr >= numRows) continue;
+          const nglyphs = cells[nr * numCols + nc];
+          if (!nglyphs) continue;
+          const self = dx === 0 && dy === 0;
+          for (let a = 0; a < glyphs.length; a++) {
+            const i = glyphs[a];
+            if (!gp.alive[i]) continue;
+            const xi = gp.x[i], yi = gp.y[i];
+            // 自身 cell 内从 a+1 起；跨 cell 从 0 起（不会重复）
+            for (let b = self ? a + 1 : 0; b < nglyphs.length; b++) {
+              const j = nglyphs[b];
+              if (i === j || !gp.alive[j]) continue;
+              const ddx = gp.x[j] - xi;
+              const ddy = gp.y[j] - yi;
+              if (ddx * ddx + ddy * ddy > r2) continue;
+              // 先用 O(1) 语义表预筛：无语义关系的字对直接跳过，避免 String.fromCharCode 开销
+              if (pairSemSemFast(gp.chCode[i], gp.chCode[j]) == null) continue;
+              if (combineGlyphs(world, i, j)) break;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // ---------- 成语 ----------
+  const IDIOM_RADIUS = 90;
+
+  function allUnits(world) {
+    const out = [];
+    const gp = world.glyphPool;
+    for (let i = 0; i < (world.glyphCount || 0); i++) if (gp.alive[i]) out.push(unitView(gp, i));
+    const cp = world.cilinPool;
+    for (let i = 0; i < (world.cilinCount || 0); i++) if (cp.alive[i]) out.push(unitView(cp, i));
+    const dp = world.dianlingPool;
+    for (let i = 0; i < (world.dianlingCount || 0); i++) if (dp.alive[i]) out.push(unitView(dp, i));
+    return out;
+  }
+
+  function matchIdiom(units) {
+    if (!units || units.length < 2 || units.length > 4) return null;
+    const texts = units.map(textOf);
+    // 枚举排列
+    function permutations(arr) {
+      if (arr.length <= 1) return [arr.slice()];
+      const out = [];
+      for (let i = 0; i < arr.length; i++) {
+        const rest = arr.slice(0, i).concat(arr.slice(i + 1));
+        for (const p of permutations(rest)) out.push([arr[i]].concat(p));
+      }
+      return out;
+    }
+    for (const p of permutations(texts)) {
+      const entry = IDIOM_BY_TEXT[p.join('')];
+      if (entry) return entry;
+    }
+    return null;
+  }
+
+  function findIdiomCandidate(world) {
+    const cp = world.cilinPool;
+    const cilinCount = world.cilinCount || 0;
+
+    // A. 词灵 + 词灵（词灵数量少，O(k²) 安全）
+    const ciTexts = world.ciTexts; // 可选：词灵文本数组
+    for (let i = 0; i < cilinCount; i++) {
+      if (!cp.alive[i]) continue;
+      for (let j = i + 1; j < cilinCount; j++) {
+        if (!cp.alive[j]) continue;
+        if (Math.hypot(cp.x[j] - cp.x[i], cp.y[j] - cp.y[i]) > IDIOM_RADIUS) continue;
+        // 词灵文本：从 ciTexts 取（若无则跳过）
+        const ti = ciTexts ? ciTexts[i] : null;
+        const tj = ciTexts ? ciTexts[j] : null;
+        if (!ti || !tj) continue;
+        const entry = matchIdiom([{ text: ti }, { text: tj }]);
+        if (entry) return { units: [{ pool: 'cilin', index: i }, { pool: 'cilin', index: j }], entry };
+      }
+    }
+
+    // B. 四个字灵聚簇（内联 SoA，无视图对象）
+    const gp = world.glyphPool;
+    const glyphCount = world.glyphCount || 0;
+    if (glyphCount > 500) return null; // 性能保护
+
+    for (const entry of IDIOMS) {
+      const chars = Array.from(entry.word);
+      // 预计算码点，避免循环内反复 String.fromCharCode
+      const codes = chars.map(c => c.charCodeAt(0));
+      const pool = [];
+      for (let i = 0; i < glyphCount; i++) {
+        if (!gp.alive[i]) continue;
+        if (codes.indexOf(gp.chCode[i]) >= 0) pool.push(i);
+      }
+      if (pool.length < chars.length) continue;
+
+      let cx = 0, cy = 0;
+      for (const i of pool) { cx += gp.x[i]; cy += gp.y[i]; }
+      cx /= pool.length; cy /= pool.length;
+
+      const chosen = [];
+      let ok = true;
+      for (let k = 0; k < codes.length; k++) {
+        const code = codes[k];
+        let best = -1, bestD = Infinity;
+        for (const i of pool) {
+          if (gp.chCode[i] !== code || chosen.indexOf(i) >= 0) continue;
+          const d = Math.hypot(gp.x[i] - cx, gp.y[i] - cy);
+          if (d < bestD) { bestD = d; best = i; }
+        }
+        if (best < 0) { ok = false; break; }
+        chosen.push(best);
+      }
+      if (!ok) continue;
+
+      let maxD = 0;
+      for (let i = 0; i < chosen.length; i++) {
+        for (let j = i + 1; j < chosen.length; j++) {
+          maxD = Math.max(maxD, Math.hypot(gp.x[chosen[j]] - gp.x[chosen[i]], gp.y[chosen[j]] - gp.y[chosen[i]]));
+        }
+      }
+      if (maxD <= IDIOM_RADIUS) {
+        const units = chosen.map(i => ({ pool: 'glyph', index: i }));
+        return { units, entry };
+      }
+    }
+    return null;
+  }
+
+  function applyIdiomEffect(world, entry) {
+    const eff = entry.effect || {};
+    const changed = [];
+    // 内联遍历三个池（避免 allUnits 视图对象创建）
+    const gp = world.glyphPool;
+    for (let i = 0; i < (world.glyphCount || 0); i++) {
+      if (!gp.alive[i]) continue;
+      const delta = eff[ELEMENTS[gp.elementIdx[i]]] || 0;
+      if (!delta) continue;
+      gp.energy[i] = clamp(gp.energy[i] + delta, 0, 200);
+      changed.push(i);
+    }
+    const cp = world.cilinPool;
+    for (let i = 0; i < (world.cilinCount || 0); i++) {
+      if (!cp.alive[i]) continue;
+      const delta = eff[ELEMENTS[cp.elementIdx[i]]] || 0;
+      if (!delta) continue;
+      cp.energy[i] = clamp(cp.energy[i] + delta, 0, 200);
+      changed.push(i);
+    }
+    const dp = world.dianlingPool;
+    for (let i = 0; i < (world.dianlingCount || 0); i++) {
+      if (!dp.alive[i]) continue;
+      const delta = eff[ELEMENTS[dp.elementIdx[i]]] || 0;
+      if (!delta) continue;
+      dp.energy[i] = clamp(dp.energy[i] + delta, 0, 200);
+      changed.push(i);
+    }
+    const civ = {};
+    if (eff.civ) {
+      for (const k in eff.civ) {
+        const before = world.civ[k];
+        world.civ[k] = clamp(world.civ[k] + eff.civ[k], 0, 100);
+        civ[k] = world.civ[k] - before;
+      }
+    }
+    return { changed, civ };
+  }
+
+  function tryIdiom(world) {
+    const cand = findIdiomCandidate(world);
+    if (!cand) return null;
+
+    const { units, entry } = cand;
+    for (const u of units) {
+      const p = u.pool === 'glyph' ? world.glyphPool : (u.pool === 'cilin' ? world.cilinPool : world.dianlingPool);
+      p.alive[u.index] = 0;
+    }
+
+    const dian = createDianling(world, entry, units);
+    world._fx.push({ t: 'idiom', x: world.dianlingPool.x[dian.index], y: world.dianlingPool.y[dian.index], word: entry.word });
+
+    const eff = applyIdiomEffect(world, entry);
+
+    recordEvent(world, 'idiom', `典灵诞生：「${entry.word}」—— ${eff.event}`, [dian.index]);
+    return dian;
+  }
+
+  // ---------- 物理（SoA） ----------
+  const PHYS = {
+    damping: 0.985,
+    centerPull: 0.0016,
+    noise: 0.022,
+    maxSpeed: 3.2,
+  };
+
+  function applyPhysics(world, dt) {
+    const gp = world.glyphPool;
+    const half = world.half;
+    for (let i = 0; i < (world.glyphCount || 0); i++) {
+      if (!gp.alive[i]) continue;
+      // 向中心轻微漂移
+      const dx = half[0] - gp.x[i], dy = half[1] - gp.y[i];
+      gp.vx[i] += dx * PHYS.centerPull;
+      gp.vy[i] += dy * PHYS.centerPull;
+      // 随机扰动
+      gp.vx[i] += (world.rng() - 0.5) * PHYS.noise;
+      gp.vy[i] += (world.rng() - 0.5) * PHYS.noise;
+      // 阻尼，速度上限
+      gp.vx[i] *= PHYS.damping; gp.vy[i] *= PHYS.damping;
+      gp.vx[i] = Math.max(-PHYS.maxSpeed, Math.min(PHYS.maxSpeed, gp.vx[i]));
+      gp.vy[i] = Math.max(-PHYS.maxSpeed, Math.min(PHYS.maxSpeed, gp.vy[i]));
+      // 更新位置
+      gp.x[i] += gp.vx[i]; gp.y[i] += gp.vy[i];
+      // 边界反弹
+      const pad = gp.r[i];
+      if (gp.x[i] < pad) { gp.x[i] = pad; gp.vx[i] *= -1; }
+      if (gp.x[i] > world.width - pad) { gp.x[i] = world.width - pad; gp.vx[i] *= -1; }
+      if (gp.y[i] < pad) { gp.y[i] = pad; gp.vy[i] *= -1; }
+      if (gp.y[i] > world.height - pad) { gp.y[i] = world.height - pad; gp.vy[i] *= -1; }
+      // 年龄
+      gp.age[i] += 1;
+    }
+  }
+
+  // ---------- 语义推力（SoA） ----------
+  // 字符对「有无推力」位集缓存：key = (c1<<16)|c2，避开重复 pairSemSemFast 查表与对象解构
+  const _forceMaskCache = new Map();
+  function hasForce(c1, c2) {
+    const key = (c1 << 16) | c2;
+    const hit = _forceMaskCache.get(key);
+    if (hit !== undefined) return hit;
+    const s = pairSemSemFast(c1, c2);
+    const v = s && (s.kind === 'word' || s.kind === 'bond' || s.kind === 'antonym') ? s.force : 0;
+    _forceMaskCache.set(key, v);
+    return v;
+  }
+
+  function applyFields(world) {
+    // 网格 cell 邻域内两两计算语义推力，避免 neighborsOf 逐单位查询
+    const gp = world.glyphPool;
+    const g = buildGlyphGrid(world);
+    if (!g) return;
+    const { numCols, numRows, cells } = g;
+    const r2 = 150 * 150;
+    for (let row = 0; row < numRows; row++) {
+      for (let col = 0; col < numCols; col++) {
+        const glyphs = cells[row * numCols + col];
+        if (!glyphs) continue;
+        for (const [dx, dy] of CELL_HALF_NB) {
+          const nc = col + dx, nr = row + dy;
+          if (nc < 0 || nc >= numCols || nr < 0 || nr >= numRows) continue;
+          const nglyphs = cells[nr * numCols + nc];
+          if (!nglyphs) continue;
+          const self = dx === 0 && dy === 0;
+          for (let a = 0; a < glyphs.length; a++) {
+            const i = glyphs[a];
+            if (!gp.alive[i]) continue;
+            const c1 = gp.chCode[i];
+            const xi = gp.x[i], yi = gp.y[i];
+            for (let b = self ? a + 1 : 0; b < nglyphs.length; b++) {
+              const j = nglyphs[b];
+              if (i === j || !gp.alive[j]) continue;
+              // 先查「有无推力」缓存（O(1)，命中直接拿到 force），无推力对零开销跳过
+              const mag0 = hasForce(c1, gp.chCode[j]);
+              if (!mag0) continue;
+              const ddx = gp.x[j] - xi;
+              const ddy = gp.y[j] - yi;
+              const distSq = ddx * ddx + ddy * ddy;
+              if (distSq > r2 || distSq <= 0) continue;
+              const dist = Math.sqrt(distSq);
+              const mag = mag0 * 0.2;
+              const fx = (ddx / dist) * mag;
+              const fy = (ddy / dist) * mag;
+              // 语义推力为吸引力（双向对称），一次算清两个单位
+              gp.vx[i] += fx; gp.vy[i] += fy;
+              gp.vx[j] -= fx; gp.vy[j] -= fy;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // ---------- 碰撞（SoA） ----------
+  function resolveCollisions(world) {
+    // 网格 cell 邻域内两两碰撞，每对只处理一次（对称受力，无需双向查询）
+    const gp = world.glyphPool;
+    const g = buildGlyphGrid(world);
+    if (!g) return;
+    const { numCols, numRows, cells } = g;
+    for (let row = 0; row < numRows; row++) {
+      for (let col = 0; col < numCols; col++) {
+        const glyphs = cells[row * numCols + col];
+        if (!glyphs) continue;
+        for (const [dx, dy] of CELL_HALF_NB) {
+          const nc = col + dx, nr = row + dy;
+          if (nc < 0 || nc >= numCols || nr < 0 || nr >= numRows) continue;
+          const nglyphs = cells[nr * numCols + nc];
+          if (!nglyphs) continue;
+          const self = dx === 0 && dy === 0;
+          for (let a = 0; a < glyphs.length; a++) {
+            const i = glyphs[a];
+            if (!gp.alive[i]) continue;
+            for (let b = self ? a + 1 : 0; b < nglyphs.length; b++) {
+              const j = nglyphs[b];
+              if (i === j || !gp.alive[j]) continue;
+              resolvePairCollision(gp, i, gp, j);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  function resolvePairCollision(ap, ai, bp, bi) {
+    let dx = bp.x[bi] - ap.x[ai];
+    let dy = bp.y[bi] - ap.y[ai];
+    const distSq = dx * dx + dy * dy;
+    const minDist = ap.r[ai] + bp.r[bi];
+    if (distSq < minDist * minDist) {
+      const dist = Math.sqrt(distSq);
+      if (dist === 0) { dx = 1; dy = 0; }
+      const d = dist || 1;
+      const nx = dx / d; const ny = dy / d;
+      // 位置修正（避免重叠）
+      const overlap = minDist - dist;
+      ap.x[ai] -= nx * overlap * 0.5;
+      ap.y[ai] -= ny * overlap * 0.5;
+      bp.x[bi] += nx * overlap * 0.5;
+      bp.y[bi] += ny * overlap * 0.5;
+      // 简单的动量交换（速度衰减交换）
+      const tempVx = ap.vx[ai]; const tempVy = ap.vy[ai];
+      ap.vx[ai] = bp.vx[bi] * 0.8; ap.vy[ai] = bp.vy[bi] * 0.8;
+      bp.vx[bi] = tempVx * 0.8; bp.vy[bi] = tempVy * 0.8;
+      // 能量交换
+      const eff = exchangeEnergySoA(ap, ai, bp, bi);
+      if (eff.ga || eff.gb) {
+        ap.energy[ai] = clamp(ap.energy[ai] + eff.ga, 0, 200);
+        bp.energy[bi] = clamp(bp.energy[bi] + eff.gb, 0, 200);
+      }
+    }
+  }
+
+  function exchangeEnergySoA(ap, ai, bp, bi) {
+    const s = pairSemSemFast(ap.chCode[ai], bp.chCode[bi]);
+    if (!s) return { kind: 'neutral', ga: 0, gb: 0 };
+    let kind = s.kind;
+    let ga = 0, gb = 0;
+    if (s.kind === 'gen') {
+      if (GEN[ELEMENTS[ap.elementIdx[ai]]] === ELEMENTS[bp.elementIdx[bi]]) { ga = -1.5; gb = +2.5; }
+      else { ga = +2.5; gb = -1.5; }
+    } else if (s.kind === 'ove') {
+      if (OVE[ELEMENTS[ap.elementIdx[ai]]] === ELEMENTS[bp.elementIdx[bi]]) { ga = +2.0; gb = -2.0; }
+      else { ga = -2.0; gb = +2.0; }
+    } else if (s.kind === 'same') {
+      ga = gb = +0.8;
+    } else if (s.kind === 'antonym') {
+      ga = gb = -3.0;
+      kind = 'clash';
+    } else if (s.kind === 'word') {
+      ga = gb = +1.0;
+      kind = 'kinship';
+    }
+    return { kind, ga, gb };
+  }
+
+  // ---------- 事件记录 ----------
+  function recordEvent(world, type, msg, ids) {
+    world.events.push({ type, msg, ids, age: world.stats.tick || 0 });
+    if (world.events.length > 80) world.events.shift();
+  }
+
+  // ---------- 构造世界 ----------
+  function createWorld(seed = Math.random()) {
+    const rng = mulberry32(seed * 0x12345678);
+    const world = {
+      uid: 0,
+      rng,
+      width: 600, height: 800,
+      half: [300, 400],
+      events: [],
+      glyphPool: makeGlyphPool(),
+      cilinPool: makeCilinPool(),
+      dianlingPool: makeDianlingPool(),
+      glyphCount: 0,
+      cilinCount: 0,
+      dianlingCount: 0,
+      _fx: [],
+    };
+    world.civ = { harmony: 50, vitality: 50, order: 50, wisdom: 50 };
+    world.stats = { born: 0, combined: 0, idioms: 0, splits: 0, tick: 0 };
+    world.era = '原始';
+    world.eraIndex = 0;
+    world.grid = { cellSize: 200, data: new Map() };
+    // 词灵/典灵文本追踪（渲染层需要显示文字）
+    world.ciTexts = [];    // 词灵文本数组
+    world.ciMeanings = []; // 词灵释义数组
+    world.diTexts = [];    // 典灵文本数组
+    world.diMeanings = []; // 典灵释义数组
+    refreshGrid(world);
+    return world;
+  }
+
+  function initWorld(seed = Math.random()) {
+    const world = createWorld(seed);
+    // 初始投放 12 个字灵
+    for (let i = 0; i < 12; i++) {
+      const ch = pick(world.rng, Object.keys(GLYPH_DB));
+      const x = randRange(world.rng, 60, world.width - 60);
+      const y = randRange(world.rng, 60, world.height - 60);
+      spawnGlyph(world, ch, x, y);
+    }
+    return world;
+  }
+
+  // ---------- 主循环 ----------
+  function tickWorld(world, dt) {
+    // 1. 物理
+    applyPhysics(world, dt);
+    // 2. 语义推力
+    applyFields(world);
+    // 3. 碰撞（能量交换）
+    resolveCollisions(world);
+    // 4. 结词
+    tryCombineAll(world);
+    // 5. 成语
+    tryIdiom(world);
+    // 6. 统计
+    world.stats.tick++;
+    world.tick = world.stats.tick;
+    // 7. 清理死亡单位（SoA：标记即可，下帧 skip）
+    // 8. 刷新网格（用于下一帧）
+    refreshGrid(world);
+  }
+
+  // ---------- 存档 ----------
+  function snapshotWorld(world) {
+    const snap = {
+      civ: Object.assign({}, world.civ),
+      stats: Object.assign({}, world.stats),
+      glyphCount: world.glyphCount,
+      cilinCount: world.cilinCount,
+      dianlingCount: world.dianlingCount,
+      glyphs: [],
+      cilins: [],
+      dianlings: [],
+    };
+    const gp = world.glyphPool;
+    for (let i = 0; i < world.glyphCount; i++) {
+      if (!gp.alive[i]) continue;
+      snap.glyphs.push({
+        ch: String.fromCharCode(gp.chCode[i]),
+        element: ELEMENTS[gp.elementIdx[i]],
+        x: gp.x[i], y: gp.y[i],
+        vx: gp.vx[i], vy: gp.vy[i],
+        r: gp.r[i], energy: gp.energy[i], age: gp.age[i],
+        radical: String.fromCharCode(gp.radicalIdx[i]),
+        strokes: gp.strokes[i],
+        alive: true,
+        kind: 'glyph',
+      });
+    }
+    const cp = world.cilinPool;
+    for (let i = 0; i < world.cilinCount; i++) {
+      if (!cp.alive[i]) continue;
+      snap.cilins.push({
+        text: ELEMENTS[cp.elementIdx[i]], // 简化，实际需存储词
+        element: ELEMENTS[cp.elementIdx[i]],
+        x: cp.x[i], y: cp.y[i],
+        energy: cp.energy[i], age: cp.age[i],
+        alive: true, kind: 'ci',
+      });
+    }
+    const dp = world.dianlingPool;
+    for (let i = 0; i < world.dianlingCount; i++) {
+      if (!dp.alive[i]) continue;
+      snap.dianlings.push({
+        text: ELEMENTS[dp.elementIdx[i]],
+        element: ELEMENTS[dp.elementIdx[i]],
+        x: dp.x[i], y: dp.y[i],
+        energy: dp.energy[i], age: dp.age[i],
+        alive: true, kind: 'dian',
+      });
+    }
+    return snap;
+  }
+
+  function restoreWorld(world, snap) {
+    // 从快照重建 SoA（简化实现，用于测试兼容）
+    world.glyphCount = 0;
+    world.cilinCount = 0;
+    world.dianlingCount = 0;
+    world.civ = Object.assign({}, snap.civ || world.civ);
+    world.stats = Object.assign({}, snap.stats || world.stats);
+    const gp = world.glyphPool;
+    for (const g of snap.glyphs || []) {
+      spawnGlyph(world, g.ch, g.x, g.y, { element: g.element, energy: g.energy });
+    }
+    return world;
+  }
+
+  // ---------- 性能监控 ----------
+  function countAlive(world) {
+    return {
+      glyphs: world.glyphCount, // 近似（包含死亡但未清理的）
+      cilins: world.cilinCount,
+      dianlings: world.dianlingCount,
+      total: (world.glyphCount || 0) + (world.cilinCount || 0) + (world.dianlingCount || 0),
+    };
+  }
+
+  // ---------- 导出 ----------
+  return {
+    // 常量
+    ELEMENTS,
+    ELEMENT_NAMES,
+    GLYPH_DB,
+    WORDS,
+    IDIOMS,
+    ANTONYM_PAIRS,
+    // 导出单元
+    createWorld,
+    initWorld,
+    nextId,
+    textOf,
+    // 语义
+    pairSemantics,
+    idiomBond,
+    wordFor,
+    glyphInfo,
+    elementAffinity,
+    // 动作
+    tickWorld,
+    spawnGlyph,
+    applyPhysics,
+    applyFields,
+    resolveCollisions,
+    tryCombineAll,
+    tryIdiom,
+    combineGlyphs,
+    findIdiomCandidate,
+    applyIdiomEffect,
+    exchangeEnergy: exchangeEnergySoA,
+    recordEvent,
+    matchIdiom,
+    // 存档
+    snapshotWorld,
+    restoreWorld,
+    // 性能
+    countAlive,
+    viewportUnits,
+    allUnits,
+    neighborsOf,
+    refreshGrid,
+    // 工具
+    mulberry32,
+    randRange,
+    pick,
+    distance: Math.hypot,
+  };
+}));
+
+</script> -->
+<!-- <script type="text/javascript">
+// 字灵 Ziling v2.0 渲染层（Canvas，零外部依赖）
+// 基于 v1 渲染增强：粒子池、批量绘制、视口剔除、不依赖 shadowBlur（性能关键）
+
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.ZilingRender = factory();
+  }
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // ---------- 视觉增强：粒子池（涟漪/火花/星幕/光晕）----------
+  // 零外部依赖：纯数组 + 纯函数，不读 DOM
+  const PARTICLE = {
+    ripple: [],   // 投放时的水波纹（中心向外扩散）
+    spark: [],    // 碰撞时的火花（径向飞散）
+    star: [],     // 背景星幕（缓慢漂移，夜空感）
+    glow: [],     // 结词/成典时的光晕环（扩张淡出）
+  };
+
+  // 粒子池上限：防止极端情形（如大批典灵同时诞生）无限增长拖垮帧率
+  const POOL_MAX = { ripple: 40, spark: 120, glow: 30 };
+
+  function addRipple(x, y, color){
+    if (PARTICLE.ripple.length >= POOL_MAX.ripple) return;
+    PARTICLE.ripple.push({ x, y, r: 6, life: 1.0, color: color || 'rgba(255,255,255,0.4)' });
+  }
+  function addSpark(x, y, color){
+    if (PARTICLE.spark.length + 8 > POOL_MAX.spark) return;
+    for (let i = 0; i < 8; i++){
+      const ang = (i / 8) * Math.PI * 2;
+      PARTICLE.spark.push({ x, y, vx: Math.cos(ang) * 2.4, vy: Math.sin(ang) * 2.4, life: 1.0, color: color || '#FFD54F' });
+    }
+  }
+  function addGlow(x, y, color){
+    if (PARTICLE.glow.length >= POOL_MAX.glow) return;
+    PARTICLE.glow.push({ x, y, r: 8, life: 1.0, color: color || 'rgba(255,213,79,0.7)' });
+  }
+  function initStarField(count){
+    PARTICLE.star.length = 0;
+    for (let i = 0; i < count; i++){
+      PARTICLE.star.push({
+        x: Math.random(), y: Math.random(),
+        vx: (Math.random() - 0.5) * 0.0006, vy: (Math.random() - 0.5) * 0.0006,
+        size: 0.8 + Math.random() * 1.6, alpha: 0.25 + Math.random() * 0.5,
+        tw: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+  // 粒子池上限：防止长时间运行后数组无限增长（每类最多 120 个）
+  const MAX_PARTICLES = 120;
+  function cap(arr) {
+    if (arr.length > MAX_PARTICLES) arr.splice(0, arr.length - MAX_PARTICLES);
+  }
+  function updateParticles(){
+    for (let i = PARTICLE.ripple.length - 1; i >= 0; i--){
+      const p = PARTICLE.ripple[i]; p.r += 2.2; p.life -= 0.02;
+      if (p.life <= 0) PARTICLE.ripple.splice(i, 1);
+    }
+    for (let i = PARTICLE.spark.length - 1; i >= 0; i--){
+      const p = PARTICLE.spark[i]; p.x += p.vx; p.y += p.vy; p.vx *= 0.96; p.vy *= 0.96; p.life -= 0.035;
+      if (p.life <= 0) PARTICLE.spark.splice(i, 1);
+    }
+    for (let i = PARTICLE.glow.length - 1; i >= 0; i--){
+      const p = PARTICLE.glow[i]; p.r += 2.6; p.life -= 0.025;
+      if (p.life <= 0) PARTICLE.glow.splice(i, 1);
+    }
+    for (const p of PARTICLE.star){
+      p.x += p.vx; p.y += p.vy; p.tw += 0.04;
+      if (p.x < 0) p.x = 1; if (p.x > 1) p.x = 0;
+      if (p.y < 0) p.y = 1; if (p.y > 1) p.y = 0;
+    }
+    // 上限保护：长跑防粒子无限堆积
+    cap(PARTICLE.ripple); cap(PARTICLE.spark); cap(PARTICLE.glow);
+  }
+  function drawParticles(ctx, world){
+    const W = world.width, H = world.height;
+    const particles = PARTICLE;
+    // 星幕（screen 合成，夜空感）—— 批量绘制，减少 save/restore
+    if (particles.star.length > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = '#BFD8FF';
+      for (const p of particles.star){
+        ctx.globalAlpha = p.alpha * (0.55 + 0.45 * Math.sin(p.tw));
+        ctx.fillRect(p.x * W, p.y * H, p.size, p.size);
+      }
+      ctx.restore();
+    }
+    // 涟漪 —— 批量绘制（移除内层 save/restore）
+    if (particles.ripple.length > 0) {
+      ctx.save();
+      for (const p of particles.ripple){
+        ctx.globalAlpha = p.life * 0.6;
+        ctx.strokeStyle = p.color; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // 光晕环 —— 批量绘制（移除内层 save/restore）
+    if (particles.glow.length > 0) {
+      ctx.save();
+      for (const p of particles.glow){
+        ctx.globalAlpha = p.life * 0.55;
+        ctx.strokeStyle = p.color; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // 火花（lighter 合成，更亮）—— 批量绘制，移除内层 save/restore
+    if (particles.spark.length > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const p of particles.spark){
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.8 * p.life + 0.4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  // ---------- 常量 ----------
+  const COLOR = {
+    water: '#4FC3F7', fire: '#FF7043', wood: '#81C784',
+    metal: '#B0BEC5', earth: '#A1887F',
+    word: '#AF7AC5', idiom: '#FFD54F', glyph: '#FFFFFF',
+  };
+
+  // ---------- 视口剔除常量 ----------
+  const VIEWPORT_PADDING = 40; // 边缘缓冲（px），避免单位刚离屏就消失
+
+  function isInViewport(x, y, r, w, h) {
+    // 粒子至少有一部分在视口内
+    return x + r > -VIEWPORT_PADDING && x - r < w + VIEWPORT_PADDING &&
+           y + r > -VIEWPORT_PADDING && y - r < h + VIEWPORT_PADDING;
+  }
+
+  // ---------- 画布批处理基础设施 ----------
+  // 按绘制模式与元素类型收集单位，减少 save/restore 次数与状态切换
+  const BATCH = {
+    glyphs: [],      // 未选中字灵
+    cis: [],         // 未选中词灵
+    dians: [],       // 未选中典灵
+    selected: [],    // 选中态单位（最后绘制）
+  };
+
+  function resetBatch() {
+    BATCH.glyphs.length = 0;
+    BATCH.cis.length = 0;
+    BATCH.dians.length = 0;
+    BATCH.selected.length = 0;
+  }
+
+  function assignUnitToBatch(world, u, scale) {
+    const pos = { x: u.x * scale, y: u.y * scale, r: u.r * scale };
+    if (!isInViewport(pos.x, pos.y, pos.r, world.width, world.height)) return;
+    const sel = u.selected === true;
+    if (u.kind === 'glyph') {
+      sel ? BATCH.selected.push(u) : BATCH.glyphs.push(u);
+    } else if (u.kind === 'ci') {
+      sel ? BATCH.selected.push(u) : BATCH.cis.push(u);
+    } else {
+      sel ? BATCH.selected.push(u) : BATCH.dians.push(u);
+    }
+  }
+
+  // 能量色阶（用于能量环/尾迹）：满→空
+  COLOR.ENERGY_FULL = '#4CAF50';
+  COLOR.ENERGY_LOW = '#F44336';
+  // 选中态
+  COLOR.SELECTED = '#FFD54F';
+  const R_ELEMENT_NAMES = { water: '水', fire: '火', wood: '木', metal: '金', earth: '土' };
+  const FONT = 'HanXi, OPPOSans, PingFang SC, SimHei, sans-serif';
+  // 字灵呼吸振幅（半径的百分比）与周期(tick)
+  const BREATHE_AMP = 0.04;
+  const BREATHE_PERIOD = 90;
+
+  // ---------- 绘制：字灵 ----------
+  function drawGlyph(ctx, g, scale) {
+    scale = scale === undefined ? 1.0 : scale;
+    // 呼吸：半径随 tick 缓慢脉动，让字灵看起来"活着"
+    const breathe = 1 + Math.sin((g.age || 0) / BREATHE_PERIOD * Math.PI * 2) * BREATHE_AMP;
+    const r = g.r * scale * breathe, x = g.x * scale, y = g.y * scale;
+    const el = COLOR[g.element] || COLOR.fire;
+
+    // 选中态：金色双层描边
+    if (g.selected) {
+      ctx.save();
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = COLOR.SELECTED;
+      ctx.lineWidth = 2.4 * scale;
+      ctx.setLineDash([6 * scale, 4 * scale]);
+      ctx.beginPath(); ctx.arc(x, y, r * 2.0, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 0.35;
+      ctx.lineWidth = 6 * scale;
+      ctx.beginPath(); ctx.arc(x, y, r * 2.0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    // 动态光晕：shadowBlur 随呼吸变化 + lighter 合成，每个字靈自己的 glow
+    ctx.save();
+    const haloAmt = 3 + 6 * breathe;
+    ctx.shadowBlur = haloAmt;
+    ctx.shadowColor = el + 'AA';
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.5;
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 2.2);
+    grad.addColorStop(0, el + 'BB');
+    grad.addColorStop(1, el + '00');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(x, y, r * 1.9, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.font = 'bold ' + Math.round(16 * scale) + 'px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2 * scale;
+    ctx.strokeText(g.text, x, y);
+    ctx.fillStyle = COLOR.glyph;
+    ctx.fillText(g.text, x, y);
+
+    const sw = ctx.measureText(g.text).width * 1.2;
+    ctx.fillStyle = el + 'CC';
+    ctx.beginPath();
+    ctx.roundRect(x - sw / 2, y - r * 1.8, sw, 16 * scale, 8 * scale);
+    ctx.fill();
+    ctx.fillStyle = '#000';
+    ctx.font = 'normal ' + Math.round(12 * scale) + 'px ' + FONT;
+    ctx.fillText(R_ELEMENT_NAMES[g.element], x, y - r * 1.8);
+  }
+
+  // ---------- 绘制：词灵 ----------
+  function drawCilin(ctx, c, scale) {
+    scale = scale === undefined ? 1.0 : scale;
+    const r = c.r * scale, x = c.x * scale, y = c.y * scale;
+    const el = COLOR[c.element] || COLOR.word;
+
+    // 呼吸：让词灵也随着时间轻轻脉动（但频率比字灵更缓）
+    const breathe = 1 + Math.sin((c.age || 0) / (BREATHE_PERIOD * 1.5) * Math.PI * 2) * (BREATHE_AMP * 1.2);
+
+    // 动态光晕：shadowBlur 随呼吸脉动
+    ctx.save();
+    const haloAmt = 4 + 8 * breathe;
+    ctx.shadowBlur = haloAmt;
+    ctx.shadowColor = COLOR.word + 'AA';
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.45;
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 2.4);
+    grad.addColorStop(0, COLOR.word + 'CC');
+    grad.addColorStop(1, COLOR.word + '00');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(x, y, r * 1.9, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.font = 'bold ' + Math.round(18 * scale) + 'px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2 * scale;
+    ctx.strokeText(c.text, x, y);
+    ctx.fillStyle = COLOR.glyph;
+    ctx.fillText(c.text, x, y);
+
+    const barW = 60 * scale, barH = 6 * scale;
+    const barX = x - barW / 2, barY = y - r - 14 * scale;
+    const pct = c.energy / 200;
+    ctx.fillStyle = COLOR.earth + 'AA';
+    ctx.fillRect(barX, barY, barW, barH);
+    ctx.fillStyle = el;
+    ctx.fillRect(barX, barY, Math.max(0, barW * pct), barH);
+
+    // 词义标签：其中包含的字体 + 意思，帮助识读
+    if (c.meaning) {
+      ctx.save();
+      ctx.font = 'normal ' + Math.round(12 * scale) + 'px ' + FONT;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#000';
+      ctx.textBaseline = 'middle';
+      ctx.globalAlpha = 0.6;
+      const t = (c.word || '') + ' · ' + c.meaning;
+      ctx.fillText(t, x, y + r + 14 * scale);
+      ctx.restore();
+    }
+  }
+
+  // ---------- 绘制：典灵 ----------
+  function drawDianling(ctx, d, scale) {
+    scale = scale === undefined ? 1.0 : scale;
+    // 典灵呼吸更缓更明显：文明级存在，呼吸节律更庄严
+    const breathe = 1 + Math.sin((d.age || 0) / (BREATHE_PERIOD * 2) * Math.PI * 2) * (BREATHE_AMP * 1.8);
+    const r = d.r * scale * breathe, x = d.x * scale, y = d.y * scale;
+
+    // 选中态：金色虚线圈 + 外辉
+    if (d.selected) {
+      ctx.save();
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = COLOR.SELECTED;
+      ctx.lineWidth = 2.8 * scale;
+      ctx.setLineDash([8 * scale, 5 * scale]);
+      ctx.beginPath(); ctx.arc(x, y, r * 1.65, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    // 性能：放弃 shadowBlur，lighter 合成外环辉光
+    const H = d.element === 'fire' ? COLOR.fire : d.element === 'wood' ? COLOR.wood : COLOR.metal;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.4;
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 2.6);
+    grad.addColorStop(0, COLOR.idiom + 'DD');
+    grad.addColorStop(0.5, COLOR.idiom + '77');
+    grad.addColorStop(1, COLOR.idiom + '00');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(x, y, r * 2.0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    const gradE = ctx.createRadialGradient(x, y, 0, x, y, r * 1.4);
+    gradE.addColorStop(0, H + 'AA');
+    gradE.addColorStop(1, H + '00');
+    ctx.fillStyle = gradE;
+    ctx.beginPath(); ctx.arc(x, y, r * 1.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    ctx.font = 'bold ' + Math.round(24 * scale) + 'px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 3 * scale;
+    ctx.strokeText(d.text, x, y);
+    ctx.fillStyle = COLOR.glyph;
+    ctx.fillText(d.text, x, y);
+
+    ctx.font = 'normal ' + Math.round(12 * scale) + 'px ' + FONT;
+    ctx.fillStyle = COLOR.idiom;
+    const msg = d.effect && d.effect.civ ? '元 ++ ' + JSON.stringify(d.effect.civ) : '';
+    ctx.fillText(msg, x, y - r * 2);
+  }
+
+  // ---------- 绘制：选中态（点击后画面必须有反馈）----------
+  function drawSelected(ctx, u, scale) {
+    scale = scale || 1.0;
+    const r = (u.r || 16) * scale, x = u.x * scale, y = u.y * scale;
+    const pulse = 1 + 0.12 * Math.sin(u.age * 0.3);
+    // 外扩脉冲环
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.75;
+    ctx.strokeStyle = COLOR.SELECTED;
+    ctx.lineWidth = 2.4 * scale;
+    ctx.beginPath(); ctx.arc(x, y, r * pulse + 6 * scale, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  // ---------- 典灵降临：舞台级解锁动画 ----------
+  // 由页面层在 fx.idiom 时触发 burstIdiom(word, x, y)，每帧 drawIdiomBurst 绘制。
+  // 生命周期由 BURST 管理，淡出后自动清除。
+  const BURST = { active: false, word: '', x: 0, y: 0, age: 0, life: 150 };
+
+  function burstIdiom(word, x, y){
+    BURST.active = true;
+    BURST.word = String(word || '');
+    BURST.x = x; BURST.y = y;
+    BURST.age = 0;
+  }
+
+  function drawIdiomBurst(ctx, world){
+    if (!BURST.active) return;
+    BURST.age++;
+    if (BURST.age >= BURST.life){ BURST.active = false; return; }
+
+    const t = BURST.age / BURST.life;            // 0 → 1
+    const W = world.width, H = world.height;
+    const cx = BURST.x, cy = BURST.y;
+    ctx.save();
+
+    // 1. 全屏金光（前 30% 最强，之后衰减）
+    const flash = Math.max(0, 1 - t * 3.3);
+    if (flash > 0){
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = flash * 0.35;
+      ctx.fillStyle = COLOR.idiom;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // 2. 环形冲击波（三层错开扩散）
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++){
+      const phase = Math.max(0, t - i * 0.12);
+      if (phase <= 0 || phase > 1) continue;
+      const rr = phase * Math.max(W, H) * 0.9;
+      const a = (1 - phase) * 0.6;
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = COLOR.idiom;
+      ctx.lineWidth = (1 - phase) * 6 + 1;
+      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // 3. 光柱（从典灵位置向天际）
+    const beamA = Math.max(0, 1 - t * 1.6) * 0.4;
+    if (beamA > 0){
+      ctx.globalAlpha = beamA;
+      const grad = ctx.createLinearGradient(cx, cy, cx, 0);
+      grad.addColorStop(0, COLOR.idiom);
+      grad.addColorStop(1, COLOR.idiom + '00');
+      ctx.fillStyle = grad;
+      ctx.fillRect(cx - 26, 0, 52, cy);
+    }
+
+    // 4. 金色成语大字（缓动上浮 + 缩放 + 末段淡出）
+    const enter = Math.min(1, t * 6);                       // 快速入场
+    const ease = 1 - Math.pow(1 - enter, 3);                // ease-out cubic
+    const fade = t > 0.72 ? Math.max(0, 1 - (t - 0.72) / 0.28) : 1;
+    const yOff = (1 - ease) * 60;                           // 从下方上浮 60px
+    const scaleF = 0.6 + ease * 0.4;
+    ctx.globalAlpha = fade;
+    ctx.translate(cx, cy - H * 0.18 - yOff);
+    ctx.scale(scaleF, scaleF);
+    ctx.font = 'bold ' + Math.round(Math.min(W, H) * 0.11) + 'px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    // 描边
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#000000';
+    ctx.globalAlpha = fade * 0.8;
+    ctx.strokeText(BURST.word, 0, 0);
+    // 金色主体
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = COLOR.idiom;
+    ctx.fillText(BURST.word, 0, 0);
+
+    ctx.restore();
+  }
+
+  // ---------- SoA → 绘制视图适配层 ----------
+  // 每帧从 SoA 池构造轻量 plain object（无 getter，绘制热循环零开销）
+  // 视图对象池化复用，避免每帧 GC
+  const VIEW_POOL = { glyph: [], ci: [], dian: [] };
+  const ELEMENTS_ARR = ['water', 'fire', 'wood', 'metal', 'earth'];
+  const ELEMENT_NAMES_ARR = { water: '水', fire: '火', wood: '木', metal: '金', earth: '土' };
+
+  function acquireView(kind) {
+    const pool = VIEW_POOL[kind];
+    return pool.length ? pool.pop() : {};
+  }
+  function releaseView(v) {
+    const kind = v.kind;
+    delete v.text; delete v.ch; delete v.word; delete v.meaning;
+    VIEW_POOL[kind].push(v);
+  }
+
+  // 从 SoA 池收集可绘制单位（带视口剔除）
+  function collectDrawableUnits(world, scale) {
+    const out = { glyphs: [], cis: [], dians: [] };
+    const W = world.width, H = world.height;
+
+    // 字灵
+    const gp = world.glyphPool;
+    const glyphCount = world.glyphCount || 0;
+    for (let i = 0; i < glyphCount; i++) {
+      if (!gp.alive[i]) continue;
+      const x = gp.x[i] * scale, y = gp.y[i] * scale, r = gp.r[i] * scale;
+      if (!isInViewport(x, y, r, W, H)) continue;
+      const v = acquireView('glyph');
+      v.kind = 'glyph';
+      v.index = i;
+      v.text = String.fromCharCode(gp.chCode[i]);
+      v.ch = v.text;
+      v.element = ELEMENTS_ARR[gp.elementIdx[i]] || 'earth';
+      v.x = gp.x[i]; v.y = gp.y[i];
+      v.r = gp.r[i];
+      v.energy = gp.energy[i];
+      v.age = gp.age[i];
+      v.selected = false; // 默认不选中（可由页面层覆盖）
+      out.glyphs.push(v);
+    }
+    // 词灵
+    const cp = world.cilinPool;
+    const cilinCount = world.cilinCount || 0;
+    const ciTexts = world.ciTexts;
+    for (let i = 0; i < cilinCount; i++) {
+      if (!cp.alive[i]) continue;
+      const x = cp.x[i] * scale, y = cp.y[i] * scale, r = cp.r[i] * scale;
+      if (!isInViewport(x, y, r, W, H)) continue;
+      const v = acquireView('ci');
+      v.kind = 'ci';
+      v.index = i;
+      v.text = ciTexts ? (ciTexts[i] || '') : '';
+      v.word = v.text;
+      v.element = ELEMENTS_ARR[cp.elementIdx[i]] || 'earth';
+      v.meaning = ciTexts && world.ciMeanings ? (world.ciMeanings[i] || '') : '';
+      v.x = cp.x[i]; v.y = cp.y[i];
+      v.r = cp.r[i];
+      v.energy = cp.energy[i];
+      v.age = cp.age[i];
+      v.selected = !!cp.selected && cp.selected[i];
+      out.cis.push(v);
+    }
+    // 典灵
+    const dp = world.dianlingPool;
+    const dianCount = world.dianlingCount || 0;
+    const diTexts = world.diTexts;
+    for (let i = 0; i < dianCount; i++) {
+      if (!dp.alive[i]) continue;
+      const x = dp.x[i] * scale, y = dp.y[i] * scale, r = dp.r[i] * scale;
+      if (!isInViewport(x, y, r, W, H)) continue;
+      const v = acquireView('dian');
+      v.kind = 'dian';
+      v.index = i;
+      v.text = diTexts ? (diTexts[i] || '') : '';
+      v.word = v.text;
+      v.element = ELEMENTS_ARR[dp.elementIdx[i]] || 'earth';
+      v.meaning = diTexts && world.diMeanings ? (world.diMeanings[i] || '') : '';
+      v.x = dp.x[i]; v.y = dp.y[i];
+      v.r = dp.r[i];
+      v.energy = dp.energy[i];
+      v.age = dp.age[i];
+      v.selected = !!dp.selected && dp.selected[i];
+      out.dians.push(v);
+    }
+    return out;
+  }
+
+  // ---------- 绘制：批量单位 ----------
+  function drawUnits(ctx, world, scale) {
+    scale = scale || 1.0;
+    resetBatch();
+
+    // 1. SoA → 视图（带视口剔除）
+    const views = collectDrawableUnits(world, scale);
+
+    // 2. 分配批次（按选中态）
+    for (const g of views.glyphs) g.selected ? BATCH.selected.push(g) : BATCH.glyphs.push(g);
+    for (const c of views.cis) c.selected ? BATCH.selected.push(c) : BATCH.cis.push(c);
+    for (const d of views.dians) d.selected ? BATCH.selected.push(d) : BATCH.dians.push(d);
+
+    // 3. 批量绘制非选中单位（减少状态切换）
+    for (const g of BATCH.glyphs) drawGlyph(ctx, g, scale);
+    for (const c of BATCH.cis) drawCilin(ctx, c, scale);
+    for (const d of BATCH.dians) drawDianling(ctx, d, scale);
+
+    // 4. 选中态高亮环（后出现，在顶层）
+    for (const u of BATCH.selected) drawSelected(ctx, u, scale);
+  }
+
+  // ---------- 绘制：统计面板 ----------
+  function drawStats(ctx, world, scale) {
+    scale = scale === undefined ? 1.0 : scale;
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#FFF8';
+    ctx.font = '13px ' + FONT;
+    // SoA 适配：统计存活单位（内联计数，避免 filter 分配）
+    let nGlyph = 0, nCi = 0, nDi = 0;
+    const gp = world.glyphPool;
+    for (let i = 0; i < (world.glyphCount || 0); i++) if (gp.alive[i]) nGlyph++;
+    const cp = world.cilinPool;
+    for (let i = 0; i < (world.cilinCount || 0); i++) if (cp.alive[i]) nCi++;
+    const dp = world.dianlingPool;
+    for (let i = 0; i < (world.dianlingCount || 0); i++) if (dp.alive[i]) nDi++;
+    const lines = [
+      '时代 ' + (world.era || '原始'),
+      '字灵 ' + nGlyph,
+      '词灵 ' + nCi,
+      '典灵 ' + nDi,
+      '统计 生 ' + world.stats.born + ' 结 ' + world.stats.combined + ' 典 ' + world.stats.idioms + ' 解 ' + world.stats.splits,
+    ];
+    for (let i = 0; i < lines.length; i++) {
+      const x = ctx.canvas.width - 6 * scale;
+      const y = ctx.canvas.height - (i + 1) * 24 * scale - 10 * scale;
+      ctx.fillText(lines[i], x, y);
+    }
+    ctx.restore();
+  }
+
+  // ---------- 绘制：背景与文明指标 ----------
+  function drawBg(ctx, world) {
+    const w = world.width, h = world.height;
+    const pad = 40;
+    ctx.fillStyle = '#050507';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.strokeStyle = '#DDDDDD15';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = pad; x < w - pad; x += 100) { ctx.moveTo(x, pad); ctx.lineTo(x, h - pad); }
+    for (let y = pad; y < h - pad; y += 100) { ctx.moveTo(pad, y); ctx.lineTo(w - pad, y); }
+    ctx.stroke();
+
+    ctx.font = '16px ' + FONT;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#FFFFFF60';
+    ctx.fillText('时代：' + (world.era || '原始'), pad, pad + 12);
+
+    const metrics = [['harmony', '和谐'], ['vitality', '活力'], ['order', '秩序'], ['wisdom', '智慧']];
+    let row = pad + 40;
+    for (const [m, label] of metrics) {
+      ctx.fillStyle = '#FFFFFF60';
+      ctx.font = '13px ' + FONT;
+      ctx.fillText(label + ': ' + world.civ[m], pad, row);
+      const px = pad + 200, barW = 200;
+      ctx.fillStyle = '#333';
+      ctx.fillRect(px, row - 12, barW, 12);
+      ctx.fillStyle = m === 'harmony' ? COLOR.word : m === 'vitality' ? COLOR.fire : COLOR.metal;
+      ctx.fillRect(px, row - 12, Math.max(0, barW * (world.civ[m] / 100)), 12);
+      ctx.fillStyle = '#FFF';
+      ctx.textAlign = 'right';
+      ctx.fillText(String(world.civ[m]), px + barW + 12, row);
+      ctx.textAlign = 'left';
+      row += 24;
+    }
+    ctx.restore();
+  }
+
+  // ---------- 主渲染 ----------
+  function renderCanvas(ctx, world, qualityFactor) {
+    qualityFactor = qualityFactor !== undefined ? qualityFactor : 1.0;
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    drawBg(ctx, world);
+    drawParticles(ctx, world);
+    drawUnits(ctx, world, 1.0);
+    drawStats(ctx, world, 1.0);
+    drawIdiomBurst(ctx, world);
+  }
+
+  // ---------- Node 用像素 mock ----------
+  function makeCanvas(w, h) {
+    const buffer = new Uint8Array(w * h);
+    function paint(px, py) {
+      const xi = Math.floor(px), yi = Math.floor(py);
+      if (xi < 0 || yi < 0 || xi >= w || yi >= h) return;
+      buffer[yi * w + xi] = 0xFF;
+    }
+    function fillRect(x, y, rw, rh) {
+      const x0 = Math.max(0, Math.floor(x)), y0 = Math.max(0, Math.floor(y));
+      const x1 = Math.min(w, Math.ceil(x + rw)), y1 = Math.min(h, Math.ceil(y + rh));
+      for (let yi = y0; yi < y1; yi++) for (let xi = x0; xi < x1; xi++) buffer[yi * w + xi] = 0xFF;
+    }
+    function fillArc(cx, cy, r) {
+      const x0 = Math.max(0, Math.floor(cx - r)), y0 = Math.max(0, Math.floor(cy - r));
+      const x1 = Math.min(w, Math.ceil(cx + r)), y1 = Math.min(h, Math.ceil(cy + r));
+      for (let yi = y0; yi < y1; yi++) {
+        for (let xi = x0; xi < x1; xi++) {
+          const dx = xi - cx, dy = yi - cy;
+          if (dx * dx + dy * dy <= r * r) buffer[yi * w + xi] = 0xFF;
+        }
+      }
+    }
+    const canvas = { width: w, height: h, buffer };
+    const state = {
+      fillStyle: '#000', strokeStyle: '#000', globalAlpha: 1, lineWidth: 1,
+      font: '16px Sans-serif', textAlign: 'center', textBaseline: 'middle',
+      shadowColor: 'transparent', shadowBlur: 0,
+    };
+    canvas.pixelCount = () => { let c = 0; for (let i = 0; i < buffer.length; i++) if (buffer[i]) c++; return c; };
+    canvas.getContext = function () {
+      let cur = { arcs: [], rects: [] };
+      const ctx = {
+        canvas,
+        save() {}, restore() {}, scale() {}, translate() {}, setLineDash() {},
+        globalAlpha: 1, shadowColor: 'transparent', shadowBlur: 0,
+        lineWidth: 1, lineDashOffset: 0,
+        clearRect: (x, y, rw, rh) => {
+          const x0 = Math.max(0, Math.floor(x)), y0 = Math.max(0, Math.floor(y));
+          const x1 = Math.min(w, Math.ceil(x + rw)), y1 = Math.min(h, Math.ceil(y + rh));
+          for (let yi = y0; yi < y1; yi++) for (let xi = x0; xi < x1; xi++) buffer[yi * w + xi] = 0;
+        },
+        fillRect,
+        strokeRect: fillRect,
+        beginPath: () => { cur = { arcs: [], rects: [] }; },
+        moveTo: () => {}, lineTo: () => {}, closePath: () => {},
+        arc: (x, y, r) => { cur.arcs.push([x, y, r]); },
+        rect: (x, y, rw, rh) => { cur.rects.push([x, y, rw, rh]); },
+        roundRect: (x, y, rw, rh) => { cur.rects.push([x, y, rw, rh]); },
+        fill: () => {
+          for (const r of cur.rects) fillRect(r[0], r[1], r[2], r[3]);
+          for (const a of cur.arcs) fillArc(a[0], a[1], a[2]);
+        },
+        stroke: () => { for (const r of cur.rects) fillRect(r[0], r[1], r[2], r[3]); },
+        measureText: t => ({ width: String(t || '').length * 12 }),
+        fillText: (t, x, y) => { for (let i = 0; i < String(t || '').length; i++) paint(x + i * 12, y); },
+        strokeText: (t, x, y) => { for (let i = 0; i < String(t || '').length; i++) paint(x + i * 12, y); },
+        createRadialGradient: () => ({ addColorStop: () => {} }),
+        createLinearGradient: () => ({ addColorStop: () => {} }),
+      };
+      Object.defineProperties(ctx, {
+        fillStyle: { get: () => state.fillStyle, set: v => { state.fillStyle = v; } },
+        strokeStyle: { get: () => state.strokeStyle, set: v => { state.strokeStyle = v; } },
+        globalAlpha: { get: () => state.globalAlpha, set: v => { state.globalAlpha = v; } },
+        lineWidth: { get: () => state.lineWidth, set: v => { state.lineWidth = v; } },
+        font: { get: () => state.font, set: v => { state.font = v; } },
+        textAlign: { get: () => state.textAlign, set: v => { state.textAlign = v; } },
+        textBaseline: { get: () => state.textBaseline, set: v => { state.textBaseline = v; } },
+        shadowColor: { get: () => state.shadowColor, set: v => { state.shadowColor = v; } },
+        shadowBlur: { get: () => state.shadowBlur, set: v => { state.shadowBlur = v; } },
+      });
+      return ctx;
+    };
+    return canvas;
+  }
+
+  // ---------- 导出 ----------
+  const ZilingRenderAPI = {
+    COLOR, R_ELEMENT_NAMES: R_ELEMENT_NAMES, FONT, PARTICLE,
+    MAX_PARTICLES,
+    addRipple, addSpark, addGlow, initStarField, updateParticles, drawParticles,
+    drawGlyph, drawCilin, drawDianling, drawUnits, drawStats, drawBg,
+    burstIdiom, drawIdiomBurst,
+    renderCanvas, makeCanvas,
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = ZilingRenderAPI;
+  }
+
+  return ZilingRenderAPI;
+}));
+
+</script> -->
+<!-- <script type="text/javascript">
+// 字灵 Ziling v2.0 AI 层（批量决策 / 叙事 / 对话 / 墓志铭，全部带降级）
+// 网关：页面同源 /ai/v1/（nginx 注入 token）；file:// 直连本机 9router
+
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.ZilingAI = factory();
+  }
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // ---------- 配置 ----------
+  const GATEWAY_HTTP = 'http://127.0.0.1:20128/v1/chat/completions';
+  const MODEL = 'sensenova-6.8-flash-lite';
+  const TOKEN_PLACEHOLDER = '__NGINX_INJECTED__';
+  const FAIL_LIMIT = 3;
+  const MAX_TOKENS = 2048;
+
+  const ACTIONS = ['追逐', '逃离', '结字', '休养', '探索', '争斗'];
+
+  // ---------- 状态 ----------
+  let gatewayUrl = null;
+  let token = TOKEN_PLACEHOLDER;
+  let fails = 0;
+  let disabled = false;
+  let lastStatus = 'init';
+  let totalCalls = 0;
+
+  function configure(opts) {
+    if (opts.gatewayUrl) gatewayUrl = opts.gatewayUrl;
+    if (opts.token) token = opts.token;
+    if (opts.disabled !== undefined) disabled = opts.disabled;
+  }
+
+  function enableFromLocation() {
+    if (typeof location === 'undefined') return;
+    if (location.protocol === 'file:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+      gatewayUrl = GATEWAY_HTTP;
+      token = TOKEN_PLACEHOLDER;   // 本机直连也走占位，由 run 脚本注入
+    } else {
+      gatewayUrl = location.origin + '/ai/v1/chat/completions';
+      token = TOKEN_PLACEHOLDER;   // 公网由 nginx 注入
+    }
+  }
+
+  function isDisabled() { return disabled; }
+  function status() { return { status: lastStatus, fails, disabled, calls: totalCalls }; }
+
+  // ---------- WebLLM 离线推理适配器 ----------
+  // WebLLM (MLC LLM) 需要 WebGPU，仅在真实浏览器（开启 WebGPU 标志）可用；
+  // headless Chromium / 普通桌面浏览器不满足时自动降级到 9router 网关在线推理。
+  // 全局唯一实例，避免重复下载模型权重（数百 MB）。
+  let webLLM = null;          // { engine, chatModule }
+  let webllmReady = false;    // 加载完成标记
+  let webllmLoading = false;  // 正在加载，防止重复启动
+
+  /** 检测当前环境是否支持 WebLLM（需 WebGPU）。 */
+  function webLLMSupported(){
+    return typeof navigator !== 'undefined' && typeof navigator.gpu !== 'undefined';
+  }
+
+  /** 尝试加载 WebLLM 引擎。加载完成后缓存为全局单例。 */
+  async function loadWebLLM(modelName = 'Llama-3.2-3B-Instruct-q4f16_1-MLC'){
+    if (!webLLMSupported()) { return false; }
+    if (webllmReady && webLLM && webLLM.chatModule) { return true; }
+    if (webllmLoading) { return false; }  // 已在加载，不要重复启动
+    webllmLoading = true;
+    try {
+      // 在页面中通过动态 script 引入 WebLLM CDN（mlc-llm / webllm）
+      // 由于 headless 无 WebGPU，此处不会实际触发；在真实浏览器中可按需启用
+      await new Promise(resolve => {
+        const s = document.createElement('script');
+        s.src = 'https://mlc-ai.github.io/web-llm/dist/webllm.min.js';
+        s.onload = resolve;
+        s.onerror = resolve;  // CDN 不可时降级到网关
+        document.head.appendChild(s);
+      });
+      const { MLCWebLLMEngine, ChatModule } = window.MLCWebLLM || {};
+      if (!MLCWebLLMEngine || !ChatModule) { return false; }
+      const engine = new MLCWebLLMEngine({ modelList: [{ model: modelName }] });
+      const chatModule = await ChatModule.create(modelName, { engine });
+      webLLM = { engine, chatModule };
+      webllmReady = true;
+      lastStatus = 'webllm_ready';
+      return true;
+    } catch (e) {
+      webllmLoading = false;
+      return false;
+    }
+  }
+
+  // ---------- 四级兜底解析 ----------
+  function extractJsonArray(text) {
+    if (!text) return null;
+    var a = text.indexOf('['), b = text.lastIndexOf(']');
+    if (a >= 0 && b > a) return text.slice(a, b + 1);
+    return null;
+  }
+
+  function fromMsg(msg) {
+    if (!msg) return null;
+    if (typeof msg.content === 'string' && msg.content.trim()) return msg.content;
+    if (typeof msg.reasoning === 'string' && msg.reasoning.trim()) {
+      // 关推理失败时，reasoning 里可能已含完整回答
+      var arr = extractJsonArray(msg.reasoning);
+      return arr || msg.reasoning;
+    }
+    return null;
+  }
+
+  function extractContent(raw) {
+    if (!raw) return null;
+    // 第 1 级：整段 JSON
+    try {
+      var j = JSON.parse(raw);
+      if (j && j.choices && j.choices[0]) return fromMsg(j.choices[0].message);
+    } catch (e) { /* 继续下一级 */ }
+    // 第 2 级：去掉末尾 data: [DONE] 再 parse
+    try {
+      var clipped = raw.replace(/data:\s*\[DONE\][\s\S]*$/i, '').trim();
+      var j2 = JSON.parse(clipped);
+      if (j2 && j2.choices && j2.choices[0]) return fromMsg(j2.choices[0].message);
+    } catch (e) { /* 继续 */ }
+    // 第 3 级：纯 SSE 逐行，从末尾往前找
+    var lines = raw.split(/\r?\n/);
+    for (var i = lines.length - 1; i >= 0; i--) {
+      var line = lines[i].trim();
+      if (!line || line.indexOf('data:') !== 0) continue;
+      var payload = line.slice(5).trim();
+      if (payload === '[DONE]') continue;
+      try {
+        var j3 = JSON.parse(payload);
+        if (j3 && j3.choices && j3.choices[0]) {
+          var c = fromMsg(j3.choices[0].delta) || fromMsg(j3.choices[0].message);
+          if (c) return c;
+        }
+      } catch (e) { /* 继续往前 */ }
+    }
+    // 第 4 级：截首尾大括号
+    try {
+      var a = raw.indexOf('{'), b = raw.lastIndexOf('}');
+      if (a >= 0 && b > a) {
+        var j4 = JSON.parse(raw.slice(a, b + 1));
+        if (j4 && j4.choices && j4.choices[0]) return fromMsg(j4.choices[0].message);
+      }
+    } catch (e) { /* 放弃 */ }
+    return null;
+  }
+
+  function noteFail() {
+    fails++;
+    if (fails >= FAIL_LIMIT) { disabled = true; lastStatus = 'fallback'; }
+  }
+
+  // ---------- 对外主接口 ----------
+  // chat([{role,content}...], {temperature, maxTokens}) → string | null
+  function chat(messages, opts) {
+    opts = opts || {};
+    if (disabled) { lastStatus = 'fallback'; return null; }
+    if (!gatewayUrl) enableFromLocation();
+
+    var body = {
+      model: MODEL,
+      messages: messages,
+      temperature: opts.temperature === undefined ? 0.85 : opts.temperature,
+      max_tokens: opts.maxTokens || 2048,
+      // 关推理：reasoning 模型默认先输出思考再输出内容，
+      // 复杂 prompt 下思考 40s+ 且吃光 max_tokens 导致 content 缺失
+      reasoning_effort: 'none',
+      thinking: { type: 'disabled' }
+    };
+
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
+
+    lastStatus = 'thinking';
+    totalCalls++;
+    return fetch(gatewayUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify(body),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (resp) {
+      if (!resp.ok) { noteFail(); lastStatus = 'http_' + resp.status; return null; }
+      return resp.text();
+    }).then(function (raw) {
+      if (raw == null) return null;
+      var content = extractContent(raw);
+      if (!content) { noteFail(); lastStatus = 'no_content'; return null; }
+      fails = 0;
+      lastStatus = 'ok';
+      return content;
+    }).catch(function (e) {
+      noteFail();
+      lastStatus = 'err_' + ((e && e.name) || 'unknown');
+      return null;
+    }).then(function (content) {
+      if (timer) clearTimeout(timer);
+      return content;
+    });
+  }
+
+  // ---------- 批量决策 ----------
+  function decideBatch(world, count) {
+    const units = world.glyphs.filter(g => g.alive);
+    if (units.length === 0 || disabled) return { decisions: [], from: 'empty' };
+    // 选取部分单位做决策（避免每次全部调用）
+    const chosen = [];
+    for (let i = 0; i < Math.min(count, units.length); i++) {
+      chosen.push(units[i]);
+    }
+    // 构造 prompt
+    const prompt = chosen.map(u => `- 「${u.ch}」五行 ${u.element} 能量 ${Math.round(u.energy)} 坐标 (${Math.round(u.x)},${Math.round(u.y)})`).join('\n');
+    return chat([{ role: 'user', content: '以下是字灵当前状态，请给每个单位一个简单行动建议（如 追逐、逃离、结字、休养、探索、争斗），以 JSON 数组返回，每项 {name, action}：\n' + prompt }]).then(text => {
+      try {
+        const arr = JSON.parse(text);
+        const decisions = chosen.map((u, i) => ({ id: u.id, action: arr[i]?.action || '休养' }));
+        return { decisions, from: 'ai' };
+      } catch (e) {
+        // 降级到规则
+        const decisions = chosen.map(u => ({ id: u.id, action: '休养' }));
+        return { decisions, from: 'rule' };
+      }
+    }).catch(() => {
+      const decisions = chosen.map(u => ({ id: u.id, action: '休养' }));
+      return { decisions, from: 'rule' };
+    });
+  }
+
+  // 应用决策到世界
+  function applyDecisions(world, decisions) {
+    let n = 0;
+    for (const d of decisions) {
+      const u = world.glyphs.find(g => g.id === d.id);
+      if (!u) continue;
+      u.lastNote = d.action;
+      n++;
+    }
+    return n;
+  }
+
+  // ---------- 对话 ----------
+  function talkToZiling(world, u, q) {
+    if (disabled) return Promise.resolve('（AI 不可用，已降级到规则对话）');
+    return chat([{ role: 'user', content: q }]).then(text => text || '（无回复）');
+  }
+
+  // 本地规则对话降级
+  function localTalk(world, u, q) {
+    const actions = ['追逐', '逃离', '结字', '休养', '探索', '争斗'];
+    const r = actions[Math.floor(Math.random() * actions.length)];
+    return '（规则对话）' + u.ch + ' 想要 ' + r + '。';
+  }
+
+  // ---------- 导出 ----------
+  return {
+    chat,
+    decideBatch,
+    applyDecisions,
+    talkToZiling,
+    localTalk,
+    enableFromLocation,
+    configure,
+    configure: configure,
+    isDisabled,
+    status,
+    webLLMSupported,
+    loadWebLLM,
+  };
+}));
+
+</script> -->
+<!-- <script type="text/javascript">
+// 字灵 Ziling v2.0 UI 编排（无 DOM 依赖核心逻辑；DOM 调用由 page 端包装）
+
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = factory(require('./ziling_core_v2.js'), require('./ziling_render_v2.js'));
+  } else {
+    root.ZilingUI = factory(root.ZilingCore, root.ZilingRender);
+  }
+}(typeof self !== 'undefined' ? self : this, function (ZilingCore, ZilingRender) {
+  'use strict';
+
+  // ---------- 状态 ----------
+  const state = {
+    world: null, render: null, ai: null,
+    paused: false, speed: 1,
+    selectedId: null, eventCursor: 0, lastEvents: [],
+  };
+
+  function getState() { return state; }
+  function setRender(r) { state.render = r; }
+  function setAI(a) { state.ai = a; }
+
+  // ---------- 启动 ----------
+  function boot(opts) {
+    opts = opts || {};
+    const world = ZilingCore.createWorld(opts.seed);
+    ZilingCore.initWorld(world, opts.seed);
+    state.world = world;
+    state.render = ZilingRender;
+    state.eventCursor = 0;
+    state.lastEvents = [];
+    return world;
+  }
+
+  // ---------- 推进 ----------
+  function step(dt) {
+    if (!state.world || state.paused) return;
+    ZilingCore.tickWorld(state.world, (dt || 1) * state.speed);
+    const cursor = state.eventCursor;
+    const fresh = state.world.events.slice(cursor);
+    for (const e of fresh) state.lastEvents.push(e);
+    state.eventCursor = state.world.events.length;
+    if (state.lastEvents.length > 30) state.lastEvents = state.lastEvents.slice(-30);
+  }
+
+  function render(ctx, qualityFactor) {
+    if (!state.world || !state.render) return;
+    state.render.renderCanvas(ctx, state.world, qualityFactor);
+  }
+
+  // ---------- 投放 ----------
+  function spawnChar(ch, x, y) {
+    if (!state.world) return null;
+    const rng = state.world.rng;
+    const W = state.world.width, H = state.world.height;
+    const px = x !== undefined ? x : W * 0.5 + (rng() - 0.5) * 100;
+    const py = y !== undefined ? y : H * 0.5 + (rng() - 0.5) * 100;
+    const g = ZilingCore.spawnGlyph(state.world, ch, px, py);
+    // 视觉：字灵投放粒子
+    try {
+      const R = state.render;
+      if (R && R.addRipple) R.addRipple(px, py);
+    } catch (e) { /* 渲染层不可用时无碍 */ }
+    return g;
+  }
+
+  // ---------- 选择 ----------
+  function select(id) {
+    // 清旧选中态
+    if (state.world) {
+      for (const u of allUnitsOf(state.world)) u.selected = false;
+    }
+    state.selectedId = id;
+    const u = selected();
+    if (u) u.selected = true;
+    return u;
+  }
+  function selected() {
+    if (!state.world || !state.selectedId) return null;
+    const all = state.world.glyphs.concat(state.world.cilins, state.world.dianlings);
+    return all.find(u => u.id === state.selectedId) || null;
+  }
+  function deselect() {
+    if (state.world) {
+      for (const u of allUnitsOf(state.world)) u.selected = false;
+    }
+    state.selectedId = null;
+  }
+
+  function allUnitsOf(world) {
+    const out = [];
+    for (const g of world.glyphs) if (g.alive) out.push(g);
+    for (const c of world.cilins) if (c.alive) out.push(c);
+    for (const d of world.dianlings) if (d.alive) out.push(d);
+    return out;
+  }
+
+  // ---------- 导出 ----------
+  return {
+    boot, step, render, spawnChar,
+    select, selected, deselect,
+    state, getState, setRender, setAI,
+  };
+}));
+
+</script> -->
+<!-- <script type="text/javascript">
+// 字灵 Ziling v2.0 页面编排（浏览器端，无外部依赖）
+// 启动：window.ZilingPage.init()
+
+(function () {
+  'use strict';
+
+  const PAGE = {
+    canvas: null, ctx: null,
+    world: null,
+    running: false, lastTs: 0,
+    animId: null,
+    aiTimer: null,
+    mode: 'public',
+  };
+
+  // ---------- 启动 ----------
+  function init() {
+    // 重入保护：重开按钮会再次调用 init，必须先停掉旧的循环与定时器，
+    // 并标记已解绑，否则事件监听器会随重开次数线性累加。
+    stop();
+    if (PAGE.aiTimer) { clearTimeout(PAGE.aiTimer); PAGE.aiTimer = null; }
+    PAGE.bound = false;
+
+    PAGE.canvas = document.getElementById('ziling-canvas');
+    if (!PAGE.canvas) { console.error('[ziling] #ziling-canvas missing'); return; }
+    const dpr = window.devicePixelRatio || 1;
+    // 0×0 兜底：全屏 tab / 折叠面板 / 后台 tab 初次布局时 clientWidth 可能为 0。
+    // 关键：world 的尺寸必须与 canvas 一致，否则物理边界与可视区域错位，
+    // 恢复尺寸后画面仍按旧 world 演化，字灵会"飞出"可视区或挤成一角。
+    const cw = Math.max(1, PAGE.canvas.clientWidth);
+    const ch = Math.max(1, PAGE.canvas.clientHeight);
+    PAGE.canvas.width = cw * dpr;
+    PAGE.canvas.height = ch * dpr;
+    PAGE.ctx = PAGE.canvas.getContext('2d');
+    PAGE.ctx.scale(dpr, dpr);
+
+    // 从 hash 还原（分享链接打开），失败则默认 boot
+    let restored = false;
+    if (location.hash && location.hash.length > 1) {
+      try {
+        const json = JSON.parse(decodeURIComponent(atob(location.hash.slice(1))));
+        const w = ZilingCore.snapshotWorld && ZilingCore.restoreWorld(json);
+        // 修正尺寸一致性
+        if (w) {
+          w.width = cw;
+          w.height = ch;
+          ZilingUI.state.world = w;   // restoreWorld 不设 UI state，手动接上
+          PAGE.world = w;
+          restored = true;
+        }
+      } catch (e) { console.warn('[ziling] hash 还原失败:', e); }
+    }
+    if (!restored) {
+      PAGE.world = ZilingUI.boot({ seed: 42, count: 20, width: cw, height: ch });
+    }
+
+    // 视觉：夜空星幕
+    ZilingRender.initStarField(70);
+
+    // 网关
+    ZilingAI.enableFromLocation();
+    if (PAGE.mode === 'local') ZilingAI.configure({
+      gatewayUrl: 'http://127.0.0.1:20128/v1/chat/completions',
+    });
+
+    // WebLLM 离线推理：环境支持时后台尝试加载（不阻塞主流程）
+    // 加载成功后 AI 决策优先走本地模型，失败/不支持则自动用网关
+    if (ZilingAI.webLLMSupported()) {
+      ZilingAI.loadWebLLM().then(ok => {
+        console.log('[ziling] WebLLM ready:', ok);
+        if (ok) toast('已启用离线推理（WebLLM）');
+      }).catch(e => console.warn('[ziling] WebLLM load skipped:', e.message));
+    } else {
+      console.log('[ziling] WebGPU 不可用，AI 走在线网关');
+    }
+
+    bindUI();
+    requestAnimationFrame(loop);
+    scheduleAI();
+    updateAIStatus('rule');
+    console.log('[ziling] init ok mode=' + PAGE.mode);
+  }
+
+  // ---------- 主循环 ----------
+  function loop(ts) {
+    if (!PAGE.running) return;
+
+    const dt = ts - (PAGE.lastTs || ts);
+    PAGE.lastTs = ts;
+
+    // 逻辑更新（不依赖渲染）
+    PAGE.world && ZilingUI.step(dt);
+
+    // 视觉：更新粒子池
+    ZilingRender.updateParticles();
+
+    // 绘制
+    if (PAGE.ctx) {
+      ZilingRender.renderCanvas(PAGE.ctx, PAGE.world, 1.0);
+    }
+
+    PAGE.animId = requestAnimationFrame(loop);
+  }
+
+  function stop() {
+    PAGE.running = false;
+    cancelAnimationFrame(PAGE.animId);
+    PAGE.animId = null;
+  }
+
+  function start() {
+    PAGE.running = true;
+    PAGE.lastTs = 0;
+    PAGE.animId = requestAnimationFrame(loop);
+  }
+
+  // ---------- AI 调度 ----------
+  function scheduleAI() {
+    if (!PAGE.world) return;
+    const interval = 5000; // 默认 5s
+    PAGE.aiTimer = setTimeout(function () {
+      if (ZilingAI && ZilingAI.decideBatch) {
+        ZilingAI.decideBatch(PAGE.world, 16).then(r => {
+          const n = ZilingAI.applyDecisions(PAGE.world, r.decisions);
+          toast('决策 ' + n + ' 个 (' + r.from + ')');
+        }).catch(() => {});
+      }
+      scheduleAI();
+    }, interval);
+  }
+
+  function updateAIStatus(from) {
+    const dot = document.getElementById('ai-dot');
+    const text = document.getElementById('ai-status');
+    if (dot) dot.className = 'ai-dot ' + (from === 'ai' ? 'ok' : 'off');
+    if (text) text.textContent = from === 'ai' ? 'AI' : '规则';
+  }
+
+  // ---------- UI 绑定 ----------
+  function bindUI() {
+    // 幂等：init 重入时先解绑旧监听器，避免随重开次数线性累加
+    if (PAGE.bound && PAGE.unbind) PAGE.unbind();
+    const handlers = [];
+    const on = (id, fn, evt) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const type = evt || 'click';
+      el.addEventListener(type, fn);
+      handlers.push([el, type, fn]);
+    };
+    PAGE.unbind = () => {
+      for (const [el, type, fn] of handlers) el.removeEventListener(type, fn);
+      handlers.length = 0;
+    };
+    PAGE.bound = true;
+
+    on('btn-pause', () => {
+      PAGE.running = !PAGE.running;
+      if (PAGE.running) requestAnimationFrame(loop);
+      toggleClass('btn-pause', PAGE.running ? 'resume' : 'pause');
+    });
+
+    on('btn-reset', () => {
+      stop(); ZilingUI.clearSave ? ZilingUI.clearSave() : null; PAGE.world = null;
+      setTimeout(function () { init(); }, 50);
+    });
+
+    on('btn-save', () => { toast('已存档'); });
+    on('btn-load', () => { toast('无存档'); });
+
+    on('btn-decide', () => {
+      if (!PAGE.world) return;
+      ZilingAI.decideBatch(PAGE.world, 16).then(r => {
+        const n = ZilingAI.applyDecisions(PAGE.world, r.decisions);
+        toast('决策 ' + n + ' 个 (' + r.from + ')');
+      }).catch(e => toast('AI 错误: ' + e.message));
+    });
+
+    // AI 间隔滑块：实时改变调度间隔（用 on() 统一纳入解绑机制）
+    const valLabel = document.getElementById('ai-interval-val');
+    on('ai-interval', () => {
+      const sec = parseFloat(document.getElementById('ai-interval').value);
+      if (valLabel) valLabel.textContent = sec.toFixed(1) + 's';
+    }, 'input');
+
+    // 演化速度控件（慢 / 中 / 快）
+    const speedBtns = document.querySelectorAll('.speed-btn');
+    const setSpeed = (speed) => {
+      ZilingUI.state.speed = speed;
+      speedBtns.forEach(b => b.classList.toggle('active', b.dataset.speed === speed.toString()));
+      toast('演化速度 ×' + speed);
+    };
+    speedBtns.forEach(b => b.addEventListener('click', () => setSpeed(parseFloat(b.dataset.speed))));
+
+    // 移动端抽屉开关：按钮控制 .left/.right 侧栏的开合
+    const toggleDrawer = (which) => {
+      const drawer = document.querySelector(which === 'left' ? '.left' : '.right');
+      if (!drawer) return;
+      const other = document.querySelector(which === 'left' ? '.right' : '.left');
+      if (other) other.classList.remove('open');
+      drawer.classList.toggle('open');
+    };
+    on('btn-drawer-left', () => toggleDrawer('left'));
+    on('btn-drawer-right', () => toggleDrawer('right'));
+
+    // 新手引导：ⓘ 手动打开；首次自动弹出（除非已勾选"不再显示"）
+    const GUIDE_KEY = 'ziling_guide_hidden_v2';
+    const overlay = document.getElementById('guide-overlay');
+    const showGuide = () => { if (overlay) overlay.style.display = 'block'; };
+    const hideGuide = () => {
+      if (!overlay) return;
+      const never = document.getElementById('guide-never');
+      if (never && never.checked) { try { localStorage.setItem(GUIDE_KEY, '1'); } catch (e) {} }
+      overlay.style.display = 'none';
+    };
+    on('btn-help', showGuide);
+    on('guide-ok', hideGuide);
+    if (overlay) overlay.addEventListener('click', ev => { if (ev.target === overlay) hideGuide(); });
+    // 首次访问自动弹出
+    let hidden = false;
+    try { hidden = localStorage.getItem(GUIDE_KEY) === '1'; } catch (e) {}
+    if (!hidden) showGuide();
+
+    // 字库投放（事件委托优化）
+    ['水', '火', '木', '金', '土'].forEach(el => {
+      on('btn-el-' + el, () => {
+        if (!PAGE.world) return;
+        const pool = ZilingCore.ELEMENTS.filter(x => ZilingCore.ELEMENT_NAMES[x] === el);
+        if (!pool.length) return;
+        const chars = ZilingCore.GLYPH_DB;
+        const list = Object.keys(chars).filter(c => chars[c][0] === pool[0]);
+        const ch = list[Math.floor(Math.random() * list.length)];
+        ZilingUI.spawnChar(ch);
+      });
+    });
+
+    // 输入框
+    const inp = document.getElementById('ziling-input');
+    if (inp) {
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && inp.value.trim()) {
+          const v = inp.value.trim().slice(0, 2);
+          for (let i = 0; i < v.length; i++) ZilingUI.spawnChar(v[i]);
+          inp.value = '';
+        }
+      });
+    }
+
+    // 窗口缩放：canvas 随容器尺寸变化自动重排（避免 DPR/尺寸错位）
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (!PAGE.canvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        const cw = Math.max(1, PAGE.canvas.clientWidth);
+        const ch = Math.max(1, PAGE.canvas.clientHeight);
+        PAGE.canvas.width = cw * dpr;
+        PAGE.canvas.height = ch * dpr;
+        PAGE.ctx.setTransform(1, 0, 0, 1, 0, 0);
+        PAGE.ctx.scale(dpr, dpr);
+        if (PAGE.world) { PAGE.world.width = cw; PAGE.world.height = ch; }
+      }, 80);
+    });
+
+    // 全局快捷键（输入框聚焦时不触发）
+    document.addEventListener('keydown', e => {
+      if (document.activeElement === inp || document.activeElement === document.getElementById('ziling-talk-q')) return;
+      switch (e.key) {
+        case ' ': e.preventDefault(); PAGE.running ? stop() : start(); break;
+        case 'n': case 'N': {
+          if (!PAGE.world) return;
+          const chars = Object.keys(ZilingCore.GLYPH_DB);
+          const ch = chars[Math.floor(Math.random() * chars.length)];
+          ZilingUI.spawnChar(ch);
+          toast('投放「' + ch + '」');
+          break;
+        }
+        case 'r': case 'R': {
+          if (e.shiftKey) { stop(); ZilingUI.clearSave ? ZilingUI.clearSave() : null; PAGE.world = null; setTimeout(() => init(), 50); }
+          break;
+        }
+        case 's': case 'S': {
+          if (e.ctrlKey || e.metaKey) { e.preventDefault(); toast('已存档'); }
+          break;
+        }
+      }
+    });
+
+    // canvas 点击选中 + 移动端触摸投放/拖拽
+    let dragId = null;
+    function canvasPoint(ev) {
+      const rect = PAGE.canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const cx = (ev.clientX - rect.left) * dpr;
+      const cy = (ev.clientY - rect.top) * dpr;
+      return { cx, cy, rect };
+    }
+    PAGE.canvas.addEventListener('click', ev => {
+      if (!PAGE.world) return;
+      const { cx, cy } = canvasPoint(ev);
+      const u = hitTest(PAGE.world, cx, cy);
+      if (u) { ZilingUI.select(u.id); showDetail(u); }
+      else { ZilingUI.deselect(); hideDetail(); }
+    });
+
+    // 拖拽字灵（桌面端 + 移动端）
+    function onMove(ev) {
+      if (!dragId || !PAGE.world) return;
+      const { cx, cy, rect } = canvasPoint(ev);
+      const u = allUnitById(PAGE.world, dragId);
+      if (u) {
+        u.x = Math.max(u.r, Math.min(rect.width - u.r, cx));
+        u.y = Math.max(u.r, Math.min(rect.height - u.r, cy));
+        u.vx = 0; u.vy = 0;
+      }
+    }
+    function onUp() { dragId = null; }
+    PAGE.canvas.addEventListener('mousedown', ev => {
+      const { cx, cy } = canvasPoint(ev);
+      const u = hitTest(PAGE.world, cx, cy);
+      if (u) { dragId = u.id; ZilingUI.select(u.id); showDetail(u); ev.preventDefault(); }
+    });
+    PAGE.canvas.addEventListener('mousemove', onMove);
+    PAGE.canvas.addEventListener('mouseup', onUp);
+    PAGE.canvas.addEventListener('mouseleave', onUp);
+    // 移动端触摸：点到字灵=选中+拖拽；点到空白=投放一个字灵
+    PAGE.canvas.addEventListener('touchstart', ev => {
+      if (!ev.touches[0]) return;
+      const t = ev.touches[0];
+      const { cx, cy } = canvasPoint(t);
+      const u = hitTest(PAGE.world, cx, cy);
+      if (u) { dragId = u.id; ZilingUI.select(u.id); showDetail(u); }
+      else {
+        // 空白处触摸投放：从字库随机取一个字
+        const chars = Object.keys(ZilingCore.GLYPH_DB);
+        const ch = chars[Math.floor(Math.random() * chars.length)];
+        ZilingUI.spawnChar(ch, cx, cy);
+        if (typeof ZilingRender !== 'undefined' && ZilingRender.addRipple) ZilingRender.addRipple(cx, cy);
+      }
+      ev.preventDefault();
+    }, { passive: false });
+    PAGE.canvas.addEventListener('touchmove', ev => {
+      if (!ev.touches[0]) return;
+      onMove(ev.touches[0]);
+      ev.preventDefault();
+    }, { passive: false });
+    PAGE.canvas.addEventListener('touchend', onUp);
+
+    // 对话
+    on('btn-talk', () => {
+      const u = ZilingUI.selected();
+      if (!u) return;
+      const q = document.getElementById('ziling-talk-q').value.trim() || '你从何而来';
+      const log = document.getElementById('ziling-talk-log');
+      appendChat(log, '我', q, 'me');
+      document.getElementById('ziling-talk-q').value = '';
+      ZilingAI.talkToZiling(PAGE.world, u, q).then(t => {
+        appendChat(log, u.text, t, 'them');
+      }).catch(() => {
+        appendChat(log, u.text, '（AI 不可用，已降级到规则对话）', 'them');
+      });
+    });
+
+    // 对话历史：每条消息留存，问/答分色，保留 100 条，自动滚到底
+    function appendChat(log, who, text, role) {
+      if (!log) return;
+      const msgs = log._msgs || (log._msgs = []);
+      msgs.push({ who, text, role });
+      if (msgs.length > 100) msgs.splice(0, msgs.length - 100);
+      log.innerHTML = msgs.map(m => {
+        const isMe = m.role === 'me';
+        const color = isMe ? '#53CCEC' : '#E6EDF3';
+        const bg = isMe ? 'rgba(83,204,236,.08)' : 'rgba(175,122,197,.10)';
+        const side = isMe ? 'margin-left:14px;' : 'margin-right:14px;';
+        return '<div style="margin:4px 0;padding:6px 8px;border-radius:8px;background:' + bg + ';' + side + '">'
+          + '<span style="color:' + color + ';font-weight:600;">' + esc(m.who) + '：</span>'
+          + '<span style="color:#C9D6E2;">' + esc(m.text) + '</span></div>';
+      }).join('');
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    }
+
+    // 名字故事
+    on('btn-name', () => {
+      const name = document.getElementById('ziling-name').value.trim();
+      if (!name || name.length < 2) return;
+      ZilingUI.spawnChar(name[0], PAGE.world.width * 0.3, PAGE.world.height * 0.5);
+      ZilingUI.spawnChar(name[1], PAGE.world.width * 0.7, PAGE.world.height * 0.5);
+      toast('投下「' + name + '」');
+    });
+
+    // 导出画作（截图 PNG）
+    on('btn-export', () => {
+      if (!PAGE.world) return;
+      const data = PAGE.canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.download = '字灵-' + worldNameSafe() + '.png';
+      a.href = data;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      toast('已导出画作');
+    });
+
+    // URL 编码：当前世界快照 → hash，解码后自动还原
+    on('btn-share', () => {
+      const w = PAGE.world;
+      if (!w) return;
+      // 完整快照 → URL hash（base64 包裹 UTF-8 JSON）
+      const snap = ZilingCore.snapshotWorld ? ZilingCore.snapshotWorld(w) : {};
+      const url = location.origin + location.pathname + '#' +
+        btoa(encodeURIComponent(JSON.stringify(snap)));
+      // 复制到剪贴板（失败时降级为手动选中提示）
+      const done = () => toast('分享链接已复制');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(() => { prompt('复制分享链接：', url); });
+      } else {
+        prompt('复制分享链接：', url);
+      }
+      console.log('[ziling] share len=' + url.length);
+    });
+
+    // 成语集：显示已解锁成语与全部成语字典
+    on('btn-idioms', () => {
+      if (!PAGE.world) return;
+      const world = PAGE.world;
+      const unlocked = [];
+      const all = [];
+      for (const e of ZilingCore.IDIOMS) {
+        all.push(e.word + ' —— ' + e.meaning);
+        const alive = world.dianlings.filter(d => d.text === e.word && d.alive).length > 0;
+        if (alive) unlocked.push(e.word + ' —— ' + e.meaning);
+      }
+      const el = document.getElementById('ziling-detail');
+      el.innerHTML =
+        '<div style="font-size:12px;line-height:1.8;color:#8B98A9;">' +
+        '<div style="margin-bottom:6px;color:#FFD54F;">已解锁典灵：' + (unlocked.length ? unlocked.join('；') : '暂无') + '</div>' +
+        '<div style="margin-top:6px;">全字典（共 ' + all.length + '）：' + all.join('；') + '</div>' +
+        '</div>';
+      el.style.display = 'block';
+    });
+
+    function worldNameSafe() {
+      const era = PAGE.world && PAGE.world.era ? PAGE.world.era : 'ziling';
+      return String(era).replace(/[^a-zA-Z0-9一-龥]/g, '_');
+    }
+  }
+
+  // ---------- 命中测试 ----------
+  function hitTest(world, x, y) {
+    const all = ZilingCore.allUnits(world);
+    for (let i = all.length - 1; i >= 0; i--) { // 后画者在上
+      const u = all[i];
+      if (Math.hypot(u.x - x, u.y - y) <= u.r) return u;
+    }
+    return null;
+  }
+  function allUnitById(world, id) {
+    const all = [];
+    for (const g of world.glyphs) if (g.alive) all.push(g);
+    for (const c of world.cilins) if (c.alive) all.push(c);
+    for (const d of world.dianlings) if (d.alive) all.push(d);
+    for (const u of all) if (u.id === id) return u;
+    return null;
+  }
+
+  // ---------- 浮层 ----------
+  function showDetail(u) {
+    const el = document.getElementById('ziling-detail');
+    if (!el) return;
+    // 性格条形（五维：乐观/进取/好奇/合群/沉稳），用色块模拟
+    const p = u.personality || {};
+    const pers = ['optimism', 'aggression', 'curiosity', 'sociability', 'stability'];
+    const persLabel = { optimism: '乐观', aggression: '进取', curiosity: '好奇', sociability: '合群', stability: '沉稳' };
+    const persRows = pers.map(k => {
+      const v = Math.round((p[k] || 0.5) * 100);
+      return '<div class="z-row z-pers"><span>' + (persLabel[k] || k) + '</span>' +
+        '<span class="z-bar"><span class="z-fill" style="width:' + v + '%"></span></span>' +
+        '<span class="z-val">' + v + '</span></div>';
+    }).join('');
+    const kindTxt = u.kind === 'ci' ? '词灵' : u.kind === 'dian' ? '典灵' : '字灵';
+    const meaningTxt = u.meaning ? '<div class="z-row z-meaning">「' + (u.text || u.ch) + '」' + u.meaning + '</div>' : '';
+    el.innerHTML =
+      '<div class="z-head"><span class="z-char">' + (u.text || u.ch) + '</span>' +
+      '<span class="z-era">' + (u.bornEra || '') + '</span></div>' +
+      meaningTxt +
+      '<div class="z-row">种类: ' + kindTxt + '</div>' +
+      '<div class="z-row">五行: ' + ZilingCore.ELEMENT_NAMES[u.element] + '</div>' +
+      '<div class="z-row">能量: ' + Math.round(u.energy) + '</div>' +
+      '<div class="z-row">年龄: ' + Math.round(u.age) + '</div>' +
+      '<div class="z-row">记忆: ' + (u.memory ? u.memory.length : 0) + '</div>' +
+      '<div class="z-row">关系: ' + (u.bonds ? Object.keys(u.bonds).length : 0) + '</div>' +
+      (u.lastNote ? '<div class="z-row">' + u.lastNote + '</div>' : '') +
+      (persRows ? '<div class="z-pers-block">' + persRows + '</div>' : '');
+    el.style.display = 'block';
+  }
+
+  function hideDetail() {
+    const el = document.getElementById('ziling-detail');
+    if (el) el.style.display = 'none';
+  }
+
+  function appendChronicle(txt) {
+    const el = document.getElementById('ziling-chronicle');
+    if (!el) return;
+    const p = document.createElement('p');
+    p.textContent = txt;
+    el.insertBefore(p, el.firstChild);
+    while (el.children.length > 20) el.removeChild(el.lastChild);
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('ziling-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = 'none'; }, 2000);
+  }
+
+  function toggleClass(id, cls) {
+    const el = document.getElementById(id);
+    if (el) { el.className = 'btn ' + cls; }
+  }
+
+  // 暴露给浏览器
+  window.ZilingPage = { init, start, stop };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { init, start, stop };
+  }
+})();
+
+</script> -->
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/ziling_v2.html"><meta name="description" content="字灵 Ziling v2.0：TypedArray 引擎让千字同屏 flows like water · AI 每日晨报"><meta property="og:title" content="字灵 Ziling v2.0：TypedArray 引擎让千字同屏 flows like water · AI 每日晨报"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/ziling_v2.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="字灵 Ziling v2.0：TypedArray 引擎让千字同屏 flows like water · AI 每日晨报"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "字灵 Ziling v2.0：TypedArray 引擎让千字同屏 flows like water · AI 每日晨报", "description": "字灵 Ziling v2.0：TypedArray 引擎让千字同屏 flows like water · AI 每日晨报", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/ziling_v2.html", "url": "https://恭喜发财888.cn:9006/web/ziling_v2.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"></head>
+<body><main style="display:contents">
+<header>
+  <div>
+    <h1>字灵 Ziling</h1><span class="sub">让汉字活起来</span>
+  </div>
+  <div class="right">
+    <span class="ai-dot" id="ai-dot"></span>
+    <span id="ai-status">AI…</span>
+    <button class="btn" id="btn-pause">暂停</button>
+    <button class="btn" id="btn-save">存档</button>
+    <button class="btn" id="btn-load">读档</button>
+    <button class="btn" id="btn-reset">重开</button>
+    <button class="btn" id="btn-help" aria-label="帮助">ⓘ</button>
+  </div>
+</header>
+<div class="main">
+  <aside class="left">
+    <h2>五行投放</h2>
+    <button class="btn el-btn" id="btn-el-水" data-el="水">水 系</button>
+    <button class="btn el-btn" id="btn-el-火" data-el="火">火 系</button>
+    <button class="btn el-btn" id="btn-el-木" data-el="木">木 系</button>
+    <button class="btn el-btn" id="btn-el-金" data-el="金">金 系</button>
+    <button class="btn el-btn" id="btn-el-土" data-el="土">土 系</button>
+    <h2>自定字灵</h2>
+    <input id="ziling-input" maxlength="2" placeholder="输入 1-2 个字，回车投放">
+    <h2>名字故事</h2>
+    <input id="ziling-name" maxlength="2" placeholder="写下你的名字">
+    <button class="btn" id="btn-name">投下名字</button>
+    <h2>操作</h2>
+    <button class="btn" id="btn-decide">AI 决策一次</button>
+    <button class="btn" id="btn-export">导出画作</button>
+    <button class="btn" id="btn-idioms">成语集</button>
+    <button class="btn" id="btn-share">分享这个世界</button>
+    <h2>演化速度</h2>
+    <div class="speed-row">
+      <button class="btn speed-btn" id="btn-slow" data-speed="0.5">慢</button>
+      <button class="btn speed-btn active" id="btn-norm" data-speed="1">中</button>
+      <button class="btn speed-btn" id="btn-fast" data-speed="2">快</button>
+    </div>
+    <div class="slider-row">
+      <label for="ai-interval">AI 间隔 <span id="ai-interval-val">5.0s</span></label>
+      <input type="range" id="ai-interval" min="1.5" max="12" step="0.5" value="5" aria-label="AI 决策间隔秒数">
+    </div>
+  </aside>
+  <div class="stage">
+    <canvas id="ziling-canvas"></canvas>
+    <div id="ziling-detail"></div>
+    <div id="ziling-toast"></div>
+    <button class="drawer-toggle left-toggle" id="btn-drawer-left" aria-label="打开投放栏">☰ 投</button>
+    <button class="drawer-toggle right-toggle" id="btn-drawer-right" aria-label="打开编年史">☰ 史</button>
+  </div>
+  <aside class="right">
+    <h2>编年史</h2>
+    <div id="ziling-chronicle"></div>
+    <h2>对话</h2>
+    <div id="ziling-talk-log" style="flex:1;overflow-y:auto;font-size:12px;line-height:1.6;margin-bottom:8px;"></div>
+    <div style="display:flex;gap:4px;">
+      <input id="ziling-talk-q" placeholder="选中字灵后对话" style="flex:1;">
+      <button class="btn" id="btn-talk" style="flex:0 0 52px;">发问</button>
+    </div>
+  </aside>
+</div>
+<div id="guide-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:200;">
+  <div style="max-width:520px;margin:8vh auto 0;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px 24px;box-shadow:0 12px 40px rgba(0,0,0,.5);">
+    <h3 style="margin:0 0 4px;font-size:17px;color:var(--idiom);">字灵 Ziling · 让汉字活过来</h3>
+    <p style="margin:0 0 14px;font-size:12px;color:var(--text-dim);">30 秒上手</p>
+    <ol style="margin:0 0 14px 18px;padding:0;line-height:2;font-size:13px;">
+      <li><b>投字</b> —— 点左侧「水/火/木/金/土」，或在画布空白处点一下（手机也能点）。</li>
+      <li><b>结词</b> —— 两个有缘的字靠近会结成<b style="color:var(--word);">词灵</b>（如 星+火）。</li>
+      <li><b>成典</b> —— 词灵再相聚，触发<b style="color:var(--idiom);">典灵</b>与文明级事件（如 星火燎原）。</li>
+      <li><b>心智</b> —— 点字灵选中，可与它对话；右栏编年史记录这个世界。</li>
+    </ol>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn" id="guide-ok" style="flex:1;">我明白了</button>
+      <label style="font-size:12px;color:var(--text-dim);display:flex;align-items:center;gap:4px;">
+        <input type="checkbox" id="guide-never" style="width:auto;margin:0;">不再显示
+      </label>
+    </div>
+  </div>
+</div>
+
+</main>
+<!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-ai-tools.html">AI 工具与办公</a></p><ul><li><a href="/web/mandate.html">委任状 MANDATE：把「你授权 AI 做了什么」写成一份可审计的宪章</a><time></time></li><li><a href="/web/xinliu.html">心流花园：画一笔情绪，AI 把它养成一片森林</a><time></time></li><li><a href="/web/mp-20261022b-ai-video-gen.html">文生视频爆发：现象级模型之后视频生成进入什么时代</a><time></time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a"><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

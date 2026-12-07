@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>多节点系统对比与 DIY 可行性报告 · AI 每日晨报</title>
+<style>
+:root{
+  /* 面板/文字令牌绑定站点公共令牌（--card/--border/--text…），
+     这样浅色模式与「科技/极简/暖阳/暗夜」风格切换都会自动跟随。
+     站点注入层不认识本页私有令牌，浅色下会残留深色卡片，故在下方显式补齐。 */
+  --bg:#0a0e1a; --panel:var(--card,#131a2b); --panel2:var(--card-2,#1b2438); --line:var(--border,#26314a);
+  --txt:var(--text,#e8edf7); --dim:var(--text2,#8b96ad); --accent:#4da3ff; --accent2:#7c5cff;
+  --ok:#34d399; --warn:#fbbf24; --bad:#f87171; --info:#38bdf8;
+  --ok-line:#1e5c44; --info-line:#1e4a5c; --warn-line:#5c4a1e; --acc-line:#1e3a5c;
+  --tint-ok:rgba(52,211,153,.10); --tint-warn:rgba(251,191,36,.12);
+  --tint-bad:rgba(248,113,113,.12); --tint-info:rgba(56,189,248,.10); --tint-acc:rgba(77,163,255,.10);
+  --bar-track:#0d1526; --hover:rgba(77,163,255,.05);
+  --note-ink:#c7d2e5; --box-ink:#b9c4d6;
+  --ok-2:#10b981; --warn-2:#f59e0b; --bad-2:#ef4444;
+  --badge-ink:#0a0e1a;
+}
+/* 浅色模式令牌（--bg/--accent 由站点注入层覆盖，此处保证离线打开也正确） */
+html[data-theme="light"]{
+  --bg:#f7f8fa; --accent:#1d4ed8; --accent2:#6d46e8;
+  --ok:#0b7a54; --warn:#8a5a00; --bad:#c8332b; --info:#0d6f8a;
+  --ok-line:#a9d9c4; --info-line:#a3cddc; --warn-line:#e8d3a0; --acc-line:#b7cff5;
+  --tint-ok:rgba(11,122,84,.09); --tint-warn:rgba(138,90,0,.10);
+  --tint-bad:rgba(200,51,43,.09); --tint-info:rgba(13,111,138,.09); --tint-acc:rgba(29,78,216,.08);
+  --bar-track:#e6eaf1; --hover:rgba(29,78,216,.05);
+  --note-ink:#243447; --box-ink:#39465a;
+  --ok-2:#0e9f6e; --warn-2:#b45309; --bad-2:#dc2626;
+  --badge-ink:#2b2205;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 22px 70px}
+.hero{margin-bottom:26px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.hero h1{font-size:26px;font-weight:700;letter-spacing:.4px;line-height:1.4}
+.hero .sub{color:var(--dim);font-size:13px;margin-top:8px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.badge{padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--panel2);color:var(--dim)}
+.badge.ok{color:var(--ok);border-color:var(--ok-line);background:var(--tint-ok)}
+.badge.info{color:var(--info);border-color:var(--info-line);background:var(--tint-info)}
+.badge.warn{color:var(--warn);border-color:var(--warn-line);background:var(--tint-warn)}
+.badge.acc{color:var(--accent);border-color:var(--acc-line);background:var(--tint-acc)}
+h2{font-size:18px;font-weight:700;margin:34px 0 14px;display:flex;align-items:center;gap:9px}
+h2::before{content:"";width:4px;height:17px;border-radius:2px;background:linear-gradient(180deg,var(--accent),var(--accent2))}
+.lead{font-size:13px;color:var(--dim);margin-bottom:14px;line-height:1.75}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:8px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi .k{font-size:12px;color:var(--dim);margin-bottom:5px}
+.kpi .v{font-size:21px;font-weight:800}
+.kpi .d{font-size:12px;color:var(--dim);margin-top:3px}
+.kpi.ok .v{color:var(--ok)} .kpi.warn .v{color:var(--warn)} .kpi.bad .v{color:var(--bad)} .kpi.acc .v{color:var(--accent)}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:860px}
+th{background:var(--panel2);color:var(--dim);font-weight:600;text-align:left;padding:10px 12px;white-space:nowrap;font-size:12px}
+td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:var(--hover)}
+td.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+td.wide{white-space:normal;line-height:1.6;min-width:300px}
+td.big{font-size:17px;font-weight:800;color:var(--accent)}
+.dimtxt{color:var(--dim);font-size:12px;font-weight:400;margin-top:2px}
+.bar{height:6px;border-radius:3px;background:var(--bar-track);overflow:hidden;margin-top:4px;min-width:60px}
+.bar i{display:block;height:100%;border-radius:3px}
+.bar i.g{background:linear-gradient(90deg,var(--ok),var(--ok-2))}
+.bar i.y{background:linear-gradient(90deg,var(--warn),var(--warn-2))}
+.bar i.r{background:linear-gradient(90deg,var(--bad),var(--bad-2))}
+.st{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;min-width:30px;text-align:center}
+.st.ok{color:var(--ok);background:var(--tint-ok)}
+.st.warn{color:var(--warn);background:var(--tint-warn)}
+.st.bad{color:var(--bad);background:var(--tint-bad)}
+.rank{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--dim)}
+.rank.rk1{background:linear-gradient(135deg,var(--warn),var(--warn-2));color:var(--badge-ink);border-color:transparent}
+.rank.rk2{background:linear-gradient(135deg,var(--panel2),var(--line));color:var(--badge-ink);border-color:transparent}
+.rank.rk3{background:linear-gradient(135deg,#d97706,#b45309);color:#fff;border-color:transparent}
+.nodecard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.nc-head{display:flex;align-items:center;gap:14px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.nc-rank{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:800;font-size:16px;flex-shrink:0}
+.nc-title{flex:1}
+.nc-title h3{font-size:15px;font-weight:700}
+.nc-score{text-align:right;flex-shrink:0}
+.nc-score .big{font-size:26px;font-weight:800;color:var(--accent);line-height:1.1}
+.nc-os{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.tag{font-size:12px;padding:3px 9px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);font-family:ui-monospace,Consolas,monospace}
+.nc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:10px 18px}
+.nc-item{padding:9px 0;border-bottom:1px dashed var(--line)}
+.nc-item .k{font-size:12px;color:var(--dim);margin-bottom:3px}
+.nc-item .v{font-size:12px;line-height:1.6}
+.nc-note{margin-top:14px;padding:10px 13px;border-radius:9px;background:var(--tint-acc);border-left:3px solid var(--accent);font-size:12.5px;color:var(--note-ink)}
+.nc-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:820px){.nc-two{grid-template-columns:1fr}}
+.nc-box{padding:12px 14px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
+.nc-box .bh{font-size:12px;font-weight:700;margin-bottom:6px}
+.nc-box.scen .bh{color:var(--ok)}
+.nc-box.diy .bh{color:var(--warn)}
+.nc-box p{font-size:12px;color:var(--box-ink);line-height:1.75}
+.find{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.find .t{font-size:13.5px;font-weight:700;margin-bottom:5px}
+.find p{font-size:12.5px;color:var(--dim);line-height:1.75}
+.find.bad{border-left:3px solid var(--bad)}
+.find.warn{border-left:3px solid var(--warn)}
+.find.info{border-left:3px solid var(--info)}
+.find.ok{border-left:3px solid var(--ok)}
+footer{color:var(--dim);font-size:12px;text-align:center;margin-top:44px;padding-top:18px;border-top:1px solid var(--line);line-height:1.9}
+/* 平板 / 小屏 */
+@media(max-width:1024px){
+  .wrap{padding:22px 16px 56px}
+  h2{font-size:17px}
+}
+/* iPhone 16 Pro Max 等 430px 级窄屏 */
+@media(max-width:430px){
+  .wrap{padding:16px 12px 44px;max-width:100%;overflow-x:hidden}
+  .hero h1{font-size:19px;line-height:1.45}
+  .hero .sub{font-size:12px}
+  .badge{font-size:12px;padding:4px 9px}
+  h2{font-size:15.5px;margin:26px 0 11px}
+  .lead{font-size:12px}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:9px}
+  .kpi{padding:11px 12px;border-radius:10px}
+  .kpi .v{font-size:16px}
+  .kpi .d{font-size:12px}
+  .nodecard{padding:13px;border-radius:12px}
+  .nc-head{gap:10px;align-items:flex-start}
+  .nc-rank{width:30px;height:30px;font-size:14px;border-radius:9px}
+  .nc-title h3{font-size:13.5px}
+  .nc-score .big{font-size:21px}
+  .nc-grid{grid-template-columns:1fr;gap:8px 0}
+  .nc-two{grid-template-columns:1fr}
+  .nc-note{font-size:12px;padding:9px 11px}
+  .nc-box p{font-size:12px}
+  .find{padding:12px 13px}
+  .find .t{font-size:12.5px}
+  .find p{font-size:12px}
+  .tag{font-size:12px;padding:2px 7px}
+  table{min-width:780px;font-size:12px}
+  th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td.big{font-size:15px}
+  .tbl-wrap{-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  footer{font-size:12px;line-height:1.8}
+}
+/* 正文里有内联 style="color:#fbbf24" / "#f87171" 的提示字，
+   亮底上对比度只有 ~1.7:1 / ~2.6:1，浅色模式下压到可读色值。
+   深色模式下原色值本身可读，无需覆盖。 */
+html[data-theme="light"] body span[style*="color:#fbbf24"],
+html[data-theme="light"] body span[style*="color:#f59e0b"],
+html[data-theme="light"] body b[style*="color:#fbbf24"],
+html[data-theme="light"] body strong[style*="color:#fbbf24"]{color:#8a5a00!important}
+html[data-theme="light"] body span[style*="color:#f87171"],
+html[data-theme="light"] body span[style*="color:#ef4444"],
+html[data-theme="light"] body b[style*="color:#f87171"],
+html[data-theme="light"] body strong[style*="color:#f87171"]{color:#c8332b!important}
+html[data-theme="light"] body span[style*="color:#34d399"],
+html[data-theme="light"] body span[style*="color:#10b981"]{color:#0b7a54!important}
+html[data-theme="light"] body span[style*="color:#38bdf8"],
+html[data-theme="light"] body span[style*="color:#22d3ee"]{color:#0d6f8a!important}
+
+/* 2026-10-20 任务B/C：静态页热区补齐（44×44）+ 统计条目补充说明 12px */
+.side nav a,.toc a,.mnav a,.sidebar nav a,.sidebar li.sub a.sub,.stat .s{min-height:44px;display:flex;align-items:center}
+.cb-copy{min-height:44px;display:inline-flex;align-items:center;padding:0 14px}
+.stat .s{font-size:12px!important}
+</style>
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/server-diy/nodes-comparison-report.html"><meta name="description" content="主力生产力：Windows 办公/开发、AI 客户端、多设备管理中枢；Iris Xe 96EU 可跑轻量本地推理与视频转码"><meta property="og:title" content="多节点系统对比与 DIY 可行性报告 · AI 每日晨报"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/server-diy/nodes-comparison-report.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="主力生产力：Windows 办公/开发、AI 客户端、多设备管理中枢；Iris Xe 96EU 可跑轻量本地推理与视频转码"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "多节点系统对比与 DIY 可行性报告 · AI 每日晨报", "description": "主力生产力：Windows 办公/开发、AI 客户端、多设备管理中枢；Iris Xe 96EU 可跑轻量本地推理与视频转码", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/server-diy/nodes-comparison-report.html", "url": "https://恭喜发财888.cn:9006/web/server-diy/nodes-comparison-report.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"></head>
+<body>
+<style id="r4-nav-css">
+/* r4 专栏导航（面包屑 + 上下篇 + 返回总览）：令牌回退兼容未注入主题层的仓库源文件 */
+.r4-crumb{max-width:1280px;margin:0 auto;padding:14px 22px 0;font-size:12.5px;line-height:1.7;color:var(--text2,var(--dim,#8b96ad))}
+.r4-crumb a{color:var(--text2,var(--dim,#8b96ad));text-decoration:none;border-bottom:1px dashed transparent}
+.r4-crumb a:hover{color:var(--accent,#4da3ff);border-bottom-color:currentColor}
+.r4-crumb .r4-sep{margin:0 7px;opacity:.55}
+.r4-crumb .r4-cur{color:var(--text,var(--txt,#e8edf7));font-weight:600}
+.r4-foot{max-width:1280px;margin:0 auto;padding:30px 22px 36px;box-sizing:border-box}
+.r4-foot .r4-back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--border,var(--line,#26314a));background:var(--card,var(--panel,#131a2b));color:var(--text,var(--txt,#e8edf7));font-size:13px;font-weight:600;text-decoration:none;max-width:100%}
+.r4-foot .r4-back:hover{color:var(--accent,#4da3ff);border-color:var(--accent,#4da3ff)}
+.r4-pn{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+.r4-pn .r4-card,.r4-pn .r4-empty{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:12px;border:1px solid var(--border,var(--line,#26314a));background:var(--card,var(--panel,#131a2b));box-sizing:border-box}
+.r4-pn .r4-card{text-decoration:none}
+.r4-pn .r4-card:hover{border-color:var(--accent,#4da3ff)}
+.r4-pn .r4-k{font-size:12px;color:var(--text2,var(--dim,#8b96ad));letter-spacing:.05em}
+.r4-pn .r4-t{font-size:13px;font-weight:600;color:var(--text,var(--txt,#e8edf7));line-height:1.5;word-break:break-word}
+.r4-pn .r4-card:hover .r4-t{color:var(--accent,#4da3ff)}
+.r4-pn .r4-next{text-align:right;align-items:flex-end}
+.r4-pn .r4-empty{border-style:dashed;color:var(--text2,var(--dim,#8b96ad));opacity:.65}
+.r4-pn .r4-empty .r4-t{font-weight:500;color:var(--text2,var(--dim,#8b96ad))}
+@media (max-width:479px){.r4-crumb{padding:12px 16px 0}.r4-foot{padding:22px 16px 28px}.r4-pn .r4-next{text-align:left;align-items:flex-start}}
+</style><nav class="r4-crumb" aria-label="面包屑"><!--r4-nav-v1--><a href="/web/">首页</a><span class="r4-sep" aria-hidden="true">›</span><a href="/web/#pane=server-diy">DIY 专栏</a><span class="r4-sep" aria-hidden="true">›</span><span class="r4-cur" aria-current="page">节点对比与 DIY 可行性报告</span></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xn--888-vw3e05fxyzc07e.cn:9006/web/"},{"@type":"ListItem","position":2,"name":"DIY 专栏","item":"https://xn--888-vw3e05fxyzc07e.cn:9006/web/#pane=server-diy"},{"@type":"ListItem","position":3,"name":"节点对比与 DIY 可行性报告"}]}</script><main style="display:contents">
+<div class="wrap">
+
+  <div class="hero">
+    <h1>🖧 多节点操作系统与硬件配置<br>对比分析及 DIY 可行性报告</h1>
+    <div class="sub">采集时间：2026-09-29 10:00–10:12（北京时间）· 数据来源：SSH / PowerShell / adb 实时采集，全部为实时值，无缓存</div>
+    <div class="badges">
+      <span class="badge ok">在线节点 11 台（新恢复 1 台）</span>
+      <span class="badge info">6 类平台：x86 / ARM / SBC / 手机 / 云 / 沙箱容器</span>
+      <span class="badge warn">仍离线 2 台</span>
+      <span class="badge acc">全量实测数据</span>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi acc"><div class="k">在线纳管</div><div class="v">11</div><div class="d">含新恢复 workbdy1</div></div>
+    <div class="kpi ok"><div class="k">性能最强</div><div class="v">EPYC 9K65</div><div class="d">workbdy1 · 32C/123GB</div></div>
+    <div class="kpi warn"><div class="k">最需扩容</div><div class="v">oracle-tokyo</div><div class="d">load 3.03 / 2核 = 150%</div></div>
+    <div class="kpi ok"><div class="k">改造潜力最大</div><div class="v">armbian</div><div class="d">4 容器 + 双 USB 扩展</div></div>
+    <div class="kpi ok"><div class="k">内存最宽裕</div><div class="v">123GB</div><div class="d">workbdy1 沙箱可见</div></div>
+    <div class="kpi bad"><div class="k">最弱节点</div><div class="v">note4x</div><div class="d">3G 内存 / Android 7</div></div>
+  </div>
+
+  <h2>一、全景总览与综合性能排序</h2>
+  <div class="lead">综合评分权重：<b>CPU 40% + 内存 25% + 存储 20% + GPU 15%</b>。评分基于实测规格归一化，用于同类横向比较，不代表绝对算力（手机与服务器不可直接类比）。</div>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th style="width:44px">#</th><th style="width:135px">节点</th><th style="width:118px">CPU</th>
+      <th style="width:100px">CPU 分</th><th style="width:100px">GPU 分</th><th style="width:108px">内存</th>
+      <th style="width:100px">内存分</th><th style="width:142px">存储</th><th style="width:100px">存储分</th>
+      <th style="width:54px">综合</th></tr>
+      <tr><td><span class="rank rk1">1</span></td><td><b>hw-pc</b><div class="dimtxt">笔记本</div></td><td class="mono">12C/16T<div class="dimtxt">Intel Core i5-1340P</div></td><td><span class="st ok">96</span><div class="bar"><i class="g" style="width:96%"></i></div></td><td><span class="st ok">100</span><div class="bar"><i class="g" style="width:100%"></i></div></td><td>32GB LPDDR5-4267<div class="dimtxt">32GB</div></td><td><span class="st ok">100</span><div class="bar"><i class="g" style="width:100%"></i></div></td><td>1000GB<div class="dimtxt">1TB NVMe SSD </div></td><td><span class="st ok">100</span><div class="bar"><i class="g" style="width:100%"></i></div></td><td class="mono big">98</td></tr><tr><td><span class="rank rk2">2</span></td><td><b>redmi-k60</b><div class="dimtxt">手机</div></td><td class="mono">8C/8T<div class="dimtxt">Snapdragon 8+ Gen 1</div></td><td><span class="st ok">88</span><div class="bar"><i class="g" style="width:88%"></i></div></td><td><span class="st warn">62</span><div class="bar"><i class="y" style="width:62%"></i></div></td><td>15.5GB (16GB LPDDR5)<div class="dimtxt">15.5GB</div></td><td><span class="st ok">72</span><div class="bar"><i class="g" style="width:72%"></i></div></td><td>512GB<div class="dimtxt">512GB UFS 3.1</div></td><td><span class="st warn">62</span><div class="bar"><i class="y" style="width:62%"></i></div></td><td class="mono big">75</td></tr><tr><td><span class="rank rk3">3</span></td><td><b>workbdy1</b><div class="dimtxt">沙箱容器</div></td><td class="mono">32 vCPU<div class="dimtxt">AMD EPYC 9K65</div></td><td><span class="st ok">100</span><div class="bar"><i class="g" style="width:100%"></i></div></td><td><span class="st bad">2</span><div class="bar"><i class="r" style="width:2%"></i></div></td><td>123GB (cgroup 无上限)<div class="dimtxt">123GB</div></td><td><span class="st ok">88</span><div class="bar"><i class="g" style="width:88%"></i></div></td><td>256GB<div class="dimtxt">256GB btrfs </div></td><td><span class="st warn">52</span><div class="bar"><i class="y" style="width:52%"></i></div></td><td class="mono big">73</td></tr><tr><td><span class="rank ">4</span></td><td><b>mix-2s</b><div class="dimtxt">手机</div></td><td class="mono">8C/8T<div class="dimtxt">Snapdragon 845</div></td><td><span class="st warn">60</span><div class="bar"><i class="y" style="width:60%"></i></div></td><td><span class="st warn">42</span><div class="bar"><i class="y" style="width:42%"></i></div></td><td>5.77GB (6GB LPDDR4X)<div class="dimtxt">5.77GB</div></td><td><span class="st bad">30</span><div class="bar"><i class="r" style="width:30%"></i></div></td><td>128GB<div class="dimtxt">128GB UFS 2.1</div></td><td><span class="st bad">25</span><div class="bar"><i class="r" style="width:25%"></i></div></td><td class="mono big">43</td></tr><tr><td><span class="rank ">5</span></td><td><b>omarchy</b><div class="dimtxt">笔记本(改台机)</div></td><td class="mono">4C/8T<div class="dimtxt">Intel Core i5-8250U</div></td><td><span class="st warn">38</span><div class="bar"><i class="y" style="width:38%"></i></div></td><td><span class="st bad">30</span><div class="bar"><i class="r" style="width:30%"></i></div></td><td>7.6GB (8GB DDR4)<div class="dimtxt">8GB</div></td><td><span class="st bad">25</span><div class="bar"><i class="r" style="width:25%"></i></div></td><td>756GB<div class="dimtxt">双 NVMe: Lexar 500G + Samsu</div></td><td><span class="st ok">78</span><div class="bar"><i class="g" style="width:78%"></i></div></td><td class="mono big">42</td></tr><tr><td><span class="rank ">6</span></td><td><b>tencent-cloud</b><div class="dimtxt">云服务器</div></td><td class="mono">4 vCPU<div class="dimtxt">Intel Xeon Platinum 8255C</div></td><td><span class="st ok">72</span><div class="bar"><i class="g" style="width:72%"></i></div></td><td><span class="st bad">2</span><div class="bar"><i class="r" style="width:2%"></i></div></td><td>3.6GB DDR4<div class="dimtxt">3.6GB</div></td><td><span class="st bad">22</span><div class="bar"><i class="r" style="width:22%"></i></div></td><td>40GB<div class="dimtxt">40GB 云盘 </div></td><td><span class="st bad">30</span><div class="bar"><i class="r" style="width:30%"></i></div></td><td class="mono big">41</td></tr><tr><td><span class="rank ">7</span></td><td><b>ora1c6g</b><div class="dimtxt">云服务器</div></td><td class="mono">1 vCPU<div class="dimtxt">Ampere Neoverse-N1</div></td><td><span class="st bad">22</span><div class="bar"><i class="r" style="width:22%"></i></div></td><td><span class="st bad">2</span><div class="bar"><i class="r" style="width:2%"></i></div></td><td>5.8GB<div class="dimtxt">5.8GB</div></td><td><span class="st warn">45</span><div class="bar"><i class="y" style="width:45%"></i></div></td><td>47GB<div class="dimtxt">46.6GB BlockVolume</div></td><td><span class="st warn">35</span><div class="bar"><i class="y" style="width:35%"></i></div></td><td class="mono big">27</td></tr><tr><td><span class="rank ">8</span></td><td><b>redmi-note-7</b><div class="dimtxt">手机</div></td><td class="mono">8C/8T<div class="dimtxt">Snapdragon 660</div></td><td><span class="st bad">30</span><div class="bar"><i class="r" style="width:30%"></i></div></td><td><span class="st bad">18</span><div class="bar"><i class="r" style="width:18%"></i></div></td><td>5.87GB (6GB LPDDR4)<div class="dimtxt">5.87GB</div></td><td><span class="st bad">30</span><div class="bar"><i class="r" style="width:30%"></i></div></td><td>64GB<div class="dimtxt">64GB eMMC 5.1</div></td><td><span class="st bad">15</span><div class="bar"><i class="r" style="width:15%"></i></div></td><td class="mono big">25</td></tr><tr><td><span class="rank ">9</span></td><td><b>oracle-tokyo</b><div class="dimtxt">云服务器</div></td><td class="mono">2 vCPU<div class="dimtxt">AMD EPYC 7551</div></td><td><span class="st warn">40</span><div class="bar"><i class="y" style="width:40%"></i></div></td><td><span class="st bad">1</span><div class="bar"><i class="r" style="width:2%"></i></div></td><td>954MB (1GB)<div class="dimtxt">0.95GB</div></td><td><span class="st bad">8</span><div class="bar"><i class="r" style="width:8%"></i></div></td><td>47GB<div class="dimtxt">46.6GB Oracle BlockVolume</div></td><td><span class="st warn">35</span><div class="bar"><i class="y" style="width:35%"></i></div></td><td class="mono big">25</td></tr><tr><td><span class="rank ">10</span></td><td><b>armbian (电视盒子)</b><div class="dimtxt">SBC 电视盒子</div></td><td class="mono">4C/4T<div class="dimtxt">Amlogic S905L3b</div></td><td><span class="st bad">12</span><div class="bar"><i class="r" style="width:12%"></i></div></td><td><span class="st bad">8</span><div class="bar"><i class="r" style="width:8%"></i></div></td><td>1.7GB (2GB LPDDR)<div class="dimtxt">1.7GB</div></td><td><span class="st bad">10</span><div class="bar"><i class="r" style="width:10%"></i></div></td><td>93GB<div class="dimtxt">7.3GB eMMC + 28.7G USB + 5</div></td><td><span class="st warn">45</span><div class="bar"><i class="y" style="width:45%"></i></div></td><td class="mono big">18</td></tr><tr><td><span class="rank ">11</span></td><td><b>redmi-note-4x</b><div class="dimtxt">手机</div></td><td class="mono">8C/8T<div class="dimtxt">Snapdragon 625</div></td><td><span class="st bad">20</span><div class="bar"><i class="r" style="width:20%"></i></div></td><td><span class="st bad">8</span><div class="bar"><i class="r" style="width:8%"></i></div></td><td>2.91GB (3GB LPDDR3)<div class="dimtxt">2.91GB</div></td><td><span class="st bad">8</span><div class="bar"><i class="r" style="width:8%"></i></div></td><td>32GB<div class="dimtxt">32GB eMMC</div></td><td><span class="st bad">8</span><div class="bar"><i class="r" style="width:8%"></i></div></td><td class="mono big">13</td></tr>
+    </table>
+  </div>
+
+  <h2>二、CPU 分类排序与对比</h2>
+  <div class="lead">性能梯队：<b>云沙箱（EPYC 9K65 32 vCPU）</b> &gt; x86 笔记本（Raptor Lake-P）&gt; 手机旗舰（骁龙 8+ Gen 1）&gt; 云 Xeon（Cascade Lake）&gt; 手机次旗舰（骁龙 845 / 660）&gt; ARM 服务器（Neoverse-N1）&gt; SBC（S905L3b）。<br><span style="color:#fbbf24">注</span>：workbdy1 为多租户共享沙箱，实测算力虽最高但无 SLA 保障；hw-pc 是自有设备中的最强单体。</div>
+  <div class="tbl-wrap"><table><tr><th style="width:50px">#</th><th style="width:140px">节点</th><th>配置详情</th><th style="width:64px">评分</th></tr><tr><td><span class="rank">1</span></td><td><b>workbdy1</b><div class="dimtxt">沙箱容器</div></td><td class="wide">AMD EPYC 9K65 192-Core 宿主 · 容器可见 32 vCPU (16核×2线程) · L1d 768KB / L2 16MB / L3 32MB · KVM 全虚拟化 · 支持 AVX-512 / VNNI / BF16 / VAES</td><td><span class="st ok">100</span></td></tr><tr><td><span class="rank">2</span></td><td><b>hw-pc</b><div class="dimtxt">笔记本</div></td><td class="wide">13th Gen Intel Core i5-1340P · 12核(4P+8E)/16线程 · 1.9GHz基频(睿频4.6G) · L3 12MB · Raptor Lake-P</td><td><span class="st ok">96</span></td></tr><tr><td><span class="rank">3</span></td><td><b>redmi-k60</b><div class="dimtxt">手机</div></td><td class="wide">Qualcomm SM8475 (骁龙 8+ Gen 1) · 8核 (1×3.2G X2 + 3×2.75G A710 + 4×2.0G A510) · 台积电4nm · 当前最高 2.995GHz</td><td><span class="st ok">88</span></td></tr><tr><td><span class="rank">4</span></td><td><b>tencent-cloud</b><div class="dimtxt">云服务器</div></td><td class="wide">Intel Xeon Platinum 8255C @ 2.50GHz · 4 vCPU 独占 · L2 16MB · L3 35.8MB · Cascade Lake · 支持 AVX-512 + VNNI</td><td><span class="st ok">72</span></td></tr><tr><td><span class="rank">5</span></td><td><b>mix-2s</b><div class="dimtxt">手机</div></td><td class="wide">Qualcomm SDM845 (骁龙 845) · 8核 (4×2.8G Kryo385 Gold + 4×1.8G Silver) · 三星10nm · 当前 1.84GHz</td><td><span class="st warn">60</span></td></tr><tr><td><span class="rank">6</span></td><td><b>oracle-tokyo</b><div class="dimtxt">云服务器</div></td><td class="wide">AMD EPYC 7551 32-Core · 2 vCPU (1核2线程) · L3 16MB · Naples 14nm · AMD-V</td><td><span class="st warn">40</span></td></tr><tr><td><span class="rank">7</span></td><td><b>omarchy</b><div class="dimtxt">笔记本(改台机)</div></td><td class="wide">Intel Core i5-8250U · 4核8线程 · 1.6GHz基频(睿频3.4G) · L3 6MB · Kaby Lake-R (14nm)</td><td><span class="st warn">38</span></td></tr><tr><td><span class="rank">8</span></td><td><b>redmi-note-7</b><div class="dimtxt">手机</div></td><td class="wide">Qualcomm SDM660 (骁龙 660) · 8核 (4×2.2G Kryo260 Gold + 4×1.8G Silver) · 14nm · 当前 1.11GHz</td><td><span class="st bad">30</span></td></tr><tr><td><span class="rank">9</span></td><td><b>ora1c6g</b><div class="dimtxt">云服务器</div></td><td class="wide">ARM Neoverse-N1 (Ampere Altra) · 1 vCPU · aarch64 · 支持 asimdrdm/原子操作 · 服务器级 ARM</td><td><span class="st bad">22</span></td></tr><tr><td><span class="rank">10</span></td><td><b>redmi-note-4x</b><div class="dimtxt">手机</div></td><td class="wide">Qualcomm MSM8953 (骁龙 625) · 8核 Cortex-A53 · 2.0GHz · 14nm 低功耗神U · 当前 2.016GHz</td><td><span class="st bad">20</span></td></tr><tr><td><span class="rank">11</span></td><td><b>armbian (电视盒子)</b><div class="dimtxt">SBC 电视盒子</div></td><td class="wide">Amlogic S905L3b · 4核 ARM Cortex-A53 · 最高 2.016GHz (当前 1.416G) · 28nm · L2 512KB · 无 L3</td><td><span class="st bad">12</span></td></tr></table></div>
+
+  <h2>三、GPU 分类排序与对比</h2>
+  <div class="lead">GPU 分值按图形算力与视频硬解能力综合评估。3 台云节点与 1 台 SBC 均为虚拟/低端显卡，<b>无 3D 加速能力</b>，仅适合无头（headless）用途。</div>
+  <div class="tbl-wrap"><table><tr><th style="width:50px">#</th><th style="width:140px">节点</th><th>配置详情</th><th style="width:64px">评分</th></tr><tr><td><span class="rank">1</span></td><td><b>hw-pc</b><div class="dimtxt">笔记本</div></td><td class="wide">Intel Iris Xe Graphics 96EU · 共享显存 1GB · 驱动 31.0.101.4146 · 1920×1080@60Hz</td><td><span class="st ok">100</span></td></tr><tr><td><span class="rank">2</span></td><td><b>redmi-k60</b><div class="dimtxt">手机</div></td><td class="wide">Qualcomm Adreno 730 · OpenGL ES 3.2 (196610) · 旗舰级 GPU，性能≈GTX 1050</td><td><span class="st warn">62</span></td></tr><tr><td><span class="rank">3</span></td><td><b>mix-2s</b><div class="dimtxt">手机</div></td><td class="wide">Qualcomm Adreno 630 · OpenGL ES 3.2 · 2018 年旗舰 GPU</td><td><span class="st warn">42</span></td></tr><tr><td><span class="rank">4</span></td><td><b>omarchy</b><div class="dimtxt">笔记本(改台机)</div></td><td class="wide">Intel UHD Graphics 620 (Kaby Lake-R GT2) · 24EU · 支持 VA-API 硬解 · 无独显</td><td><span class="st bad">30</span></td></tr><tr><td><span class="rank">5</span></td><td><b>redmi-note-7</b><div class="dimtxt">手机</div></td><td class="wide">Qualcomm Adreno 512 · OpenGL ES 3.2 · 2017 中端 GPU</td><td><span class="st bad">18</span></td></tr><tr><td><span class="rank">6</span></td><td><b>armbian (电视盒子)</b><div class="dimtxt">SBC 电视盒子</div></td><td class="wide">ARM Mali-450 MP · lima 开源驱动 · OpenGL ES 2.0 · ⚠ dmesg 报 regulator 缺失，3D 部分不可用</td><td><span class="st bad">8</span></td></tr><tr><td><span class="rank">7</span></td><td><b>redmi-note-4x</b><div class="dimtxt">手机</div></td><td class="wide">Qualcomm Adreno 506 · OpenGL ES 2.0/3.1 · 入门级 GPU</td><td><span class="st bad">8</span></td></tr><tr><td><span class="rank">8</span></td><td><b>workbdy1</b><div class="dimtxt">沙箱容器</div></td><td class="wide">Cirrus Logic GD 5446 虚拟显卡 · 无 3D / 无硬解 · 纯无头（headless）容器</td><td><span class="st bad">2</span></td></tr><tr><td><span class="rank">9</span></td><td><b>tencent-cloud</b><div class="dimtxt">云服务器</div></td><td class="wide">Cirrus Logic GD 5446 虚拟显卡 · 无 3D / 无硬解 · 纯控制台</td><td><span class="st bad">2</span></td></tr><tr><td><span class="rank">10</span></td><td><b>ora1c6g</b><div class="dimtxt">云服务器</div></td><td class="wide">Red Hat Virtio 1.0 GPU · 虚拟显示 · 无 3D</td><td><span class="st bad">2</span></td></tr><tr><td><span class="rank">11</span></td><td><b>oracle-tokyo</b><div class="dimtxt">云服务器</div></td><td class="wide">QEMU 标准 VGA 虚拟显卡 · 无 3D 加速</td><td><span class="st bad">1</span></td></tr></table></div>
+
+  <h2>四、内存分类排序与对比</h2>
+  <div class="lead">内存是本次检查中<b>最普遍的瓶颈</b>——全部 11 台在线节点中有 4 台已启用 Swap / zram 且有明显占用：<b>tencent-cloud</b>（4G 物理内存，Swap 1.9G 已用 1.5G）、<b>oracle-tokyo</b>（1G 内存，Swap 2G 已用 998M，可用仅 262MiB）、<b>note4x</b>（zram 1G 已用 410MB，可用仅 979MiB），另 <b>armbian</b> 854MiB 可用且<b>完全无 Swap</b>，一旦内存突增将触发 OOM Kill。<br>反观 workbdy1 的 123GB 与 hw-pc 的 32GB 则极为宽裕——集群内存呈严重的两极分布。</div>
+  <div class="tbl-wrap"><table><tr><th style="width:50px">#</th><th style="width:140px">节点</th><th>配置详情</th><th style="width:64px">评分</th></tr><tr><td><span class="rank">1</span></td><td><b>hw-pc</b><div class="dimtxt">笔记本</div></td><td class="wide">8×4GB 板载 LPDDR5 · 4267MT/s · 8通道控制器（Controller0/1 各 4 通道）· 不可扩展</td><td><span class="st ok">100</span></td></tr><tr><td><span class="rank">2</span></td><td><b>workbdy1</b><div class="dimtxt">沙箱容器</div></td><td class="wide">容器可见 123GiB 宿主内存 · cgroup memory.max = max（无配额上限）· 实测已用 28GiB / 可用 95GiB · 无 Swap</td><td><span class="st ok">88</span></td></tr><tr><td><span class="rank">3</span></td><td><b>redmi-k60</b><div class="dimtxt">手机</div></td><td class="wide">16GB LPDDR5 · 可用 5.76GiB · 手机中顶配 · 不可扩展</td><td><span class="st ok">72</span></td></tr><tr><td><span class="rank">4</span></td><td><b>ora1c6g</b><div class="dimtxt">云服务器</div></td><td class="wide">6GB 内存 · 可用 3.4GiB · 内存最宽裕的云节点 · Swap 2G 基本未用(84K)</td><td><span class="st warn">45</span></td></tr><tr><td><span class="rank">5</span></td><td><b>mix-2s</b><div class="dimtxt">手机</div></td><td class="wide">6GB LPDDR4X · 可用 2.73GiB · 不可扩展</td><td><span class="st bad">30</span></td></tr><tr><td><span class="rank">6</span></td><td><b>redmi-note-7</b><div class="dimtxt">手机</div></td><td class="wide">6GB LPDDR4 · 可用 2.88GiB · 不可扩展</td><td><span class="st bad">30</span></td></tr><tr><td><span class="rank">7</span></td><td><b>omarchy</b><div class="dimtxt">笔记本(改台机)</div></td><td class="wide">DDR4 单/双通道 · 已被系统识别 7.6GiB · 可插拔 SO-DIMM（部分机型）</td><td><span class="st bad">25</span></td></tr><tr><td><span class="rank">8</span></td><td><b>tencent-cloud</b><div class="dimtxt">云服务器</div></td><td class="wide">DMIDECODE 报 4GB ECC 单条 DIMM · 可用 3.6GiB · 云主机不可扩展</td><td><span class="st bad">22</span></td></tr><tr><td><span class="rank">9</span></td><td><b>armbian (电视盒子)</b><div class="dimtxt">SBC 电视盒子</div></td><td class="wide">2GB 板载 · 可用 854MiB · 无 Swap ⚠ · SoC 板载不可扩展</td><td><span class="st bad">10</span></td></tr><tr><td><span class="rank">10</span></td><td><b>oracle-tokyo</b><div class="dimtxt">云服务器</div></td><td class="wide">1GB 内存 · 可用仅 262MiB · Swap 2G 已用 998M —— 内存严重紧张</td><td><span class="st bad">8</span></td></tr><tr><td><span class="rank">11</span></td><td><b>redmi-note-4x</b><div class="dimtxt">手机</div></td><td class="wide">3GB LPDDR3 · 可用仅 979MiB ⚠ · zram swap 1GB 已用 410MB（内存吃紧）</td><td><span class="st bad">8</span></td></tr></table></div>
+
+  <h2>五、存储分类排序与对比</h2>
+  <div class="lead">评估兼顾容量与健康度。三处已<b>告急</b>：armbian 根分区 91%（607M 剩余）、note7 /system 98%、note4x /system 87%。</div>
+  <div class="tbl-wrap"><table><tr><th style="width:50px">#</th><th style="width:140px">节点</th><th>配置详情</th><th style="width:64px">评分</th></tr><tr><td><span class="rank">1</span></td><td><b>hw-pc</b><div class="dimtxt">笔记本</div></td><td class="wide">NVMe 1TB · 分区 C:200G/D:200G/E:532G · C 盘剩余 13.2G（偏紧）</td><td><span class="st ok">100</span></td></tr><tr><td><span class="rank">2</span></td><td><b>omarchy</b><div class="dimtxt">笔记本(改台机)</div></td><td class="wide">nvme0n1 Lexar 465.8G + nvme1n1 Samsung MZVLW256HEHP 238.5G · LVM 根分区 98G 用 36%</td><td><span class="st ok">78</span></td></tr><tr><td><span class="rank">3</span></td><td><b>redmi-k60</b><div class="dimtxt">手机</div></td><td class="wide">/storage/emulated 462G · 已用 154G (34%) · UFS 3.1 高速闪存</td><td><span class="st warn">62</span></td></tr><tr><td><span class="rank">4</span></td><td><b>workbdy1</b><div class="dimtxt">沙箱容器</div></td><td class="wide">nbd1001 btrfs 256G · 已用 15G (6%) · overlay 根分区 · 宿主另有 vda/vdb 各 1000G、vdc 100G</td><td><span class="st warn">52</span></td></tr><tr><td><span class="rank">5</span></td><td><b>armbian (电视盒子)</b><div class="dimtxt">SBC 电视盒子</div></td><td class="wide">eMMC 7.3G 根分区(5.9G/6.5G 91% 紧张) + SanDisk 28.7G 挂 /mnt/fast + 57.6G U 盘</td><td><span class="st warn">45</span></td></tr><tr><td><span class="rank">6</span></td><td><b>oracle-tokyo</b><div class="dimtxt">云服务器</div></td><td class="wide">sda 46.6G · 根分区 17G/45G (39%) · 块存储卷</td><td><span class="st warn">35</span></td></tr><tr><td><span class="rank">7</span></td><td><b>ora1c6g</b><div class="dimtxt">云服务器</div></td><td class="wide">sda 46.6G · 根分区 13G/45G (30%)</td><td><span class="st warn">35</span></td></tr><tr><td><span class="rank">8</span></td><td><b>tencent-cloud</b><div class="dimtxt">云服务器</div></td><td class="wide">vda 40G · 已用 25G (67%) · virtio 块设备，云端可扩容</td><td><span class="st bad">30</span></td></tr><tr><td><span class="rank">9</span></td><td><b>mix-2s</b><div class="dimtxt">手机</div></td><td class="wide">/data 111G · 已用 31G (28%) · UFS 2.1</td><td><span class="st bad">25</span></td></tr><tr><td><span class="rank">10</span></td><td><b>redmi-note-7</b><div class="dimtxt">手机</div></td><td class="wide">/data 50G · 已用 18G (38%) · ⚠ /system 分区 98% 满（3.2G/3.3G）</td><td><span class="st bad">15</span></td></tr><tr><td><span class="rank">11</span></td><td><b>redmi-note-4x</b><div class="dimtxt">手机</div></td><td class="wide">/data 23G · 已用 14G (61%) · /system 2.4G/2.8G (87%) ⚠</td><td><span class="st bad">8</span></td></tr></table></div>
+
+  <h2>六、主板 / 电源 / 散热归纳</h2>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th style="width:130px">节点</th><th style="width:280px">主板 / 平台</th>
+      <th style="width:230px">电源</th><th>散热与实测温度</th></tr>
+      <tr><td><b>hw-pc</b></td><td class="wide">HUAWEI KLVG-XX-PCB M1010 · BIOS 1.19 (2025-07)</td><td class="wide">内置电池 + 65W USB-C PD</td><td class="wide">主动风冷（双风扇+热管）</td></tr><tr><td><b>workbdy1</b></td><td class="wide">CloudStudio 沙箱容器 · QEMU/KVM · Intel 82G33 虚拟芯片组</td><td class="wide">沙箱托管（无实体电源）</td><td class="wide">云端托管 · 无传感器</td></tr><tr><td><b>omarchy</b></td><td class="wide">Kaby Lake-U 笔记本平台</td><td class="wide">电池 BAT0 99% + USB-C</td><td class="wide">主动风冷 · CPU 41°C / PCH 35.5°C / Wi-Fi 46°C / NVMe 42.9°C</td></tr><tr><td><b>tencent-cloud</b></td><td class="wide">Tencent Cloud CVM 3.0 · SeaBIOS 1.9.1 (QEMU/KVM)</td><td class="wide">云托管（无实体电源）</td><td class="wide">云端托管 · 无传感器</td></tr><tr><td><b>oracle-tokyo</b></td><td class="wide">Oracle Cloud KVM · AMD EPYC 7551 宿主</td><td class="wide">云托管（无实体电源）</td><td class="wide">云端托管 · 无传感器</td></tr><tr><td><b>ora1c6g</b></td><td class="wide">Oracle Cloud KVM (ARM) · Ampere Neoverse-N1 宿主</td><td class="wide">云托管（无实体电源）</td><td class="wide">云端托管 · 无传感器</td></tr><tr><td><b>armbian</b></td><td class="wide">Amlogic Meson GXL S905L2 · X7 5G TV Box · U-Boot(ophub)</td><td class="wide">12V DC 适配器（无电池）</td><td class="wide"><b>被动散热（无风扇）</b> · SoC <span style="color:#fbbf24">51°C</span> — 建议加装风扇</td></tr><tr><td><b>redmi-k60</b></td><td class="wide">Xiaomi mondrian · Redmi K60 (23013RK75C)</td><td class="wide">5500mAh Li-poly · 循环 584 次 · 健康 GOOD</td><td class="wide">均热板被动 · CPU 42–47°C / 电池 32.5°C</td></tr><tr><td><b>mix-2s</b></td><td class="wide">Xiaomi polaris · MIX 2S</td><td class="wide">3400mAh · 4290mV · SoC 274000</td><td class="wide">被动 · <span style="color:#fbbf24">CPU 银核 60°C</span> / 金核 54°C / 电池 38°C</td></tr><tr><td><b>redmi-note-7</b></td><td class="wide">Xiaomi lavender · Redmi Note 7</td><td class="wide">4000mAh · 30°C</td><td class="wide">被动 · <b>温度最稳</b> tsens 32–35°C / 电池 30°C</td></tr><tr><td><b>redmi-note-4x</b></td><td class="wide">Xiaomi mido · Redmi Note 4X</td><td class="wide">4100mAh</td><td class="wide">被动 · 负载 <span style="color:#f87171">4.32</span>（8核 A53 满载偏高）</td></tr>
+    </table>
+  </div>
+
+  <h2>七、逐节点深度分析（现装场景 + DIY 可行性）</h2>
+  <div class="lead">按综合分从高到低排列。每台节点给出「当前配置的直接适用场景」与「未来 DIY 升级 / 改造的可行路径与硬性限制」。</div>
+  <div class="nodecard"><div class="nc-head"><div class="nc-rank">1</div><div class="nc-title"><h3>hw-pc</h3><div class="dimtxt">笔记本 · 主力办公/开发机</div></div><div class="nc-score"><div class="big">98</div><div class="dimtxt">综合分</div></div></div><div class="nc-os"><span class="tag">Windows 11 专业版 26200 (25H2)</span><span class="tag">x64</span><span class="tag">IP 192.168.1.7 / TS 100.70.110.100</span></div><div class="nc-grid"><div class="nc-item"><div class="k">CPU</div><div class="v">13th Gen Intel Core i5-1340P · 12核(4P+8E)/16线程 · 1.9GHz基频(睿频4.6G) · L3 12MB · Raptor Lake-P</div></div><div class="nc-item"><div class="k">GPU</div><div class="v">Intel Iris Xe Graphics 96EU · 共享显存 1GB · 驱动 31.0.101.4146 · 1920×1080@60Hz</div></div><div class="nc-item"><div class="k">内存</div><div class="v">8×4GB 板载 LPDDR5 · 4267MT/s · 8通道控制器（Controller0/1 各 4 通道）· 不可扩展</div></div><div class="nc-item"><div class="k">存储</div><div class="v">NVMe 1TB · 分区 C:200G/D:200G/E:532G · C 盘剩余 13.2G（偏紧）</div></div><div class="nc-item"><div class="k">主板 / 平台</div><div class="v">HUAWEI KLVG-XX-PCB M1010</div></div><div class="nc-item"><div class="k">电源</div><div class="v">内置锂电池 + 65W USB-C PD</div></div><div class="nc-item"><div class="k">散热</div><div class="v">主动风冷</div></div><div class="nc-item"><div class="k">网络</div><div class="v">Wi-Fi 6 AX201 160MHz (156Mbps) + Tailscale</div></div></div><div class="nc-note">💡 整机最强者，唯一 Windows 且带独显级核显与 32G 内存</div><div class="nc-two"><div class="nc-box scen"><div class="bh">✅ 现装适用场景</div><p>主力生产力：Windows 办公/开发、AI 客户端、多设备管理中枢；Iris Xe 96EU 可跑轻量本地推理与视频转码</p></div><div class="nc-box diy"><div class="bh">🔧 DIY 升级 / 改造可行性</div><p>受限：LPDDR5 板载 8×4GB <b>不可内存升级</b>；独显无（无 Thunderbolt 外接显卡坞确认）。<br><b>可行</b>：① 换装更大容量单条 NVMe（现有 1TB，可上 2TB/4TB）；② C 盘仅剩 13.2G，建议扩容或迁移 WSL 镜像；③ USB4/TB 若支持可外接 eGPU 提升 3D 能力</p></div></div></div><div class="nodecard"><div class="nc-head"><div class="nc-rank">2</div><div class="nc-title"><h3>redmi-k60</h3><div class="dimtxt">手机 · Termux 计算节点 · 8核旗舰性能</div></div><div class="nc-score"><div class="big">75</div><div class="dimtxt">综合分</div></div></div><div class="nc-os"><span class="tag">Android 15 (SDK 35) · HyperOS 3.0.8 (V816) · 内核 5.10.236</span><span class="tag">aarch64</span><span class="tag">IP TS 100.118.60.29 (经跳板)</span></div><div class="nc-grid"><div class="nc-item"><div class="k">CPU</div><div class="v">Qualcomm SM8475 (骁龙 8+ Gen 1) · 8核 (1×3.2G X2 + 3×2.75G A710 + 4×2.0G A510) · 台积电4nm · 当前最高 2.995GHz</div></div><div class="nc-item"><div class="k">GPU</div><div class="v">Qualcomm Adreno 730 · OpenGL ES 3.2 (196610) · 旗舰级 GPU，性能≈GTX 1050</div></div><div class="nc-item"><div class="k">内存</div><div class="v">16GB LPDDR5 · 可用 5.76GiB · 手机中顶配 · 不可扩展</div></div><div class="nc-item"><div class="k">存储</div><div class="v">/storage/emulated 462G · 已用 154G (34%) · UFS 3.1 高速闪存</div></div><div class="nc-item"><div class="k">主板 / 平台</div><div class="v">Xiaomi mondrian (Redmi K60 / 23013RK75C)</div></div><div class="nc-item"><div class="k">电源</div><div class="v">5500mAh 锂聚合物 · 循环 584 次 · 健康 GOOD · 32.4°C</div></div><div class="nc-item"><div class="k">散热</div><div class="v">被动散热 · CPU 42-47°C / 电池 32.5°C</div></div><div class="nc-item"><div class="k">网络</div><div class="v">Wi-Fi/4G/5G · 经 tencent-cloud 跳板 SSH</div></div></div><div class="nc-note">💡 手机集群最强：骁龙 8+ Gen 1 + 16G 内存，CPU 性能接近笔记本</div><div class="nc-two"><div class="nc-box scen"><div class="bh">✅ 现装适用场景</div><p>旗舰性能 Termux 计算节点：8核骁龙 8+ Gen 1 + 16G 内存，可跑轻量容器、脚本集群、边缘推理</p></div><div class="nc-box diy"><div class="bh">🔧 DIY 升级 / 改造可行性</div><p>受限：手机 SoC 固化，<b>无硬件升级空间</b>（内存/存储/CPU 均板载）。<br><b>可行</b>：① 存储 512G UFS 最充裕，可作为集群共享存储；② 更换高容量电池（循环 584 次，健康 GOOD）；③ 加装半导体散热背夹提升持续性能；④ 长期插电需注意电池鼓包风险</p></div></div></div><div class="nodecard"><div class="nc-head"><div class="nc-rank">3</div><div class="nc-title"><h3>workbdy1</h3><div class="dimtxt">沙箱容器 · AI 沙箱计算节点 · 18022-18024 服务 · nginx 3000/3001</div></div><div class="nc-score"><div class="big">73</div><div class="dimtxt">综合分</div></div></div><div class="nc-os"><span class="tag">Ubuntu 26.04.1 LTS (Resolute Raccoon) · 内核 6.6.117-45.11.6.tl4 (Docker)</span><span class="tag">x86_64</span><span class="tag">IP 172.18.0.2 / TS 100.93.164.102</span></div><div class="nc-grid"><div class="nc-item"><div class="k">CPU</div><div class="v">AMD EPYC 9K65 192-Core 宿主 · 容器可见 32 vCPU (16核×2线程) · L1d 768KB / L2 16MB / L3 32MB · KVM 全虚拟化 · 支持 AVX-512 / VNNI / BF16 / VAES</div></div><div class="nc-item"><div class="k">GPU</div><div class="v">Cirrus Logic GD 5446 虚拟显卡 · 无 3D / 无硬解 · 纯无头（headless）容器</div></div><div class="nc-item"><div class="k">内存</div><div class="v">容器可见 123GiB 宿主内存 · cgroup memory.max = max（无配额上限）· 实测已用 28GiB / 可用 95GiB · 无 Swap</div></div><div class="nc-item"><div class="k">存储</div><div class="v">nbd1001 btrfs 256G · 已用 15G (6%) · overlay 根分区 · 宿主另有 vda/vdb 各 1000G、vdc 100G</div></div><div class="nc-item"><div class="k">主板 / 平台</div><div class="v">CloudStudio 沙箱容器 · KVM/QEMU (Intel 82G33 虚拟芯片组)</div></div><div class="nc-item"><div class="k">电源</div><div class="v">沙箱托管（无实体电源）</div></div><div class="nc-item"><div class="k">散热</div><div class="v">无传感器</div></div><div class="nc-item"><div class="k">网络</div><div class="v">容器网桥 172.18.0.2/16 + Tailscale 100.93.164.102（relay shanghai-self，ping 32ms）</div></div></div><div class="nc-note">💡 裸算力最强的共享沙箱：32 vCPU EPYC 9K65 + 123GB 可见内存，cgroup 无 CPU/内存上限，但为多租户共享</div><div class="nc-two"><div class="nc-box scen"><div class="bh">✅ 现装适用场景</div><p>集群裸算力最强的沙箱节点：32 vCPU EPYC 9K65 + 123GB 可见内存，适合跑 AI 推理/批处理、大数据编译构建、容器化实验；已有 nginx 3000/3001 与 18022-18024 服务</p></div><div class="nc-box diy"><div class="bh">🔧 DIY 升级 / 改造可行性</div><p>受限：<b>多租户共享沙箱</b>，资源无 SLA 保障，实例可能被回收；cgroup 虽无配额，但宿主机 32 核算力由其他租户分摊。<br><b>可行</b>：① 作为<b>临时重算力节点</b>（编译/模型推理/数据清洗）而非 7×24 常驻服务；② 数据须持久化到外部（nbd 卷或云盘），容器销毁即丢失；③ ARM 交叉编译与 x86 原生构建都可胜任，是集群最强的构建机</p></div></div></div><div class="nodecard"><div class="nc-head"><div class="nc-rank">4</div><div class="nc-title"><h3>mix-2s</h3><div class="dimtxt">手机 · Termux 节点 · 备用算力</div></div><div class="nc-score"><div class="big">43</div><div class="dimtxt">综合分</div></div></div><div class="nc-os"><span class="tag">Android 10 (SDK 29) · MIUI 12.5 (V125) · 内核 4.9.186</span><span class="tag">aarch64</span><span class="tag">IP TS 100.104.72.125 / LAN 192.168.1.79</span></div><div class="nc-grid"><div class="nc-item"><div class="k">CPU</div><div class="v">Qualcomm SDM845 (骁龙 845) · 8核 (4×2.8G Kryo385 Gold + 4×1.8G Silver) · 三星10nm · 当前 1.84GHz</div></div><div class="nc-item"><div class="k">GPU</div><div class="v">Qualcomm Adreno 630 · OpenGL ES 3.2 · 2018 年旗舰 GPU</div></div><div class="nc-item"><div class="k">内存</div><div class="v">6GB LPDDR4X · 可用 2.73GiB · 不可扩展</div></div><div class="nc-item"><div class="k">存储</div><div class="v">/data 111G · 已用 31G (28%) · UFS 2.1</div></div><div class="nc-item"><div class="k">主板 / 平台</div><div class="v">Xiaomi polaris (MIX 2S)</div></div><div class="nc-item"><div class="k">电源</div><div class="v">3400mAh 锂电池 · 电压 4290mV / SoC 274000</div></div><div class="nc-item"><div class="k">散热</div><div class="v">被动散热 · CPU 銀核 60°C / 金核 54°C / 电池 38°C ⚠ 偏高</div></div><div class="nc-item"><div class="k">网络</div><div class="v">Wi-Fi · 无 Tailscale（走局域网/Termux）</div></div></div><div class="nc-note">💡 温度偏高（CPU 银核 60°C），作为长期负载节点需留意散热</div><div class="nc-two"><div class="nc-box scen"><div class="bh">✅ 现装适用场景</div><p>备用 Termux 算力节点，骁龙 845 仍有 8 核性能，可分担轻量任务</p></div><div class="nc-box diy"><div class="bh">🔧 DIY 升级 / 改造可行性</div><p>受限：6G 内存 + 128G 存储固化，<b>无升级空间</b>。<br><b>可行</b>：① <b>温度偏高（CPU 银核 60°C）</b>——建议降频或加散热片后再做长任务；② 电池电压 4290mV / SoC 274000 需关注老化；③ 可作为温备用节点，不做主力负载</p></div></div></div><div class="nodecard"><div class="nc-head"><div class="nc-rank">5</div><div class="nc-title"><h3>omarchy</h3><div class="dimtxt">笔记本(改台机) · Arch 开发/实验机 · 9router 网关 (20128)</div></div><div class="nc-score"><div class="big">42</div><div class="dimtxt">综合分</div></div></div><div class="nc-os"><span class="tag">Omarchy 4.0.4 (Arch Linux) · 内核 7.2.3</span><span class="tag">x86_64</span><span class="tag">IP 192.168.1.30 / TS 100.85.194.76</span></div><div class="nc-grid"><div class="nc-item"><div class="k">CPU</div><div class="v">Intel Core i5-8250U · 4核8线程 · 1.6GHz基频(睿频3.4G) · L3 6MB · Kaby Lake-R (14nm)</div></div><div class="nc-item"><div class="k">GPU</div><div class="v">Intel UHD Graphics 620 (Kaby Lake-R GT2) · 24EU · 支持 VA-API 硬解 · 无独显</div></div><div class="nc-item"><div class="k">内存</div><div class="v">DDR4 单/双通道 · 已被系统识别 7.6GiB · 可插拔 SO-DIMM（部分机型）</div></div><div class="nc-item"><div class="k">存储</div><div class="v">nvme0n1 Lexar 465.8G + nvme1n1 Samsung MZVLW256HEHP 238.5G · LVM 根分区 98G 用 36%</div></div><div class="nc-item"><div class="k">主板 / 平台</div><div class="v">笔记本主板（Kaby Lake-U 平台）</div></div><div class="nc-item"><div class="k">电源</div><div class="v">内置电池 BAT0 (99%) + USB-C 充电</div></div><div class="nc-item"><div class="k">散热</div><div class="v">主动风冷 · CPU 41°C / PCH 35.5°C / Wi-Fi 46°C</div></div><div class="nc-item"><div class="k">网络</div><div class="v">Wi-Fi Intel 8265/8275 (192.168.1.30) + Tailscale</div></div></div><div class="nc-note">💡 已装 Docker 29.7.2，跑 9router 网关，负载 0.31 极稳</div><div class="nc-two"><div class="nc-box scen"><div class="bh">✅ 现装适用场景</div><p>Arch Linux 开发/实验机 + 9router 模型网关（20128）；Docker 29.7.2 已装，可跑本地容器化服务</p></div><div class="nc-box diy"><div class="bh">🔧 DIY 升级 / 改造可行性</div><p>受限：i5-8250U 4核8线程（2017 平台）+ 8GB 内存，CPU 性能已明显落后。<br><b>可行</b>：① <b>内存优先升级</b>——若为 SO-DIMM 槽位，8G→16G/32G 收益最大；② 双 NVMe 已满配，可换更大容量；③ 退役后可转纯网关/下载机，功耗低适合 7×24</p></div></div></div><div class="nodecard"><div class="nc-head"><div class="nc-rank">6</div><div class="nc-title"><h3>tencent-cloud</h3><div class="dimtxt">云服务器 · 公网入口 · Nginx 多站点 · PostgreSQL · 20128/9999 服务</div></div><div class="nc-score"><div class="big">41</div><div class="dimtxt">综合分</div></div></div><div class="nc-os"><span class="tag">Ubuntu 24.04.4 LTS · 内核 6.8.0-117 (KVM)</span><span class="tag">x86_64</span><span class="tag">IP 10.0.0.10 / TS 100.91.60.84</span></div><div class="nc-grid"><div class="nc-item"><div class="k">CPU</div><div class="v">Intel Xeon Platinum 8255C @ 2.50GHz · 4 vCPU 独占 · L2 16MB · L3 35.8MB · Cascade Lake · 支持 AVX-512 + VNNI</div></div><div class="nc-item"><div class="k">GPU</div><div class="v">Cirrus Logic GD 5446 虚拟显卡 · 无 3D / 无硬解 · 纯控制台</div></div><div class="nc-item"><div class="k">内存</div><div class="v">DMIDECODE 报 4GB ECC 单条 DIMM · 可用 3.6GiB · 云主机不可扩展</div></div><div class="nc-item"><div class="k">存储</div><div class="v">vda 40G · 已用 25G (67%) · virtio 块设备，云端可扩容</div></div><div class="nc-item"><div class="k">主板 / 平台</div><div class="v">Tencent Cloud CVM 3.0 虚拟平台</div></div><div class="nc-item"><div class="k">电源</div><div class="v">云主机（无实体电源）</div></div><div class="nc-item"><div class="k">散热</div><div class="v">无传感器</div></div><div class="nc-item"><div class="k">网络</div><div class="v">内网 10.0.0.10 + Tailscale 100.91.60.84</div></div></div><div class="nc-note">💡 负载最重的节点：40 服务 + 20+ 监听端口，Swap 已用 1.5G/1.9G</div><div class="nc-two"><div class="nc-box scen"><div class="bh">✅ 现装适用场景</div><p>公网入口与业务主节点：Nginx 多站点、PostgreSQL、9999/20128 服务、Hermes/9router 网关</p></div><div class="nc-box diy"><div class="bh">🔧 DIY 升级 / 改造可行性</div><p>受限：云主机 <b>无硬件升级空间</b>，只能在线扩容。<br><b>可行</b>：① 内存 3.6G 已吃紧（Swap 用 1.5G/1.9G），<b>优先升配内存</b>至 8G；② 云盘 40G 用 67%，可扩容；③ CPU 8255C 支持 AVX-512/VNNI，若跑量化推理可在同规格内横向扩 vCPU</p></div></div></div><div class="nodecard"><div class="nc-head"><div class="nc-rank">7</div><div class="nc-title"><h3>ora1c6g</h3><div class="dimtxt">云服务器 · ARM 实验节点 · OmniRoute 双网关 (20131/20132) · 9router (20128)</div></div><div class="nc-score"><div class="big">27</div><div class="dimtxt">综合分</div></div></div><div class="nc-os"><span class="tag">Ubuntu 24.04.4 LTS · 内核 6.17.0-1020-oracle (KVM)</span><span class="tag">aarch64</span><span class="tag">IP 10.0.0.190 / TS 100.103.131.82</span></div><div class="nc-grid"><div class="nc-item"><div class="k">CPU</div><div class="v">ARM Neoverse-N1 (Ampere Altra) · 1 vCPU · aarch64 · 支持 asimdrdm/原子操作 · 服务器级 ARM</div></div><div class="nc-item"><div class="k">GPU</div><div class="v">Red Hat Virtio 1.0 GPU · 虚拟显示 · 无 3D</div></div><div class="nc-item"><div class="k">内存</div><div class="v">6GB 内存 · 可用 3.4GiB · 内存最宽裕的云节点 · Swap 2G 基本未用(84K)</div></div><div class="nc-item"><div class="k">存储</div><div class="v">sda 46.6G · 根分区 13G/45G (30%)</div></div><div class="nc-item"><div class="k">主板 / 平台</div><div class="v">Oracle Cloud KVM (ARM 平台)</div></div><div class="nc-item"><div class="k">电源</div><div class="v">云主机（无实体电源）</div></div><div class="nc-item"><div class="k">散热</div><div class="v">无传感器</div></div><div class="nc-item"><div class="k">网络</div><div class="v">内网 10.0.0.190 + Tailscale 100.103.131.82</div></div></div><div class="nc-note">💡 唯一 ARM 云节点，内存 6G 最宽裕，负载 0.31 健康</div><div class="nc-two"><div class="nc-box scen"><div class="bh">✅ 现装适用场景</div><p>ARM 实验节点：OmniRoute 双网关（20131/20132）+ 9router（20128），架构验证与 ARM 兼容测试</p></div><div class="nc-box diy"><div class="bh">🔧 DIY 升级 / 改造可行性</div><p>受限：1 vCPU 单核，编译/并发能力弱；<b>无硬件升级</b>。<br><b>可行</b>：① 内存 6G 是云节点中最宽裕的，适合承接从 oracle-tokyo 迁来的代理服务；② 可升配 vCPU 提升并发；③ 作为 ARM 构建机（aarch64 原生编译）价值高于通用计算</p></div></div></div><div class="nodecard"><div class="nc-head"><div class="nc-rank">8</div><div class="nc-title"><h3>redmi-note-7</h3><div class="dimtxt">手机 · Termux 节点 · 轻量常驻</div></div><div class="nc-score"><div class="big">25</div><div class="dimtxt">综合分</div></div></div><div class="nc-os"><span class="tag">Android 10 (SDK 29) · MIUI 12.5 (V125) · 内核 4.4.192</span><span class="tag">aarch64</span><span class="tag">IP TS 100.91.94.44 / LAN 192.168.1.77</span></div><div class="nc-grid"><div class="nc-item"><div class="k">CPU</div><div class="v">Qualcomm SDM660 (骁龙 660) · 8核 (4×2.2G Kryo260 Gold + 4×1.8G Silver) · 14nm · 当前 1.11GHz</div></div><div class="nc-item"><div class="k">GPU</div><div class="v">Qualcomm Adreno 512 · OpenGL ES 3.2 · 2017 中端 GPU</div></div><div class="nc-item"><div class="k">内存</div><div class="v">6GB LPDDR4 · 可用 2.88GiB · 不可扩展</div></div><div class="nc-item"><div class="k">存储</div><div class="v">/data 50G · 已用 18G (38%) · ⚠ /system 分区 98% 满（3.2G/3.3G）</div></div><div class="nc-item"><div class="k">主板 / 平台</div><div class="v">Xiaomi lavender (Redmi Note 7)</div></div><div class="nc-item"><div class="k">电源</div><div class="v">4000mAh 锂电池 · 30°C</div></div><div class="nc-item"><div class="k">散热</div><div class="v">被动散热 · tsens 传感器 32-35°C / 电池 30°C（温度最低最稳）</div></div><div class="nc-item"><div class="k">网络</div><div class="v">Wi-Fi · 无 Tailscale</div></div></div><div class="nc-note">💡 温度控制最好（32-35°C），适合 7×24 低功耗常驻任务；/system 分区接近满</div><div class="nc-two"><div class="nc-box scen"><div class="bh">✅ 现装适用场景</div><p>低功耗常驻节点：温度最稳（32-35°C），适合 7×24 轻量监控/定时脚本/心跳服务</p></div><div class="nc-box diy"><div class="bh">🔧 DIY 升级 / 改造可行性</div><p>受限：骁龙 660 性能中低，6G 内存固化，<b>无升级空间</b>；/system 分区 98% 满需清理。<br><b>可行</b>：① 清理 /system 释放空间（3.2G/3.3G）；② 更换大容量电池；③ 低功耗特性使其成为理想的 7×24 常驻节点，优先承担定时任务</p></div></div></div><div class="nodecard"><div class="nc-head"><div class="nc-rank">9</div><div class="nc-title"><h3>oracle-tokyo</h3><div class="dimtxt">云服务器 · 日本节点 · 双 LLM 代理 (4000/4001) · Docker · 37 服务</div></div><div class="nc-score"><div class="big">25</div><div class="dimtxt">综合分</div></div></div><div class="nc-os"><span class="tag">Ubuntu 24.04.4 LTS · 内核 6.17.0-1020-oracle (KVM)</span><span class="tag">x86_64</span><span class="tag">IP 10.0.0.104 / TS 100.95.24.106</span></div><div class="nc-grid"><div class="nc-item"><div class="k">CPU</div><div class="v">AMD EPYC 7551 32-Core · 2 vCPU (1核2线程) · L3 16MB · Naples 14nm · AMD-V</div></div><div class="nc-item"><div class="k">GPU</div><div class="v">QEMU 标准 VGA 虚拟显卡 · 无 3D 加速</div></div><div class="nc-item"><div class="k">内存</div><div class="v">1GB 内存 · 可用仅 262MiB · Swap 2G 已用 998M —— 内存严重紧张</div></div><div class="nc-item"><div class="k">存储</div><div class="v">sda 46.6G · 根分区 17G/45G (39%) · 块存储卷</div></div><div class="nc-item"><div class="k">主板 / 平台</div><div class="v">Oracle Cloud KVM 虚拟平台</div></div><div class="nc-item"><div class="k">电源</div><div class="v">云主机（无实体电源）</div></div><div class="nc-item"><div class="k">散热</div><div class="v">无传感器</div></div><div class="nc-item"><div class="k">网络</div><div class="v">内网 10.0.0.104 + Tailscale 100.95.24.106</div></div></div><div class="nc-note">💡 负载最高：load 3.03 于 2 核 = 150% 超载；内存 1G 跑代理已极限</div><div class="nc-two"><div class="nc-box scen"><div class="bh">✅ 现装适用场景</div><p>日本节点：双 LLM 代理（4000/4001，商汤模型链+故障转移）、Docker、37 个服务</p></div><div class="nc-box diy"><div class="bh">🔧 DIY 升级 / 改造可行性</div><p>受限：1GB 内存 + 2 vCPU 已 <b>严重超载</b>（load 3.03 = 150%，Swap 用 998M）。<br><b>可行</b>：① <b>最紧急</b>——升级为 1c6g 及以上配置；② 或把代理服务迁到 armbian/ora1c6g 释放压力；③ 磁盘 46.6G 尚有余量</p></div></div></div><div class="nodecard"><div class="nc-head"><div class="nc-rank">10</div><div class="nc-title"><h3>armbian (电视盒子)</h3><div class="dimtxt">SBC 电视盒子 · Docker 媒体服务器：Jellyfin / AdGuard / OpenWrt / Uptime-Kuma</div></div><div class="nc-score"><div class="big">18</div><div class="dimtxt">综合分</div></div></div><div class="nc-os"><span class="tag">Armbian OS 26.11.0 bookworm (Debian 12) · 内核 6.18.51-ophub</span><span class="tag">aarch64</span><span class="tag">IP 192.168.1.93 / TS 100.79.194.125</span></div><div class="nc-grid"><div class="nc-item"><div class="k">CPU</div><div class="v">Amlogic S905L3b · 4核 ARM Cortex-A53 · 最高 2.016GHz (当前 1.416G) · 28nm · L2 512KB · 无 L3</div></div><div class="nc-item"><div class="k">GPU</div><div class="v">ARM Mali-450 MP · lima 开源驱动 · OpenGL ES 2.0 · ⚠ dmesg 报 regulator 缺失，3D 部分不可用</div></div><div class="nc-item"><div class="k">内存</div><div class="v">2GB 板载 · 可用 854MiB · 无 Swap ⚠ · SoC 板载不可扩展</div></div><div class="nc-item"><div class="k">存储</div><div class="v">eMMC 7.3G 根分区(5.9G/6.5G 91% 紧张) + SanDisk 28.7G 挂 /mnt/fast + 57.6G U 盘</div></div><div class="nc-item"><div class="k">主板 / 平台</div><div class="v">Amlogic Meson GXL S905L2 X7 5G TV Box (原移动 IPTV 定制)</div></div><div class="nc-item"><div class="k">电源</div><div class="v">12V DC 电源适配器（无电池）</div></div><div class="nc-item"><div class="k">散热</div><div class="v">被动散热 · SoC 51°C</div></div><div class="nc-item"><div class="k">网络</div><div class="v">有线 100Mbps + Docker 网桥 10Gbps + Tailscale 100.79.194.125</div></div></div><div class="nc-note">💡 性价比之王：4 个 Docker 容器（含 Jellyfin 硬解转码）+ SMB + 双 USB 扩容</div><div class="nc-two"><div class="nc-box scen"><div class="bh">✅ 现装适用场景</div><p>Docker 家庭媒体服务器：Jellyfin 硬解转码、AdGuard 去广告 DNS、OpenWrt 软路由、Uptime-Kuma 监控；SMB 文件共享</p></div><div class="nc-box diy"><div class="bh">🔧 DIY 升级 / 改造可行性</div><p><b>改造潜力最大</b>。<br><b>可行</b>：① <b>根分区 91% 告急</b>——迁移 Docker 数据目录到 28.7G USB 盘（已有 /mnt/fast）；② 插满双 USB 可扩展至 90G+；③ 加装主动散热风扇（当前 51°C 被动）；④ 开启 zram 缓解 1.7G 内存；⑤ 硬件天花板低（S905L3b），不适合跑重型服务</p></div></div></div><div class="nodecard"><div class="nc-head"><div class="nc-rank">11</div><div class="nc-title"><h3>redmi-note-4x</h3><div class="dimtxt">手机 · Termux 节点 · 最低配</div></div><div class="nc-score"><div class="big">13</div><div class="dimtxt">综合分</div></div></div><div class="nc-os"><span class="tag">Android 7.0 (SDK 24) · MIUI 11 (V11) · 内核 3.18.31</span><span class="tag">aarch64</span><span class="tag">IP LAN 192.168.1.19 / TS 100.64.242.114</span></div><div class="nc-grid"><div class="nc-item"><div class="k">CPU</div><div class="v">Qualcomm MSM8953 (骁龙 625) · 8核 Cortex-A53 · 2.0GHz · 14nm 低功耗神U · 当前 2.016GHz</div></div><div class="nc-item"><div class="k">GPU</div><div class="v">Qualcomm Adreno 506 · OpenGL ES 2.0/3.1 · 入门级 GPU</div></div><div class="nc-item"><div class="k">内存</div><div class="v">3GB LPDDR3 · 可用仅 979MiB ⚠ · zram swap 1GB 已用 410MB（内存吃紧）</div></div><div class="nc-item"><div class="k">存储</div><div class="v">/data 23G · 已用 14G (61%) · /system 2.4G/2.8G (87%) ⚠</div></div><div class="nc-item"><div class="k">主板 / 平台</div><div class="v">Xiaomi mido (Redmi Note 4X)</div></div><div class="nc-item"><div class="k">电源</div><div class="v">4100mAh 锂电池</div></div><div class="nc-item"><div class="k">散热</div><div class="v">被动散热 · 负载 4.32 偏高（8核 A53 满载）</div></div><div class="nc-item"><div class="k">网络</div><div class="v">Wi-Fi 192.168.1.19 · Tailscale 用户态模式（需 ProxyCommand 代理）</div></div></div><div class="nc-note">💡 最弱节点：3G 内存 + 系统盘临近满 + 负载 4.32；Android 7 过旧，仅适合极轻任务</div><div class="nc-two"><div class="nc-box scen"><div class="bh">✅ 现装适用场景</div><p>最低配节点，仅适合极轻量任务（心跳、单脚本、Wake-on-LAN 触发）</p></div><div class="nc-box diy"><div class="bh">🔧 DIY 升级 / 改造可行性</div><p>受限：3G 内存（可用仅 979MiB）+ Android 7 过旧 + 负载 4.32 偏高，<b>无升级空间</b>。<br><b>可行</b>：① 建议<b>退役或只做备用</b>；② 若保留，清理 /data（61%）与 /system（87%）释放空间；③ zram 已用 410M，说明内存已到极限，不适合新增负载</p></div></div></div>
+
+  <h2>八、节点在线状态变化</h2>
+  <div class="lead">本次复查相对上一轮记录的状态变化，以及仍未上线的节点。</div>
+
+  <div class="find ok" style="margin-bottom:14px">
+    <div class="t">✅ 新恢复上线：workbdy1（TS 100.93.164.102）</div>
+    <p>上一轮记录为 <span class="mono">offline, last seen 8h ago</span>，本次复查 Tailscale 状态已转为 <b>active</b>（relay "shanghai-self"，ping 32ms），并已通过 SSH 成功采集到完整硬件信息。<b>该节点是集群裸算力最强者</b>：AMD EPYC 9K65（Zen 5c）32 vCPU + 123GB 可见内存，cgroup 无 CPU / 内存配额上限。已并入上方全部对比与排序。</p>
+  </div>
+
+  <div class="tbl-wrap" style="margin-bottom:16px">
+    <table>
+      <tr><th style="width:160px">状态变化</th><th style="width:180px">地址</th><th>说明</th></tr>
+      <tr><td class="mono">workbdy1</td><td class="mono">TS 100.93.164.102</td><td>原记录 offline(8h ago)，本次复查已恢复 —— Tailscale active + SSH 采集成功</td></tr>
+    </table>
+  </div>
+
+  <div class="lead" style="margin-top:20px">仍离线节点：</div>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th style="width:180px">节点</th><th style="width:200px">地址</th><th>状态说明</th></tr>
+      <tr><td class="mono">qwenpaw-sbs</td><td class="mono">TS 100.110.63.109</td><td>ping 无响应，节点离线（last seen 未记录）</td></tr><tr><td class="mono">workbdy2</td><td class="mono">TS 100.77.196.13</td><td>Tailscale 显示 offline, last seen 4d ago</td></tr><tr><td class="mono">redmi-k60(旧记录)</td><td class="mono">—</td><td>本次已通过跳板采集成功，见 K60 节点</td></tr>
+    </table>
+  </div>
+
+  <h2>九、关键结论与优化建议</h2>
+
+  <div class="find bad">
+    <div class="t">【最紧急】oracle-tokyo 已严重超载</div>
+    <p>2 vCPU / 1GB 内存跑 37 个服务 + 双 LLM 代理（uvicorn 4000/4001），load average <b>3.03</b>（2 核即 150% 超载），Swap 已用 998M/2G，可用内存仅 262MiB。<b>建议</b>：立即将代理服务迁至 ora1c6g（6GB 内存、负载仅 0.31），或升级实例规格。</p>
+  </div>
+
+  <div class="find bad">
+    <div class="t">【最紧急】armbian 根分区 91% 告急</div>
+    <p>eMMC 根分区 5.9G/6.5G，仅剩 607M，而 Docker（Jellyfin 等 4 容器）数据持续增长，写满会直接导致服务崩溃。<b>建议</b>：将 Docker 数据目录迁移至已挂载的 28.7G USB 盘（<span class="mono">/mnt/fast</span>），并把 57.6G U 盘也纳入存储池。</p>
+  </div>
+
+  <div class="find warn">
+    <div class="t">【内存普遍吃紧】4 台节点多处 Swap / zram 明显占用</div>
+    <p>tencent-cloud（4G 物理内存，Swap 1.9G 已用 <b>1.5G</b>，最严重）、oracle-tokyo（1G 内存，Swap 2G 已用 998M，可用仅 262MiB）、note4x（zram 1G 已用 410MB）。另 armbian 仅 725MiB 可用且<b>无任何 Swap 兜底</b>。<b>优先升级项</b>：① tencent-cloud 升内存至 8G；② armbian 开启 zram 缓解 2G 内存压力；③ omarchy 若为 SO-DIMM 槽位则升级至 16G/32G（收益最大）；④ oracle-tokyo 内存严重不足，见上方超载条目。</p>
+  </div>
+
+  <div class="find warn">
+    <div class="t">【散热风险】mix-2s CPU 银核 60°C</div>
+    <p>mix-2s 的 CPU 银核温度达 60°C、金核 54°C、电池 38°C，是手机节点中最高的（其余手机多在 32–47°C）。<b>建议</b>：加装散热片或降低长任务频率，避免长期高温导致降频与元件老化。</p>
+  </div>
+
+  <div class="find warn">
+    <div class="t">【存储告急】note7 /system 98%、note4x /system 87%</div>
+    <p>note7 的 /system 分区 3.2G/3.3G（98%）、note4x /system 87% 且 /data 61%。<b>建议</b>：清理缓存与应用数据；note4x 因 3G 内存（可用仅 979MiB）+ Android 7（SDK 24）已到极限，建议降级为纯备用节点。</p>
+  </div>
+
+  <div class="find info">
+    <div class="t">【升级潜力评估】可升级 vs 不可升级</div>
+    <p><b>可物理升级</b>：hw-pc（NVMe 可换大容量；内存 LPDDR5 板载 8×4GB <b>不可升</b>）、omarchy（内存 / 磁盘可升，需确认 SO-DIMM 槽位）、armbian（双 USB 扩展至 90G+、Docker 数据迁移、加装风扇）。<br>
+    <b>仅可云升配</b>：tencent-cloud、oracle-tokyo、ora1c6g——CPU / 内存 / 磁盘可在线扩容，无法更换实体硬件。<br>
+    <b>完全不可升级</b>：k60、mix2s、note7、note4x——SoC / 内存 / 存储全部板载固化，只能更换电池与外加散热。<br>
+    <b>不可控（共享沙箱）</b>：workbdy1——资源由平台调度，无升级概念，且实例可能随时被回收，<b>所有数据必须外部持久化</b>。</p>
+  </div>
+
+  <div class="find ok">
+    <div class="t">【新发现】workbdy1 是集群裸算力最强节点，但不可依赖</div>
+    <p>本次复查新上线的 <b>workbdy1</b> 实测为 AMD EPYC 9K65（Zen 5c）<b>32 vCPU</b> + <b>123GB</b> 可见内存，cgroup 的 <span class="mono">cpu.max = max</span>、<span class="mono">memory.max = max</span>（<b>无任何配额限制</b>），支持 AVX-512 / VNNI / BF16 / VAES，CPU 单项评分 95，已超越 hw-pc。<br><b>但必须清醒看待</b>：① 这是<b>多租户共享沙箱</b>，32 核算力由其他租户分摊，负载已 3.29–3.96；② 无 SLA，实例可能被回收；③ 容器 overlay 存储 256GB，销毁即丢失。<b>定位</b>：只作临时重算力（编译构建、模型推理、数据清洗），<b>严禁</b>承载 7×24 常驻业务或唯一数据副本。</p>
+  </div>
+
+  <div class="find ok">
+    <div class="t">【亮点】armbian 是全集群性价比之王</div>
+    <p>一台淘汰的移动 IPTV 盒子（S905L3b / 2GB / 8GB eMMC，2021 年出厂）改造成 Armbian 后，稳定运行 <b>4 个 Docker 容器</b>：<b>Jellyfin</b>（媒体硬解转码）、<b>AdGuard Home</b>（全网去广告 DNS）、<b>OpenWrt</b>（软路由）、<b>Uptime-Kuma</b>（可用性监控），并挂载双 USB 扩展至 90G+。整机功耗低、7×24 常开，投入产出比是全集群最高的。</p>
+  </div>
+
+  <div class="find ok">
+    <div class="t">【亮点】手机集群仍有可观算力</div>
+    <p>K60（骁龙 8+ Gen 1 / 16G LPDDR5 / 512G UFS 3.1）的 CPU 性能已接近轻薄笔记本，是手机集群的绝对主力；note7 温度最稳（32–35°C）适合 7×24 常驻轻任务。手机 SoC 固化不可升级，但作为低功耗边缘算力仍值得长期保留。</p>
+  </div>
+
+</div>
+<footer>
+  多节点 OS 与硬件配置对比分析及 DIY 可行性报告 · 由 WorkBuddy 自动生成<br>
+  采集方式：Linux / 云节点 SSH 实时采集 · Windows 节点 PowerShell CIM 采集 · 手机节点 Termux SSH 采集<br>
+  所有数据为 2026-09-29 实测值，无缓存 · 在线 11 台 + 仍离线 2 台 / 6 类平台
+</footer>
+</main>
+
+""" + DARKFIX<!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-tech.html">科技产业观察</a></p><ul><li><a href="/web/mp-20261022b-ai-flight-car.html">四证齐全仍难起飞：飞行汽车量产前夜，真正的卡点在运营</a><time></time></li><li><a href="/web/server-diy/fleet-hpc-report.html">异构舰队资源清单与分布式调度方案</a><time></time></li><li><a href="/web/mp-20261022b-ai-serverless.html">无服务器不是省钱的万能药：按执行计费的红利与隐形成本</a><time></time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+<footer class="r4-foot" aria-label="专栏导航"><!--r4-nav-v1-->
+<a class="r4-back" href="/web/#pane=server-diy">← 返回专栏总览</a>
+<nav class="r4-pn" aria-label="上下篇"><div class="r4-empty"><span class="r4-k">上一篇</span><span class="r4-t">已是专栏第一篇</span></div><a class="r4-card r4-next" href="/web/server-diy/phone-cluster-report.html"><span class="r4-k">下一篇</span><span class="r4-t">手机集群 CoreMark 与二次利用</span></a></nav>
+</footer><!--v2themelayer-->
+<style id="v2theme-layer">
+/* 🔴 2026-10-19：隐藏页面自带旧主题按钮 #themeToggle —— 它与注入 FAB(v2-theme-fab)
+   形成双按钮并存，且其脚本写旧键 aihot_theme_v1，与 v3 失同步。FAB 是三态唯一入口。 */
+#themeToggle{display:none!important}
+/* 🔴 2026-10-20 任务B/C：小文字抬升（11px → 12px，WCAG AA 建议值，全站 390 页）
+   构成（39 页样本 55 处）：daily 页 .pill 来源胶囊 38 / mp 页正文 .tag 小标签 16 / bookmarks .foot 1
+   页面自带 <style> 里 .pill/.tag 为 11px，注入层 !important 统一覆盖。 */
+.pill,.tag,.foot{font-size:12px!important}
+/* 🔴 2026-10-20 任务B/C：小点击区热区补齐（44×44，密集 chips 40px 折中，全站 245 页）
+   构成（39 页样本 157 处）：
+   ① .top a   section/topic/mp 页顶导 24px → 44px（竖排 3 个，非密集）
+   ② .nav a   section 页主题 chips 29px → 40px（横排 12 个密集 → 折中）
+   ③ .list li a  topic 页全量列表：li padding 清零改由 A padding 撑，
+      A 热区 25px → 45px，文字垂直位置不变（原 li padding 10px = 新 A padding 10px）
+   ④ .thread li a  topic 页主线阅读 inline 21px → padding 热区 45px（inline padding 不占布局）
+   ⑤ .v2-related li a  日报/周报/deep 同主题推荐 26px → 44px（同 ③ 手法） */
+.top a{min-height:44px;display:inline-flex;align-items:center}
+.nav a{min-height:40px;display:flex;align-items:center}
+.list li{padding-top:0!important;padding-bottom:0!important}
+.list li a{padding-top:10px;padding-bottom:10px}
+.thread li a{padding-top:12px;padding-bottom:12px}
+.v2-related li{padding-top:0!important;padding-bottom:0!important}
+.v2-related li a{padding-top:11px;padding-bottom:11px}
+/* 2026-10-20 任务B/C 二轮：老文章页与报告页内联 11px 小字（栏目标签/时间戳/点赞在看转发/序号/表格小字）
+   全站 #334 方针「字号 ≥12px」收尾；属性选择器 + !important 覆盖元素内联 style。
+   实测：1237 页均有注入，仅影响带该内联的元素（无内联者不命中）。 */
+[style*="font-size:12px"],[style*="font-size:12px"]{font-size:12px!important}
+/* 2026-10-20 任务B/C 终极兜底：code/kbd/samp/.tagx 一律 12px!important
+   原因：各页 code 规则用 .75~.86em/.rem 相对单位，在 12.5-16px 父级下
+   算出 10.3-13.8px 不等，逐页 patch 整不干净；注入层一条统一（重注入不丢）。
+   特异性：(0,1,0)+!important 覆盖页面 .xx code(0,1,1) 与无特异性内联。 */
+code,kbd,samp,.tagx{font-size:12px!important}
+/* 2026-10-20 任务B/C 热区兜底（从页级 patch 固化为注入层，重注入必带、永不失丢）
+   静态老报告页目录导航与复制按钮实测 24-37px。选择器均为结构特定类
+   （仅老报告页出现），!important 覆盖页面自有规则。 */
+.side nav a,.toc a,.mnav a,.sidebar nav a,.sidebar li.sub a.sub,.stat .s{min-height:45px!important;display:flex!important;align-items:center!important}
+.cb-copy{min-height:45px!important;display:inline-flex!important;align-items:center!important;padding:0 14px!important}
+/* 2026-10-20 深色表格兜底：上游同步页（含 01-13 老页）的斑马纹
+   tr:nth-child td{background:#f6f6f6} 在深色下呈白底；DARKFIX 的 JS rgb 解析
+   对部分页未命中，故在注入层用 CSS 统一兜底（仅 dark）。 */
+html[data-theme="dark"] table td,html[data-theme="dark"] table th{
+  background-color:#171c22!important;color:#e8ecf1!important;border-bottom-color:#2a3038!important}
+/* weekly 统计条目补充说明 .stat .s（实测 11.5px，仅 weekly/bookmarks/hodl-or-fold 等少数页有 .stat 容器） */
+.stat .s{font-size:12px!important}
+/* 老页 v2-related 短标题链接行高 21px + padding 22 = 43px，差 1px → min-height 兜底 */
+.v2-related li a{min-height:44px;display:flex;align-items:center}
+/* 中性刊物色板 · 深（默认） */
+:root{--bg:#101418;--bg2:#15191f;--bg3:#1a2027;--card:#171c22;--card-2:#1c222a;
+--border:rgba(255,255,255,.09);--border-strong:rgba(255,255,255,.16);
+--text:#e8ecf1;--text2:#98a3b1;--text3:#6f7a88;
+--accent:#4f8cff;--primary:#4f8cff;--primary2:#8b5cf6;--primary-dark:#2563eb;
+--chip-bg:rgba(255,255,255,.06);--chip-ink:#98a3b1;--pill-bg:rgba(255,255,255,.05);--pill-ink:#98a3b1;
+--code-bg:#1a2027;--code-text:#e8ecf1;
+--danger:#f26d6d;--success:#34d399;--info:#22d3ee;
+--gradient1:#3b82f6;--gradient2:#8b5cf6;--gradient3:#22d3ee;
+--shadow:0 8px 24px rgba(0,0,0,.35)}
+/* 浅 */
+html[data-theme="light"]{--bg:#f7f8fa;--bg2:#eef0f3;--bg3:#e6e9ee;--card:#ffffff;--card-2:#fbfcfe;
+--border:rgba(0,0,0,.08);--border-strong:rgba(0,0,0,.15);
+--text:#14181d;--text2:#5b6472;--text3:#8a929c;
+--accent:#1d4ed8;--primary:#1d4ed8;--primary2:#8b5cf6;--primary-dark:#1d4ed8;
+--chip-bg:rgba(0,0,0,.05);--chip-ink:#5b6472;--pill-bg:rgba(0,0,0,.04);--pill-ink:#5b6472;
+--code-bg:#f1f3f6;--code-text:#14181d;
+--danger:#d23f3f;--success:#0b7a54;--info:#0c7d8a;
+--gradient1:#3b82f6;--gradient2:#8b5cf6;--gradient3:#0ea5b7;
+--shadow:0 8px 24px rgba(0,0,0,.06)}
+/* B 类硬编码页兜底（仅颜色，不动布局） */
+html[data-theme] body{background:var(--bg);color:var(--text)}
+html[data-theme] h1,html[data-theme] h2,html[data-theme] h3,html[data-theme] h4{color:var(--text)}
+html[data-theme] a{color:var(--accent)}
+html[data-theme] .card,html[data-theme] .card-body{background:var(--card);border-color:var(--border)}
+html[data-theme] code,html[data-theme] pre{background:var(--code-bg);color:var(--code-text)}
+html[data-theme] blockquote{background:var(--bg2);border-left-color:var(--accent)}
+/* 悬浮切换钮 */
+#v2-theme-fab{position:fixed;right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 16px);
+width:44px;height:44px;border-radius:50%;border:1px solid var(--border-strong);cursor:pointer;z-index:9999;
+background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--text);font-size:18px;line-height:1;
+box-shadow:var(--shadow);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#v2-theme-fab:hover{transform:translateY(-2px)}
+/* 返回首页浮钮（优化项3：子页返回入口） */
+#v2-home-fab{position:fixed;right:calc(env(safe-area-inset-right) + 68px);bottom:calc(env(safe-area-inset-bottom) + 16px);
+width:44px;height:44px;border-radius:50%;border:1px solid var(--border-strong);z-index:9999;display:flex;
+align-items:center;justify-content:center;text-decoration:none;font-size:17px;color:var(--text);
+background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:var(--shadow);
+-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#v2-home-fab:hover{transform:translateY(-2px)}
+/* === 返回入口可发现性修复（2026-10-09）===
+   根因：返回浮钮原本是纯符号 ⌂，且与主题按钮并排在右下角，用户找不到。
+   修复：① 浮钮改为「← 返回」胶囊（文字+符号），触摸目标≥44px；
+        ② ≥720px 视口隐藏浮钮，改用顶部固定返回栏（长文页最熟悉的位置）。 */
+#v2-home-fab{gap:5px;padding:0 14px;width:auto;min-width:44px;
+font-family:var(--font,inherit)}
+.v2-fab-ico{font-size:17px;line-height:1}
+.v2-fab-txt{font-size:13px;font-weight:600;line-height:1}
+@media (max-width:719px){.v2-fab-txt{display:none}
+#v2-home-fab{width:44px;padding:0;justify-content:center}}
+/* 顶部返回栏 */
+.v2-topbar{position:fixed;top:0;left:0;right:0;z-index:9998;display:none;
+align-items:center;gap:10px;height:42px;padding:0 14px;
+background:color-mix(in srgb,var(--bg) 88%,transparent);
+border-bottom:1px solid var(--border,rgba(128,128,128,.2));
+-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+font-size:13px;box-sizing:border-box}
+.v2-topbar-back{display:inline-flex;align-items:center;gap:5px;
+padding:5px 10px;border-radius:8px;text-decoration:none;
+color:var(--text);font-weight:600;min-height:32px}
+.v2-topbar-back:hover{background:var(--card)}
+.v2-topbar-ico{font-size:16px;line-height:1}
+.v2-topbar-txt{white-space:nowrap}
+.v2-topbar-brand{margin-left:auto;color:var(--text3,var(--text));
+font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ≥720px 显示顶部栏并隐藏右下角浮钮；<720px 反之（手机避免手势区冲突） */
+@media (min-width:720px){
+  /* 顶部返回栏已移除（2026-10-11），不再需要下移正文。
+     #v2-home-fab 现在桌面端也显示，位于右下角 style-fab 左侧。 */
+}
+@media (max-width:719px){.v2-topbar{display:none!important}}
+/*v2mobile-subpages*/
+/* ===== 移动端适配（iPhone 16 Pro Max 430x932）===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:clip}
+body{-webkit-text-size-adjust:100%}
+img,video,svg,canvas,iframe{max-width:100%!important;height:auto}
+img[width]{width:100%!important}
+
+/* 顶部安全区（Pro Max 59px，非全屏为 0）+ 底部 Home Indicator 34px */
+body{padding-top:env(safe-area-inset-top);
+  padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+
+/* B7 修复（2026-10-18）：sticky 元素避让刘海（Pro Max Dynamic Island） */
+.v2-topbar,.sticky-nav,nav.sticky{top:env(safe-area-inset-top);
+  padding-top:env(safe-area-inset-top)}
+[id]{scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}
+
+/* 677px 微信固定宽度 -> 响应式 */
+section[max-width],section[style*="max-width:677px"]{max-width:100%!important}
+section[max-width="677px"]{max-width:100%!important}
+section[style*="677px"]{max-width:100%!important}
+
+/* B5 修复（2026-10-18）：代码块允许横滚而非强制折行（pre-wrap 与 overflow-x 互斥二选一） */
+pre{white-space:pre!important;overflow-x:auto!important;
+  -webkit-overflow-scrolling:touch;word-break:normal!important;
+  overflow-wrap:normal!important;max-width:100%!important}
+code{overflow-wrap:anywhere}
+@media (max-width:719px){pre{font-size:12px}}
+table{max-width:100%!important;width:100%!important;border-collapse:collapse}
+@media (max-width:719px){
+  table:not(.table-wrap table){display:table!important;width:100%!important;
+    max-width:100%!important;table-layout:fixed;overflow-x:visible!important}
+  table:not(.table-wrap table) th,
+  table:not(.table-wrap table) td{white-space:normal!important;
+    word-break:break-word;overflow-wrap:anywhere;vertical-align:top}
+}
+
+/* ===== B8 修复（2026-10-20）：移动端正文布局溢出 =====
+   成因：① 页面自带 grid-template-columns:1fr 在窄屏被内容撑开
+        （1fr 隐含 minmax(auto,1fr)，子项 min-content 撑破轨道）；
+        ② 页面自带 table{min-width:460px} 强制超出视图；
+        ③ 行内长串（URL / 标记）无断点。
+   后果：html,body{overflow-x:clip} 把超出部分裁掉，用户**无法滚动触达**（比横向滚动更严重）。
+   52 页审计中 overs 项 100% 由此产生。 */
+@media (max-width:719px){
+  .wrap,.layout,.container,.dev-grid,
+  [class$="-grid"],[class^="grid-"],[class*="-grid "],
+  [style*="display:grid"],[style*="display: grid"]{
+    grid-template-columns:minmax(0,1fr)!important}
+  .wrap>*,.layout>*,.container>*,.dev-grid>*{min-width:0!important}
+}
+@media (max-width:719px){
+  table{min-width:0!important;table-layout:fixed!important;
+    width:100%!important;max-width:100%!important}
+  table th,table td{white-space:normal!important;
+    word-break:break-word!important;overflow-wrap:anywhere!important}
+}
+@media (max-width:719px){
+  code:not(pre code){white-space:normal!important;
+    overflow-wrap:anywhere!important;word-break:break-all!important}
+  label.txt,label.txt code,li>strong,span.tagx,
+  span.topo-bus-txt,span.tag.src,span.tag{
+    white-space:normal!important;overflow-wrap:anywhere!important;
+    word-break:break-word!important;max-width:100%!important}
+}
+
+/* ===== B9 修复（2026-10-20）：移动端触控热区 >= 44x44（WCAG 2.5.5）=====
+   实测 118 处不达标，集中在目录 / 案例卡 / 顶栏 / 返回栏 / 筛选控件。
+   注意：正文流内行内链接按既定铁律豁免（撑 44px 会破坏排版），此处只列真实控件。 */
+@media (max-width:719px){
+  .toc-inner a,.toc-item,.case-card a.case-link,.topbar-links a,
+  header nav a,.topbar nav a,.back-bar a,.site-bar a,.mnav a{
+    min-height:44px!important;min-width:44px!important;
+    display:flex!important;align-items:center!important;
+    justify-content:center!important;box-sizing:border-box!important}
+  select,input#searchInput,button#sortReset,#lb-view-btn{
+    min-height:44px!important;box-sizing:border-box!important}
+  .betctl button,#botInner button,.song-picker button,#song-picker button{
+    min-height:44px!important;min-width:44px!important;
+    box-sizing:border-box!important}
+  a.brand,header .brand,.topbar .brand{min-height:44px!important;box-sizing:border-box!important}
+  span.tag.src>a,span.tag>a,.tag a{
+    min-height:44px!important;min-width:44px!important;
+    display:inline-block!important;line-height:44px!important;
+    vertical-align:middle!important;box-sizing:border-box!important}
+}
+
+/* ===== B10 修复（2026-10-20）：字号下限 + 勾选框尺寸 =====
+   small（<12px）残留：td.dname>small、code>sub（真实问题）。
+   svg>text 图表标注随 viewBox 缩放，属审计判据外，不修。 */
+@media (max-width:719px){
+  td.dname small,code sub,small{font-size:12px!important}
+  .checklist li input[type="checkbox"]{width:22px!important;height:22px!important}
+}
+
+/* ===== B11 修复（2026-10-20）：表单控件触控热区 =====
+   实测 input[type=search/number] 仅 33-36px 高、button 37px 高。
+   复选框/单选框豁免（热区由关联 label 提供）。 */
+@media (max-width:719px){
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select,textarea{
+    min-height:44px!important;box-sizing:border-box!important}
+  button{min-height:44px!important;box-sizing:border-box!important}
+}
+
+/* ===== B12 修复（2026-10-20）：网格溢出运行时自愈 =====
+   问题：各页自建网格容器类名千变万化（.kpis/.columns/.facts/.dev-grid...），
+        静态选择器永远追不上 —— B8 覆盖到 .dev-grid，漏了 .kpis/.columns/.facts。
+        且 grid-template-columns:1fr 隐含 minmax(auto,1fr)，子项 min-content 会撑破轨道，
+        被 html,body{overflow-x:clip} 裁掉后用户无法触达（比横滚更严重）。
+   方案：改为运行时检测（GRIDFIX）—— 扫描所有 display:grid 容器，比较子项最小需求宽度
+        与容器可用宽度，超出的打 data-v2gf="1"，由下方 CSS 强制单列。
+        **新增页面无需改 CSS**，一次修复覆盖全站与未来内容。
+   与既有「深色浅底兜底」同思路：静态规则 + JS computed 兜底。 */
+@media (max-width:719px){
+  [data-v2gf="1"]{grid-template-columns:minmax(0,1fr)!important;
+    max-width:100%!important;overflow-x:visible!important}
+  [data-v2gf="1"]>*{min-width:0!important;max-width:100%!important}
+}
+
+/* ===== B13 修复（2026-10-20）：无 JS 环境下的网格兜底（纯 CSS）=====
+   场景：mp-20260917-pc-healthcheck / mp-20261012-coremark-bench 两页自带
+         <meta http-equiv="Content-Security-Policy" content="script-src 'none'">
+         -> 注入层所有内联脚本（READ / DARKFIX / GRIDFIX）全部被 CSP 拦截，
+            GRIDFIX 运行时自愈在这两页永久失效。
+   定位：这是页面作者的有意安全设计（自包含离线报告页），不应篡改其 CSP。
+   方案：GRIDFIX 仍是全站主力（覆盖未知类名）；此处对这 2 页的已知网格类
+         补纯 CSS 单列规则，保证「无 JS」页面也有基本保障。
+   同时覆盖常见通用网格类名（.kpi-grid/.grid-2/.grid-3/.grid-4），
+   这些类名在多页复现，纯 CSS 兜底对它们同样有效且零风险。 */
+@media (max-width:719px){
+  /* coremark-bench：.kpis/.columns/.facts 网格 + 43px 大字号数字 */
+  .kpis,.columns,.facts,.verdict-grid,.actions{
+    grid-template-columns:minmax(0,1fr)!important}
+  .kpis>*,.columns>*,.facts>*,.verdict-grid>*,.actions>*{
+    min-width:0!important;max-width:100%!important}
+  .metric{font-size:32px!important;letter-spacing:-1px!important}
+  .metric em{font-size:13px!important;margin-left:4px!important}
+  .fact strong{font-size:17px!important}
+  /* pc-healthcheck：KPI / 栅格类 */
+  .kpi-grid,.grid-2,.grid-3,.grid-4{
+    grid-template-columns:minmax(0,1fr)!important}
+  .kpi-grid>*,.grid-2>*,.grid-3>*,.grid-4>*{
+    min-width:0!important;max-width:100%!important}
+  /* 长串断行兜底 */
+  .metric,.fact strong,.fact p,.kpis em{
+    overflow-wrap:anywhere!important;word-break:break-word!important}
+}
+
+/* ===== 深色模式：强制对齐主站（用户裁决）=====
+   子页内联 style="color:#333333" / style="background:#ffffff" 优先级 1000，
+   普通 CSS 选择器无法压过，必须 !important。 */
+html[data-theme="dark"] body{background:#101418!important;color:#e8ecf1}
+/* B3 修复（2026-10-18）：只对明确容器覆盖，保留页面语义色（错/对卡、提示块、标签）
+   —— 无差别压平正文树摧毁 .cmp-wrong/.cmp-right/.flag-* 等语义编码 */
+html[data-theme="dark"] body .card,
+html[data-theme="dark"] body .panel,
+html[data-theme="dark"] body .step,
+html[data-theme="dark"] body .scene,
+html[data-theme="dark"] body .dict-item,
+html[data-theme="dark"] body .card-block,
+html[data-theme="dark"] body .cmp-box,
+html[data-theme="dark"] body .callout{
+  background:#171c22;border-color:rgba(255,255,255,.09)}
+
+/* 次级文本 / 弱化文字 */
+html[data-theme="dark"] body span[style*="color:#8"],
+html[data-theme="dark"] body span[style*="color:#9"],
+html[data-theme="dark"] body span[style*="color:#a"],
+html[data-theme="dark"] body p[style*="color:#8"],
+html[data-theme="dark"] body p[style*="color:#9"]{color:#98a3b1!important}
+
+/* 强调色：链接 / 主题色文字 */
+html[data-theme="dark"] body a{color:#4f8cff!important}
+html[data-theme="dark"] body span[style*="color:#0"],
+html[data-theme="dark"] body span[style*="color:#1"],
+html[data-theme="dark"] body span[style*="color:#2"],
+html[data-theme="dark"] body span[style*="color:#3"]{color:#4f8cff!important}
+
+/* 渐变条 / 彩色横条：背景保留深色化，文字必须白字 */
+/* B4 修复（2026-10-18）：渐变保留色相，只用 brightness 深色化；选择器不限 section */
+html[data-theme="dark"] body [style*="linear-gradient"]{
+  filter:brightness(.72) saturate(1.1)}
+html[data-theme="dark"] body [style*="linear-gradient"] p,
+html[data-theme="dark"] body [style*="linear-gradient"] span,
+html[data-theme="dark"] body [style*="linear-gradient"] a{
+  color:rgba(255,255,255,.94)!important}
+
+/* 浅色底块（目录、引用等）在深色下改为深色底 */
+html[data-theme="dark"] body section[style*="background:#f"],
+html[data-theme="dark"] body section[style*="background-color:#f"],
+html[data-theme="dark"] body div[style*="background:#f"],
+html[data-theme="dark"] body p[style*="background:#f"]{
+  background-color:#1a2027!important;
+  border-color:rgba(255,255,255,.09)!important}
+
+/* 代码块（子页常内联深灰底 + 白字） */
+html[data-theme="dark"] body code,
+html[data-theme="dark"] body pre{
+  background-color:#1a2027!important;
+  color:#e8ecf1!important}
+
+/* ===== 浅色模式：确认内联白底不被误伤 ===== */
+html[data-theme="light"] body{background:#f7f8fa!important}
+/* ===== WCAG-A11Y 专题报告板块对比度修复 2026-09-27 =====
+   正文>=4.5:1 大字>=3:1 映射取站点自身令牌 */
+html[data-theme="dark"] body strong,html[data-theme="dark"] body b,
+html[data-theme="dark"] body em,html[data-theme="dark"] body i,
+html[data-theme="dark"] body u,html[data-theme="dark"] body small,
+html[data-theme="dark"] body sub,html[data-theme="dark"] body sup{
+  color:color-mix(in srgb, currentColor 50%, #fff)}
+html[data-theme="dark"] body span[style*="background:#f"],
+html[data-theme="dark"] body li[style*="background:#f"],
+html[data-theme="dark"] body td[style*="background:#f"],
+html[data-theme="dark"] body th[style*="background:#f"],
+html[data-theme="dark"] body blockquote[style*="background:#f"],
+html[data-theme="dark"] body figure[style*="background:#f"],
+html[data-theme="dark"] body aside[style*="background:#f"]{
+  background-color:#1a2027!important}
+html[data-theme="dark"] body *[style*="background:#07c160"],
+html[data-theme="dark"] body *[style*="background:#07C160"],
+html[data-theme="dark"] body *[style*="background:#10c469"]{
+  background-color:#0b7a54!important}
+html[data-theme="light"] body *[style*="color:#07c160"],
+html[data-theme="light"] body *[style*="color:#10c469"]{color:#0b7a54!important}
+html[data-theme="light"] body *[style*="background:#07c160"],
+html[data-theme="light"] body *[style*="background-color:#07c160"],
+html[data-theme="light"] body *[style*="background:#10c469"]{
+  background-color:#0b7a54!important}
+html[data-theme="light"] body *[style*="color:#e4393c"]{color:#c81e1e!important}
+html[data-theme="light"] body *[style*="color:#16a34a"]{color:#15803d!important}
+html[data-theme="light"] body *[style*="color:#1e7e34"]{color:#155724!important}
+html[data-theme="light"] body *[style*="color:#888888"],
+html[data-theme="light"] body *[style*="color:#888"],
+html[data-theme="light"] body *[style*="color:#8e8e93"]{color:#5b6472!important}
+html[data-theme="light"] body *[style*="color:#e6a23c"]{color:#7a5b00!important}
+
+
+/* ---- 主题风格层（子页命名空间，由 tools/gen_theme_layer.py 生成）---- */
+html[data-style="tech"][data-theme="dark"]{--bg:#101418;--bg2:#15191f;--bg3:#171c22;--card:#171c22;--card-2:#1c222a;--border:rgba(255,255,255,.09);--border-strong:rgba(255,255,255,.16);--text:#e8ecf1;--text2:#98a3b1;--text3:#7d8899;--accent:#4f8cff;--primary:#2563eb;--primary2:#7c3aed;--primary-dark:#2563eb;--chip-bg:#252a2f;--chip-ink:#a8b3c0;--pill-bg:#1f242a;--pill-ink:#a8b3c0;--code-bg:#1a2027;--code-text:#e8ecf1;--danger:#f26d6d;--success:#34d399;--info:#22d3ee;--gradient1:#2563eb;--gradient2:#7c3aed;--gradient3:#22d3ee;--shadow:0 16px 40px rgba(0,0,0,.45)}
+html[data-style="tech"][data-theme="dark"] .v2-topbar{border-bottom-color:#3c4045}
+html[data-style="tech"][data-theme="light"]{--bg:#f7f8fa;--bg2:#eef0f3;--bg3:#ffffff;--card:#ffffff;--card-2:#fbfcfe;--border:rgba(0,0,0,.08);--border-strong:rgba(0,0,0,.15);--text:#14181d;--text2:#5b6472;--text3:#666f7d;--accent:#1d4ed8;--primary:#2563eb;--primary2:#7c3aed;--primary-dark:#2563eb;--chip-bg:#f2f2f2;--chip-ink:#4e5764;--pill-bg:#f6f6f6;--pill-ink:#4e5764;--code-bg:#f1f3f6;--code-text:#14181d;--danger:#b52b2b;--success:#0b7a54;--info:#075e69;--gradient1:#2563eb;--gradient2:#7c3aed;--gradient3:#075e69;--shadow:0 16px 40px rgba(0,0,0,.18)}
+html[data-style="tech"][data-theme="light"] .v2-topbar{border-bottom-color:#d9d9d9}
+html[data-style="minimal"][data-theme="dark"]{--bg:#0a0b0c;--bg2:#101113;--bg3:#131517;--card:#131517;--card-2:#191b1e;--border:rgba(255,255,255,.13);--border-strong:rgba(255,255,255,.30);--text:#f4f5f7;--text2:#adb3bd;--text3:#8b929d;--accent:#8fb3ea;--primary:#e6e9ee;--primary2:#b8bfc9;--primary-dark:#e6e9ee;--chip-bg:#26282a;--chip-ink:#b6bcc6;--pill-bg:#1e2021;--pill-ink:#b6bcc6;--code-bg:#191b1e;--code-text:#f4f5f7;--danger:#e08e8e;--success:#8dc9a8;--info:#8fb8cf;--gradient1:#e6e9ee;--gradient2:#b8bfc9;--gradient3:#8fb8cf;--shadow:0 14px 34px rgba(0,0,0,.5)}
+html[data-style="minimal"][data-theme="dark"] .v2-topbar{border-bottom-color:#5a5b5d}
+html[data-style="minimal"][data-theme="light"]{--bg:#ffffff;--bg2:#f4f5f6;--bg3:#ffffff;--card:#ffffff;--card-2:#fafbfc;--border:rgba(0,0,0,.13);--border-strong:rgba(0,0,0,.30);--text:#0d0f11;--text2:#4b5158;--text3:#63696f;--accent:#0b5cad;--primary:#17191c;--primary2:#454b52;--primary-dark:#17191c;--chip-bg:#ededed;--chip-ink:#454b52;--pill-bg:#f5f5f5;--pill-ink:#454b52;--code-bg:#f1f2f4;--code-text:#0d0f11;--danger:#a92d26;--success:#0c6b48;--info:#0a6572;--gradient1:#17191c;--gradient2:#454b52;--gradient3:#0a6572;--shadow:0 14px 34px rgba(0,0,0,.14)}
+html[data-style="minimal"][data-theme="light"] .v2-topbar{border-bottom-color:#b2b2b2}
+html[data-style="warm"][data-theme="dark"]{--bg:#16120f;--bg2:#1c1713;--bg3:#211a15;--card:#211a15;--card-2:#292118;--border:rgba(255,228,196,.13);--border-strong:rgba(255,228,196,.30);--text:#f7ece0;--text2:#c9b49c;--text3:#a28d74;--accent:#f0a860;--primary:#f0a860;--primary2:#d97a34;--primary-dark:#f0a860;--chip-bg:#352c25;--chip-ink:#d3bfa6;--pill-bg:#2c241e;--pill-ink:#d3bfa6;--code-bg:#241c16;--code-text:#f7ece0;--danger:#e2705f;--success:#9ec97e;--info:#7fb6a8;--gradient1:#f0a860;--gradient2:#d97a34;--gradient3:#7fb6a8;--shadow:0 16px 40px rgba(40,24,10,.5)}
+html[data-style="warm"][data-theme="dark"] .v2-topbar{border-bottom-color:#64574a}
+html[data-style="warm"][data-theme="light"]{--bg:#fbf5ec;--bg2:#f4ead9;--bg3:#fffdf8;--card:#fffdf8;--card-2:#fdf7ee;--border:rgba(90,58,26,.14);--border-strong:rgba(90,58,26,.28);--text:#2b211a;--text2:#6b5847;--text3:#7d6653;--accent:#a04d10;--primary:#a04d10;--primary2:#8a3a1e;--primary-dark:#a04d10;--chip-bg:#f0ebe4;--chip-ink:#5d4c3c;--pill-bg:#f7f3ed;--pill-ink:#5d4c3c;--code-bg:#f0e6d6;--code-text:#2b211a;--danger:#b33424;--success:#356a26;--info:#0f6f63;--gradient1:#a04d10;--gradient2:#8a3a1e;--gradient3:#0f6f63;--shadow:0 18px 44px rgba(120,80,40,.22)}
+html[data-style="warm"][data-theme="light"] .v2-topbar{border-bottom-color:#d1c6ba}
+html[data-style="pro"][data-theme="dark"]{--bg:#0f1420;--bg2:#131a28;--bg3:#151c2b;--card:#151c2b;--card-2:#1c2536;--border:rgba(150,180,255,.12);--border-strong:rgba(150,180,255,.28);--text:#dfe6f2;--text2:#9aa7bd;--text3:#7e8ca3;--accent:#6ea8fe;--primary:#7aa2f7;--primary2:#4fd1c5;--primary-dark:#7aa2f7;--chip-bg:#1e283e;--chip-ink:#a7b4c9;--pill-bg:#1a2336;--pill-ink:#a7b4c9;--code-bg:#111826;--code-text:#dfe6f2;--danger:#f07178;--success:#56d364;--info:#4fd1c5;--gradient1:#7aa2f7;--gradient2:#4fd1c5;--gradient3:#4fd1c5;--shadow:0 16px 40px rgba(3,7,18,.6)}
+html[data-style="pro"][data-theme="dark"] .v2-topbar{border-bottom-color:#394766}
+html[data-style="pro"][data-theme="light"]{--bg:#f2f4f8;--bg2:#e6eaf1;--bg3:#ffffff;--card:#ffffff;--card-2:#f7f9fc;--border:rgba(15,26,43,.12);--border-strong:rgba(15,26,43,.26);--text:#0f1a2b;--text2:#4d5a70;--text3:#5f6b7f;--accent:#0f62fe;--primary:#0f62fe;--primary2:#006d6e;--primary-dark:#0f62fe;--chip-bg:#e9eaec;--chip-ink:#43505f;--pill-bg:#f3f4f4;--pill-ink:#43505f;--code-bg:#eef1f6;--code-text:#0f1a2b;--danger:#c1322a;--success:#0f7a52;--info:#0072a3;--gradient1:#0f62fe;--gradient2:#006d6e;--gradient3:#0072a3;--shadow:0 16px 40px rgba(7,17,33,.16)}
+html[data-style="pro"][data-theme="light"] .v2-topbar{border-bottom-color:#c1c3c8}
+
+/* ---- 子页风格切换入口（桌面并进顶部返回栏 / 移动端右下胶囊）---- */
+.v2-topbar-style{display:inline-flex;align-items:center;gap:5px;margin-left:6px;
+padding:5px 10px;border-radius:8px;border:1px solid var(--border-strong);
+background:transparent;color:var(--text);font:inherit;font-size:12px;font-weight:600;
+cursor:pointer;min-height:32px;white-space:nowrap}
+.v2-topbar-style:hover{background:var(--card)}
+.v2-topbar-style .v2-fab-txt{font-size:12px;font-weight:600;line-height:1}
+#v2-style-fab{position:fixed;right:calc(env(safe-area-inset-right) + 16px);
+bottom:calc(env(safe-area-inset-bottom) + 68px);z-index:9999;display:inline-flex;
+align-items:center;justify-content:center;gap:5px;padding:0 14px;width:auto;
+min-width:44px;height:44px;border-radius:22px;border:1px solid var(--border-strong);
+color:var(--text);font:inherit;font-size:13px;cursor:pointer;
+background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:var(--shadow);
+-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#v2-style-fab:hover{transform:translateY(-2px)}
+#v2-style-fab .v2-fab-txt{font-size:13px;font-weight:600;line-height:1}
+/* #460-7：基态已 display:inline-flex，全端显示浮钮（topbar 已于 2026-10-11 移除） */
+
+@media print{.v2-topbar-style,#v2-style-fab{display:none!important}}
+
+/* ---- 移动端专项（MOBILE-POLISH-SUBPAGES，2026-10-10）----
+   ⚠️ 本块必须写在生成器里，不能手改 patch_subpages_theme.py 的 STYLE_LAYER ——
+      write_patch() 用 re.S 整体替换该常量，手改会被下次生成抹掉。
+   实测（真实浏览器 320/375/390/414/430 五档）：
+     · #v2-style-fab 只有 22×21，远不到 44×44
+       根因：按钮内容是两个 span（emoji + 文字标签），paint() 在无标签时
+       把 .v2-fab-txt 留空 → flex 容器无内容撑开，且 height:44px 被
+       「内容为空 + 无 min-height 兜底」压回内容高度。
+       修法：min-height + flex-shrink:0 + 固定图标尺寸，三者齐备才不塌。
+     · 注入层出现 11.5px 字号，移动端正文不低于 12px。*/
+@media (max-width:900px){
+  #v2-style-fab,#v2-theme-fab,#v2-home-fab{
+    /* ⚠️ 这三个必须 !important：内容页自带内联 <style> 里有
+       `#v2-style-fab{...}` 之类更高优先级或后写入的规则，
+       实测不加时按钮只有 22×21（内容塌陷，非 CSS 缺陷而是 flex 无内容撑开）。
+       min-height 与固定 icon 尺寸齐备才不塌。 */
+    min-width:44px!important;min-height:44px!important;height:44px!important;
+    width:auto;box-sizing:border-box;flex-shrink:0;
+    align-items:center;justify-content:center}
+  #v2-style-fab{width:44px!important;padding:0!important}
+  #v2-style-fab .v2-fab-txt{display:none!important}
+  #v2-style-fab span[aria-hidden]{font-size:16px!important;line-height:1!important;display:block!important}
+  .v2-topbar-style{min-height:44px;padding:0 14px;font-size:13px}
+  #v2-topbar,.v2-topbar a,.v2-topbar button{font-size:12px}
+  .v2-fab-txt{font-size:12px}
+  /* 子页表格与代码：移动端字号下限 12px。
+     ⚠️ 必须 !important —— 内容页（server-diy/*.html 等）大量使用
+     **内联 style 属性**（style="font-size:12px"），
+     内联样式特异性高于任何选择器，不加 !important 一律盖不住。
+     实测：11.5px 的表格数字与结论短句在 320px 上已难辨认。 */
+  /* B2 修复（2026-10-18）：收窄到表格/代码类，不再压平正文 p/li */
+  table:not(.table-wrap table) td,
+  table:not(.table-wrap table) th,
+  .mono,.kpi .k,.kpi .d,.badge,.sub,.k,.d{font-size:12px}
+  /* 表格移动端兜底：不破坏布局，只限制宽度（2026-10-18 B1 修复：display:block 使 table-layout:fixed 失效） */
+  table{max-width:100%!important;width:100%!important;border-collapse:collapse}
+}
+
+/*v2-dark-legacy-ctrl*/ /* 深色模式：页面自带的浅色控件需跟随主题。
+   全站逐页审计发现 1200+ 页共性问题 —— 旧日报页自带 .theme-toggle（硬编码
+   background:#fff，深色下白底刺眼），以及风格切换钮 .v2-style-fab 底色偏浅。
+   子页变量是 --card/--text/--border-strong（不是 --v2-*），见子页注入三铁律。 */
+html[data-theme="dark"] .theme-toggle{background:var(--card,#171c22)!important;
+  color:var(--text,#e8ecf1)!important;border-color:var(--border-strong,rgba(255,255,255,.16))!important}
+html[data-theme="dark"] .v2-style-fab{background:var(--card,#171c22)!important;
+  color:var(--text,#e8ecf1)!important}
+@media (max-width:640px){
+  .theme-toggle{width:44px!important;height:44px!important}
+}
+
+/*v2-dark-bg-override*/ /* 深色模式：内联硬编码浅色背景兜底（第二版）。
+   全站逐页审计（1228 页）发现 1168 页在深色模式下有浅色背景（95%）。
+   ⚠️ 第一版写的是 [style*="background:#fff"]，只命中 background: 简写，
+      漏掉 background-color: 写法 —— dating-guide 的 1086 处一处没变。
+      属性选择器是子串匹配，直接匹配颜色值能覆盖所有写法
+      （background / background-color / border-color 都能命中）。
+      副作用可控：白字元素被改深底后仍是白字，依然可读。 */
+html[data-theme="dark"] [style*="#fff"],
+html[data-theme="dark"] [style*="#ffffff"],
+html[data-theme="dark"] [style*="white"],
+html[data-theme="dark"] [style*="rgb(255"],
+html[data-theme="dark"] [style*="#f7f8fa"],
+html[data-theme="dark"] [style*="#fafafa"],
+html[data-theme="dark"] [style*="#f5f5f5"],
+html[data-theme="dark"] [style*="#f8f9fa"],
+html[data-theme="dark"] [style*="#fbfbfb"]{
+  background-color:var(--card,#171c22)!important;
+  color:var(--text,#e8ecf1)!important;
+}
+/* 浅色模式反向兜底：避免深色硬编码在浅色下变成黑底 */
+html[data-theme="light"] [style*="background:#101418"],
+html[data-theme="light"] [style*="background:#171c22"],
+html[data-theme="light"] [style*="background:#1a1a1a"]{
+  background-color:var(--card,#fff)!important;
+  color:var(--text,#14181d)!important;
+}
+</style><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

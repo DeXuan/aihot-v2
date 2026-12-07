@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "comment": "推荐榜权重配置。调整 weights 即可改变排序策略，下次构建（0:05/9:05/18:05）生效。权重和必须为 1.0（容差 1%），否则构建失败——这是刻意的：宁可站点不更新，也不要出错误榜单。三档调整方式见 docs/推荐榜设计.md。",
+  "weight_hint": {
+    "H": "热度（PV 双层半衰：7 天层 0.7 + 30 天层 0.3，冷启动向0.5 收缩）",
+    "Q": "质量（0.5 信息密度 + 0.3 结构完整 + 0.2 人工分）",
+    "F": "时效（exp(-age_hours / tau_hours)，tau_hours=0 表示不衰减）",
+    "E": "互动（0.6 收藏率 + 0.4 点击率）",
+    "M": "编辑（人工标记 featured，直译为 0/1）",
+    "tuning": "只调 H↔F = 偏流量还是偏新鲜；只调 Q↔H = 偏内容还是偏热门；M>0.3 时榜单由人工主导，<0.1 时退化为纯算法"
+  },
+  "boards": [
+    {
+      "key": "today-hot",
+      "title": "今日热门",
+      "subtitle": "近 24 小时 · 热度双层衰减",
+      "limit": 10,
+      "window_days": 1,
+      "tau_hours": 12,
+      "min_pv": 1,
+      "fallback": "quality",
+      "sort_order": 10,
+      "enabled": true,
+      "weights": {
+        "H": 0.5,
+        "Q": 0.15,
+        "F": 0.25,
+        "E": 0.1,
+        "M": 0.0
+      }
+    },
+    {
+      "key": "week-pick",
+      "title": "本周精选",
+      "subtitle": "近 7 天 · 综合质量优先",
+      "limit": 10,
+      "window_days": 7,
+      "tau_hours": 96,
+      "min_pv": 0,
+      "fallback": "quality",
+      "sort_order": 20,
+      "enabled": true,
+      "weights": {
+        "H": 0.3,
+        "Q": 0.35,
+        "F": 0.1,
+        "E": 0.2,
+        "M": 0.05
+      }
+    },
+    {
+      "key": "editor-pick",
+      "title": "编辑推荐",
+      "subtitle": "人工标记优先 · 不按时间衰减",
+      "limit": 8,
+      "window_days": 30,
+      "tau_hours": 0,
+      "min_pv": 0,
+      "fallback": "editorial",
+      "sort_order": 30,
+      "enabled": true,
+      "weights": {
+        "H": 0.05,
+        "Q": 0.25,
+        "F": 0.0,
+        "E": 0.1,
+        "M": 0.6
+      }
+    },
+    {
+      "key": "all-time",
+      "title": "经典必读",
+      "subtitle": "全站累计 · 含公众号爆款长文",
+      "limit": 15,
+      "window_days": 3650,
+      "tau_hours": 0,
+      "min_pv": 0,
+      "fallback": "quality",
+      "sort_order": 40,
+      "enabled": true,
+      "weights": {
+        "H": 0.35,
+        "Q": 0.45,
+        "F": 0.05,
+        "E": 0.15,
+        "M": 0.0
+      },
+      "source_filter": {
+        "mode": "include",
+        "patterns": [
+          "/web/mp-",
+          "mp.weixin.qq.com"
+        ],
+        "comment": "本榜额外拉入：①站内公众号爆款长文（/web/mp-*.html，共143篇，自动化生成）；②外部公众号深度好文（mp.weixin.qq.com）",
+        "min_items": 5
+      }
+    }
+  ]
+}

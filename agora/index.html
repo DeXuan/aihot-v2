@@ -1,0 +1,4072 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AGORA · 论 — 议事厅</title>
+<meta name="description" content="把你正在跟自己打的官司摆上议事厅：谁在攻击谁、谁站得住、谁被驳倒、你在哪里绕圈子。形式论辩语义，完全在本机计算，无账号、无外部请求。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#07080d">
+<style>
+/* AGORA · 论 — 主题
+ *
+ * 沿用系列基线的语义化 token 体系（深色驾驶舱 + 日光/夜航双主题）。
+ *
+ * AGORA 特有的语义色：三种裁决各有一套颜色，贯穿全站：
+ *   成立 IN   → 青绿（堡垒）
+ *   被驳 OUT  → 朱红（陷落）
+ *   悬置 UNDEC→ 琥珀（僵持）
+ *
+ * 对比度陷阱（系列已知教训，必须遵守）：
+ *   --amber-bright 是**填充色**（按钮底色等），在日光主题下对文字只有 2.49~2.89:1。
+ *   任何**文字**用途必须走专用的 --accent-ink（日光 #8a5410 / 夜航 #f0c274）。
+ *   算术对比度由 tests/a11y.mjs 逐 token 计算断言（本文件只声明 token，不做计算）。
+ */
+
+/* ────────────────────────── 夜航（默认深色） ────────────────────────── */
+:root {
+  --bg-deep: #07080d;
+  --bg-panel: #0d0f16;
+  --bg-raise: #141824;
+  --bg-inset: #0a0c12;
+
+  --line: #222736;
+  --line-soft: #191d29;
+
+  --ink: #e8ecf4;
+  --ink-dim: #9aa3b8;
+  --ink-faint: #7e88a2;      /* 5.0:1 —— 元信息文字，不得低于 AA */
+
+  /* 裁决语义色 —— 文字专用（浅色，对深底达标） */
+  --in-ink: #4ec9a0;        /* 成立 / 堡垒 */
+  --out-ink: #ff6b6b;       /* 被驳 / 陷落 */
+  --undec-ink: #f0c274;     /* 悬置 / 僵持 */
+
+  /* 裁决语义色 —— 填充/描边专用（深色底上的实心块） */
+  --in-fill: #1d5c48;
+  --out-fill: #7a2e2e;
+  --undec-fill: #6b5320;
+
+  --in-soft: rgba(78, 201, 160, 0.12);
+  --out-soft: rgba(255, 107, 107, 0.12);
+  --undec-soft: rgba(240, 194, 116, 0.12);
+
+  --accent: #6aa6ff;
+  --accent-ink: #9dc2ff;      /* 文字用途 */
+  --on-accent: #07080d;       /* 压在 --accent 上的文字：夜航的 accent 是浅蓝，
+                                 白字只有 2.47:1；深底字 8.11:1 */
+  --amber-bright: #e0a84e;    /* 仅填充，勿用于文字 */
+
+  --danger: #ff6b6b;
+  --ok: #4ec9a0;
+
+  --radius: 8px;
+  --radius-sm: 5px;
+  --gap: 16px;
+  --gap-sm: 8px;
+
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  color-scheme: dark;
+}
+
+/* ────────────────────────── 日光（浅色） ────────────────────────── */
+[data-theme="light"] {
+  --bg-deep: #f6f7f9;
+  --bg-panel: #ffffff;
+  --bg-raise: #ffffff;
+  --bg-inset: #eef0f4;
+
+  --line: #d6dae2;
+  --line-soft: #e6e9ee;
+
+  --ink: #14171f;
+  --ink-dim: #555d70;
+  --ink-faint: #656d7f;      /* 4.84:1 —— 同上 */
+
+  /* 日光下必须加深，否则白底上不可读 */
+  --in-ink: #0f6b50;
+  --out-ink: #b02525;
+  --undec-ink: #8a5410;      /* = 系列约定的 --accent-ink 日光值，实测 ≥4.5:1 */
+
+  --in-fill: #d7f0e6;
+  --out-fill: #fadcdc;
+  --undec-fill: #f5e6c8;
+
+  --in-soft: rgba(15, 107, 80, 0.08);
+  --out-soft: rgba(176, 37, 37, 0.08);
+  --undec-soft: rgba(138, 84, 16, 0.09);
+
+  --accent: #2f6fd0;
+  --accent-ink: #1f56a8;
+  --on-accent: #ffffff;       /* 日光 accent 够深，白字 4.88:1 */
+  --amber-bright: #c98a2e;   /* 仅填充 */
+
+  --danger: #b02525;
+  --ok: #0f6b50;
+
+  color-scheme: light;
+}
+
+/* ────────────────────────── 基础 ────────────────────────── */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-deep);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent-ink); }
+
+h1, h2, h3, h4 { line-height: 1.3; margin: 0 0 8px; font-weight: 650; }
+h1 { font-size: 24px; }
+h2 { font-size: 19px; }
+h3 { font-size: 16px; }
+h4 { font-size: 14px; }
+
+p { margin: 0 0 10px; }
+
+/* 视觉隐藏但对读屏可见 —— 用于跳过导航等 */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.sr-only:focus {
+  position: static;
+  width: auto; height: auto;
+  margin: 0; padding: 8px 14px;
+  overflow: visible;
+  clip: auto;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: var(--radius-sm);
+  z-index: 100;
+}
+
+/* ────────────────────────── 布局骨架 ────────────────────────── */
+.app {
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+}
+
+.topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: 15px;
+}
+.brand .gloss { color: var(--ink-dim); font-weight: 500; margin-left: 6px; letter-spacing: 0; }
+.topbar-spacer { flex: 1; }
+
+.sidebar {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--line);
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.navlink {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-dim);
+  text-decoration: none;
+  font-size: 14px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font-family: inherit;
+  min-height: 34px;
+}
+.navlink:hover { background: var(--bg-raise); color: var(--ink); }
+.navlink[aria-current="page"] {
+  background: var(--bg-raise);
+  color: var(--ink);
+  font-weight: 600;
+}
+.navlink .badge {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.main { padding: 20px 22px 60px; min-width: 0; }
+.main:focus { outline: none; }
+/* 路由切换会把焦点送到目的地 h1（给屏幕阅读器的地标），
+ * 但整页已变，白色默认 outline 框只是噪音。视觉线索 = 页面本身。 */
+.main h1:focus { outline: none; }
+
+/* ────────────────────────── 组件 ────────────────────────── */
+.card {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: var(--gap);
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.card-head h2, .card-head h3 { margin: 0; }
+.card-head .spacer { flex: 1; }
+
+.grid { display: grid; gap: var(--gap); }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.grid-4 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+
+/* 统计块 */
+.stat {
+  background: var(--bg-inset);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.stat .label { font-size: 12px; color: var(--ink-dim); margin-bottom: 2px; }
+.stat .value {
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.stat .sub { font-size: 12px; color: var(--ink-faint); }
+.stat.in .value { color: var(--in-ink); }
+.stat.out .value { color: var(--out-ink); }
+.stat.undec .value { color: var(--undec-ink); }
+.stat.accent .value { color: var(--accent-ink); }
+
+/* 裁决徽章 */
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.verdict::before {
+  content: "";
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.verdict.IN { color: var(--in-ink); background: var(--in-soft); }
+.verdict.OUT { color: var(--out-ink); background: var(--out-soft); }
+.verdict.UNDEC { color: var(--undec-ink); background: var(--undec-soft); }
+
+/* 偏好语义归属徽标（理想堡垒 / 活口 / 弃权）。
+   与裁决徽标同构但用 accent 系配色，且不带圆点——它不参与成立/被驳/悬置。 */
+.badge.member {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.badge.member.ideal { color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.badge.member.some  { color: var(--undec-ink); background: var(--undec-soft); }
+.badge.member.none  { color: var(--ink-faint); background: var(--bg-inset); }
+
+/* 方法页语义归属活数据卡：三列在窄屏挤爆（badge nowrap），
+   860px 以下降为单列；badge 本身允许截断而非撑破布局。 */
+.semantic-live { min-width: 0; }
+.semantic-live .badge.member {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+@media (max-width: 860px) {
+  .semantic-live { grid-template-columns: 1fr !important; }
+}
+
+/* 按钮 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 13px;
+  min-height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-raise);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--ink-faint); }
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.btn-primary:hover { filter: brightness(1.1); }
+.btn-danger { color: var(--danger); border-color: var(--danger); }
+.btn-sm { padding: 4px 9px; min-height: 26px; font-size: 12px; }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+/* 按钮伪装成链接（用于「打开」语义） */
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent-ink);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  text-align: left;
+}
+
+/* 表单 */
+label.field { display: block; margin-bottom: 12px; }
+label.field > .lab {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-dim);
+  margin-bottom: 4px;
+}
+input[type="text"], input[type="search"], textarea, select {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--bg-inset);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+}
+input:focus, textarea:focus, select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+textarea { min-height: 64px; resize: vertical; }
+
+/* 表格 */
+.table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: top;
+}
+th {
+  background: var(--bg-inset);
+  color: var(--ink-dim);
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--bg-raise); }
+td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* 提示条 */
+.notice {
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-inset);
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.notice.warn { border-color: var(--amber-bright); background: var(--undec-soft); }
+.notice.danger { border-color: var(--danger); background: var(--out-soft); }
+.notice.ok { border-color: var(--ok); background: var(--in-soft); }
+.notice .t { font-weight: 650; margin-bottom: 3px; }
+
+/* 理由/边界说明文字 */
+.caveat { font-size: 12.5px; color: var(--ink-dim); line-height: 1.65; }
+.caveat strong { color: var(--ink); }
+
+/* 循环室：被拖累的下游论点 */
+.downstream { margin-top: 10px; padding: 10px 12px; background: var(--undec-soft); border-radius: var(--radius-sm); border-left: 3px solid var(--undec-ink); }
+.downstream-label { font-size: 12.5px; color: var(--ink-dim); }
+.downstream-ids { display: inline-flex; flex-wrap: wrap; gap: 6px 10px; margin-left: 6px; }
+
+/* 空状态 */
+.empty {
+  padding: 30px 20px;
+  text-align: center;
+  color: var(--ink-dim);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  font-size: 13.5px;
+}
+
+/* 筛选胶囊 */
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.pill {
+  padding: 5px 11px;
+  min-height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg-raise);
+  color: var(--ink-dim);
+  font-size: 12.5px;
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.pill[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.pill .n { font-variant-numeric: tabular-nums; }
+
+/* 论点册文本搜索行 */
+.search-row { display: flex; gap: 6px; margin-bottom: 12px; }
+.search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-inset);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+}
+.search-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.search-input::placeholder { color: var(--ink-faint); }
+
+/* 论点列表行 */
+.claim-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.claim-row:last-child { border-bottom: none; }
+.claim-row .body { flex: 1; min-width: 0; }
+.claim-row .text { font-size: 14px; }
+.claim-row .meta {
+  font-size: 12px;
+  color: var(--ink-faint);
+  margin-top: 3px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* 模态 */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+.modal {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+.modal-foot {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+
+/* Toast */
+.toasts {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 80;
+  max-width: min(380px, calc(100vw - 32px));
+}
+.toast {
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-raise);
+  font-size: 13px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+.toast.err { border-color: var(--danger); }
+
+/* ────────────────────────── 响应式：手机 ────────────────────────── */
+@media (max-width: 860px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+  }
+  .sidebar {
+    grid-row: 3;
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: none;
+    border-top: 1px solid var(--line);
+    padding: 6px 8px;
+    position: sticky;
+    bottom: 0;
+    gap: 2px;
+    z-index: 20;
+  }
+  .navlink {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+    min-width: 62px;
+    text-align: center;
+    padding: 6px 4px;
+    min-height: 44px;      /* 触控目标下限 */
+  }
+  .navlink .badge { display: none; }
+  .main { padding: 14px 12px 24px; }
+  .toasts { bottom: 74px; left: 12px; right: 12px; max-width: none; }
+  h1 { font-size: 20px; }
+  .stat .value { font-size: 22px; }
+}
+
+/* 打印：导出为可读文档 */
+@media print {
+  .sidebar, .topbar .btn, .toasts { display: none; }
+  body { background: #fff; color: #000; }
+}
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/agora/"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="AGORA · 论 — 议事厅"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/agora/"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="1 · 写下你相信的一句话。 「只要足够投入，大多数技能都能练到很高的水平。」——一句话就够，不需要论证。"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "AGORA · 论 — 议事厅", "description": "1 · 写下你相信的一句话。 「只要足够投入，大多数技能都能练到很高的水平。」——一句话就够，不需要论证。", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/agora/", "url": "https://恭喜发财888.cn:9006/web/agora/", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script>
+
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+</head>
+<body>
+<a class="sr-only" href="#main" id="skip-link">跳到主要内容</a>
+
+<div class="app">
+  <header class="topbar">
+    <span class="brand">AGORA<span class="gloss">· 论</span></span>
+    <span class="topbar-spacer"></span>
+    <button class="btn btn-sm" data-top-act="export" title="导出 JSON 备份">⇩</button>
+    <button class="btn btn-sm" data-top-act="import" title="导入 JSON 备份">⇧</button>
+    <button class="btn btn-sm" data-top-act="toggle-theme" title="切换日光/夜航">◐</button>
+  </header>
+
+  <nav class="sidebar" id="nav" aria-label="主导航"></nav>
+
+  <main class="main" id="main" tabindex="-1"></main>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<footer class="sr-only">
+  AGORA 版本 1.7.0 · 全部计算在本机完成 · 无账号 · 无外部请求
+</footer>
+
+<script>
+/* AGORA · 论 v1.7.0 — 全部内联，零外链，本地优先。数据不出本机。 */
+
+/* ===== engine.js ===== */
+/* AGORA · 论 — 论辩引擎
+ *
+ * 纯函数核心：不碰 DOM、不碰 localStorage、不碰时间。
+ * 输入一个抽象论辩框架 AF = (AR, attacks)，输出各语义下的裁决。
+ *
+ * 术语：
+ *   AF       抽象论辩框架，只由「论点集合」与「攻击关系」构成，
+ *            语义完全不看论点里写了什么字。
+ *   IN       成立（在你当前的立场内站得住）
+ *   OUT      被驳（已被你自己的某个成立论点攻击）
+ *   UNDEC    悬置（无法裁决——通常因为卷入了循环）
+ *
+ * 语义实现严格遵循 Dung (1995) 与 Caminada 的 labelling 表述。
+ * 支援关系（supports）不进入任何形式语义——理由见 docs/00_概念.md §6.2。
+ * 引擎只接受 attacks。
+ */
+const IN = 'IN';
+const OUT = 'OUT';
+const UNDEC = 'UNDEC';
+
+/* ────────────────────────── 框架构造与校验 ────────────────────────── */
+
+/**
+ * 归一化一个论辩框架：去重、剔除自环攻击、剔除指向不存在论点的边。
+ * 自环（A 攻击 A）在 Dung 语义下会让 A 在扎根语义中悬置，
+ * 但它几乎总是用户的手误，因此在此剔除并记入 `warnings`，
+ * 由界面显式提示，而不是静默改变语义。
+ */
+function normalizeAF(input) {
+  const rawArgs = Array.isArray(input?.args) ? input.args : [];
+  const ids = [];
+  const seen = new Set();
+  for (const a of rawArgs) {
+    const id = typeof a === 'string' ? a : a?.id;
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    ids.push(id);
+  }
+
+  const warnings = [];
+  const attackSet = new Set();
+  const attacks = [];
+  const rawAttacks = Array.isArray(input?.attacks) ? input.attacks : [];
+  for (const e of rawAttacks) {
+    const from = Array.isArray(e) ? e[0] : e?.from;
+    const to = Array.isArray(e) ? e[1] : e?.to;
+    if (!from || !to) continue;
+    if (!seen.has(from) || !seen.has(to)) {
+      warnings.push({ kind: 'danglingAttack', from, to });
+      continue;
+    }
+    if (from === to) {
+      warnings.push({ kind: 'selfAttack', from, to });
+      continue;
+    }
+    const key = from + '\u0000' + to;
+    if (attackSet.has(key)) continue;
+    attackSet.add(key);
+    attacks.push([from, to]);
+  }
+
+  return { args: ids, attacks, attackSet, warnings };
+}
+
+/** 建索引：某论点被谁攻击 / 攻击了谁。O(V+E)，所有语义共用。 */
+function indexAF(af) {
+  const attackers = new Map();
+  const targets = new Map();
+  for (const a of af.args) {
+    attackers.set(a, []);
+    targets.set(a, []);
+  }
+  for (const [from, to] of af.attacks) {
+    attackers.get(to).push(from);
+    targets.get(from).push(to);
+  }
+  return { attackers, targets };
+}
+
+/* ────────────────────────── 扎根语义（多项式时间） ────────────────────────── */
+
+/**
+ * 扎根语义的迭代不动点算法（Caminada 的 labelling 表述）。
+ *
+ * 三条规则反复应用至不动点：
+ *   1. 若 a 的所有攻击者都已被驳（OUT），则 a 成立（IN）。
+ *   2. 若 a 有任一攻击者成立（IN），则 a 被驳（OUT）。
+ *   3. 其余保持悬置（UNDEC）。
+ *
+ * 从「全部悬置」出发，单调地向外传播。收敛后得到**唯一**的扎根裁决。
+ * 复杂度：每轮 O(V+E)，至多 V 轮 → O(V·(V+E))。
+ *
+ * 定理（本文件所有「成立」结论的基础）：
+ *   IN_g ⊆ IN(E) 且 OUT_g ⊆ OUT(E)，对任意完全扩展 E 成立。
+ *   即：扎根裁决是**最保守**的裁决——凡它认定的，在任何自洽立场里都成立。
+ *   推论：只有扎根悬置的论点，才可能在别的自洽立场里改变裁决。
+ *   （preferredExtensions 直接利用这条定理缩小搜索空间。）
+ */
+function groundedLabelling(af) {
+  const { attackers } = indexAF(af);
+  const label = new Map();
+  for (const a of af.args) label.set(a, UNDEC);
+
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const a of af.args) {
+      if (label.get(a) !== UNDEC) continue;
+      const att = attackers.get(a);
+      // 规则 1：无攻击者，或所有攻击者都已是 OUT
+      let allOut = true;
+      for (const b of att) {
+        if (label.get(b) !== OUT) { allOut = false; break; }
+      }
+      if (allOut) { label.set(a, IN); changed = true; continue; }
+      // 规则 2：存在任一攻击者已是 IN
+      for (const b of att) {
+        if (label.get(b) === IN) { label.set(a, OUT); changed = true; break; }
+      }
+    }
+  }
+
+  return groupByLabel(af, label);
+}
+
+function groupByLabel(af, label) {
+  const inSet = [], outSet = [], undecSet = [];
+  for (const a of af.args) {
+    const l = label.get(a);
+    if (l === IN) inSet.push(a);
+    else if (l === OUT) outSet.push(a);
+    else undecSet.push(a);
+  }
+  return { label, in: inSet, out: outSet, undec: undecSet };
+}
+
+/* ────────────────────────── 偏好 / 稳定语义 ────────────────────────── */
+
+/**
+ * 完全扩展的枚举，以及由它导出的偏好扩展与稳定扩展。
+ *
+ * 关键优化（依据 groundedLabelling 的定理）：
+ *   完全扩展 E 必然满足 IN_g ⊆ IN(E)、OUT_g ⊆ OUT(E)。
+ *   因此**只有扎根悬置的论点（U）是自由的**，其余论点在搜索中被固定。
+ *   这把搜索空间从 2^|AR| 降到 2^|U|，而 U（卷入循环的论点）在真实信念图中通常很小。
+ *
+ * 做法：枚举 T ⊆ U 使 IN_g ∪ T 是 admissible（无冲突且自我辩护），
+ * 收集所有极大者 —— 极大 admissible 集即偏好扩展（Dung 的标准定理）。
+ *
+ * 复杂度：一般情形 NP-难（这是偏好语义的固有代价，不是实现缺陷）。
+ * 因此设 `budget`（搜索节点上限）；超限时抛 { degraded: true }，
+ * 由调用方如实降级展示，而不是假装算出来了。
+ */
+function preferredExtensions(af, opts = {}) {
+  const budget = opts.budget ?? 200000;
+  const { attackers } = indexAF(af);
+  const g = groundedLabelling(af);
+  const U = g.undec;
+  const base = new Set(g.in);
+
+  const inSetKey = (s) => [...s].sort().join('\u0000');
+  const found = new Map();
+  let nodes = 0;
+  let degraded = false;
+
+  const conflict = (s, a) => {
+    if (s.has(a)) return true;
+    for (const c of s) {
+      if (af.attackSet.has(a + '\u0000' + c) || af.attackSet.has(c + '\u0000' + a)) return true;
+    }
+    return false;
+  };
+  // 枚举 U 的 conflict-free 子集，记录其中 admissible 者。
+  //
+  // 要害一：**不能**在加入每个论点时就要求它已被辩护。
+  // 反例（实测踩过）：4 环 n0→n1→n2→n3→n0 中 {n0,n2} 是 admissible 的
+  // （n0 被 n2 辩护、n2 被 n0 辩护），但单独加入 n0 时 {n0} 并不 admissible
+  // （n3 攻击 n0，而 n3 未被驳）。若逐点要求辩护，{n0,n2} 永远无法被构造出来。
+  // 正确做法：conflict-free 剪枝是单调的，因此只按 conflict-free 剪枝，
+  // 在**整集**上判定 admissibility。
+  //
+  // 要害二：纯 conflict-free 枚举会退化。40 环的无冲突子集数 ≈ 2.3×10⁸
+  // （Lucas 数），远超任何预算。解法是 Dung 的**辩护闭包**（defence closure）：
+  // 每加入一个种子就饱和式地把「其攻击者已被本集攻击」的论点全部吸收进来。
+  // 对 40 环，种子 {n0} 一步饱和成全部偶数节点 —— 搜索从「枚举所有独立集」
+  // 降为「枚举种子 → 闭包」，分支数从 2^40 降到 |U|。
+  const candidates = U;
+  const defendedBy = (s, a) => {
+    for (const b of attackers.get(a)) {
+      let ok = false;
+      for (const c of attackers.get(b)) {
+        if (s.has(c)) { ok = true; break; }
+      }
+      if (!ok) return false;
+    }
+    return true;
+  };
+  const closure = (s) => {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const a of candidates) {
+        if (s.has(a)) continue;
+        if (defendedBy(s, a)) { s.add(a); changed = true; }
+      }
+    }
+    return s;
+  };
+  const conflictFree = (s) => {
+    for (const a of s) {
+      for (const c of s) {
+        if (af.attackSet.has(a + '\u0000' + c)) return false;
+      }
+    }
+    return true;
+  };
+  const admissible = (s) => {
+    if (!conflictFree(s)) return false;
+    for (const a of s) if (!defendedBy(s, a)) return false;
+    return true;
+  };
+
+  const seen = new Set();
+  const rec = (s, idx) => {
+    if (++nodes > budget) { degraded = true; return; }
+    const key = inSetKey(s);
+    if (!seen.has(key)) {
+      seen.add(key);
+      if (admissible(s)) found.set(key, new Set(s));
+    }
+    for (let i = idx; i < candidates.length; i++) {
+      const a = candidates[i];
+      if (s.has(a)) continue;
+      const t = new Set(s);
+      t.add(a);
+      closure(t);
+      if (!conflictFree(t)) continue;
+      rec(t, i + 1);
+      if (degraded) return;
+    }
+  };
+  rec(closure(new Set(base)), 0);
+
+  if (degraded) {
+    return { degraded: true, budget, freeCount: U.length, extensions: [] };
+  }
+
+  // 取极大者（按包含关系）
+  const all = [...found.values()];
+  const maximal = all.filter((s) => {
+    for (const t of all) {
+      if (t === s) continue;
+      if (t.size > s.size && [...s].every((x) => t.has(x))) return false;
+    }
+    return true;
+  });
+
+  const extensions = maximal.map((s) => ({
+    in: [...s].sort(),
+    out: af.args.filter((a) => !s.has(a) && hasAttackerIn(s, a, attackers)).sort(),
+    undec: af.args.filter((a) => !s.has(a) && !hasAttackerIn(s, a, attackers)).sort(),
+  }));
+
+  // 稳定扩展：完全扩展中不含 UNDEC 者，等价于「S 攻击了所有 S 外的论点」
+  const stable = extensions.filter((e) => e.undec.length === 0);
+
+  return { degraded: false, extensions, stable, freeCount: U.length };
+}
+
+function hasAttackerIn(s, a, attackers) {
+  for (const b of attackers.get(a)) if (s.has(b)) return true;
+  return false;
+}
+
+/**
+ * 理想扩展（ideal extension）：⊆-极大的 admissible 集，包含于所有偏好扩展之交。
+ * 存在且唯一（Dung 1995 / Caminada 2007）。它是「堡垒」的**可靠**边界：
+ *   grounded ⊆ ideal ⊆ ⋂preferred ⊆ every preferred
+ * 且 ideal 恒为 complete。凡理想扩展认定的，在任何自洽立场里都站得住——
+ * 这正是「堡垒」要表达的（比「在所有偏好扩展中成立」更严格、也更诚实）。
+ *
+ * 算法（已对照暴力枚举验证 30,000 例）：取 ⋂preferred，反复剪去
+ * 不被本集辩护的论点、以及内讧冲突中被攻击的一方，迭代至不动点。
+ */
+function idealExtension(af, preferred) {
+  if (!preferred || !preferred.extensions || preferred.extensions.length === 0) return [];
+  const inter = [...preferred.extensions[0].in].filter(
+    (a) => preferred.extensions.every((e) => e.in.includes(a)),
+  );
+  const { attackers } = indexAF(af);
+  const S = new Set(inter);
+  const defended = (s, a) => attackers.get(a).every(
+    (b) => [...s].some((c) => af.attackSet.has(c + '\u0000' + b)),
+  );
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const a of [...S]) {
+      if (!defended(S, a)) { S.delete(a); changed = true; }
+    }
+    const arr = [...S];
+    for (let i = 0; i < arr.length; i++) {
+      for (let j = i + 1; j < arr.length; j++) {
+        if (af.attackSet.has(arr[i] + '\u0000' + arr[j])) { S.delete(arr[j]); changed = true; }
+        else if (af.attackSet.has(arr[j] + '\u0000' + arr[i])) { S.delete(arr[i]); changed = true; }
+      }
+    }
+  }
+  return [...S].sort();
+}
+
+/**
+ * 每个论点在偏好语义下的「归属」统计：
+ *   ideal —— 在理想扩展中（= 在任何自洽立场里都成立的**堡垒**，最可靠的边界）
+ *   some  —— 只在部分偏好扩展中成立（「活口」：你可以信，但代价是放弃别的）
+ *   none  —— 在任何偏好扩展中都不成立
+ *
+ * 修正（依据理想扩展的定理）：此前把「在所有偏好扩展中成立」当作堡垒，
+ * 但 ⋂preferred ⊋ grounded 可能（存在不可容的 3 节点反例），
+ * 且「在所有偏好扩展中成立」在 1% 的框架里并不 admissible。
+ * 用 ideal 作堡垒边界后，`ideal` 恒为 admissible 且包含 grounded。
+ */
+function preferredMembership(af, preferred) {
+  const m = new Map();
+  for (const a of af.args) m.set(a, { total: 0, inCount: 0 });
+  for (const e of preferred.extensions) {
+    for (const a of af.args) {
+      const rec = m.get(a);
+      rec.total++;
+      if (e.in.includes(a)) rec.inCount++;
+    }
+  }
+  const ideal = new Set(idealExtension(af, preferred));
+  const out = new Map();
+  for (const a of af.args) {
+    const { total, inCount } = m.get(a);
+    let kind;
+    if (ideal.has(a)) kind = 'ideal';
+    else if (total === 0 || inCount === 0) kind = 'none';
+    else kind = 'some';
+    out.set(a, { kind, inCount, total });
+  }
+  return out;
+}
+
+/* ────────────────────────── 循环检测（悬置的根因） ────────────────────────── */
+
+/**
+ * Tarjan 强连通分量。返回所有 size ≥ 2 的分量（真实攻击环），
+ * 以及自环（size 1 且自我攻击）。
+ *
+ * 定理（悬置的结构刻画）：一个论点可能在扎根语义中悬置，
+ * 当且仅当它处于某个攻击环的「上游闭包」内。因此枚举环
+ * 就等于枚举「你正在绕圈子的地方」——这是本工具最有诊断价值的一格输出。
+ */
+function attackCycles(af) {
+  const { targets } = indexAF(af);
+  const index = new Map();
+  const low = new Map();
+  const onStack = new Set();
+  const stack = [];
+  let counter = 0;
+  const sccs = [];
+
+  const strongconnect = (v) => {
+    index.set(v, counter);
+    low.set(v, counter);
+    counter++;
+    stack.push(v);
+    onStack.add(v);
+    for (const w of targets.get(v)) {
+      if (!index.has(w)) {
+        strongconnect(w);
+        low.set(v, Math.min(low.get(v), low.get(w)));
+      } else if (onStack.has(w)) {
+        low.set(v, Math.min(low.get(v), index.get(w)));
+      }
+    }
+    if (low.get(v) === index.get(v)) {
+      const comp = [];
+      let w;
+      do {
+        w = stack.pop();
+        onStack.delete(w);
+        comp.push(w);
+      } while (w !== v);
+      if (comp.length > 1 || af.attackSet.has(v + '\u0000' + v)) sccs.push(comp);
+    }
+  };
+
+  for (const a of af.args) if (!index.has(a)) strongconnect(a);
+  return sccs;
+}
+
+/**
+ * 悬置的结构性归因：把每个 UNDEC 论点追溯到它依赖的环。
+ * 返回 Map<argId, {cyclesInvolved, upstreamCycle}>。
+ */
+function undecAttribution(af, cycles) {
+  const { attackers, targets } = indexAF(af);
+  const inCycle = new Set();
+  for (const c of cycles) for (const a of c) inCycle.add(a);
+
+  // 环能通过攻击链影响到的下游论点（被环攻击 = 悬置的传播方向）
+  const affected = new Map();
+  const queue = [...inCycle];
+  for (const a of inCycle) affected.set(a, a);
+  while (queue.length) {
+    const v = queue.shift();
+    for (const w of targets.get(v)) {
+      if (!affected.has(w)) { affected.set(w, affected.get(v)); queue.push(w); }
+    }
+  }
+  return { inCycle, affected };
+}
+
+/* ────────────────────────── 救援分析（签名功能） ────────────────────────── */
+
+/**
+ * 「如果我能在哪一点上取得进展，能救回最多信念？」
+ *
+ * 对每个当前非成立（OUT 或 UNDEC）的论点 a，假设把 a 之外的其他论点不变、
+ * 而 a 变成「无需辩护的成立」（即把 a 当作一个公理加入），重算扎根语义，
+ * 数一数有多少其他论点的裁决因此改善（UNDEC/OUT → IN）。
+ *
+ * 这是**反事实敏感性分析**：它把形式语义变成行动建议。
+ * 注意其诚实边界：它回答的是「结构上，哪一处的进展杠杆最大」，
+ * 而不是「哪一条信念更容易被证实」。两者不同，界面必须讲清楚。
+ */
+function rescueAnalysis(af, opts = {}) {
+  const base = groundedLabelling(af);
+  const baseRank = rankOf(base);
+
+  const candidates = [...base.out, ...base.undec];
+  const results = [];
+
+  for (const a of candidates) {
+    // 构造反事实：新增一个「公理」论点 AX，它攻击 a 的所有攻击者，
+    // 于是 a 变成无攻击者（成立），且不引入新的冲突。
+    const ax = '\u0000axiom';
+    const cfArgs = [...af.args, ax];
+    const cfAttacks = [...af.attacks];
+    for (const b of indexAF(af).attackers.get(a)) cfAttacks.push([ax, b]);
+    const cf = normalizeAF({ args: cfArgs, attacks: cfAttacks });
+    const lab = groundedLabelling(cf);
+    const rank = rankOf(lab);
+
+    let rescued = 0;
+    const rescuedIds = [];
+    let collateral = 0;
+    const collateralIds = [];
+    // AX 直接击倒的是 a 的所有攻击者——这是救援的**必要成本**，不是意外代价。
+    const axVictims = new Set(indexAF(af).attackers.get(a));
+    for (const x of af.args) {
+      if (x === a) continue;
+      // 改善 = 反事实下的位阶**高于**基线（详见 RANK 的排序：IN=2 > UNDEC=1 > OUT=0）
+      if (rank.get(x) > baseRank.get(x)) { rescued++; rescuedIds.push(x); }
+      // 连带坍塌 = 反事实下的位阶**低于**基线，且不是被 AX 直接击倒的。
+      // AX 击倒 a 的攻击者，那些攻击者倒下后，依赖它们的论点可能跟着塌——
+      // 这才是「救 X 附带拖垮 Y」的意外代价，而非救援的已知机制成本。
+      else if (rank.get(x) < baseRank.get(x) && !axVictims.has(x)) { collateral++; collateralIds.push(x); }
+    }
+    results.push({ id: a, rescued, rescuedIds, collateral, collateralIds, selfBecomes: rank.get(a) });
+  }
+
+  results.sort((p, q) => q.rescued - p.rescued || p.id.localeCompare(q.id));
+  return { base, results };
+}
+
+/* 内部位阶（不导出；util.js 的 RANK 是给视图用的同名公共常量）。 */
+const VERDICT_RANK = { [IN]: 2, [UNDEC]: 1, [OUT]: 0 };
+function rankOf(lab) {
+  const m = new Map();
+  for (const [a, l] of lab.label) m.set(a, VERDICT_RANK[l]);
+  return m;
+}
+
+/* ────────────────────────── 承重分析 ────────────────────────── */
+
+/**
+ * 「哪一条是你立场的承重墙？」
+ *
+ * 与 rescueAnalysis 精确对称，两者都是**加一条公理**的反事实：
+ *   rescue       —— 加一条公理去**辩护** a，使 a 从非成立变成立（问：建立它能救回多少）
+ *   loadBearing  —— 加一条公理去**攻击** a，使 a 变为被驳（问：失去它会塌掉多少）
+ *
+ * 后者回答「我到底有多依赖这一条」——比「这一条对不对」更可操作，
+ * 因为它把「脆弱性」从一个模糊感受变成一个**可数的坍塌面**。
+ *
+ * 只有当前**成立（IN）**的论点才可能是承重墙：被驳或悬置的论点本来
+ * 就没有在为任何东西提供辩护。因此候选集合 = 当前 IN 的论点。
+ */
+function loadBearingAnalysis(af) {
+  const base = groundedLabelling(af);
+  const baseRank = rankOf(base);
+  const ax = '\u0000axiom';
+
+  const results = [];
+  for (const a of base.in) {
+    // 加一条无攻击者的公理 AX，并让 AX 攻击 a —— 于是 a 变为被驳。
+    const cf = normalizeAF({ args: [...af.args, ax], attacks: [...af.attacks, [ax, a]] });
+    const lab = groundedLabelling(cf);
+    const rank = rankOf(lab);
+
+    let collapsed = 0;
+    const collapsedIds = [];
+    // 连带改善：失去 a 后位阶**升高**的论点——被 a 压制的论点松绑。
+    // 与 rescue 的 collateral（意外代价）精确对称：救 X 可能拖垮 Y，
+    // 失去 Z 可能放生 W。两张表对照，才看得见完整的结构代价。
+    let gained = 0;
+    const gainedIds = [];
+    for (const x of af.args) {
+      if (x === a) continue;
+      if (rank.get(x) < baseRank.get(x)) { collapsed++; collapsedIds.push(x); }
+      else if (rank.get(x) > baseRank.get(x)) { gained++; gainedIds.push(x); }
+    }
+    results.push({ id: a, collapsed, collapsedIds, gained, gainedIds, selfBecomes: rank.get(a) });
+  }
+
+  results.sort((p, q) => q.collapsed - p.collapsed || p.id.localeCompare(q.id));
+  return { base, results };
+}
+
+/* ────────────────────────── 裁决快照（变更日志用） ────────────────────────── */
+
+/**
+ * 计算某一时点上整个框架的裁决快照。用于「认知变更日志」：
+ * 两次快照的 diff 就是「你改了哪条 → 导致哪几条塌方」。
+ */
+function snapshot(af) {
+  const g = groundedLabelling(af);
+  const cycles = attackCycles(af);
+  const pref = preferredExtensions(af);
+  return {
+    at: Date.now(),
+    verdicts: Object.fromEntries(af.args.map((a) => [a, g.label.get(a)])),
+    counts: { in: g.in.length, out: g.out.length, undec: g.undec.length },
+    cycles: cycles.length,
+    preferred: pref.degraded ? null : pref.extensions.length,
+    stable: pref.degraded ? null : pref.stable.length,
+  };
+}
+
+/**
+ * 两次快照的差异，翻译成「人话」的变更项。
+ */
+function diffSnapshots(before, after) {
+  const changes = [];
+  for (const id of Object.keys(after.verdicts)) {
+    const b = before.verdicts[id];
+    const a = after.verdicts[id];
+    if (b && b !== a) changes.push({ id, from: b, to: a, kind: 'verdict' });
+  }
+  for (const id of Object.keys(before.verdicts)) {
+    if (!(id in after.verdicts)) changes.push({ id, from: before.verdicts[id], to: null, kind: 'removed' });
+  }
+  for (const id of Object.keys(after.verdicts)) {
+    if (!(id in before.verdicts)) changes.push({ id, from: null, to: after.verdicts[id], kind: 'added' });
+  }
+  const improved = changes.filter((c) => c.kind === 'verdict' && VERDICT_RANK[c.to] > VERDICT_RANK[c.from]);
+  const worsened = changes.filter((c) => c.kind === 'verdict' && VERDICT_RANK[c.to] < VERDICT_RANK[c.from]);
+  return { changes, improved, worsened };
+}
+
+/* ────────────────────────── 汇总 ────────────────────────── */
+
+/** 一次性算出界面需要的全部裁决数据。 */
+function adjudicate(afInput, opts = {}) {
+  const af = normalizeAF(afInput);
+  const grounded = groundedLabelling(af);
+  const preferred = preferredExtensions(af, opts);
+  const membership = preferredMembership(af, preferred);
+  const cycles = attackCycles(af);
+  const attribution = undecAttribution(af, cycles);
+  return { af, grounded, preferred, membership, cycles, attribution };
+}
+
+/** 理据强度（非语义指标）：一个论点有多少条支援、多少条攻击。
+ *  明确声明：此指标不参与成立/被驳/悬置的计算，仅作参考。 */
+function supportStrength(afInput, supportsInput = []) {
+  const af = normalizeAF(afInput);
+  const sup = new Map(af.args.map((a) => [a, { in: 0, out: 0 }]));
+  for (const e of supportsInput) {
+    const from = Array.isArray(e) ? e[0] : e?.from;
+    const to = Array.isArray(e) ? e[1] : e?.to;
+    if (!sup.has(from) || !sup.has(to) || from === to) continue;
+    sup.get(to).in++;
+    sup.get(from).out++;
+  }
+  const atk = new Map(af.args.map((a) => [a, { in: 0, out: 0 }]));
+  for (const [from, to] of af.attacks) {
+    atk.get(to).in++;
+    atk.get(from).out++;
+  }
+  const out = new Map();
+  for (const a of af.args) {
+    out.set(a, { supportIn: sup.get(a).in, supportOut: sup.get(a).out, attackIn: atk.get(a).in, attackOut: atk.get(a).out });
+  }
+  return out;
+}
+
+/* ===== util.js ===== */
+/* AGORA · 论 — 共享工具
+ *
+ * 因为 build.mjs 把所有源文件拼进**同一个作用域**，
+ * 任何重名的顶层声明都会导致「Identifier already declared」。
+ * 因此所有跨文件复用的助手集中在这里，各视图文件不得再自行定义。
+ */
+
+/** HTML 转义。所有插入模板的用户数据都必须过它（别名 escHtml 亦导出）。 */
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+
+/** 裁决的中文名。 */
+const VERDICT_CN = { [IN]: '成立', [OUT]: '被驳', [UNDEC]: '悬置' };
+
+/** 偏好语义归属中文名与说明。
+ *  ideal —— 在任何自洽立场里都成立（理想扩展 = 堡垒的可靠边界）
+ *  some —— 只在部分自洽立场里成立（活口：你可以信，但代价是放弃别的）
+ *  none —— 在任何自洽立场里都不成立（弃权：没有哪个自洽版本会保留它） */
+const MEMBER_CN = {
+  ideal: '理想堡垒',
+  some: '活口',
+  none: '弃权',
+};
+const MEMBER_TITLE = {
+  ideal: '理想扩展：在任何自洽立场里都成立——最可靠的堡垒边界',
+  some: '只在部分自洽立场里成立——你可以信，但代价是放弃别的',
+  none: '任何自洽立场都不成立——它在你当前的攻击关系下站不住',
+};
+
+/** 归属徽标：裁决旁的第二枚信息。m 是 preferredMembership 的单条记录。 */
+function memberBadge(m) {
+  if (!m) return '';
+  return `<span class="badge member ${m.kind}" title="${MEMBER_TITLE[m.kind]}">${MEMBER_CN[m.kind]}</span>`;
+}
+
+/** 裁决的位阶（用于比较「改善/劣化」）：成立 > 悬置 > 被驳。
+ *  注意：engine.js 内部有一个同义的 VERDICT_RANK，二者刻意分开命名以避免拼接冲突。 */
+const RANK = { [IN]: 2, [UNDEC]: 1, [OUT]: 0 };
+
+/** 截断长文本用于列表展示（视图里也叫 truncText，两个名字都导出以免到处改名）。 */
+const truncText = (s, n) => {
+  const str = String(s == null ? '' : s);
+  return str.length > n ? str.slice(0, n) + '…' : str;
+};
+
+/** 极简 markdown：只支持 **粗体**，避免引入任何解析库。 */
+const mdBold = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+/** 时间戳格式化为 YYYY-MM-DD HH:MM。 */
+function fmtTime(ts) {
+  const d = new Date(ts);
+  if (!Number.isFinite(d.getTime())) return '—';
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} `
+    + `${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+const escHtml = esc;
+const trunc = truncText;
+
+/* ===== seeds.js ===== */
+/* AGORA · 论 — 种子论辩框架
+ *
+ * 冷启动是这个产品最大的风险（空白画布必败）。
+ * 开箱即用的种子必须满足三条：
+ *   1. 普适 —— 每个人都有立场，不需要背景知识
+ *   2. 有真实攻防 —— 不是稻草人，每条攻击都站得住
+ *   3. 三种裁决都出现 —— 首屏就能看到 IN / OUT / UNDEC 与真实的循环
+ *
+ * 主论题选「天赋与努力，哪个决定成就」，因为它天然分层：
+ * 环境决定论、努力决定论、天赋决定论、运气论互相攻击，
+ * 且能构造出**真实的循环**（努力能兑现天赋 ↔ 天赋决定你能努力到哪），
+ * 让 UNDEC 与循环检测在首屏就有内容。
+ *
+ * 注意：以下所有攻击关系都是**示例性的**——它们代表「很多人确实这么想」，
+ * 不代表 AGORA 或作者的立场。界面必须一直这么声明。
+ */
+const SEEDS = [
+  {
+    key: 'nature-nurture',
+    title: '天赋与努力，哪个决定成就？',
+    blurb: '一个天然分层的争议场：四条路线互相攻防，并含一个真实的循环。',
+    domain: '自我',
+    args: [
+      { id: 'n1', domain: '天赋', text: '天赋决定上限：你能达到的高度，先于你出生就大致划定。' },
+      { id: 'n2', domain: '努力', text: '努力决定下限：只要足够投入，大多数技能都能练到很高的水平。' },
+      { id: 'n3', domain: '天赋', text: '天赋通过「努力效率」起作用：天赋高的人同样一小时学得更多。' },
+      { id: 'n4', domain: '努力', text: '努力本身是一种可训练的能力，因此努力也是天赋的一种。' },
+      { id: 'n5', domain: '环境', text: '环境与出身决定「你能努力到哪」：资源、榜样、早年的机会窗口。' },
+      { id: 'n6', domain: '环境', text: '环境的作用被高估了：同样出身的人，结果分化极大。' },
+      { id: 'n7', domain: '运气', text: '运气是最大的单一变量：时机、偶然相遇、不可复制的际遇。' },
+      { id: 'n8', domain: '方法', text: '方法与反馈质量比「努力总量」更重要：无效的一万小时等于零。' },
+      { id: 'n9', domain: '方法', text: '方法可以后天习得，因此它并不削弱「努力」的核心地位。' },
+      { id: 'n10', domain: '伦理', text: '「努力决定论」是一种道德叙事，它让成功者免责、失败者自责。' },
+      { id: 'n11', domain: '自我', text: '相信努力有用，本身就会提高成就——信念是自变量，不是旁观者。' },
+      { id: 'n12', domain: '自我', text: '如果信念能改变结果，那么「什么决定成就」这个问题本身就问错了。' },
+      { id: 'n13', domain: '方法', text: '存在一套通用的方法论，它同时消解了「环境决定」与「运气决定」的托词。' },
+    ],
+    attacks: [
+      ['n1', 'n2'],   // 天赋决定上限 → 努力不能决定下限之外的更多
+      ['n2', 'n1'],   // 努力决定下限 → 上限并非不可突破
+      ['n3', 'n2'],   // 天赋通过效率起作用 → 努力量并非关键
+      ['n4', 'n3'],   // 努力可训练 → 天赋不是独立变量
+      ['n3', 'n4'],   // 天赋影响效率 → 「努力也是天赋」自我消解
+      ['n5', 'n2'],   // 环境决定机会窗口 → 努力的作用被约束
+      ['n6', 'n5'],   // 出身相同结果分化大 → 环境不决定
+      ['n7', 'n1'],   // 运气是最大变量 → 天赋不决定
+      ['n7', 'n2'],   // 同上 → 努力不决定
+      ['n8', 'n2'],   // 方法比努力量重要 → 努力总量非关键
+      ['n9', 'n8'],   // 方法可习得 → 不削弱努力地位
+      ['n10', 'n2'],  // 努力决定论是道德叙事 → 削弱其正当性
+      ['n11', 'n10'], // 信念自变量 → 「道德叙事」指控失效（它确实有效）
+      ['n12', 'n11'], // 问题问错了 → 信念自变量论证也无意义
+      ['n11', 'n12'], // 信念确实改变结果 → 问题没错
+      ['n1', 'n5'],   // 天赋划定上限 → 环境的作用也受限
+      // n13 是本网络唯一真正的「承重墙」：它同时驳回「环境决定」与「运气决定」，
+      // 从而为 n1、n2 提供辩护。删掉它 → n5、n7 复活 → n1 与 n2 一起塌。
+      ['n13', 'n5'],  // 通用方法论 → 环境不是最终决定因素
+      ['n13', 'n7'],  // 通用方法论 → 运气不是最终决定因素
+    ],
+    supports: [
+      ['n3', 'n1'],
+      ['n5', 'n7'],
+      ['n8', 'n5'],
+      ['n11', 'n2'],
+    ],
+  },
+  {
+    key: 'expertise',
+    title: '应该相信专家吗？',
+    blurb: '一个关于信任结构的小型网络：专家的可靠性、共识、以及「谁监督监督者」。',
+    domain: '社会',
+    args: [
+      { id: 'e1', domain: '社会', text: '专家值得信任：他们的判断在专业领域内平均优于外行。' },
+      { id: 'e2', domain: '社会', text: '专家会系统性出错：激励错位、群体趋同、以及不可复现的研究。' },
+      { id: 'e3', domain: '方法', text: '共识是可靠信号：多数专家在方法透明时能自我纠错。' },
+      { id: 'e4', domain: '方法', text: '共识可能是回音室：同源训练与同源资助制造虚假一致。' },
+      { id: 'e5', domain: '自我', text: '外行应保持「校准的信任」：区分领域与记录，分层授权。' },
+      { id: 'e6', domain: '哲学', text: '外行无法评估专家——判断专业性本身就需要专业性。' },
+      { id: 'e7', domain: '方法', text: '透明度可解决这一切：公开数据与方法让外行也能检验。' },
+      { id: 'e8', domain: '其他', text: '透明度在实践中不可达：真正的检验需要同行级的时间投入。' },
+    ],
+    attacks: [
+      ['e2', 'e1'],
+      ['e1', 'e2'],
+      ['e4', 'e3'],
+      ['e3', 'e4'],
+      ['e6', 'e5'],
+      ['e5', 'e6'],
+      ['e7', 'e6'],
+      ['e8', 'e7'],
+      ['e6', 'e7'],
+    ],
+    supports: [
+      ['e3', 'e1'],
+      ['e8', 'e2'],
+      ['e5', 'e7'],
+    ],
+  },
+  {
+    key: 'free-will',
+    title: '自由意志与决定论能共存吗？',
+    blurb: '经典相容论战场：因果决定、道德责任、以及「能这样做」的含义。',
+    domain: '哲学',
+    args: [
+      { id: 'f1', domain: '哲学', text: '一切事件都有原因，因此人的选择也是被决定的。' },
+      { id: 'f2', domain: '哲学', text: '量子不确定性为真正的自由留出了空间。' },
+      { id: 'f3', domain: '伦理', text: '道德责任要求「本来可以做出别的选择」。' },
+      { id: 'f4', domain: '伦理', text: '相容论：责任只要求「选择出于你的意愿」，不要求无因果。' },
+      { id: 'f5', domain: '其他', text: '随机不等于自由：掷骰子式的选择同样不是「你的」。' },
+      { id: 'f6', domain: '自我', text: '「你」本身就是因果链的一部分，因此追问「谁在决定」是错位。' },
+      { id: 'f7', domain: '自我', text: '决定论与「努力改变自己」的体验直接冲突。' },
+    ],
+    attacks: [
+      ['f1', 'f2'],
+      ['f2', 'f1'],
+      ['f1', 'f3'],
+      ['f3', 'f4'],
+      ['f4', 'f3'],
+      ['f5', 'f2'],
+      ['f6', 'f3'],
+      ['f7', 'f4'],
+      ['f6', 'f7'],
+      // 三条互相牵制的立场：决定论 ↔ 自由 ↔ 责任，形成真实三角循环，
+      // 让 UNDEC 与「绕圈子」在首屏可见（否则这套种子只剩两两互搏，无僵持）。
+      ['f1', 'f4'],
+      ['f4', 'f6'],
+      ['f6', 'f1'],
+    ],
+    supports: [
+      ['f4', 'f6'],
+      ['f5', 'f1'],
+    ],
+  },
+];
+function seedByKey(key) {
+  return SEEDS.find((s) => s.key === key) || SEEDS[0];
+}
+
+/* ===== store.js ===== */
+/* AGORA · 论 — 状态管理
+ *
+ * localStorage 持久化。存储键遵循系列约定：agora.v1（状态）、agora.draft.v1（草稿）。
+ * 写入错误必须让用户看见——静默丢数据是这个产品最不可接受的失败模式。
+ */
+
+const KEY = 'agora.v1';
+const SCHEMA = 1;
+const DOMAINS = ['自我', '社会', '哲学', '方法', '天赋', '努力', '环境', '运气', '伦理', '其他'];
+
+/** 默认状态：首次打开时载入主种子网络，保证「开箱即活」。 */
+function defaultState(seeds) {
+  const s = seeds[0];
+  return {
+    schema: SCHEMA,
+    frameworkKey: s.key,
+    title: s.title,
+    args: s.args.map((a) => ({ ...a })),
+    attacks: s.attacks.map((e) => [...e]),
+    supports: (s.supports || []).map((e) => [...e]),
+    log: [],              // 裁决快照历史（认知变更日志）
+    note: '',             // 用户备注
+    updatedAt: Date.now(),
+  };
+}
+/* 空框架：一个论点都没写。示例论题（SEEDS）只能由「载入示例框架」显式装载——
+ * 否则新用户会以为那 13 条论点是自己的信念，被一个假立场诊断一通。 */
+function emptyState() {
+  return {
+    schema: SCHEMA,
+    frameworkKey: 'blank',
+    title: '',
+    args: [],
+    attacks: [],
+    supports: [],
+    log: [],
+    note: '',
+    updatedAt: Date.now(),
+  };
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const st = JSON.parse(raw);
+    if (!st || st.schema !== SCHEMA) return null;
+    if (!Array.isArray(st.args) || !Array.isArray(st.attacks)) return null;
+    return st;
+  } catch {
+    return null;
+  }
+}
+
+/** 保存状态；返回 {ok, error}。调用方必须检查 ok —— 不许静默失败。 */
+function saveState(state) {
+  try {
+    const st = { ...state, schema: SCHEMA, updatedAt: Date.now() };
+    localStorage.setItem(KEY, JSON.stringify(st));
+    return { ok: true };
+  } catch (e) {
+    const quota = e && (e.name === 'QuotaExceededError' || e.code === 22);
+    return {
+      ok: false,
+      error: quota ? '浏览器存储空间已满，本次修改未能保存。请导出备份后清理。'
+                   : '保存失败：' + (e && e.message ? e.message : '未知错误'),
+    };
+  }
+}
+
+/* ────────────────────────── 导出 / 导入 ────────────────────────── */
+
+/**
+ * 导出为可移植的 JSON。刻意用**明文、可读、稳定**的格式：
+ * 用户的信念数据是他自己的，必须能被别的程序读、被他自己看懂。
+ */
+function exportJSON(state) {
+  return JSON.stringify({
+    format: 'agora.framework',
+    version: 1,
+    title: state.title,
+    note: state.note || '',
+    args: state.args.map((a) => ({ id: a.id, text: a.text, domain: a.domain || '其他' })),
+    attacks: state.attacks,
+    supports: state.supports || [],
+    exportedAt: new Date().toISOString(),
+  }, null, 2);
+}
+
+/**
+ * 解析导入的 JSON。严格校验并返回**逐条的错误说明**，
+ * 而不是笼统地「导入失败」——用户需要知道是哪一条有问题。
+ */
+function importJSON(text) {
+  let doc;
+  try {
+    doc = JSON.parse(text);
+  } catch (e) {
+    return { ok: false, errors: ['不是合法的 JSON：' + (e.message || '解析失败')] };
+  }
+  const errors = [];
+  if (!doc || typeof doc !== 'object') return { ok: false, errors: ['文件内容不是对象'] };
+  if (doc.format && doc.format !== 'agora.framework') {
+    errors.push(`文件格式标识为「${doc.format}」，不是 AGORA 框架文件`);
+  }
+  if (!Array.isArray(doc.args) || doc.args.length === 0) {
+    errors.push('缺少 args 数组（或为空）');
+  }
+  if (!Array.isArray(doc.attacks)) errors.push('缺少 attacks 数组');
+
+  const args = [];
+  if (Array.isArray(doc.args)) {
+    const seen = new Set();
+    doc.args.forEach((a, i) => {
+      const id = typeof a === 'string' ? a : a && a.id;
+      if (!id) { errors.push(`args[${i}] 缺少 id`); return; }
+      if (seen.has(id)) { errors.push(`args[${i}] 的 id「${id}」重复`); return; }
+      seen.add(id);
+      args.push({
+        id: String(id),
+        text: (a && a.text) || String(id),
+        domain: (a && a.domain) || '其他',
+      });
+    });
+  }
+
+  const ids = new Set(args.map((a) => a.id));
+  const attacks = [];
+  if (Array.isArray(doc.attacks)) {
+    doc.attacks.forEach((e, i) => {
+      const from = Array.isArray(e) ? e[0] : e && e.from;
+      const to = Array.isArray(e) ? e[1] : e && e.to;
+      if (!from || !to) { errors.push(`attacks[${i}] 格式应为 [来源, 目标]`); return; }
+      if (!ids.has(from)) { errors.push(`attacks[${i}] 的来源「${from}」不在 args 中`); return; }
+      if (!ids.has(to)) { errors.push(`attacks[${i}] 的目标「${to}」不在 args 中`); return; }
+      if (from === to) { errors.push(`attacks[${i}] 是自环（${from} 攻击自己），已忽略`); return; }
+      attacks.push([from, to]);
+    });
+  }
+
+  const supports = [];
+  if (Array.isArray(doc.supports)) {
+    doc.supports.forEach((e) => {
+      const from = Array.isArray(e) ? e[0] : e && e.from;
+      const to = Array.isArray(e) ? e[1] : e && e.to;
+      if (from && to && ids.has(from) && ids.has(to) && from !== to) supports.push([from, to]);
+    });
+  }
+
+  if (errors.some((m) => !m.includes('已忽略'))) return { ok: false, errors };
+  if (args.length === 0) return { ok: false, errors: [...errors, '导入后没有任何论点'] };
+
+  return {
+    ok: true,
+    errors,
+    state: {
+      schema: SCHEMA,
+      frameworkKey: 'imported:' + Date.now(),
+      title: doc.title || '导入的框架',
+      args,
+      attacks,
+      supports,
+      log: [],
+      note: doc.note || '',
+      updatedAt: Date.now(),
+    },
+  };
+}
+
+/* ────────────────────────── 论点 ID 生成 ────────────────────────── */
+
+/** 生成一个在当前框架内唯一的短 ID（c1、c2、…），保证可读、可手写。 */
+function nextArgId(args) {
+  const used = new Set(args.map((a) => a.id));
+  let i = 1;
+  while (used.has('c' + i)) i++;
+  return 'c' + i;
+}
+
+/** 草稿（未提交的编辑），键名遵循系列约定 */
+function saveDraft(d) {
+  try { localStorage.setItem('agora.draft.v1', JSON.stringify(d)); return { ok: true }; }
+  catch (e) { return { ok: false, error: e.message }; }
+}
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem('agora.draft.v1');
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+function clearDraft() {
+  try { localStorage.removeItem('agora.draft.v1'); } catch { /* 忽略 */ }
+}
+
+/* ===== floor.js ===== */
+/* AGORA · 论 — 议事厅平面（签名可视化）
+ *
+ * 一个向心的分层图：
+ *   内环 = 成立（堡垒，被守卫的内核）
+ *   中环 = 悬置（僵持区）
+ *   外环 = 被驳（陷落区）
+ *
+ * 攻击箭头由外指向内（攻击者在外、被攻击者在内）——
+ * 这个方向性让「谁在围攻谁」一眼可见。
+ *
+ * 纯手绘 SVG，零图表库。坐标用极坐标算，按裁决分层。
+ */
+
+const VBOX = 640;                 // viewBox 边长
+const CX = VBOX / 2, CY = VBOX / 2;
+const RING = { [IN]: 132, [UNDEC]: 232, [OUT]: 300 };
+
+const COLOR = {
+  [IN]: 'var(--in-ink)',
+  [OUT]: 'var(--out-ink)',
+  [UNDEC]: 'var(--undec-ink)',
+};
+const FILL = {
+  [IN]: 'var(--in-fill)',
+  [OUT]: 'var(--out-fill)',
+  [UNDEC]: 'var(--undec-fill)',
+};
+
+/**
+ * 计算每个论点的布局坐标。
+ * 同层论点按角度均分；为了让连线可读，用「最小化交叉」的启发式排序：
+ * 先把同层节点按其主要对手（攻击者）的角度排序，减少箭头来回穿插。
+ */
+function layout(af, grounded) {
+  const pos = new Map();
+  const byRing = { [IN]: [], [UNDEC]: [], [OUT]: [] };
+
+  for (const a of af.args) {
+    const l = grounded.label.get(a) || UNDEC;
+    byRing[l].push(a);
+  }
+
+  // 内环先算，外环参考内环的角度顺序
+  let refAngle = new Map();
+  for (const label of [IN, UNDEC, OUT]) {
+    const nodes = byRing[label];
+    if (!nodes.length) continue;
+    const n = nodes.length;
+
+    // 排序启发式：有攻击者在内环的，按攻击者角度对齐
+    const score = new Map();
+    for (const a of nodes) {
+      let s = 0, c = 0;
+      for (const [f, t] of af.attacks) {
+        if (t === a && refAngle.has(f)) { s += Math.sin(refAngle.get(f)); c += Math.cos(refAngle.get(f)); }
+        if (f === a && refAngle.has(t)) { s -= Math.sin(refAngle.get(t)); c -= Math.cos(refAngle.get(t)); }
+      }
+      score.set(a, c === 0 && s === 0 ? 0 : Math.atan2(s, c));
+    }
+    nodes.sort((x, y) => score.get(x) - score.get(y));
+
+    nodes.forEach((a, i) => {
+      const ang = (i / n) * Math.PI * 2 - Math.PI / 2;
+      const r = RING[label];
+      // 内环只有 1 个节点时居中，不贴边
+      const rr = (label === IN && n === 1) ? 0 : (label === IN && n === 2 ? r * 0.62 : r);
+      pos.set(a, {
+        x: CX + Math.cos(ang) * rr,
+        y: CY + Math.sin(ang) * rr,
+        angle: ang,
+        ring: label,
+      });
+      refAngle.set(a, ang);
+    });
+  }
+  return pos;
+}
+
+/** 短标签：论点 ID 或前若干字，图上只放编号以保可读。 */
+function shortLabel(a) {
+  return a.label || a.id;
+}
+
+/**
+ * 渲染议事厅 SVG。
+ *
+ * 参数：
+ *   af       —— 归一化后的框架（只有 id 与边，引擎的纯结构对象）
+ *   argsRich —— 富论点对象数组 [{id, text, domain}]，用于标签与读数
+ *   grounded —— groundedLabelling 的结果
+ *
+ * 返回 {html, pos}：pos 供后续按坐标命中（若需要）。事件层直接走
+ * DOM 的 e.target.closest('.node')；节点自带透明命中圈（r=24，2.5.8），
+ * 因此不再需要「最近点」命中数学。
+ */
+function renderFloor(af, argsRich, grounded, opts = {}) {
+  const pos = layout(af, grounded);
+  const richById = new Map(argsRich.map((a) => [a.id, a]));
+  const selected = opts.selected || null;
+  const hovered = opts.hovered || null;
+  const showLabels = opts.showLabels !== false;
+  // 偏好语义归属（ideal/some/none）：节点角标，与裁决正交的第二维信息。
+  const membership = opts.membership || null;
+  // 平面图连线模式：起点节点用 accent 高亮，提示「这里出发」。
+  const linkFrom = opts.linkFrom || null;
+
+  // 每条攻击边的曲率：让来回的两条边不重叠
+  let edges = '';
+  for (const [f, t] of af.attacks) {
+    const p = pos.get(f), q = pos.get(t);
+    if (!p || !q) continue;
+    const isSel = selected && (f === selected || t === selected);
+    const isHov = hovered && (f === hovered || t === hovered);
+    // 反向边存在时给正向边加一点弧度
+    const hasReverse = af.attackSet.has(t + '\u0000' + f);
+    const mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2;
+    const dx = q.x - p.x, dy = q.y - p.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const bow = hasReverse ? 14 : 0;
+    const cxp = mx + (-dy / len) * bow;
+    const cyp = my + (dx / len) * bow;
+    // 箭头终点回缩，避免压住节点圆
+    const R = 13;
+    const ux = (q.x - cxp) / (Math.hypot(q.x - cxp, q.y - cyp) || 1);
+    const uy = (q.y - cyp) / (Math.hypot(q.x - cxp, q.y - cyp) || 1);
+    const ex = q.x - ux * R, ey = q.y - uy * R;
+
+    const opacity = (selected || hovered) ? (isSel || isHov ? 1 : 0.14) : 0.42;
+    const width = (isSel || isHov) ? 2.1 : 1.2;
+    const d = `M ${p.x.toFixed(1)} ${p.y.toFixed(1)} Q ${cxp.toFixed(1)} ${cyp.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+    // 透明粗命中线：视觉边只有 1.2px 宽，删边模式要可点（2.5.8 触控 ≥24px 不适用
+    // 于点状边，但给一条 12px 透明描边让「点这条边」在鼠标下真正可达）。
+    edges += `<path class="edge" data-from="${esc(f)}" data-to="${esc(t)}"
+      d="${d}" fill="none" stroke="${isSel || isHov ? 'var(--out-ink)' : 'var(--ink-faint)'}"
+      stroke-width="${width}" stroke-opacity="${opacity}"
+      marker-end="url(#arrow${isSel || isHov ? 'Hot' : ''})" />
+      <path class="edge-hit" data-from="${esc(f)}" data-to="${esc(t)}"
+      d="${d}" fill="none" stroke="transparent" stroke-width="12" />`;
+  }
+
+  // 支援边：虚线、不同色，明确表示「不参与语义计算」
+  let sups = '';
+  for (const [f, t] of (af.supports || [])) {
+    const p = pos.get(f), q = pos.get(t);
+    if (!p || !q) continue;
+    const isSel = selected && (f === selected || t === selected);
+    const opacity = (selected || hovered) ? (isSel ? 0.85 : 0.08) : 0.26;
+    sups += `<line class="sup" x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}"
+      x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}"
+      stroke="var(--accent-ink)" stroke-width="1.6" stroke-opacity="${opacity}"
+      stroke-dasharray="4 5" marker-end="url(#supArrow)" />
+      <line class="edge-hit sup-hit" data-from="${esc(f)}" data-to="${esc(t)}"
+      x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}"
+      x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}"
+      stroke="transparent" stroke-width="12" />`;
+  }
+
+  // 节点
+  let nodes = '';
+  for (const id of af.args) {
+    const p = pos.get(id);
+    if (!p) continue;
+    const rich = richById.get(id) || { id };
+    const l = grounded.label.get(id) || UNDEC;
+    const isSel = selected === id;
+    const isHov = hovered === id;
+    const dim = (selected || hovered) && !isSel && !isHov
+      && !af.attackSet.has(id + '\u0000' + (selected || hovered))
+      && !af.attackSet.has((selected || hovered) + '\u0000' + id);
+    const r = isSel ? 17 : 13;
+    // 偏好语义角标：ideal（理想堡垒）画一个圆点、some（活口）画一个三角——表示「这里你能切换」。
+    // none 不画：它和「被驳」在偏好奇偶里信息重叠，画上去反而是噪声。
+    const mk = (membership && membership.get(id)) || null;
+    const mark = (!mk || mk.total === 0)
+      ? ''
+      : mk.kind === 'ideal'
+        ? `<circle cx="${p.x.toFixed(1)}" cy="${(p.y - r - 6).toFixed(1)}" r="3.2"
+            fill="var(--accent-ink)" aria-hidden="true" style="pointer-events:none" />`
+        : mk.kind === 'some'
+          ? `<circle cx="${(p.x + r + 6).toFixed(1)}" cy="${(p.y - r - 4).toFixed(1)}" r="3.2"
+              fill="var(--undec-ink)" aria-hidden="true" style="pointer-events:none" />`
+          : '';
+    const memberTip = mk && mk.total > 0
+      ? (mk.kind === 'ideal' ? '· 理想堡垒（任何版本都成立）'
+        : mk.kind === 'some' ? '· 活口（只在部分版本成立）'
+        : '· 弃权（任何版本都不成立）')
+      : '';
+    const isLinkFrom = linkFrom === id;
+    nodes += `<g class="node" data-id="${esc(id)}" opacity="${dim ? 0.3 : 1}"
+      title="${esc(shortLabel(rich))}${memberTip}">
+      <\!-- 命中圈：视觉半径只有 13，但 2.5.8 要求可点区域 ≥24px。
+           透明 r=24 圆把 <g> 的盒子撑到 ≥24px（2.5.8 下限）。 -->
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="24" fill="transparent" />
+      ${isLinkFrom ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r + 5}"
+        fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="3 3" />` : ''}
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}"
+        fill="${FILL[l]}" stroke="${isLinkFrom ? 'var(--accent)' : COLOR[l]}" stroke-width="${isLinkFrom ? 2.6 : (isSel ? 2.6 : 1.8)}" />
+      <text x="${p.x.toFixed(1)}" y="${(p.y + 4).toFixed(1)}" text-anchor="middle"
+        font-size="11" font-weight="650" fill="${COLOR[l]}"
+        font-family="var(--mono)" style="pointer-events:none">${esc(shortLabel(rich))}</text>
+      ${mark}
+    </g>`;
+  }
+
+  const labels = showLabels ? `
+    <text x="${CX}" y="${(CY - RING[IN] - 22).toFixed(0)}" text-anchor="middle"
+      font-size="11" fill="var(--ink-faint)" letter-spacing="0.1em">堡垒 · 成立</text>
+    <text x="26" y="24" font-size="11" fill="var(--ink-faint)" letter-spacing="0.1em">僵持 · 悬置</text>
+    <text x="${(VBOX - 26).toFixed(0)}" y="${(VBOX - 12).toFixed(0)}" text-anchor="end"
+      font-size="11" fill="var(--ink-faint)" letter-spacing="0.1em">陷落 · 被驳</text>` : '';
+
+  const svg = `<svg class="floor-svg" viewBox="0 0 ${VBOX} ${VBOX}" role="group"
+    aria-label="议事厅平面：${af.args.length} 个论点，${grounded.in.length} 个成立、${grounded.out.length} 个被驳、${grounded.undec.length} 个悬置">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--ink-faint)" />
+      </marker>
+      <marker id="arrowHot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--out-ink)" />
+      </marker>
+      <marker id="supArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent-ink)" />
+      </marker>
+    </defs>
+    ${labels}
+    <g class="edges">${sups}${edges}</g>
+    <g class="nodes">${nodes}</g>
+  </svg>`;
+
+  return { html: svg, pos };
+}
+
+/* ===== views-agora.js ===== */
+/* AGORA · 论 — 议事厅（仪表盘）视图
+ *
+ * 首屏要回答的问题：我的立场现在长什么样？
+ * 裁决构成、堡垒规模、循环数、最紧迫的救援项、以及认知变更日志的最近一条。
+ */
+
+/** 一句话概括当前立场的状态，作为 hero 的结论行。 */
+/* ── 视图：空议事厅（诚实空态） ── */
+function viewAgoraEmpty() {
+  return `
+  <div class="card">
+    <h1>议事厅</h1>
+    <p class="caveat" style="font-size:14px;line-height:1.7;margin-top:6px">
+      还没有任何论点。写下第一条，议事厅才会开始运转。
+    </p>
+  </div>
+
+  <div class="grid grid-4" style="margin-bottom:var(--gap)">
+    <div class="stat in">
+      <div class="label">成立 · 堡垒</div>
+      <div class="value">0</div>
+      <div class="sub">在所有自洽版本中都成立</div>
+    </div>
+    <div class="stat out">
+      <div class="label">被驳 · 陷落</div>
+      <div class="value">0</div>
+      <div class="sub">被你自己的信念驳倒</div>
+    </div>
+    <div class="stat undec">
+      <div class="label">悬置 · 僵持</div>
+      <div class="value">0</div>
+      <div class="sub">无法裁决</div>
+    </div>
+    <div class="stat accent">
+      <div class="label">攻击环</div>
+      <div class="value">—</div>
+      <div class="sub">还没有攻防关系</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>三步就能开始</h2></div>
+    <div style="font-size:13.5px;line-height:1.9">
+      <p style="margin:0 0 6px"><strong>1 · 写下你相信的一句话。</strong>
+        「只要足够投入，大多数技能都能练到很高的水平。」——一句话就够，不需要论证。</p>
+      <p style="margin:0 0 6px"><strong>2 · 画箭头，声明谁攻击谁。</strong>
+        箭头是否成立由你判断；AGORA 不替你判断对错，只算这些关系的结构后果。</p>
+      <p style="margin:0"><strong>3 · 看结构裁决。</strong>
+        哪些论点在任何自洽版本里都成立（堡垒）、哪些被你自己的信念驳倒、哪些卷进循环而悬置。</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+      <button class="btn btn-primary" data-act="new-claim">+ 写下第一条论点</button>
+      <button class="btn" data-act="seeds">载入示例框架</button>
+      <button class="btn" data-nav="#/method">先看方法与边界</button>
+    </div>
+    <p class="caveat" style="margin-top:12px">
+      示例框架是三份<strong>虚构的演示论题</strong>（天赋与努力 / 该相信专家吗 / 自由意志与决定论），
+      用来展示不同的结构形态——它们不代表你的立场。载入后随时可「清空全部论点」重来。
+    </p>
+  </div>`;
+}
+function heroLine(adj) {
+  const { grounded: g, cycles, preferred, ideal } = adj;
+  const total = g.in.length + g.out.length + g.undec.length;
+  if (total === 0) return '还没有任何论点。写下第一条，议事厅才会开始运转。';
+
+  const parts = [];
+  parts.push(`${total} 条论点中，**${g.in.length} 条成立**`);
+  if (g.out.length) parts.push(`${g.out.length} 条已被你自己的信念驳倒`);
+  if (g.undec.length) parts.push(`${g.undec.length} 条悬而未决`);
+
+  let s = parts.join('，') + '。';
+  if (cycles.length) {
+    s += `其中 ${cycles.length} 处形成了**攻击环**——那些是你在绕圈子的地方。`;
+  } else if (g.undec.length === 0) {
+    s += '没有任何循环，你的立场在结构上是完全确定的。';
+  }
+  if (preferred && preferred.extensions && preferred.extensions.length > 1) {
+    s += `你的立场有 **${preferred.extensions.length} 种自洽版本**（活口）——你有得选，但只能选一种。`;
+    if (ideal && ideal.length) {
+      s += `其中 **${ideal.length} 条**在任何版本里都成立——那是你立场真正的铁口。`;
+    }
+  }
+  return s;
+}
+function viewAgora(state, adj, ui) {
+  const { grounded: g, cycles, preferred, membership, ideal } = adj;
+  const total = state.args.length;
+  if (total === 0) return viewAgoraEmpty();
+
+  const topRescue = adj.rescue && adj.rescue.results.find((r) => r.rescued > 0);
+  const topLoad = adj.loadBearing && adj.loadBearing.results.find((r) => r.collapsed > 0);
+  const lastChange = state.log && state.log.length
+    ? state.log[state.log.length - 1] : null;
+
+  const alreadyStable = preferred && !preferred.degraded && preferred.extensions.length === 1;
+
+  return `
+  <div class="card">
+    <h1>议事厅</h1>
+    <p class="caveat" style="font-size:14px;line-height:1.7;margin-top:6px">
+      ${mdBold(heroLine(adj))}
+    </p>
+  </div>
+
+  <div class="grid grid-4" style="margin-bottom:var(--gap)">
+    <div class="stat in">
+      <div class="label">成立 · 堡垒</div>
+      <div class="value">${g.in.length}</div>
+      <div class="sub">在所有自洽版本中都成立</div>
+    </div>
+    <div class="stat out">
+      <div class="label">被驳 · 陷落</div>
+      <div class="value">${g.out.length}</div>
+      <div class="sub">被你自己的信念驳倒</div>
+    </div>
+    <div class="stat undec">
+      <div class="label">悬置 · 僵持</div>
+      <div class="value">${g.undec.length}</div>
+      <div class="sub">无法裁决</div>
+    </div>
+    <div class="stat accent">
+      <div class="label">攻击环</div>
+      <div class="value">${cycles.length}</div>
+      <div class="sub">${cycles.length ? '你在绕圈子的地方' : '无循环'}</div>
+    </div>
+  </div>
+
+  ${renderFortress(adj, state)}
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-head">
+        <h2>最值得做的事</h2>
+      </div>
+      ${renderAdvice(adj, topRescue, topLoad, alreadyStable, total)}
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>议事厅平面</h2>
+        <div class="spacer"></div>
+        <button class="btn btn-sm" data-nav="#/floor">展开 →</button>
+      </div>
+      <div class="floor-embed">
+        ${renderFloor(adj.af, state.args, g, { selected: null, showLabels: true, membership }).html}
+      </div>
+      <p class="caveat" style="margin-top:8px">
+        内环是堡垒（成立），中环僵持（悬置），外环陷落（被驳）。箭头表示「谁在攻击谁」。
+        <span class="badge member some" style="font-size:12px">▲ 活口</span>
+        <span class="badge member ideal" style="font-size:12px">● 理想堡垒</span>
+      </p>
+    </div>
+  </div>
+
+  ${cycles.length ? `
+  <div class="card">
+    <div class="card-head">
+      <h2>你在绕圈子的地方</h2>
+      <div class="spacer"></div>
+      <button class="btn btn-sm" data-nav="#/cycles">全部 ${cycles.length} 处 →</button>
+    </div>
+    <p class="caveat" style="margin-bottom:10px">
+      ${mdBold(circleLine(adj))}
+    </p>
+    ${renderCycleBrief(adj)}
+  </div>` : ''}
+
+  ${lastChange ? `
+  <div class="card">
+    <div class="card-head">
+      <h2>最近一次变动</h2>
+      <div class="spacer"></div>
+      <button class="btn btn-sm" data-nav="#/log">变更日志 →</button>
+    </div>
+    ${renderLastChange(lastChange, state)}
+  </div>` : ''}
+
+  <div class="card">
+    <div class="card-head">
+      <h2>下一步</h2>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-primary" data-nav="#/contest">交锋台 · 画攻防</button>
+      <button class="btn" data-nav="#/claims">论点册 · ${total} 条</button>
+      <button class="btn" data-nav="#/rescue">救援清单</button>
+      <button class="btn" data-nav="#/method">方法与边界</button>
+    </div>
+  </div>`;
+}
+
+/** 堡垒卡：把偏好语义的「活口」翻译成人话。
+ *  ideal —— 任何自洽版本都成立（铁口，最可靠的堡垒边界）
+ *  some  —— 只在部分版本成立（活口：你有得选，但只能选一种）
+ *  none  —— 任何版本都不成立（弃权：它在你当前的攻击关系下站不住）
+ * 三列各自点名，让「我的立场有几种版本、代价是什么」一目了然。 */
+function renderFortress(adj, state) {
+  const { preferred, membership } = adj;
+  const byId = new Map(state.args.map((a) => [a.id, a]));
+
+  if (!preferred || preferred.degraded) {
+    return `<div class="card">
+      <div class="card-head">
+        <h2>你的立场有几种自洽版本？</h2>
+      </div>
+      <div class="notice warn">
+        <div class="t">偏好语义已降级</div>
+        <div class="caveat">
+          这个结构的悬置集太大（${preferred ? preferred.freeCount : '?'} 个自由论点），
+          搜索超出预算，无法穷举全部自洽版本。扎根语义（堡垒内核）仍然完整可用。
+        </div>
+      </div>
+    </div>`;
+  }
+
+  const buckets = { ideal: [], some: [], none: [] };
+  for (const a of state.args) {
+    const m = membership && membership.get(a.id);
+    if (!m || m.total === 0) continue;
+    buckets[m.kind].push(a.id);
+  }
+
+  const rows = [
+    ['ideal', '理想堡垒', '任何自洽版本都成立——最可靠的边界', 'var(--accent-ink)'],
+    ['some', '活口', '只在部分版本成立：你可以信，但代价是放弃别的', 'var(--undec-ink)'],
+    ['none', '弃权', '任何自洽版本都不成立——它当前站不住', 'var(--ink-faint)'],
+  ];
+  const nExt = preferred.extensions.length;
+
+  return `<div class="card">
+    <div class="card-head">
+      <h2>你的立场有 ${nExt} 种自洽版本</h2>
+      <div class="spacer"></div>
+      <span class="caveat" style="font-size:12px">偏好语义 · ${preferred.stable ? `稳定 ${preferred.stable.length}` : ''}</span>
+    </div>
+    <p class="caveat" style="margin-bottom:12px">
+      这 ${nExt} 种版本都与你声明的攻击关系自洽。差异只在悬置集里怎么选——
+      下面把每条论点按「它在多少种版本里成立」分三档。
+    </p>
+    <div class="grid grid-3" style="gap:var(--gap)">
+      ${rows.map(([kind, label, title, color]) => {
+        const ids = buckets[kind];
+        return `<div>
+          <div class="badge member ${kind}" style="margin-bottom:6px">${label} · ${ids.length}</div>
+          <p class="caveat" style="font-size:12px;margin-bottom:6px">${title}</p>
+          ${ids.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px">
+            ${ids.map((id) => {
+              const a = byId.get(id) || { id };
+              return `<button class="link-btn" data-goto="${esc(id)}" title="${esc(a.text || id)}"
+                style="font-family:var(--mono);font-size:12px;color:${color}">${esc(id)}</button>`;
+            }).join('')}
+          </div>` : '<span class="caveat" style="font-size:12px">—</span>'}
+        </div>`;
+      }).join('')}
+    </div>
+    ${nExt > 1 ? `<p class="caveat" style="margin-top:12px">
+      <strong>活口</strong>越多，你的立场越「有得选」。但偏好语义说的是结构，不是可能性——
+      它不告诉你哪条更好建立，只告诉你哪些版本相互排斥。
+    </p>` : ''}
+  </div>`;
+}
+
+function renderAdvice(adj, topRescue, topLoad, alreadyStable, total) {
+  const items = [];
+  const byId = new Map(adj.af.args.map((a) => [a.id, a]));
+
+  if (topRescue) {
+    const a = byId.get(topRescue.id);
+    items.push(`<div style="margin-bottom:12px">
+      <div class="verdict UNDEC" style="margin-bottom:5px">救援 · 杠杆最大</div>
+      <div style="font-size:13.5px">如果你能在
+        <strong>${esc(a ? a.text : topRescue.id)}</strong>
+        这一点上取得进展，可以救回 <strong>${topRescue.rescued}</strong> 条其他信念。</div>
+      <button class="btn btn-sm" style="margin-top:7px" data-nav="#/rescue">看救援清单 →</button>
+    </div>`);
+  }
+
+  if (topLoad) {
+    const a = byId.get(topLoad.id);
+    items.push(`<div style="margin-bottom:12px">
+      <div class="verdict IN" style="margin-bottom:5px">承重 · 你最依赖的</div>
+      <div style="font-size:13.5px">
+        <strong>${esc(a ? a.text : topLoad.id)}</strong>
+        是你立场的承重墙：失去它，会连带塌掉 <strong>${topLoad.collapsed}</strong> 条。</div>
+      <button class="btn btn-sm" style="margin-top:7px" data-nav="#/load">看承重分析 →</button>
+    </div>`);
+  }
+
+  if (!items.length) {
+    if (alreadyStable && total > 0) {
+      items.push(`<p class="caveat">没有悬置、没有承重单点——你的立场在结构上已经收敛。
+        可以继续在交锋台上加新论点，考验它。</p>`);
+    } else if (total === 0) {
+      items.push(`<p class="caveat">还没有论点。去交锋台写下你相信的第一条。</p>`);
+    } else {
+      items.push(`<p class="caveat">当前结构中没有可优化的杠杆点：既没有能救回一片的「救援项」，
+        也没有一倒全塌的「承重墙」。这是结构健康的表现。</p>`);
+    }
+  }
+
+  return items.join('');
+}
+
+/** 堡垒边界卡：理想扩展（最可靠的信念） vs 弃权（任何版本都不成立）。
+ *  这是方法页「理想 = 堡垒的可靠边界」承诺的活数据落地。 */
+function circleLine(adj) {
+  const { cycles, grounded: g } = adj;
+  const onCycle = new Set(cycles.flat());
+  const n = onCycle.size;
+  return `这些环里有 ${n} 条论点互相攻击，形成无法从结构上裁决的僵局。
+    它们不是你「没想清楚」——恰恰相反，是**结构本身没有给它们一个裁决**。
+    要打破它，你需要从环外引入一条新论点，或撤回环内的一条。`;
+}
+
+function renderCycleBrief(adj) {
+  const byId = new Map(adj.af.args.map((a) => [a.id, a]));
+  return `<div style="display:flex;flex-direction:column;gap:9px">
+    ${adj.cycles.slice(0, 3).map((c) => `
+      <div style="display:flex;gap:9px;align-items:flex-start">
+        <span class="verdict UNDEC">${c.length} 环</span>
+        <div style="font-size:13px">
+          ${c.map((id) => `<span style="font-family:var(--mono);color:var(--ink-dim)">${esc(id)}</span>`).join(' → ')}
+          → <span style="font-family:var(--mono);color:var(--ink-dim)">${esc(c[0])}</span>
+        </div>
+      </div>`).join('')}
+    ${adj.cycles.length > 3 ? `<div class="caveat">还有 ${adj.cycles.length - 3} 处…</div>` : ''}
+  </div>`;
+}
+
+function renderLastChange(last, state) {
+  const byId = new Map(state.args.map((a) => [a.id, a]));
+  const c = last.causes || [];
+  if (!c.length) return `<p class="caveat">上次修改没有改变任何裁决。</p>`;
+  return `<div style="display:flex;flex-direction:column;gap:7px">
+    ${c.slice(0, 6).map((x) => {
+      const a = byId.get(x.id);
+      const label = a ? a.text : x.id;
+      const from = x.from ? VERDICT_CN[x.from] : '新增';
+      const to = x.to ? VERDICT_CN[x.to] : '删除';
+      const worse = x.from && x.to && RANK[x.to] < RANK[x.from];
+      return `<div style="font-size:13px">
+        <span class="verdict ${x.to || 'UNDEC'}">${from} → ${to}</span>
+        <span style="margin-left:7px">${esc(trunc(label, 44))}</span>
+        ${worse ? '<span style="color:var(--out-ink);margin-left:5px">（塌）</span>' : ''}
+      </div>`;
+    }).join('')}
+    ${c.length > 6 ? `<div class="caveat">还有 ${c.length - 6} 条变动…</div>` : ''}
+  </div>`;
+}
+
+/* ===== views-panels.js ===== */
+/* AGORA · 论 — 论点册 / 交锋台 / 循环室 / 救援清单 / 承重分析 / 变更日志
+ *
+ * 这些视图共享一套渲染原语（裁决徽章、可筛选列表），集中在本文件内。
+ */
+
+/* ────────────────────── 论点册 ────────────────────── */
+function viewClaims(state, adj, ui) {
+  const filter = ui.claimFilter || 'all';
+  const domainFilter = ui.domainFilter || 'all';
+  const search = (ui.claimSearch || '').trim().toLowerCase();
+  const byId = new Map(state.args.map((a) => [a.id, a]));
+  const strength = adj.strength || new Map();
+
+  let list = state.args.slice();
+  if (filter !== 'all') list = list.filter((a) => adj.grounded.label.get(a.id) === filter);
+  if (domainFilter !== 'all') list = list.filter((a) => (a.domain || '其他') === domainFilter);
+  if (search) list = list.filter((a) =>
+    (a.text || '').toLowerCase().includes(search)
+    || (a.id || '').toLowerCase().includes(search)
+    || (a.domain || '').toLowerCase().includes(search));
+
+  const counts = { all: state.args.length, [IN]: 0, [OUT]: 0, [UNDEC]: 0 };
+  for (const a of state.args) counts[adj.grounded.label.get(a.id)]++;
+
+  const domains = ['all', ...new Set(state.args.map((a) => a.domain || '其他'))];
+
+  return `
+  <div class="card">
+    <div class="card-head">
+      <h1>论点册</h1>
+      <div class="spacer"></div>
+      <button class="btn btn-primary btn-sm" data-act="new-claim">+ 新论点</button>
+    </div>
+    <p class="caveat">你写下的每一条信念。裁决由它在网络中的位置决定，而不是由文字本身决定。</p>
+  </div>
+
+  <div class="pills" role="group" aria-label="按裁决筛选">
+    ${[['all', '全部', counts.all], [IN, '成立', counts[IN]], [OUT, '被驳', counts[OUT]], [UNDEC, '悬置', counts[UNDEC]]]
+      .map(([k, label, n]) => `<button class="pill" data-filter-verdict="${k}" data-focus="vf:${k}"
+        aria-pressed="${filter === k}">${label}<span class="n">${n}</span></button>`).join('')}
+  </div>
+
+  ${domains.length > 2 ? `
+  <div class="pills" role="group" aria-label="按领域筛选">
+    ${domains.map((d) => `<button class="pill" data-filter-domain="${esc(d)}" data-focus="df:${esc(d)}"
+      aria-pressed="${domainFilter === d}">${d === 'all' ? '全部领域' : esc(d)}</button>`).join('')}
+  </div>` : ''}
+
+  <div class="search-row">
+    <input type="search" class="search-input" data-claim-search
+      placeholder="搜索论点文本 / id / 领域…" value="${esc(ui.claimSearch || '')}"
+      aria-label="搜索论点" autocomplete="off">
+    ${search ? `<button class="btn btn-sm" data-clear-search aria-label="清除搜索">✕</button>` : ''}
+  </div>
+
+  <div class="card" style="padding:0">
+    ${list.length ? list.map((a) => renderClaimRow(a, adj, strength, byId)).join('')
+      : `<div class="empty">${search ? `没有匹配「${esc(ui.claimSearch)}」的论点。` : '这个筛选下没有论点。'}</div>`}
+  </div>
+
+  <div class="notice">
+    <div class="t">裁决是怎么定的</div>
+    <div class="caveat">
+      <strong>成立</strong>：所有攻击它的论点都已被驳倒。<br>
+      <strong>被驳</strong>：存在至少一条成立的论点在攻击它。<br>
+      <strong>悬置</strong>：它卷入循环，或依赖一条未决的上游——你的立场没有资格对它下判断。
+    </div>
+  </div>`;
+}
+
+function renderClaimRow(a, adj, strength, byId) {
+  const l = adj.grounded.label.get(a.id);
+  const s = strength.get(a.id) || { attackIn: 0, attackOut: 0, supportIn: 0, supportOut: 0 };
+  // 偏好语义归属（ideal/some/none）—— 堡垒的可靠边界，与裁决正交的信息
+  const m = adj.membership ? adj.membership.get(a.id) : null;
+  // 直接对手（谁攻击它 / 它攻击谁）
+  const inAtt = adj.af.attacks.filter(([, t]) => t === a.id).map(([f]) => f);
+  const outAtt = adj.af.attacks.filter(([f]) => f === a.id).map(([, t]) => t);
+
+  return `<div class="claim-row">
+    <span class="verdict ${l}">${VERDICT_CN[l]}</span>
+    ${memberBadge(m)}
+    <div class="body">
+      <div class="text">${esc(a.text)}</div>
+      <div class="meta">
+        <span>${esc(a.domain || '其他')}</span>
+        <span>◆ ${esc(a.id)}</span>
+        ${inAtt.length ? `<span>被 ${inAtt.length} 条攻击${inAtt.length <= 3 ? '：' + inAtt.map((x) => `<button class="link-btn" data-goto="${esc(x)}">${esc(x)}</button>`).join('、') : ''}</span>` : '<span>无人攻击</span>'}
+        ${outAtt.length ? `<span>攻击 ${outAtt.length} 条</span>` : ''}
+        ${s.supportIn ? `<span>支援 ${s.supportIn}</span>` : ''}
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <button class="btn btn-sm" data-act="edit-claim" data-id="${esc(a.id)}">编辑</button>
+      <button class="btn btn-sm" data-act="focus-claim" data-id="${esc(a.id)}">在图上看</button>
+    </div>
+  </div>`;
+}
+
+/* ────────────────────── 交锋台（编辑攻防） ────────────────────── */
+function viewContest(state, adj, ui) {
+  const byId = new Map(state.args.map((a) => [a.id, a]));
+  const sel = ui.selected || null;
+  const floor = renderFloor(adj.af, state.args, adj.grounded, { selected: sel, showLabels: true, membership: adj.membership });
+
+  return `
+  <div class="card">
+    <div class="card-head">
+      <h1>交锋台</h1>
+      <div class="spacer"></div>
+      <button class="btn btn-primary btn-sm" data-act="new-claim">+ 新论点</button>
+    </div>
+    <p class="caveat">画一条箭头 = 声明「这条削弱/驳斥那条」。
+      <strong>箭头是否成立是你的判断，AGORA 只负责算它的结构后果。</strong></p>
+  </div>
+
+  ${adj.af.warnings.length ? `
+  <div class="notice warn">
+    <div class="t">已自动清理 ${adj.af.warnings.length} 处无效关系</div>
+    <div class="caveat">${adj.af.warnings.slice(0, 4).map((w) =>
+      w.kind === 'selfAttack' ? `「${esc(w.from)}」攻击了自己（自环已忽略）`
+      : `指向不存在论点的边（${esc(w.from)} → ${esc(w.to)}）`).join('；')}
+      ${adj.af.warnings.length > 4 ? ` 等 ${adj.af.warnings.length} 处` : ''}</div>
+  </div>` : ''}
+
+  <div class="grid grid-2">
+    <div class="card" style="padding:10px">
+      <div class="floor-embed">${floor.html}</div>
+      ${sel ? renderSelectionPanel(sel, state, adj, byId) : `
+        <p class="caveat" style="text-align:center;margin-top:8px">点一个论点，在这里建立或解除攻击关系。</p>`}
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-head"><h2>快速连线</h2></div>
+        <label class="field">
+          <span class="lab">${sel ? '当前选中' : '先在图上选一条论点'}</span>
+          <div style="padding:6px 0;font-size:13.5px">
+            ${sel ? `${esc(sel)} · ${esc(trunc((byId.get(sel) || {}).text || '', 40))}` : '<span class="caveat">未选中</span>'}
+          </div>
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-sm" data-act="add-attack-from" ${sel ? '' : 'disabled'}>选中者 → 攻击…</button>
+          <button class="btn btn-sm" data-act="add-attack-to" ${sel ? '' : 'disabled'}>… → 攻击选中者</button>
+          <button class="btn btn-sm" data-act="add-support-from" ${sel ? '' : 'disabled'}>选中者 → 支援…</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>全部攻击关系 · ${adj.af.attacks.length}</h2></div>
+        ${adj.af.attacks.length ? `<div class="table-wrap" style="max-height:320px;overflow-y:auto">
+          <table>
+            <thead><tr><th>攻击者</th><th><span class="sr-only">方向</span></th><th>被攻击</th><th><span class="sr-only">操作</span></th></tr></thead>
+            <tbody>
+              ${adj.af.attacks.map(([f, t]) => `<tr>
+                <td><button class="link-btn" data-goto="${esc(f)}">${esc(f)}</button></td>
+                <td style="color:var(--out-ink)">→</td>
+                <td><button class="link-btn" data-goto="${esc(t)}">${esc(t)}</button></td>
+                <td><button class="btn btn-sm btn-danger" data-act="del-attack" data-from="${esc(f)}" data-to="${esc(t)}"
+                  aria-label="解除 ${esc(f)} 对 ${esc(t)} 的攻击">解除</button></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>` : `<div class="empty">还没有任何攻击关系。没有攻击，就没有裁决可言。</div>`}
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>全部支援关系 · ${(state.supports || []).length}</h2>
+          <span class="badge">不参与裁决</span></div>
+        ${(state.supports || []).length ? `<div class="table-wrap" style="max-height:320px;overflow-y:auto">
+          <table>
+            <thead><tr><th>支援者</th><th><span class="sr-only">方向</span></th><th>被支援</th><th><span class="sr-only">操作</span></th></tr></thead>
+            <tbody>
+              ${state.supports.map(([f, t]) => `<tr>
+                <td><button class="link-btn" data-goto="${esc(f)}">${esc(f)}</button></td>
+                <td style="color:var(--in-ink)">⇒</td>
+                <td><button class="link-btn" data-goto="${esc(t)}">${esc(t)}</button></td>
+                <td><button class="btn btn-sm btn-danger" data-act="del-support" data-from="${esc(f)}" data-to="${esc(t)}"
+                  aria-label="解除 ${esc(f)} 对 ${esc(t)} 的支援">解除</button></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>` : `<div class="empty">还没有支援关系。支援是「你判断两者相互印证」，不改变裁决。</div>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderSelectionPanel(id, state, adj, byId) {
+  const a = byId.get(id) || { id, text: '' };
+  const l = adj.grounded.label.get(id);
+  const attacksIn = adj.af.attacks.filter(([, t]) => t === id);
+  const attacksOut = adj.af.attacks.filter(([f]) => f === id);
+  const supIn = (state.supports || []).filter(([, t]) => t === id);
+  const supOut = (state.supports || []).filter(([f]) => f === id);
+  const m = adj.membership ? adj.membership.get(id) : null;
+
+  return `<div style="padding:12px 4px 0;border-top:1px solid var(--line-soft);margin-top:10px">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+      <span class="verdict ${l}">${VERDICT_CN[l]}</span>
+      ${memberBadge(m)}
+      <span style="font-family:var(--mono);font-size:12px;color:var(--ink-dim)">${esc(id)}</span>
+    </div>
+    <div style="font-size:14px;margin-bottom:8px">${esc(a.text)}</div>
+    <div class="caveat">
+      ${attacksIn.length ? `<div>被攻击：${attacksIn.map(([f]) => {
+        const x = byId.get(f);
+        return `<button class="link-btn" data-goto="${esc(f)}" style="font-family:var(--mono)">${esc(f)}</button>${x ? `<span class="caveat" style="margin-left:2px">${esc(trunc(x.text, 18))}</span>` : ''}`;
+      }).join('、')}</div>` : '<div>无人攻击它</div>'}
+      ${attacksOut.length ? `<div>它攻击：${attacksOut.map(([, t]) => {
+        const x = byId.get(t);
+        return `<button class="link-btn" data-goto="${esc(t)}" style="font-family:var(--mono)">${esc(t)}</button>${x ? `<span class="caveat" style="margin-left:2px">${esc(trunc(x.text, 18))}</span>` : ''}`;
+      }).join('、')}</div>` : ''}
+      ${supIn.length ? `<div>被支援：${supIn.map(([f]) => esc(f)).join('、')}<span style="color:var(--ink-faint)">（支援不参与裁决计算）</span></div>` : ''}
+      ${supOut.length ? `<div>它支援：${supOut.map(([, t]) => {
+        const x = byId.get(t);
+        return `<button class="link-btn" data-goto="${esc(t)}" style="font-family:var(--mono)">${esc(t)}</button>${x ? `<span class="caveat" style="margin-left:2px">${esc(trunc(x.text, 18))}</span>` : ''}`;
+      }).join('、')}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+/* ────────────────────── 循环室 ────────────────────── */
+function viewCycles(state, adj, ui) {
+  const byId = new Map(state.args.map((a) => [a.id, a]));
+  const { cycles, grounded: g } = adj;
+
+  if (!cycles.length) {
+    if (state.args.length === 0) {
+      return `<div class="card">
+        <h1>循环室</h1>
+        <p class="caveat">还没有任何论点，谈不上循环。</p>
+      </div>
+      <div class="card">
+        <div class="notice warn">
+          <div class="t">先写下第一条论点</div>
+          <div class="caveat">循环检测要找的是「两条以上论点互相攻击」的僵局。
+            现在结构里什么都没有，这个页面还没有可分析的对象。</div>
+        </div>
+      </div>`;
+    }
+    return `<div class="card">
+      <h1>循环室</h1>
+      <p class="caveat">你的立场中没有任何攻击环——没有两条以上的论点在互相攻击。</p>
+    </div>
+    <div class="card">
+      <div class="notice ok">
+        <div class="t">结构上完全确定</div>
+        <div class="caveat">每个论点要么成立，要么被驳，没有悬置。
+          这意味着：给定你声明的攻击关系，你的立场内部没有任何分歧空间。</div>
+      </div>
+    </div>`;
+  }
+
+  const onCycle = new Set(cycles.flat());
+
+  return `
+  <div class="card">
+    <div class="card-head">
+      <h1>循环室</h1>
+      <div class="spacer"></div>
+      <span class="verdict UNDEC">${cycles.length} 处环</span>
+    </div>
+    <p class="caveat" style="font-size:14px">
+      这里是 AGORA 最有用的输出。一个环不代表你错了——它代表
+      <strong>你的立场没有资格对这些论点下判断</strong>。
+      换个说法：不是你「没想清楚」，是<strong>结构本身不给答案</strong>。
+      要打破它，要么从环外引入一条新论点，要么撤回环内的一条。
+    </p>
+  </div>
+
+  ${cycles.map((c, i) => {
+    // 该环通过攻击链「传染」到的下游悬置论点数——环不只瘫痪自己，还瘫痪依赖它裁决的信念。
+    const affected = new Set();
+    for (const id of c) {
+      for (const [x, a] of adj.attribution.affected) if (a === id) affected.add(x);
+    }
+    const downstream = [...affected].filter((x) => !c.includes(x));
+    return `
+  <div class="card">
+    <div class="card-head">
+      <h2>第 ${i + 1} 处</h2>
+      <div class="spacer"></div>
+      <span class="verdict UNDEC">${c.length} 条互相牵制${downstream.length ? ` · 拖累 ${downstream.length} 条` : ''}</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>论点</th><th>内容</th><th>裁决</th><th>它攻击环内</th></tr></thead>
+        <tbody>
+          ${c.map((id) => {
+            const a = byId.get(id) || { id, text: '' };
+            const l = g.label.get(id);
+            const targets = adj.af.attacks.filter(([f, t]) => f === id && c.includes(t)).map(([, t]) => t);
+            return `<tr>
+              <td><button class="link-btn" data-goto="${esc(id)}" style="font-family:var(--mono)">${esc(id)}</button></td>
+              <td>${esc(a.text)}</td>
+              <td><span class="verdict ${l}">${VERDICT_CN[l]}</span></td>
+              <td style="font-family:var(--mono);color:var(--ink-dim)">${targets.map(esc).join('、') || '—'}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+    <p class="caveat" style="margin-top:10px">
+      要打破这个环：撤回上面任意一条，或新增一条论点去攻击环内的一员——
+      新增的那条会成为这个环的「外部裁决者」。
+    </p>
+    ${downstream.length ? `<div class="downstream">
+      <span class="downstream-label">这个环还拖累了 ${downstream.length} 条依赖它裁决的悬置论点：</span>
+      <span class="downstream-ids">${downstream.map((id) => `<button class="link-btn" data-goto="${esc(id)}" style="font-family:var(--mono)">${esc(id)}</button>`).join('')}</span>
+      <p class="caveat" style="margin-top:4px">它们自己不在环里，但依赖环内成员裁决，所以一起被搁置。</p>
+    </div>` : ''}
+  </div>`;
+  }).join('')}
+
+  <div class="notice">
+    <div class="t">为什么循环必然导致悬置</div>
+    <div class="caveat">
+      在一个环里，每条论点都在等另一条先被裁决。没有任何一条能先站稳，
+      因此整个环无法从结构上被裁决 —— 这就是「悬置」的数学含义。
+      这不是 AGORA 的算法缺陷，是论辩结构的固有性质（Dung 1995）。
+    </div>
+  </div>`;
+}
+
+/* ────────────────────── 救援清单 ────────────────────── */
+function viewRescue(state, adj, ui) {
+  const byId = new Map(state.args.map((a) => [a.id, a]));
+  const r = adj.rescue;
+  if (!r || !r.results.length) {
+    if (state.args.length === 0) {
+      return `<div class="card">
+        <h1>救援清单</h1>
+        <div class="notice warn">
+          <div class="t">还没有任何论点</div>
+          <div class="caveat">救援清单要回答「我在哪一点上取得进展，能救回最多信念」。
+            现在没有信念可救——先去交锋台写下你的第一条。</div>
+        </div>
+      </div>`;
+    }
+    return `<div class="card">
+      <h1>救援清单</h1>
+      <div class="notice ok">
+        <div class="t">没有需要救援的论点</div>
+        <div class="caveat">你的所有论点要么已经成立，要么结构上没有可通过单点进展改善的对象。</div>
+      </div>
+    </div>`;
+  }
+  const maxRescued = Math.max(...r.results.map((x) => x.rescued), 1);
+
+  return `
+  <div class="card">
+    <h1>救援清单</h1>
+    <p class="caveat" style="font-size:14px">
+      问的是这个问题：<strong>「如果我能在哪一点上取得进展，能救回最多信念？」</strong>
+      下面按「能救回多少条」排序。
+    </p>
+  </div>
+
+  <div class="card" style="padding:0">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>次序</th><th>论点</th><th>若能建立</th><th>可救回</th><th>被救回的是</th><th>连带代价</th></tr></thead>
+        <tbody>
+          ${r.results.map((x, i) => {
+            const a = byId.get(x.id) || { id: x.id, text: '' };
+            return `<tr>
+              <td class="num">${i + 1}</td>
+              <td>
+                <button class="link-btn" data-goto="${esc(x.id)}">${esc(x.id)}</button>
+                ${memberBadge(adj.membership ? adj.membership.get(x.id) : null)}
+                <div class="caveat" style="margin-top:2px">${esc(trunc(a.text, 50))}</div>
+              </td>
+              <td>
+                <span class="verdict ${adj.grounded.label.get(x.id)}">${VERDICT_CN[adj.grounded.label.get(x.id)]}</span>
+              </td>
+              <td class="num" style="color:${x.rescued > 0 ? 'var(--in-ink)' : 'var(--ink-faint)'}">
+                <strong>${x.rescued}</strong>
+                ${x.rescued > 0 ? `<div style="margin-top:4px;height:4px;width:44px;background:var(--line-soft);border-radius:2px;overflow:hidden"><div style="height:100%;width:${Math.round((x.rescued / maxRescued) * 100)}%;background:var(--in-ink)"></div></div>` : ''}
+              </td>
+              <td style="font-size:12px;color:var(--ink-dim)">
+                ${x.rescuedIds.length ? x.rescuedIds.map((id) => {
+                  const b = byId.get(id);
+                  return `<button class="link-btn" data-goto="${esc(id)}" style="font-family:var(--mono)">${esc(id)}</button>${b ? `<span class="caveat" style="margin-left:2px">${esc(trunc(b.text, 18))}</span>` : ''}`;
+                }).join('<br>') : '—'}
+              </td>
+              <td style="font-size:12px;color:${x.collateral ? 'var(--out-ink)' : 'var(--ink-faint)'}">
+                ${x.collateral ? `<strong>${x.collateral}</strong>${x.collateralIds.length ? '<br>' + x.collateralIds.map((id) => {
+                  const b = byId.get(id);
+                  return `<button class="link-btn" data-goto="${esc(id)}" style="font-family:var(--mono)">${esc(id)}</button>${b ? `<span class="caveat" style="margin-left:2px">${esc(trunc(b.text, 18))}</span>` : ''}`;
+                }).join('<br>') : ''}` : '—'}
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="notice warn">
+    <div class="t">这个清单能说什么、不能说什么</div>
+    <div class="caveat">
+      <strong>能说</strong>：在你的论证结构里，哪一处的进展是杠杆最大的——
+      它能连带改善最多其他论点的裁决。<br>
+      <strong>连带代价</strong>：建立某条会击倒它的攻击者，那些攻击者倒下后，
+      原本依赖它们的论点可能跟着塌——这是建立它的<strong>意外代价</strong>，
+      与承重分析对照看：杠杆最大的未必无代价。<br>
+      <strong>不能说</strong>：哪一条信念更容易被证实。这是结构分析，不是可行性判断。
+      杠杆最大的那一条，也可能恰恰是最难建立的那一条。
+    </div>
+  </div>`;
+}
+
+/* ────────────────────── 承重分析 ────────────────────── */
+function viewLoad(state, adj, ui) {
+  const byId = new Map(state.args.map((a) => [a.id, a]));
+  const lb = adj.loadBearing;
+  if (!lb || !lb.results.length) {
+    if (state.args.length === 0) {
+      return `<div class="card">
+        <h1>承重分析</h1>
+        <div class="notice warn">
+          <div class="t">还没有任何论点</div>
+          <div class="caveat">承重分析要找「失去这一条会连带塌掉多少其他信念」的承重墙。
+            现在没有信念，也就没有墙——先去交锋台写下你的第一条。</div>
+        </div>
+      </div>`;
+    }
+    return `<div class="card">
+      <h1>承重分析</h1>
+      <div class="notice warn">
+        <div class="t">当前没有成立的论点</div>
+        <div class="caveat">承重分析只对「成立」的论点有意义——被驳或悬置的论点没有在支撑任何东西。</div>
+      </div>
+    </div>`;
+  }
+
+  return `
+  <div class="card">
+    <h1>承重分析</h1>
+    <p class="caveat" style="font-size:14px">
+      问的是这个问题：<strong>「我到底有多依赖这一条？」</strong>
+      失去它，会连带塌掉多少其他信念——把你的脆弱性从一个模糊感受变成一个可数的坍塌面。
+    </p>
+  </div>
+
+  <div class="card" style="padding:0">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>次序</th><th>承重墙</th><th>失去它塌</th><th>连带塌掉的</th><th>连带放生</th></tr></thead>
+        <tbody>
+          ${lb.results.map((x, i) => {
+            const a = byId.get(x.id) || { id: x.id, text: '' };
+            const strong = x.collapsed > 0;
+            return `<tr>
+              <td class="num">${i + 1}</td>
+              <td>
+                <button class="link-btn" data-goto="${esc(x.id)}">${esc(x.id)}</button>
+                <div class="caveat" style="margin-top:2px">${esc(trunc(a.text, 50))}</div>
+              </td>
+              <td class="num" style="color:${strong ? 'var(--out-ink)' : 'var(--ink-faint)'}">
+                <strong>${x.collapsed}</strong>
+              </td>
+              <td style="font-size:12px;color:var(--ink-dim)">
+                ${x.collapsedIds.length ? x.collapsedIds.map((id) => {
+                  const b = byId.get(id);
+                  return `<button class="link-btn" data-goto="${esc(id)}" style="font-family:var(--mono)">${esc(id)}</button>${b ? `<span class="caveat" style="margin-left:2px">${esc(trunc(b.text, 18))}</span>` : ''}`;
+                }).join('<br>') : '—'}
+              </td>
+              <td style="font-size:12px;color:${x.gained ? 'var(--in-ink)' : 'var(--ink-faint)'}">
+                ${x.gained ? `<strong>${x.gained}</strong>${x.gainedIds.length ? '<br>' + x.gainedIds.map((id) => {
+                  const b = byId.get(id);
+                  return `<button class="link-btn" data-goto="${esc(id)}" style="font-family:var(--mono)">${esc(id)}</button>${b ? `<span class="caveat" style="margin-left:2px">${esc(trunc(b.text, 18))}</span>` : ''}`;
+                }).join('<br>') : ''}` : '—'}
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="notice">
+    <div class="t">与救援清单的关系</div>
+    <div class="caveat">
+      两者是精确对称的两个反事实：<strong>救援</strong>问「建立它能救回多少」，
+      <strong>承重</strong>问「失去它会塌掉多少」。
+      <strong>连带放生</strong>：失去承重墙，被它压制的论点可能松绑——
+      这不是「塌了反而好」，而是看清「你依赖它，也在被它压制」。
+      一张表里排在最前的，就是你立场上最值得审视的那一块。
+    </div>
+  </div>`;
+}
+
+/* ────────────────────── 认知变更日志 ────────────────────── */
+function viewLog(state, adj, ui) {
+  const log = state.log || [];
+  const byId = new Map(state.args.map((a) => [a.id, a]));
+
+  if (!log.length) {
+    return `<div class="card">
+      <h1>认知变更日志</h1>
+      <div class="notice">
+        <div class="t">还没有记录</div>
+        <div class="caveat">每次你修改论点或攻防关系，AGORA 会记下裁决的变化。
+          这条时间线回答的是：「我上个月改了那条，塌的是这几条。」</div>
+      </div>
+    </div>`;
+  }
+
+  return `
+  <div class="card">
+    <div class="card-head">
+      <h1>认知变更日志</h1>
+      <div class="spacer"></div>
+      <button class="btn btn-sm btn-danger" data-act="clear-log">清空日志</button>
+    </div>
+    <p class="caveat">你的认知不是静态的。这条时间线记录每一次结构变动导致的裁决变化——
+      包括那些你没意识到的连锁塌方。</p>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:10px">
+    ${log.slice().reverse().map((entry) => {
+      const c = entry.causes || [];
+      const improved = c.filter((x) => x.from && x.to && RANK[x.to] > RANK[x.from]).length;
+      const worsened = c.filter((x) => x.from && x.to && RANK[x.to] < RANK[x.from]).length;
+      return `<div class="card">
+        <div class="card-head">
+          <h3 style="margin:0">${esc(entry.note || '修改')}</h3>
+          <div class="spacer"></div>
+          ${entry.frame ? `<button class="btn btn-sm" data-act="rollback-log" data-at="${entry.at}" title="回滚到这次修改之前的框架">回滚到此</button>` : ''}
+          <span class="caveat" style="font-size:12px">${fmtTime(entry.at)}</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px">
+          ${improved ? `<span class="verdict IN">${improved} 条改善</span>` : ''}
+          ${worsened ? `<span class="verdict OUT">${worsened} 条劣化</span>` : ''}
+          ${!improved && !worsened ? '<span class="verdict UNDEC">裁决未变</span>' : ''}
+          <span class="caveat" style="font-size:12px">
+            当时：成立 ${entry.counts.in} · 被驳 ${entry.counts.out} · 悬置 ${entry.counts.undec}
+          </span>
+        </div>
+        ${c.length ? `<div style="display:flex;flex-direction:column;gap:5px">
+          ${c.map((x) => {
+            const a = byId.get(x.id);
+            const from = x.from ? VERDICT_CN[x.from] : '新增';
+            const to = x.to ? VERDICT_CN[x.to] : '删除';
+            const worse = x.from && x.to && RANK[x.to] < RANK[x.from];
+            return `<div style="font-size:12.5px">
+              <span class="verdict ${x.to || 'UNDEC'}">${from} → ${to}</span>
+              <span style="margin-left:6px;font-family:var(--mono);color:var(--ink-dim)">${esc(x.id)}</span>
+              ${a ? `<span style="margin-left:6px;color:var(--ink-dim)">${esc(trunc(a.text, 40))}</span>` : ''}
+              ${worse ? '<span style="color:var(--out-ink);margin-left:5px">塌</span>' : ''}
+            </div>`;
+          }).join('')}
+        </div>` : '<div class="caveat">没有裁决变化。</div>'}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+/* ────────────────────── 方法与边界 ────────────────────── */
+function viewMethod(state, adj, ui) {
+  const { af, grounded: g, preferred, cycles } = adj;
+  const total = state.args.length;
+
+  return `
+  <div class="card">
+    <h1>方法与边界</h1>
+    <p class="caveat" style="font-size:14px">
+      这一页讲清楚 AGORA 到底算了什么、以及它<strong>不能</strong>说什么。
+      一台分析仪器如果隐瞒自己的能力边界，就只是一台昂贵的安慰剂。
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>一、它算的是什么</h2>
+    <p class="caveat">
+      AGORA 把你的信念建模为一个<strong>抽象论辩框架</strong>（Dung 1995）：
+      一个二元组 <code>AF = (AR, attacks)</code>，其中 AR 是论点集合，
+      attacks 是「谁攻击谁」的有向关系。
+    </p>
+    <p class="caveat">
+      <strong>关键性质：语义完全不看论点里写了什么字。</strong>
+      它只问一句：给定你声明的这些攻击关系，哪些论点在结构上站得住。
+    </p>
+    <div class="table-wrap" style="margin-top:10px">
+      <table>
+        <thead><tr><th>裁决</th><th>形式条件</th></tr></thead>
+        <tbody>
+          <tr><td><span class="verdict IN">成立</span></td>
+            <td class="caveat">所有攻击它的论点都已被驳倒</td></tr>
+          <tr><td><span class="verdict OUT">被驳</span></td>
+            <td class="caveat">存在至少一条成立的论点在攻击它</td></tr>
+          <tr><td><span class="verdict UNDEC">悬置</span></td>
+            <td class="caveat">既非全部攻击者被驳，也无成立的攻击者——通常是卷入了循环</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>二、它不能说的事（比上一节重要）</h2>
+    <div class="notice warn">
+      <div class="t">AGORA 不判断你的信念是否为真</div>
+      <div class="caveat">
+        它<strong>不</strong>判断：你的攻击关系是否真的成立（「A 真的削弱 B 吗」——那是你的判断）；
+        论点内容是否有意义、是否可证伪；攻击的<strong>强度</strong>差异
+        （标准 AF 里攻击没有权重，要么有要么没有）。
+      </div>
+    </div>
+    <p class="caveat">
+      所以它给出的裁决，准确表述是一个<strong>条件句</strong>：
+      「<strong>如果你的攻击关系都如你所述</strong>，那么你的立场内部是否自洽。」
+      这不是对世界的断言，是对你自己的立场结构的一次体检。
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>三、支援关系为何不参与计算</h2>
+    <p class="caveat">
+      「A 支援 B」这类关系在文献里有多种处理方式（演绎支援、必要支援、证据支援），
+      但它们各自引入额外的承诺，且互不等价。标准论辩语义是<strong>攻击唯一</strong>的。
+    </p>
+    <p class="caveat">
+      AGORA 的选择：<strong>支援只用于可视化，不进入成立/被驳/悬置的计算。</strong>
+      这是一个有意保守的决定——宁可少说，不说错。图上虚线就是支援边，它不改变任何裁决。
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>四、自环为何被忽略（非标准预处理）</h2>
+    <p class="caveat">
+      在标准 Dung 语义里，「A 攻击 A」是合法边，且会让 A 永远不可能成立。但几乎所有
+      「A 攻击自己」都是画图时的手误。AGORA 的<strong>预处理</strong>把自环删除并在
+      界面上显式警告「自环已忽略」。
+    </p>
+    <p class="caveat">
+      这是一处<strong>有意偏离标准语义</strong>的预处理，本页必须如实说明：
+      它改变的是输入，不是语义。若你确实想表达「自我否定」，目前版本不支持——这是
+      AGORA 为「不误伤手误」付出的代价。
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>五、算法与代价</h2>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>语义</th><th>算法</th><th>复杂度</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>扎根（堡垒内核）</td>
+          <td class="caveat">迭代不动点：全部标为悬置，反复把「攻击者全被驳」的标为成立、
+            「有成立攻击者」的标为被驳，直至收敛</td>
+          <td class="caveat">多项式时间<br><code>O(V·(V+E))</code></td>
+          <td class="caveat">最保守——它认定的在任何自洽版本里都成立。堡垒的<strong>内核</strong></td>
+        </tr>
+        <tr>
+          <td>理想（堡垒边界）</td>
+          <td class="caveat">取所有偏好扩展之交，剪去不被本集辩护者与内讧双方，
+            迭代至不动点</td>
+          <td class="caveat">与偏好同阶</td>
+          <td class="caveat">堡垒的<strong>可靠</strong>边界：理想 ⊆ ∩偏好，
+            恒为可容（admissible）。凡它认定的都站得住</td>
+        </tr>
+        <tr>
+          <td>偏好（活口）</td>
+          <td class="caveat">枚举极大可辩护集合；先用扎根语义固定非悬置部分，
+            只对悬置集搜索，并用「辩护闭包」压制组合爆炸</td>
+          <td class="caveat">一般情形 <strong>NP-难</strong><br>（语义固有，非实现缺陷）</td>
+          <td class="caveat">回答「我有多少种自洽版本」，并识别出「活口」</td>
+        </tr>
+        <tr>
+          <td>稳定</td>
+          <td class="caveat">偏好扩展中不含悬置者（等价于：它攻击了所有外部论点）</td>
+          <td class="caveat">同上</td>
+          <td class="caveat">最严格的自洽版本；不总存在</td>
+        </tr>
+        <tr>
+          <td>攻击环</td>
+          <td class="caveat">Tarjan 强连通分量</td>
+          <td class="caveat">线性 <code>O(V+E)</code></td>
+          <td class="caveat">悬置的结构归因</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="caveat" style="margin-top:10px">
+      当前规模：<strong>${total} 个论点</strong>，悬置集 ${g.undec.length} 条，
+      攻击环 ${cycles.length} 处。
+      ${preferred && !preferred.degraded
+        ? `偏好语义已解出 <strong>${preferred.extensions.length}</strong> 个扩展。`
+        : preferred && preferred.degraded
+          ? `<strong>偏好语义已降级</strong>：搜索规模超出预算（${preferred.freeCount} 个自由论点）。
+             这不是错误——它诚实地说明这个结构大到无法穷举。扎根语义仍然完整可用。`
+          : ''}
+    </p>
+    ${renderSemanticLive(adj, state)}
+  </div>
+
+  <div class="card">
+    <h2>六、规模建议</h2>
+    <p class="caveat">
+      个人信念网络不该有几千个节点。AGORA 的目标规模是<strong>几十到一百多个论点</strong>——
+      超过这个量级，说明你在建模一个知识库，而不是在整理自己的立场。
+      扎根语义在 150 个论点以下都是瞬时的；偏好语义会随悬置集增大而变慢，
+      届时界面会如实降级而不是假装算得动。
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>七、示例与重置</h2>
+    <p class="caveat">
+      AGORA 自带三套<strong>示例框架</strong>（虚构的演示论题：天赋与努力 / 该相信专家吗 /
+      自由意志与决定论），用来展示不同的结构形态：两两互搏、循环僵持、以及多数派悬置。
+      <strong>载入会替换当前全部论点</strong>——先导出备份（顶栏 ⇩）。
+      默认框架是空的：不预置任何论点，因为它诊断的是<strong>你的</strong>立场，不是作者的。
+    </p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn" data-act="seeds">载入示例框架</button>
+      <button class="btn btn-danger" data-act="reset">清空全部论点</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>八、引用</h2>
+    <ul class="caveat" style="margin:0;padding-left:20px">
+      <li>Dung, P. M. (1995). <em>On the acceptability of arguments and its fundamental role in
+        nonmonotonic reasoning, logic programming and n-person games.</em> Artificial Intelligence, 77(2).</li>
+      <li>Caminada, M. (2006). <em>On the issue of reinstatement in argumentation.</em> JELIA.</li>
+      <li>Baroni, P., Caminada, M., &amp; Giacomin, M. (2011). <em>An introduction to
+        argumentation semantics.</em> Argument &amp; Computation, 2(1).</li>
+      <li>Cayrol, C., &amp; Lagasquie-Schiex, M.-C. (2005). <em>On the acceptability of arguments in
+        bipolar argumentation frameworks.</em> ECSQARU.</li>
+    </ul>
+  </div>`;
+}
+
+/** 方法页「算法与代价」下的活数据演示：把抽象语义落到当前框架的具体归属。
+ *  理想 ⊆ ∩偏好 ⊆ 任何自洽立场 —— 用真实数据说话，而不是只讲定理。 */
+function renderSemanticLive(adj, state) {
+  const m = adj.membership;
+  const byId = new Map(state.args.map((a) => [a.id, a]));
+  if (!m || !adj.af.args.length) return '';
+  // adj.af.args 是字符串 id 数组；membership 的 key 是这些字符串本身。
+  const idealIds = adj.ideal || [];
+  const noneIds = adj.af.args.filter((a) => m.get(a)?.kind === 'none');
+  const someIds = adj.af.args.filter((a) => m.get(a)?.kind === 'some');
+  const ext = adj.preferred && !adj.preferred.degraded ? adj.preferred.extensions.length : null;
+  const label = (id) => { const a = byId.get(id); return a ? a.text : id; };
+  const chips = (ids) => ids.length
+    ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px">${ids.map((id) =>
+        `<span class="badge member ${m.get(id)?.kind}" title="${esc(label(id))}">${esc(trunc(label(id), 14))}</span>`).join('')}</div>`
+    : '<span class="caveat" style="display:block;margin-top:5px">—</span>';
+
+  return `
+  <div class="notice" style="margin-top:12px">
+    <div class="t">当前框架的语义归属（活数据）</div>
+    <div class="caveat" style="margin-top:6px">
+      ${ext !== null ? `<strong>${ext}</strong> 个自洽版本（偏好扩展）。每条信念按「它在多少版本里成立」分三类：` : '偏好语义已降级，只显示扎根级信息。'}
+    </div>
+    <div class="semantic-live" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px">
+      <div>
+        <div style="font-size:12px;color:var(--accent-ink);font-weight:600">理想堡垒 · ${idealIds.length}</div>
+        <div class="caveat" style="font-size:12px">在所有版本都成立</div>
+        ${chips(idealIds)}
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--undec-ink);font-weight:600">活口 · ${someIds.length}</div>
+        <div class="caveat" style="font-size:12px">只在部分版本成立</div>
+        ${chips(someIds)}
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--ink-faint);font-weight:600">弃权 · ${noneIds.length}</div>
+        <div class="caveat" style="font-size:12px">任何版本都不成立</div>
+        ${chips(noneIds)}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ===== app.js ===== */
+/* AGORA · 论 — 应用入口
+ *
+ * 职责：路由、状态、渲染、事件绑定、无障碍焦点管理。
+ * 无框架、无依赖。所有渲染走字符串拼接 + 一次性 innerHTML 替换。
+ *
+ * 注意：build.mjs 会把 src/ 下所有文件按顺序拼进同一个作用域并剥掉 import/export，
+ * 因此本文件可以直接引用 engine.js / floor.js / seeds.js / store.js 里的符号。
+ *
+ * 焦点管理约定（系列教训）：
+ *   - 路由切换后把焦点送到目的地 h1；
+ *   - 同路由内的局部刷新（筛选、开关）必须**记住来源并把焦点交还**，
+ *     否则每次交互焦点都会掉回 body，键盘用户被迫从头 Tab。
+ */
+
+/* ────────────────────────── 状态 ────────────────────────── */
+
+let state = null;
+let adj = null;          // 派生裁决数据（每次 recompute 重建）
+const ui = {
+  route: '#/',
+  claimFilter: 'all',
+  domainFilter: 'all',
+  claimSearch: '',  // 论点册文本搜索
+  selected: null,
+  linkMode: null,   // 'attack' | 'support' | null —— 平面图连线模式
+  linkFrom: null,   // 连线模式的起点论点 id
+  _lastRoute: null,
+};
+
+const ROUTES = {
+  '#/': { title: '议事厅', view: viewAgora },
+  '#/floor': { title: '议事厅平面', view: viewFloorPage },
+  '#/claims': { title: '论点册', view: viewClaims },
+  '#/contest': { title: '交锋台', view: viewContest },
+  '#/cycles': { title: '循环室', view: viewCycles },
+  '#/rescue': { title: '救援清单', view: viewRescue },
+  '#/load': { title: '承重分析', view: viewLoad },
+  '#/log': { title: '认知变更日志', view: viewLog },
+  '#/method': { title: '方法与边界', view: viewMethod },
+};
+
+const NAV = [
+  ['#/', '议事厅'],
+  ['#/contest', '交锋台'],
+  ['#/claims', '论点册'],
+  ['#/cycles', '循环室'],
+  ['#/rescue', '救援'],
+  ['#/load', '承重'],
+  ['#/log', '日志'],
+  ['#/method', '方法'],
+];
+
+/* ────────────────────────── 派生计算与缓存 ────────────────────────── */
+
+/* rescue / loadBearing 各要重算 O(V) 次扎根语义，远贵于主裁决。
+   它们只依赖当前 AF，因此按 AF 指纹缓存。 */
+let cacheKey = null, cacheRescue = null, cacheLoad = null;
+
+function afFingerprint() {
+  return state.args.map((a) => a.id).join(',')
+    + '|' + state.attacks.map((e) => e.join('>')).join(',');
+}
+
+function recompute() {
+  adj = adjudicate(
+    { args: state.args.map((a) => a.id), attacks: state.attacks },
+    { budget: 60000 }
+  );
+  adj.af.supports = state.supports || [];
+  adj.strength = supportStrength(
+    { args: state.args.map((a) => a.id), attacks: state.attacks },
+    state.supports
+  );
+  // 偏好语义归属（ideal/some/none）与理想扩展 —— 堡垒的「可靠边界」。
+  // preferredMembership 在 adj.preferred 上再算一次；理想集是它的 kind==='ideal' 子集。
+  // 注意：adj.af.args 是**字符串数组**（id），不是 state.args 的对象数组——
+  // membership 的 key 是这些字符串本身，filter 必须用元素 a 而不是 a.id（a.id 是 undefined）。
+  adj.membership = preferredMembership(adj.af, adj.preferred);
+  adj.ideal = adj.membership
+    ? adj.af.args.filter((a) => adj.membership.get(a)?.kind === 'ideal')
+    : [];
+
+  const fp = afFingerprint();
+  if (cacheKey !== fp) {
+    cacheKey = fp;
+    cacheRescue = rescueAnalysis(adj.af);
+    cacheLoad = loadBearingAnalysis(adj.af);
+  }
+  adj.rescue = cacheRescue;
+  adj.loadBearing = cacheLoad;
+}
+
+/* ────────────────────────── 持久化 ────────────────────────── */
+
+/**
+ * 保存并记录变更日志。
+ * `note` 是给用户看的「我做了什么」——日志条目靠它才能读懂。
+ */
+function persist(note) {
+  // 用当前 state 构造框架——adj.af 是上一次 recompute 的结果，修改后已过期，
+  // 直接用会让 before/after 相同（diff 恒空），日志永远不记录。
+  // 必须先过 normalizeAF：snapshot 内部（attackCycles 等）期望规范化后的 af。
+  const curAf = normalizeAF({ args: state.args.map(a => a.id), attacks: state.attacks, supports: state.supports || [] });
+  const before = state._lastSnapshot || snapshot(curAf);
+  const after = snapshot(curAf);
+  const d = diffSnapshots(before, after);
+
+  if (d.changes.length) {
+    state.log = state.log || [];
+    // 回滚用：存下这次修改**之前**的框架。state._lastFrame 是上一次 persist 时
+    // 的框架（即本次修改前的），因为修改是原地进行的、_lastFrame 还没来得及更新。
+    // 首次（_lastFrame 无）则用当前框架——无历史可回滚，但日志仍可读。
+    const prevFrame = state._lastFrame || {
+      args: JSON.parse(JSON.stringify(state.args)),
+      attacks: JSON.parse(JSON.stringify(state.attacks)),
+      supports: JSON.parse(JSON.stringify(state.supports || [])),
+    };
+    state.log.push({
+      at: Date.now(),
+      note: note || '修改',
+      counts: after.counts,
+      causes: d.changes.slice(0, 40),
+      frame: prevFrame,
+    });
+    if (state.log.length > 60) state.log = state.log.slice(-60);
+  }
+  // 记录当前框架，作为下次修改的「前框架」
+  state._lastFrame = {
+    args: JSON.parse(JSON.stringify(state.args)),
+    attacks: JSON.parse(JSON.stringify(state.attacks)),
+    supports: JSON.parse(JSON.stringify(state.supports || [])),
+  };
+  state._lastSnapshot = after;
+
+  const r = saveState(state);
+  if (!r.ok) { toast(r.error, true); return false; }
+  return true;
+}
+
+/* ────────────────────────── Toast ────────────────────────── */
+
+function toast(msg, isErr) {
+  const wrap = document.getElementById('toasts');
+  if (!wrap) return;
+  const el = document.createElement('div');
+  el.className = 'toast' + (isErr ? ' err' : '');
+  el.setAttribute('role', isErr ? 'alert' : 'status');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), isErr ? 7000 : 3200);
+}
+
+/* ────────────────────────── 渲染 ────────────────────────── */
+
+let lastFocusKey = null;
+
+function render() {
+  const route = ROUTES[ui.route] ? ui.route : '#/';
+  const r = ROUTES[route];
+  const main = document.getElementById('main');
+
+  document.getElementById('nav').innerHTML = NAV.map(([href, label]) => {
+    const badge = badgeFor(href);
+    return `<a class="navlink" href="${href}" ${route === href ? 'aria-current="page"' : ''}>`
+      + `<span>${label}</span>${badge ? `<span class="badge">${badge}</span>` : ''}</a>`;
+  }).join('');
+
+  main.innerHTML = `<div class="route-root" data-route="${route}">`
+    + r.view(state, adj, ui) + `</div>`;
+  document.title = `${r.title} · AGORA · 论`;
+
+  // 焦点：路由切换 → 目的地 h1；同路由刷新 → 交还来源
+  if (route !== ui._lastRoute) {
+    ui._lastRoute = route;
+    lastFocusKey = null;
+    main.querySelectorAll('h1').forEach((h) => h.setAttribute('tabindex', '-1'));
+    const h1 = main.querySelector('h1');
+    if (h1) h1.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  } else if (lastFocusKey) {
+    // 顶栏控件在主区之外，因此按文档查而不是 main 内查
+    const el = document.querySelector(`[data-focus="${cssEsc(lastFocusKey)}"]`);
+    if (el) el.focus({ preventScroll: true });
+    lastFocusKey = null;
+  }
+
+  bind();
+}
+
+function badgeFor(href) {
+  if (href === '#/claims') return state.args.length || '';
+  if (href === '#/cycles') return adj.cycles.length || '';
+  if (href === '#/rescue') {
+    const n = adj.rescue.results.filter((x) => x.rescued > 0).length;
+    return n || '';
+  }
+  return '';
+}
+
+const cssEsc = (s) => String(s).replace(/["\\]/g, '\\$&');
+
+function viewFloorPage(state, adj, ui) {
+  const sel = ui.selected;
+  const byId = new Map(state.args.map((a) => [a.id, a]));
+  const f = renderFloor(adj.af, state.args, adj.grounded, { selected: sel, membership: adj.membership, linkFrom: ui.linkFrom });
+  const a = sel ? byId.get(sel) : null;
+  const attIn = sel ? adj.af.attacks.filter(([, t]) => t === sel) : [];
+  const attOut = sel ? adj.af.attacks.filter(([x]) => x === sel) : [];
+  const supIn = sel ? (state.supports || []).filter(([, t]) => t === sel) : [];
+  const supOut = sel ? (state.supports || []).filter(([x]) => x === sel) : [];
+  const str = sel ? (adj.strength && adj.strength.get(sel)) : null;
+  const member = sel ? (adj.membership && adj.membership.get(sel)) : null;
+
+  const link = ui.linkMode;
+  const linkHint = !link ? ''
+    : link === 'attack'
+      ? (ui.linkFrom ? `画攻击：再点一个节点，让它攻击 ${ui.linkFrom}` : '画攻击：先点一个节点作为起点')
+      : link === 'support'
+        ? (ui.linkFrom ? `画支援：再点一个节点，让 ${ui.linkFrom} 支援它` : '画支援：先点一个节点作为起点')
+        : '删边：点一条边把它移除（攻击实线 / 支援虚线）';
+  const modeBtn = (mode, label) => `<button class="btn btn-sm ${link === mode ? 'btn-primary' : ''}"
+    data-floor-mode="${mode}" aria-pressed="${link === mode}">${label}</button>`;
+
+  return `
+  <div class="card">
+    <h1>议事厅平面</h1>
+    <p class="caveat">内环是堡垒（成立），中环僵持（悬置），外环陷落（被驳）。
+      实线箭头＝攻击，虚线＝支援（不参与裁决）。点任意节点查看它。</p>
+    <div class="pills" role="group" aria-label="平面图模式" style="margin-top:10px">
+      <button class="btn btn-sm ${!link ? 'btn-primary' : ''}" data-floor-mode="" aria-pressed="${!link}">选择</button>
+      ${modeBtn('attack', '画攻击')}
+      ${modeBtn('support', '画支援')}
+      ${modeBtn('del', '删边')}
+      ${linkHint ? `<span class="caveat" style="align-self:center;margin-left:6px">${escHtml(linkHint)}</span>` : ''}
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+    <div class="card" style="padding:8px">
+      <div class="floor-embed">${f.html}</div>
+    </div>
+    <div class="card">
+      ${a ? `
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+          <span class="verdict ${adj.grounded.label.get(sel)}">${
+            { [IN]: '成立', [OUT]: '被驳', [UNDEC]: '悬置' }[adj.grounded.label.get(sel)]}</span>
+          ${memberBadge(member)}
+          <span style="font-family:var(--mono);font-size:12px;color:var(--ink-dim)">${escHtml(sel)}</span>
+        </div>
+        <div style="font-size:14.5px;margin-bottom:10px">${escHtml(a.text)}</div>
+        ${str ? `<div class="caveat" style="margin-bottom:8px;font-size:12px">
+          <span class="verdict OUT" style="font-size:12px">攻 ${str.attackOut}</span>
+          <span class="verdict UNDEC" style="font-size:12px">守 ${str.attackIn}</span>
+          ${str.supportIn ? `<span class="badge member some" style="font-size:12px">援 ${str.supportIn}</span>` : ''}
+        </div>` : ''}
+        <div class="caveat">
+          <div>领域：${escHtml(a.domain || '其他')}</div>
+          ${attIn.length ? `<div style="margin-top:6px">被这些论点攻击：<br>${attIn.map(([x]) =>
+            `<button class="link-btn" data-goto="${escHtml(x)}">${escHtml(x)}</button> ${escHtml(truncText(textOf(x), 24))}`,
+          ).join('<br>')}</div>` : '<div style="margin-top:6px">无人攻击它</div>'}
+          ${attOut.length ? `<div style="margin-top:6px">它攻击：<br>${attOut.map(([, t]) =>
+            `<button class="link-btn" data-goto="${escHtml(t)}">${escHtml(t)}</button> ${escHtml(truncText(textOf(t), 24))}`,
+          ).join('<br>')}</div>` : ''}
+          ${supIn.length ? `<div style="margin-top:6px">被支援：<br>${supIn.map(([x]) =>
+            `<button class="link-btn" data-goto="${escHtml(x)}">${escHtml(x)}</button> ${escHtml(truncText(textOf(x), 24))}`,
+          ).join('<br>')}<span style="color:var(--ink-faint)">（支援不参与裁决）</span></div>` : ''}
+          ${supOut.length ? `<div style="margin-top:6px">它支援：<br>${supOut.map(([, t]) =>
+            `<button class="link-btn" data-goto="${escHtml(t)}">${escHtml(t)}</button> ${escHtml(truncText(textOf(t), 24))}`,
+          ).join('<br>')}</div>` : ''}
+        </div>
+        <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm" data-act="edit-claim" data-id="${escHtml(sel)}">编辑</button>
+          <button class="btn btn-sm" data-act="del-claim" data-id="${escHtml(sel)}">删除</button>
+          <button class="btn btn-sm" data-nav="#/contest">去交锋台</button>
+        </div>
+      ` : `<p class="caveat">点图上任意节点，这里会显示它的详情与直接对手。</p>`}
+    </div>
+  </div>`;
+}
+
+/** 平面图连线模式：建立攻击/支援边，完成后留在连线模式继续画（或退回选择）。
+ *  与交锋台 openLinkModal 的去重/持久化/重算逻辑一致，只是入口从模态变成点图。 */
+function addFloorEdge(kind, from, to) {
+  if (kind === 'attack') {
+    if (state.attacks.some(([x, y]) => x === from && y === to)) {
+      toast('这条攻击已存在', true); ui.linkMode = null; ui.linkFrom = null; render(); return;
+    }
+    state.attacks.push([from, to]);
+    if (persist(`新增攻击 ${from} → ${to}`)) {
+      recompute(); render(); toast(`已建立：${from} 攻击 ${to}`);
+    }
+  } else {
+    state.supports = state.supports || [];
+    if (state.supports.some(([x, y]) => x === from && y === to)) {
+      toast('这条支援已存在', true); ui.linkMode = null; ui.linkFrom = null; render(); return;
+    }
+    state.supports.push([from, to]);
+    if (persist(`新增支援 ${from} → ${to}`)) {
+      recompute(); render(); toast(`已建立支援：${from} → ${to}（不影响裁决）`);
+    }
+  }
+  // 建边后回到选择模式，避免连续误画
+  ui.linkMode = null; ui.linkFrom = null;
+}
+
+/* ────────────────────────── 事件绑定 ────────────────────────── */
+
+function bind() {
+  const main = document.getElementById('main');
+
+  document.getElementById('nav').querySelectorAll('a.navlink').forEach((a) => {
+    a.addEventListener('click', (e) => { e.preventDefault(); go(a.getAttribute('href')); });
+  });
+
+  // 顶栏与主区共用同一张动作表：从前 `data-top-act` 与 `data-act` 各有一份
+  // 平行 switch，于是 export/import/seeds/reset 四条动作在主区里永远派发不到——
+  // 按钮写进视图也不会有人接。一份表，两个入口。
+  // 顶栏节点是 index.html 里的静态元素，bind() 每次渲染都会跑，
+  // 因此用 onclick 覆盖而不是 addEventListener —— 否则监听会一层层堆起来。
+  document.querySelectorAll('[data-top-act]').forEach((el) => {
+    el.onclick = () => dispatch(el.getAttribute('data-top-act'), el);
+  });
+
+  main.querySelectorAll('[data-nav]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      go(el.getAttribute('data-nav'));
+    });
+  });
+
+  main.querySelectorAll('[data-goto]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      ui.selected = el.getAttribute('data-goto');
+      go('#/contest');
+    });
+  });
+
+  // 平面图点选 / 连线模式
+  const svg = main.querySelector('.floor-svg');
+  if (svg) {
+    svg.addEventListener('click', (e) => {
+      // 删边模式：点边（透明命中线）→ 移除；点空白 → 退出删边
+      if (ui.linkMode === 'del') {
+        const eh = e.target.closest('.edge-hit');
+        if (!eh) { ui.linkMode = null; render(); return; }
+        const from = eh.getAttribute('data-from'), to = eh.getAttribute('data-to');
+        const isSup = eh.classList.contains('sup-hit');
+        ui.linkMode = null;
+        // doRemove* 内部已 persist+recompute+render；此处只需清模式后刷新
+        if (isSup) doRemoveSupport(from, to); else doRemoveAttack(from, to);
+        render();
+        return;
+      }
+      const g = e.target.closest('.node');
+      if (!g) { if (ui.linkMode) { ui.linkFrom = null; render(); } return; }
+      const id = g.getAttribute('data-id');
+      // 连线模式：第一个点设起点，第二个点建边
+      if (ui.linkMode) {
+        if (!ui.linkFrom) { ui.linkFrom = id; render(); return; }
+        if (ui.linkFrom === id) { toast('起点与终点不能是同一条', true); return; }
+        if (ui.linkMode === 'attack') addFloorEdge('attack', ui.linkFrom, id);
+        else addFloorEdge('support', ui.linkFrom, id);
+        return;
+      }
+      ui.selected = id; render();
+    });
+    // 键盘可达：每个节点是一个可聚焦元素
+    svg.querySelectorAll('.node').forEach((n) => {
+      n.setAttribute('tabindex', '0');
+      n.setAttribute('role', 'button');
+      const id = n.getAttribute('data-id');
+      const t = textOf(id);
+      n.setAttribute('aria-label', `${id}：${truncText(t, 40)}（${verdictCn(id)}）`);
+      n.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          // 连线模式：Enter 选起点/终点，与鼠标点选一致
+          if (ui.linkMode) {
+            if (!ui.linkFrom) { ui.linkFrom = id; render(); }
+            else if (ui.linkFrom === id) { toast('起点与终点不能是同一条', true); return; }
+            else if (ui.linkMode === 'attack') addFloorEdge('attack', ui.linkFrom, id);
+            else addFloorEdge('support', ui.linkFrom, id);
+            const again2 = document.querySelector(`.floor-svg .node[data-id="${cssEsc(id)}"]`);
+            if (again2) again2.focus({ preventScroll: true });
+            return;
+          }
+          ui.selected = id;
+          render();
+          // 焦点交还给重建后的同一节点
+          const again = document.querySelector(`.floor-svg .node[data-id="${cssEsc(id)}"]`);
+          if (again) again.focus({ preventScroll: true });
+        }
+      });
+    });
+  }
+
+  main.querySelectorAll('[data-floor-mode]').forEach((el) => {
+    el.addEventListener('click', () => {
+      ui.linkMode = el.getAttribute('data-floor-mode') || null;
+      ui.linkFrom = null;
+      render();
+    });
+  });
+
+  main.querySelectorAll('[data-filter-verdict]').forEach((el) => {
+    el.addEventListener('click', () => {
+      ui.claimFilter = el.getAttribute('data-filter-verdict');
+      lastFocusKey = 'vf:' + ui.claimFilter;
+      render();
+    });
+  });
+  main.querySelectorAll('[data-filter-domain]').forEach((el) => {
+    el.addEventListener('click', () => {
+      ui.domainFilter = el.getAttribute('data-filter-domain');
+      lastFocusKey = 'df:' + ui.domainFilter;
+      render();
+    });
+  });
+
+  // 论点册文本搜索：输入即过滤（小列表不需防抖），焦点交还回输入框
+  const searchInput = main.querySelector('[data-claim-search]');
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      ui.claimSearch = e.target.value;
+      render();
+      const again = main.querySelector('[data-claim-search]');
+      if (again) again.focus({ preventScroll: true });
+    });
+  }
+  const clearSearch = main.querySelector('[data-clear-search]');
+  if (clearSearch) {
+    clearSearch.addEventListener('click', () => {
+      ui.claimSearch = '';
+      render();
+      const again = main.querySelector('[data-claim-search]');
+      if (again) again.focus({ preventScroll: true });
+    });
+  }
+
+  main.querySelectorAll('[data-act]').forEach((el) => {
+    el.addEventListener('click', () => dispatch(el.getAttribute('data-act'), el));
+  });
+}
+
+/* 唯一的动作派发表。顶栏与主区都走这里，因此视图里写下的任何 data-act
+   都必然有人接——不再有「按钮渲染出来但点了没反应」的静默死角。 */
+function dispatch(act, el) {
+  const id = el.getAttribute('data-id');
+  const from = el.getAttribute('data-from');
+  const to = el.getAttribute('data-to');
+  lastFocusKey = el.getAttribute('data-focus') || null;
+
+  switch (act) {
+    case 'new-claim': return openClaimModal(null);
+    case 'edit-claim': return openClaimModal(id);
+    case 'del-claim': return doDeleteClaim(id);
+    case 'focus-claim': ui.selected = id; return go('#/contest');
+    case 'del-attack': return doRemoveAttack(from, to);
+    case 'del-support': return doRemoveSupport(from, to);
+    case 'add-attack-from': return openLinkModal('attack', ui.selected, null);
+    case 'add-attack-to': return openLinkModal('attack', null, ui.selected);
+    case 'add-support-from': return openLinkModal('support', ui.selected, null);
+    case 'clear-log': return doClearLog();
+    case 'rollback-log': return doRollbackLog(Number(el.getAttribute('data-at')));
+    case 'toggle-theme': return toggleTheme();
+    case 'export': return doExport();
+    case 'import': return openImportModal();
+    case 'seeds': return openSeedModal();
+    case 'reset': return doReset();
+    default: console.warn('未绑定的动作：' + act, el);
+  }
+}
+
+function verdictCn(id) {
+  const l = adj.grounded.label.get(id);
+  return { [IN]: '成立', [OUT]: '被驳', [UNDEC]: '悬置' }[l] || '悬置';
+}
+
+function go(hash) {
+  if (!ROUTES[hash]) hash = '#/';
+  if (location.hash !== hash) location.hash = hash;
+  else render();
+}
+
+/* ────────────────────────── 动作 ────────────────────────── */
+
+function doRemoveAttack(from, to) {
+  state.attacks = state.attacks.filter(([f, t]) => !(f === from && t === to));
+  if (persist(`解除攻击 ${from} → ${to}`)) {
+    recompute(); render();
+    toast(`已解除：${from} 不再攻击 ${to}`);
+  }
+}
+
+function doRemoveSupport(from, to) {
+  state.supports = (state.supports || []).filter(([f, t]) => !(f === from && t === to));
+  if (persist(`解除支援 ${from} → ${to}`)) {
+    recompute(); render();
+    toast(`已解除支援：${from} → ${to}`);
+  }
+}
+
+function doDeleteClaim(id) {
+  const a = state.args.find((x) => x.id === id);
+  if (!a) return;
+  const n = state.attacks.filter(([f, t]) => f === id || t === id).length;
+  if (!confirm(`删除论点「${truncText(a.text, 30)}」？\n它会同时移除 ${n} 条与它相关的攻击关系。`)) return;
+  state.args = state.args.filter((x) => x.id !== id);
+  state.attacks = state.attacks.filter(([f, t]) => f !== id && t !== id);
+  state.supports = (state.supports || []).filter(([f, t]) => f !== id && t !== id);
+  if (ui.selected === id) ui.selected = null;
+  if (persist(`删除论点 ${id}`)) { recompute(); render(); toast('已删除'); }
+}
+
+function doClearLog() {
+  if (!confirm('清空变更日志？裁决本身不受影响，只是丢掉历史记录。')) return;
+  state.log = [];
+  persist('清空日志');
+  render();
+  toast('日志已清空');
+}
+
+function doRollbackLog(at) {
+  const entry = (state.log || []).find((e) => e.at === at);
+  if (!entry || !entry.frame) { toast('没有可回滚的快照', true); return; }
+  if (!confirm('回滚到这次修改之前的框架？当前的所有论点与攻防关系将被覆盖。')) return;
+  state.args = JSON.parse(JSON.stringify(entry.frame.args));
+  state.attacks = JSON.parse(JSON.stringify(entry.frame.attacks));
+  state.supports = JSON.parse(JSON.stringify(entry.frame.supports || []));
+  // 截断到该条日志：回滚后其后的历史不再适用
+  state.log = (state.log || []).filter((e) => e.at <= at);
+  state._lastSnapshot = null;
+  if (persist(`回滚到 ${fmtTime(at)}`)) {
+    recompute(); render();
+    toast('已回滚到该版本');
+  }
+}
+
+function doExport() {
+  const json = exportJSON(state);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `agora-${String(state.title || 'framework').replace(/[^\w\u4e00-\u9fa5-]/g, '_')}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast('已导出 JSON');
+}
+
+function doReset() {
+  if (!confirm('清空全部论点、攻防关系与变更日志？\n请先导出备份——此操作不可撤销。')) return;
+  state = emptyState();
+  clearDraft();  // 重置即全新开始，旧草稿不该再回填
+  recompute();
+  persist('清空全部论点');
+  ui.selected = null;
+  render();
+  toast('已清空');
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  const next = cur === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('agora.theme', next); } catch { /* 忽略 */ }
+  render();
+}
+
+/* ────────────────────────── 模态工具 ────────────────────────── */
+
+function openModal(html, title) {
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-backdrop';
+  wrap.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${escHtml(title)}">${html}</div>`;
+  document.body.appendChild(wrap);
+  const prevFocus = document.activeElement;
+  const modal = wrap.querySelector('.modal');
+
+  const close = () => {
+    wrap.remove();
+    document.removeEventListener('keydown', onKey, true);
+    if (prevFocus && prevFocus.focus) prevFocus.focus({ preventScroll: true });
+  };
+  const onKey = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'Tab') trapTab(e, modal);
+  };
+  document.addEventListener('keydown', onKey, true);
+  wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
+  wrap.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+  const first = modal.querySelector('input, textarea, select, button');
+  if (first) first.focus({ preventScroll: true });
+  return { wrap, close };
+}
+
+function trapTab(e, modal) {
+  const f = [...modal.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )].filter((el) => el.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+
+function openClaimModal(editId) {
+  const a = editId ? state.args.find((x) => x.id === editId) : null;
+  const domains = [...new Set([...DOMAINS, ...state.args.map((x) => x.domain || '其他')])];
+  // 未提交草稿：上次写了一半就关掉的「新论点」半成品。编辑已有论点不走草稿
+  // （那是覆盖，丢了不可惜；草稿只保护「还没进册」的新内容）。
+  const draft = a ? null : loadDraft();
+  const draftText = draft && draft.text ? draft.text : (a ? a.text : '');
+  const draftDomain = draft && draft.domain ? draft.domain : (a ? a.domain : '');
+  const { wrap, close } = openModal(`
+    <h2>${a ? '编辑论点' : '新论点'}</h2>
+    ${draft && draft.text ? `<div class="notice ok" style="margin-bottom:10px">
+      <div class="t">已恢复草稿</div>
+      <div class="caveat">上次写了一半的内容还在，接着写或清空重来。</div>
+    </div>` : ''}
+    <label class="field">
+      <span class="lab">你相信什么（一句话）</span>
+      <textarea id="m-text" placeholder="例：只要足够投入，大多数技能都能练到很高的水平。">${escHtml(draftText)}</textarea>
+    </label>
+    <label class="field">
+      <span class="lab">领域（可选，仅用于筛选）</span>
+      <select id="m-domain">
+        ${domains.map((d) => `<option value="${escHtml(d)}"${draftDomain === d ? ' selected' : ''}>${escHtml(d)}</option>`).join('')}
+      </select>
+    </label>
+    <div class="caveat">写下来只是第一步——它的裁决取决于你随后画出的攻击关系，而不是文字本身。</div>
+    <div class="modal-foot">
+      <button class="btn" data-close>取消</button>
+      <button class="btn btn-primary" id="m-save">${a ? '保存' : '加入'}</button>
+    </div>`, a ? '编辑论点' : '新论点');
+
+  const save = () => {
+    const text = wrap.querySelector('#m-text').value.trim();
+    const domain = wrap.querySelector('#m-domain').value;
+    if (!text) { toast('内容不能为空', true); return; }
+    if (a) {
+      a.text = text; a.domain = domain;
+      if (persist(`修改论点 ${a.id}`)) { recompute(); render(); close(); toast('已保存'); }
+    } else {
+      const id = nextArgId(state.args);
+      state.args.push({ id, text, domain });
+      clearDraft();
+      if (persist(`新增论点 ${id}`)) {
+        recompute(); ui.selected = id; render(); close(); toast(`已加入 ${id}`);
+      }
+    }
+  };
+
+  // 草稿随打字自动保存；关闭（取消/背景/ESC）不清，下次开新论点回填。
+  const textarea = wrap.querySelector('#m-text');
+  const domainSel = wrap.querySelector('#m-domain');
+  const persistDraft = () => {
+    if (!a) saveDraft({ text: textarea.value, domain: domainSel.value });
+  };
+  textarea.addEventListener('input', persistDraft);
+  domainSel.addEventListener('change', persistDraft);
+  if (!a) saveDraft({ text: '', domain: domainSel.value });
+
+  wrap.querySelector('#m-save').addEventListener('click', save);
+}
+
+/**
+ * 连线模态。语义严格：始终是 from → to 一条有向关系。
+ *   openLinkModal('attack',  A, null) → A 攻击 [选择]
+ *   openLinkModal('attack', null, B)  → [选择] 攻击 B
+ */
+function openLinkModal(kind, from, to) {
+  const isAttack = kind === 'attack';
+  const fixed = from || to;
+  const others = state.args.filter((a) => a.id !== fixed);
+  if (!others.length) { toast('至少需要两条论点才能建立关系', true); return; }
+
+  const dirLine = from
+    ? `<strong>${escHtml(from)}</strong>（${escHtml(truncText(textOf(from), 34))}） ${isAttack ? '攻击' : '支援'} → 选择目标`
+    : `选择来源 → ${isAttack ? '攻击' : '支援'} <strong>${escHtml(to)}</strong>（${escHtml(truncText(textOf(to), 34))}）`;
+
+  const { wrap, close } = openModal(`
+    <h2>${isAttack ? '建立攻击关系' : '建立支援关系'}</h2>
+    <div class="caveat" style="margin-bottom:10px">${dirLine}</div>
+    <label class="field">
+      <span class="lab">选择${from ? '目标' : '来源'}论点</span>
+      <select id="m-target">
+        <option value="">— 请选择 —</option>
+        ${others.map((a) => `<option value="${escHtml(a.id)}">${escHtml(a.id)} · ${escHtml(truncText(a.text, 46))}</option>`).join('')}
+      </select>
+    </label>
+    <div class="notice${isAttack ? ' warn' : ''}" style="margin:0">
+      <div class="caveat">${isAttack
+        ? '攻击边<strong>会</strong>改变裁决。声明「A 削弱 B」是你的判断——AGORA 只算这个声明的结构后果。'
+        : '支援边<strong>不会</strong>改变任何裁决——它只出现在图上，帮你看清论据流向。'}</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close>取消</button>
+      <button class="btn btn-primary" id="m-ok">建立</button>
+    </div>`, isAttack ? '建立攻击关系' : '建立支援关系');
+
+  wrap.querySelector('#m-ok').addEventListener('click', () => {
+    const picked = wrap.querySelector('#m-target').value;
+    if (!picked) { toast('请先选择一条论点', true); return; }
+    const f = from || picked;
+    const t = to || picked;
+    if (f === t) { toast('关系两端不能是同一条', true); return; }
+    if (isAttack) {
+      if (state.attacks.some(([x, y]) => x === f && y === t)) { toast('这条攻击已存在', true); return; }
+      state.attacks.push([f, t]);
+      if (persist(`新增攻击 ${f} → ${t}`)) {
+        recompute(); render(); close(); toast(`已建立：${f} 攻击 ${t}`);
+      }
+    } else {
+      state.supports = state.supports || [];
+      if (state.supports.some(([x, y]) => x === f && y === t)) { toast('这条支援已存在', true); return; }
+      state.supports.push([f, t]);
+      if (persist(`新增支援 ${f} → ${t}`)) {
+        recompute(); render(); close(); toast(`已建立支援：${f} → ${t}（不影响裁决）`);
+      }
+    }
+  });
+}
+
+function openSeedModal() {
+  const { wrap, close } = openModal(`
+    <h2>切换到示例框架</h2>
+    <div class="caveat" style="margin-bottom:12px">这会<strong>替换</strong>当前所有论点。请先导出备份。</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      ${SEEDS.map((s) => `<button class="btn" data-seed="${escHtml(s.key)}"
+        style="justify-content:flex-start;text-align:left;height:auto;padding:11px">
+        <span>
+          <span style="display:block;font-weight:650">${escHtml(s.title)}</span>
+          <span class="caveat" style="display:block;margin-top:3px">${escHtml(s.blurb)} · ${s.args.length} 条论点</span>
+        </span>
+      </button>`).join('')}
+    </div>
+    <div class="modal-foot"><button class="btn" data-close>取消</button></div>`, '切换到示例框架');
+
+  wrap.querySelectorAll('[data-seed]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const s = seedByKey(b.getAttribute('data-seed'));
+      state = defaultState([s]);
+      recompute(); persist(`切换到示例：${s.title}`);
+      ui.selected = null;
+      close(); render();
+      toast('已切换');
+    });
+  });
+}
+
+function openImportModal() {
+  const { wrap, close } = openModal(`
+    <h2>导入框架</h2>
+    <label class="field">
+      <span class="lab">粘贴 JSON</span>
+      <textarea id="m-json" style="min-height:140px;font-family:var(--mono);font-size:12px"
+        placeholder='{"format":"agora.framework","args":[{"id":"a","text":"…"}],"attacks":[["a","b"]]}'></textarea>
+    </label>
+    <label class="field">
+      <span class="lab">…或者从文件读取</span>
+      <input type="file" id="m-file" accept=".json,application/json">
+    </label>
+    <div id="m-err"></div>
+    <div class="modal-foot">
+      <button class="btn" data-close>取消</button>
+      <button class="btn btn-primary" id="m-do">导入（替换当前）</button>
+    </div>`, '导入框架');
+
+  const ta = wrap.querySelector('#m-json');
+  wrap.querySelector('#m-file').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const fr = new FileReader();
+    fr.onload = () => { ta.value = String(fr.result); };
+    fr.readAsText(f);
+  });
+
+  wrap.querySelector('#m-do').addEventListener('click', () => {
+    const res = importJSON(ta.value);
+    if (!res.ok) {
+      wrap.querySelector('#m-err').innerHTML =
+        `<div class="notice danger"><div class="t">导入失败</div>
+          <div class="caveat">${res.errors.map(escHtml).join('<br>')}</div></div>`;
+      return;
+    }
+    state = res.state;
+    recompute(); persist('导入框架');
+    close(); render();
+    toast(res.errors.length ? `已导入（忽略了 ${res.errors.length} 处问题）` : '已导入');
+  });
+}
+
+/* ────────────────────────── 工具 ────────────────────────── */
+
+function textOf(id) {
+  const a = state.args.find((x) => x.id === id);
+  return a ? a.text : id;
+}
+
+/* ────────────────────────── 启动 ────────────────────────── */
+function start() {
+  let theme = 'dark';
+  try { theme = localStorage.getItem('agora.theme') || 'dark'; } catch { /* 忽略 */ }
+  document.documentElement.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
+
+  state = loadState() || emptyState();
+  state.log = state.log || [];
+  state.supports = state.supports || [];
+
+  recompute();
+  state._lastSnapshot = snapshot(adj.af);
+
+  const initial = location.hash && ROUTES[location.hash] ? location.hash : '#/';
+  ui.route = initial;
+  if (location.hash !== initial) location.hash = initial;
+
+  window.addEventListener('hashchange', () => {
+    ui.route = ROUTES[location.hash] ? location.hash : '#/';
+    render();
+  });
+
+  // 平面图连线模式：Esc 取消（不打断模态的 Escape——模态用捕获期局部监听）
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && ui.linkMode) {
+      ui.linkMode = null; ui.linkFrom = null; render();
+    }
+  });
+
+  /* 跳转链接的 href="#main" 会被路由器误当成路由：它不在 ROUTES 里，
+     于是 hashchange 把用户扔回 #/——键盘用户按下「跳到主要内容」
+     反而被弹回首页。这里截下来，只做焦点转移，不动路由。 */
+  const skip = document.getElementById('skip-link');
+  if (skip) {
+    skip.addEventListener('click', (e) => {
+      e.preventDefault();
+      const m = document.getElementById('main');
+      if (m) { m.focus({ preventScroll: true }); m.scrollIntoView({ block: 'start' }); }
+    });
+  }
+
+  render();
+}
+
+</script>
+<script>
+  // 内联启动器：模块在 dist 里已被剥成普通脚本，由 app.js 里显式导出 start()。
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof start === 'function') {
+      try { start(); } catch (e) {
+        var m = document.getElementById('main');
+        if (m) m.innerHTML = '<div class="card"><h1>启动失败</h1><p class="caveat">'
+          + String(e && e.message || e) + '</p></div>';
+        throw e;
+      }
+    }
+  });
+</script>
+<script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

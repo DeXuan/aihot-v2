@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-role="child" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+
+<meta charset="UTF-8">
+<meta name="description" content="WorkBuddy 1024 造物挑战 · 本地优先的 AI 应用原型，数据不出本机。">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>家药：拍一下药盒，把长辈的用药与复查管起来 · AI 每日晨报</title>
+<style>
+:root{--primary:#0b8f6b;--primary-dark:#087a5b;--danger:#d64541;--warning:#e67e22;--warn-bg:#fdf3e7;--safe-bg:#dff0e6;--bg:#f6f7f9;--ink:#1d2129;--muted:#68707b;--line:#e2e5ea;--card:#fff;--font-child:15px;--font-parent:22px;--radius:12px}
+:root[data-role="parent"]{--font-child:15px}
+:root[data-role="parent"] body,:root[data-role="parent"] .btn,:root[data-role="parent"] input,:root[data-role="parent"] select,:root[data-role="parent"] textarea,:root[data-role="parent"] .reminder-card,:root[data-role="parent"] .plan-card{font-size:var(--font-parent)}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:var(--font-child)}
+.hidden{display:none!important}
+header#topbar{display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700}
+.brand-icon{font-size:22px}
+.brand-sub{font-weight:400;font-size:13px;color:var(--muted)}
+.brand-sub em{font-style:normal;color:var(--primary);font-weight:600}
+.role-switch{margin-left:auto;display:flex;gap:6px}
+.role-btn{border:1px solid var(--line);background:#f2f4f7;color:var(--ink);padding:8px 14px;border-radius:20px;cursor:pointer;font-size:14px}
+.role-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+#emergencyBtn{background:var(--danger);color:#fff;border:none;font-size:20px;font-weight:700;padding:12px 26px;border-radius:30px;cursor:pointer;box-shadow:0 2px 8px rgba(214,69,65,.4)}
+:root[data-role="parent"] #emergencyBtn{font-size:26px;padding:14px 34px}
+main#app{max-width:1080px;margin:0 auto;padding:24px 20px 80px}
+.view{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-bottom:16px}
+h2.sec-title{margin:4px 0 14px;font-size:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.btn{display:inline-block;border:none;background:var(--primary);color:#fff;padding:12px 22px;border-radius:8px;font-size:15px;cursor:pointer}
+.btn:hover{background:var(--primary-dark)}
+.btn.secondary{background:#eef1f4;color:var(--ink)}
+.btn.danger{background:var(--danger)}
+.btn.link{background:none;color:var(--primary);padding:4px 6px;text-decoration:underline}
+.btn.big{font-size:22px;padding:18px 30px;border-radius:14px;min-height:64px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;width:100%;box-sizing:border-box;margin-top:4px}
+label{font-weight:600;display:block;margin-bottom:10px}
+.field{margin-bottom:14px}
+.hint{color:var(--muted);font-size:13px}
+.bigcode{font-size:42px;letter-spacing:14px;font-weight:700;color:var(--primary);text-align:center;background:var(--safe-bg);border-radius:12px;padding:18px;margin:12px 0}
+.members{display:flex;gap:10px;flex-wrap:wrap}
+.member-chip{background:#eef1f4;border-radius:20px;padding:8px 14px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.member-chip.mine{background:var(--safe-bg);border:1px dashed var(--primary)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:#eee;color:#555}
+.tag.pending{background:var(--warn-bg);color:var(--warning);font-weight:700}
+.tag.active{background:var(--safe-bg);color:var(--primary-dark);font-weight:700}
+.plan-card{border-left:6px solid var(--warning)}
+.plan-card.active{border-left-color:var(--primary)}
+.plan-name{display:flex;align-items:center;gap:10px;font-size:18px}
+.plan-detail{display:flex;gap:6px;color:var(--muted);font-size:14px;flex-wrap:wrap}
+.plan-detail b{color:var(--ink)}
+.plan-notes{background:#f4f6f8;padding:10px;border-radius:8px;margin:8px 0}
+.plancard-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.errorbar{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px;display:flex;gap:22px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.errorbar b{color:var(--ink)}
+.disclaimer{border:2px solid var(--warning);background:var(--warn-bg);border-radius:10px;padding:14px 16px;margin:14px 0;font-size:14px;color:#8a5a1a}
+.disclaimer strong{font-weight:700}
+.disclaimer .dis-check{display:flex;align-items:flex-start;gap:10px;margin-top:8px}
+.disclaimer input[type=checkbox]{width:22px;height:22px;flex:0 0 auto;margin-top:1px}
+.reminder-card{border:2px solid var(--primary);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px;background:var(--card)}
+.reminder-card.urgent{border-color:var(--danger)}
+.reminder-title{font-size:20px;font-weight:700;margin-bottom:8px}
+.reminder-time{color:var(--muted);font-size:14px}
+.reminder-actions{display:flex;gap:16px;margin-top:16px;flex-wrap:wrap}
+.reminder-actions .btn{font-size:20px;padding:14px 28px;min-width:110px}
+.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal{background:#fff;border-radius:14px;max-width:620px;width:100%;max-height:90vh;overflow-y:auto;padding:22px}
+.modal h3{margin-top:0}
+.modal-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.emergency-content .emerg{font-size:18px;line-height:1.8}
+.emergency-content .call120{font-size:28px;font-weight:800;color:var(--danger)}
+.summary-box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;white-space:pre-line;line-height:1.7}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;padding:12px 22px;border-radius:24px;font-size:15px;z-index:200;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+</style>
+<style>
+
+/* ===== polish: 视觉一致性 / 可访问性 / 动效克制 ===== */
+*,*::before,*::after{box-sizing:border-box}
+:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+button:not(:disabled),a{-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.55;cursor:not-allowed}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media (max-width:640px){
+  body{-webkit-text-size-adjust:100%}
+  .btn{min-height:44px}
+  input,select,textarea{font-size:16px} /* 防 iOS 聚焦缩放 */
+}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#toast[role="status"]{pointer-events:none}
+.loading,.hidden{transition:opacity .18s ease}
+/* 站内浮动按钮（主题/分享/返回）避让：给内容区留出安全区，避免遮挡右下角 */
+@media (max-width:900px){
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+  main,#app,footer{margin-bottom:72px}
+  .toast{bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}
+}
+/* 触屏友好：复选框/单选框扩大点击热区（视觉不变） */
+input[type=checkbox],input[type=radio]{min-width:18px;min-height:18px}
+label:has(> input[type=checkbox]),label:has(> input[type=radio]){min-height:40px;display:flex;align-items:center;gap:8px}
+/* 站内双主题兼容：站点注入 data-theme="dark" 时保持可读。
+   注意站点 v2darkfix 只在切主题时跑一次，动态渲染的新 DOM 不会被修正，
+   因此这里除了按类名给规则，还由 POLISH_JS 做动态兜底。 */
+html[data-theme="dark"] body{background:#0f1115;color:#e6e8ee}
+html[data-theme="dark"] .card,html[data-theme="dark"] .modal{background:#171a21;border-color:#2a2f3a;color:#e6e8ee}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#0f1115;color:#e6e8ee;border-color:#2a2f3a}
+html[data-theme="dark"] .hint,html[data-theme="dark"] .sub,html[data-theme="dark"] .muted{color:#9aa4b2}
+/* 动态兜底用：被脚本判定为"浅底深字"的元素打上该标记 */
+html[data-theme="dark"] [data-polish-dark="1"]{background-color:#171c22!important;color:#e8ecf1!important;border-color:#2a2f3a!important}
+
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/med-reminder.html"><meta property="og:title" content="家药：拍一下药盒，把长辈的用药与复查管起来 · AI 每日晨报"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/med-reminder.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="规则化模拟：真实实现将拉起「挂号 / 在线问诊 / 拨打电话」，并同步子女。"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "家药：拍一下药盒，把长辈的用药与复查管起来 · AI 每日晨报", "description": "规则化模拟：真实实现将拉起「挂号 / 在线问诊 / 拨打电话」，并同步子女。", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/med-reminder.html", "url": "https://恭喜发财888.cn:9006/web/med-reminder.html"}</script></head>
+<body>
+<header id="topbar">
+<div class="brand"><span class="brand-icon">💊</span><span>家药</span><span class="brand-sub">长辈用药 · 就医提醒助手 <em id="roleTag">子女端</em></span></div>
+<div class="role-switch"><button class="role-btn" id="roleBtnChild" onclick="switchRole('child')">👨‍👩‍👧 子女端</button><button class="role-btn" id="roleBtnParent" onclick="switchRole('parent')">👵 父母端</button></div>
+<button id="emergencyBtn" class="hidden" onclick="emergencyOpen()">🚨 紧急求助</button>
+</header>
+<main id="app"><section id="view-child" class="view hidden"></section><section id="view-parent" class="view hidden"></section></main>
+<div id="modalRoot"></div><div id="toast" class="toast hidden"></div>
+<script>
+'use strict';
+const DB_KEY='med_reminder_db_v1';
+const FAMILY_DEFAULT={code:'482613',members:[{id:'u_child',name:'子女（管理员）',role:'管理员'},{id:'u_parent',name:'爸妈',role:'看护人'}],planSeq:1,nextReminderId:1,disclaimerAccepted:false,plans:[],reminders:[],adherence:[],checkup:null,symptoms:[],logs:[],nextLogId:1};
+let db=loadDB(),currentRole='child',bindError=null,modalCtx=null;
+function loadDB(){try{const r=localStorage.getItem(DB_KEY);return r?Object.assign({},FAMILY_DEFAULT,JSON.parse(r)):JSON.parse(JSON.stringify(FAMILY_DEFAULT))}catch(e){return console.warn('读取本地数据失败',e),JSON.parse(JSON.stringify(FAMILY_DEFAULT))}}
+function saveDB(){localStorage.setItem(DB_KEY,JSON.stringify(db))}
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hidden'),2800)}
+function two(n){return n<10?'0'+n:''+n}
+function fmtTime(d){return two(d.getHours())+':'+two(d.getMinutes())}
+function fmtDate(d){return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())}
+function daysDiff(a,b){const x=new Date(a),y=new Date(b);x.setHours(0,0,0,0);y.setHours(0,0,0,0);return Math.round((y-x)/864e5)}
+function randomCode(){return String(Math.floor(100000+Math.random()*900000))}
+const SECOND_REMINDER_MS=30*1000,ESCALATE_MS=15*1000;
+const timers=new Set();
+function setTimer(fn,ms,label){const id=setTimeout(fn,ms);timers.add({id,label});return id}
+function planTimes(plan){const map={'早':'08:00','中':'13:00','晚':'19:00','睡前':'21:30'};const used={};return(plan.timing||[]).map(t=>{let h=0,m=0;if(String(t).includes(':')){const[hh,mm]=String(t).split(':');h=+hh;m=+mm}else{const[hh,mm]=(map[t]||'08:00').split(':');h=+hh;m=+mm}if(used[t])m=used[t].m+5;used[t]={m:m%60};return{label:t,time:two(h)+':'+two(m%60)}})}
+function refreshTodayReminders(){const today=fmtDate(new Date()),active=db.plans.filter(p=>p.status==='已生效'),seen=new Set(db.reminders.filter(r=>r.date===today).map(r=>r.planId+'|'+r.timeLabel));active.forEach(p=>{planTimes(p).forEach(pt=>{const key=p.id+'|'+pt.label;if(seen.has(key))return;seen.add(key);db.reminders.push({id:'r'+(db.nextReminderId++),planId:p.id,timeLabel:pt.label,timeStr:pt.time,date:today,status:'pending',feedback:null,escalated:false,undoableUntil:null})})});db.reminders=db.reminders.filter(r=>r.date===today||r.feedback!=null);saveDB()}
+function scheduleTodayTimers(){const today=fmtDate(new Date()),nowMin=new Date().getHours()*60+new Date().getMinutes();db.reminders.filter(r=>r.date===today&&r.status==='pending').forEach(r=>{const[hh,mm]=r.timeStr.split(':').map(Number);const delay=Math.max(0,(hh*60+mm-nowMin)*60000);scheduleReminderTimer(r,delay)})}
+function scheduleReminderTimer(r,delay){if(r._timerId)return;r._timerId=setTimer(()=>{r._timerId=null;if(db.reminders.find(x=>x.id===r.id)?.feedback)return;saveDB();render();toast('⏰ 提示：'+reminderMessage(r));logReminder(r,'提醒已发送');r._secondTimer=setTimer(()=>{if(db.reminders.find(x=>x.id===r.id)?.feedback)return;logReminder(r,'二次提醒（30 分钟未回执，已再次提醒）');toast('⚠️ 还没吃药？'+reminderMessage(r));render();r._escalateTimer=setTimer(()=>{if(db.reminders.find(x=>x.id===r.id)?.feedback)return;const cur=db.reminders.find(x=>x.id===r.id);if(cur){cur.escalated=true}logReminder(r,'已升级通知子女');toast('🔔 已升级通知子女：'+reminderMessage(r)+' 未回执');render()},ESCALATE_MS)},SECOND_REMINDER_MS)},delay)}
+function reminderMessage(r){const p=db.plans.find(x=>x.id===r.planId);if(!p)return'';return'【'+p.drug_name+'】'+p.dose+'，'+p.frequency+'（'+p.timing.join('、')+'）'+(p.notes?'｜'+p.notes:'')}
+function logReminder(r,action){const p=db.plans.find(x=>x.id===r.planId);db.logs.push({id:db.nextLogId++,planId:r.planId,timeLabel:r.timeLabel,timeStr:r.timeStr,msg:action+'：'+(p?p.drug_name:'')+' '+(r.timeLabel||''),ts:Date.now()});if(db.logs.length>200)db.logs=db.logs.slice(-200);saveDB()}
+function feedback(id,taken){const r=db.reminders.find(x=>x.id===id);if(!r){toast('提醒不存在');return}r.feedback=taken?'taken':'missed';r.status='done';r.undoableUntil=Date.now()+5*60000;db.adherence.push({reminderId:id,planId:r.planId,date:r.date,timeLabel:r.timeLabel,taken,ts:Date.now(),escalate:r.escalated,undoableUntil:r.undoableUntil});clearTimeout(r._secondTimer);clearTimeout(r._escalateTimer);logReminder(r,taken?'回执「已吃」':'回执「没吃」');saveDB();render();toast(taken?'👍 已记录「已吃」，谢谢配合！':'⚠️ 已记录「没吃」，会关注情况');if(currentRole==='parent')renderParent()}
+function undoFeedback(id){const r=db.reminders.find(x=>x.id===id);if(!r||!r.undoableUntil||Date.now()>r.undoableUntil){toast('已超过 5 分钟，无法撤回');return}db.reminders.forEach(x=>{if(x.id===id){x.feedback=null;x.status='pending';x.undoableUntil=null;x.escalated=false}});db.adherence=db.adherence.filter(a=>a.reminderId!==id);saveDB();render();toast('已撤回本次回执');if(currentRole==='parent')renderParent()}
+function switchRole(role){currentRole=role;document.documentElement.dataset.role=role;$('#roleTag').textContent=role==='child'?'子女端':'父母端';$$('.role-btn').forEach(b=>b.classList.toggle('active',b.id===(role==='child'?'roleBtnChild':'roleBtnParent')));$('#emergencyBtn').classList.toggle('hidden',role!=='parent');render()}
+function render(){$('#view-child').innerHTML=currentRole==='child'?renderChild():'';$('#view-parent').innerHTML=currentRole==='parent'?renderParent():'';$$('.view').forEach(v=>v.classList.toggle('hidden',v.id!=='view-'+currentRole))}
+function renderChild(){const checkupD=daysDiff(new Date(),db.checkup?new Date(db.checkup.date):new Date());return`<div class="card"><div class="grid2"><div><h2 class="sec-title">🏠 家庭组</h2><div>6 位绑定码</div><div class="bigcode">${db.code}</div><div class="hint">把绑定码告诉爸妈，在<b>父母端</b>输入后即可加入</div><div class="members" style="margin-top:10px">${db.members.map(m=>`<span class="member-chip ${m.id==='u_child'?'mine':''}">${esc(m.name)}<span class="tag">${m.role}</span></span>`).join('')}</div><div style="margin-top:12px"><button class="btn secondary" onclick="regenerateCode()">换一个绑定码</button><button class="btn link" onclick="copyCode()">复制绑定码</button></div></div><div><h2 class="sec-title">📅 下次复查</h2><input type="date" id="checkupDate" value="${db.checkup?db.checkup.date:''}" onchange="setCheckup(this.value)"><div class="hint">复查前 3 天自动生成摘要（可打印 / 复制发给医生）</div>${db.checkup?`<div style="margin-top:12px"><button class="btn secondary" onclick="openSummary()">查看复查摘要</button>${checkupD<=3?`<span class="tag pending" style="margin-left:8px">距复查 ${Math.max(0,checkupD)} 天，已自动生成</span>`:''}</div>`:''}</div></div></div><h2 class="sec-title">💊 服药计划（${db.plans.length}）</h2>${db.plans.length===0?'<div class="card hint">还没有计划。请切换到 <b>父母端</b>，用「拍药盒 / 手动添加」创建计划草案。</div>':''}${db.plans.map(renderPlanCard).join('')}<h2 class="sec-title">🔔 提醒日志（今日）</h2><div class="card">${renderLogs()}</div><div class="card"><button class="btn secondary" onclick="simulateNow()">⚡ 立即模拟触发今日提醒（演示）</button><div class="hint" style="margin-top:6px">原型用 setTimeout 模拟到点提醒；点击此按钮可立刻触发今日全部未回执提醒，便于演示。</div></div>`}
+function renderPlanCard(p){const active=p.status==='已生效';return`<div class="card plan-card ${active?'active':''}"><div class="plan-name"><b>${esc(p.drug_name)}</b><span class="tag ${active?'active':'pending'}">${p.status}</span>${p.confidence?`<span class="tag">置信 ${Math.round(p.confidence*100)}%</span>`:''}</div><div class="plan-rows"><div class="plan-detail"><span>规格 <b>${esc(p.spec)}</b></span><span>剂量 <b>${esc(p.dose)}</b></span><span>频次 <b>${esc(p.frequency)}</b></span><span>时间点 <b>${esc(p.timing.join('、'))}</b></span><span>疗程 <b>${esc(p.course)}</b></span></div></div><div class="plan-notes">注意事项：${esc(p.notes)}</div>${active?`<div class="hint">确认信息：${esc(p.confirm_info)}｜来源：${esc(p.source)}</div>`:`<div class="hint">⚠️ 待确认 —— 未确认的计划<b>不会产生任何提醒</b></div>`}<div class="plancard-actions"><button class="btn" onclick="openFormPlan('${p.id}',true)">${active?'修改 / 重新确认':'核对并确认生效'}</button><button class="btn danger" onclick="deletePlan('${p.id}')">删除</button></div><div class="errorbar"><span><b>信息有误？</b><button class="btn link" onclick="openFormPlan('${p.id}',false)">纠错</button></span><span><b>有疑问？</b><button class="btn link" onclick="consultDoctor('${p.id}')">咨询医生</button></span></div></div>`}
+function renderLogs(){const todayLogs=db.logs.filter(l=>fmtDate(new Date(l.ts))===fmtDate(new Date())).slice().reverse();if(!todayLogs.length)return'<div class="hint">今日暂无提醒日志。打开页面到点自动触发，或点击「立即模拟触发今日提醒」。</div>';return todayLogs.map(l=>`<div>· ${esc(l.msg)} <span class="hint">（${fmtTime(new Date(l.ts))}）</span></div>`).join('')}
+function deletePlan(id){const p=db.plans.find(x=>x.id===id);if(!confirm('确认删除「'+(p?p.drug_name:'')+'」计划？删除后不再提醒。'))return;db.plans=db.plans.filter(x=>x.id!==id);db.reminders=db.reminders.filter(x=>x.planId!==id);saveDB();render()}
+function regenerateCode(){db.code=randomCode();saveDB();render();toast('新绑定码：'+db.code)}
+function copyCode(){if(navigator.clipboard)navigator.clipboard.writeText(db.code).then(()=>toast('已复制：'+db.code)).catch(()=>toast('绑定码：'+db.code));else toast('绑定码：'+db.code)}
+function setCheckup(v){db.checkup=v?{date:v,note:''}:null;saveDB();if(v){toast('已登记复查日期：'+v);autoSummary(v)}render()}
+function autoSummary(date){const d=daysDiff(new Date(),new Date(date));if(d<=3)openSummary()}
+function planEditForm(p){return`<div class="field"><label>药名</label><input id="pName" value="${esc(p.drug_name)}"></div><div class="grid" style="--cols:2"><div class="field"><label>规格</label><input id="pSpec" value="${esc(p.spec)}"></div><div class="field"><label>剂量</label><input id="pDose" value="${esc(p.dose)}"></div></div><div class="grid" style="--cols:2"><div class="field"><label>频次</label><input id="pFreq" value="${esc(p.frequency)}"></div><div class="field"><label>疗程</label><input id="pCourse" value="${esc(p.course)}"></div></div><div class="field"><label>服药时间点</label>${['早','中','晚','睡前'].map(t=>`<label class="dis-check" style="margin-bottom:6px"><input type="checkbox" class="pTiming" value="${t}" ${(p.timing||[]).includes(t)?'checked':''}> ${t}</label>`).join('')}</div><div class="field"><label>注意事项</label><textarea id="pNotes" rows="2">${esc(p.notes)}</textarea></div><div class="disclaimer"><strong>免责声明：</strong>本计划由 AI 识别生成，仅供参考，不替代医嘱；请以医生处方与药品说明书为准。剂量、时间等有疑问请先咨询医生或药师，确认后再生效。<br><label class="dis-check"><input type="checkbox" id="disCheck"> 我已阅读并同意：本计划仅供参考，不替代医嘱，请以医生处方与药品说明书为准。</label></div><div class="hint">计划确认后即开始生效；提示文字「待确认」的计划不会产生任何提醒。</div>`}
+function openFormPlan(id,isConfirm){const p=db.plans.find(x=>x.id===id);if(!p)return;openModal({title:p.status==='已生效'?(isConfirm?'修改并重新确认':'纠错修改'):'核对并确认生效',body:planEditForm(p),saveLabel:'确认生效',save:()=>submitPlanForm(id)})}
+function submitPlanForm(planId){const p=db.plans.find(x=>x.id===planId);if(!p){toast('计划不存在');return}const disEl=$('#disCheck');if(disEl&&!disEl.checked&&currentRole==='child'){toast('请先勾选免责声明');return}const timingSel=$$('.pTiming').filter(c=>c.checked).map(c=>c.value);p.drug_name=$('#pName').value.trim()||p.drug_name;p.spec=$('#pSpec').value.trim()||'—';p.dose=$('#pDose').value.trim()||'—';p.frequency=$('#pFreq').value.trim()||'—';p.course=$('#pCourse').value.trim()||'长期';if(timingSel.length)p.timing=timingSel;p.notes=$('#pNotes').value.trim()||p.notes;const wasPending=p.status==='待确认';p.status='已生效';p.confirm_info='于 '+fmtDate(new Date())+' '+fmtTime(new Date())+' 由子女 '+db.members[0].name+' 核对确认';p.source=p.source||'AI 识别（mock）';if(wasPending)db.disclaimerAccepted=true;closeModal();saveDB();refreshTodayReminders();scheduleTodayTimers();render();toast('✅ 计划已生效，将按时间提醒');if(currentRole==='parent')renderParent()}
+function consultDoctor(planId){const p=db.plans.find(x=>x.id===planId);const tpl=p?'您好，我家老人正在服用【'+p.drug_name+' '+p.spec+'】，'+p.dose+'，'+p.frequency+'（'+p.timing.join('、')+'），疗程'+p.course+'。请医生帮忙确认这个用法是否合适。':'您好，我家老人正在服用的药物有疑问，想请医生确认。';openModal({title:'🏥 咨询医生',saveLabel:'关闭',body:`<div class="emergency-content"><p class="hint">规则化模拟：真实实现将拉起「挂号 / 在线问诊 / 拨打电话」，并同步子女。</p><div class="card" style="background:#f4f6f8"><p><b>${esc(p?p.drug_name:'该药品')}</b> 有疑问？核对方法与询问模板：</p><ul><li>与药品说明书 / 医生处方逐项核对；</li><li>剂量调整只经医生（AI 不做剂量决策）；</li><li>把下面的模板复制发给医生：</li></ul><textarea rows="4" readonly onclick="this.select()">${esc(tpl)}</textarea></div><p class="hint">本对话不构成医疗建议，请以医生意见为准。</p></div>`})}
+function openSummary(){const s=buildSummary();openModal({title:'📋 复查前病情摘要',saveLabel:'打印',save:()=>{try{window.print()}catch(e){toast('打印失败')}},extra:`<button class="btn secondary" onclick="copySummary()">📋 复制文本</button>`,body:`<p class="hint">供与医生沟通参考，不构成医疗记录（免责常驻）。</p><div class="summary-box">${esc(s.text)}</div>`})}
+function copySummary(){const s=buildSummary();if(navigator.clipboard)navigator.clipboard.writeText(s.text).then(()=>toast('摘要已复制'));else toast('摘要见上方文本，请手动复制')}
+function buildSummary(){const nd=new Date(),cutoff=new Date(nd.getFullYear(),nd.getMonth(),nd.getDate()-30);const recent=db.adherence.filter(a=>new Date(a.ts)>=cutoff),done=recent.filter(a=>a.taken).length;const rate=recent.length?Math.round(done/recent.length*100):null;const activePlans=db.plans.filter(p=>p.status==='已生效');const lines=[];lines.push('======== 复查前病情摘要 ========');lines.push('生成时间：'+fmtDate(nd)+' '+fmtTime(nd));lines.push('近 30 天服药回执：'+done+' / '+recent.length+(rate==null?'':'（依从率 '+rate+'%）'));lines.push('');lines.push('—— 当前服药药品清单 ——');activePlans.forEach(p=>{lines.push('· '+p.drug_name+'（'+p.spec+'）：'+p.dose+'，'+p.frequency+'，'+p.timing.join('、')+'，疗程 '+p.course);if(p.notes)lines.push('  注意事项：'+p.notes)});if(!activePlans.length)lines.push('（暂无已生效计划）');if(db.symptoms.length){lines.push('');lines.push('—— 家人备注的症状 / 不适记录 ——');db.symptoms.forEach(s=>lines.push('· '+s.date+'：'+s.note))}lines.push('');lines.push('（本摘要供沟通参考，不构成医疗记录；请以医生处方与药品说明书为准）');return{text:lines.join('\n'),rate}}
+function openModal(opt){modalCtx=opt.save||null;const extra=opt.extra||'';$('#modalRoot').innerHTML=`<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal"><h3>${esc(opt.title||'')}</h3>${opt.body}<div class="modal-actions"><button class="btn secondary" onclick="closeModal()">取消</button>${extra}<button class="btn" id="modalSaveBtn">${esc(opt.saveLabel||'保存')}</button></div></div></div>`;const saveBtn=$('#modalSaveBtn');saveBtn.onclick=()=>{if(modalCtx)modalCtx();else closeModal()};if(opt.afterOpen)opt.afterOpen()}
+function closeModal(){$('#modalRoot').innerHTML='';modalCtx=null}
+function emergencyOpen(){const family=db.members.filter(m=>m.id!=='u_child');openModal({title:'🚨 紧急求助',saveLabel:'关闭',body:`<div class="emergency-content"><div class="call120">☎️ 立即拨打 120</div><p class="emerg">正在通知全部家庭成员：</p><ul>${family.map(m=>`<li>👨‍👩‍👧 ${esc(m.name)}（已发送位置与求助信息）</li>`).join('')||'<li>（暂无其他家庭成员）</li>'}</ul><p class="emerg">📢 语音播报：我位于 <b>本地原型（示例位置）</b>，需要紧急帮助，请家属与急救车尽快到达。</p><p class="hint">真实实现：一键拨打 120 → 发送位置与求助给全部家庭成员 → 播放定位语音。安全基础设施，不参与付费墙。</p></div>`})}
+function renderParent(){const today=fmtDate(new Date()),todayReminders=db.reminders.filter(r=>r.date===today),pendingR=todayReminders.filter(r=>r.status==='pending'),doneR=todayReminders.filter(r=>r.status==='done'),pendingPlans=db.plans.filter(p=>p.status==='待确认').length;const bindHtml=localStorage.getItem('parent_bound')!=='1'?`<div class="card"><h2 class="sec-title">加入家庭</h2><p class="hint">请输入子女给你的 6 位绑定码</p><div class="field"><input id="bindCode" placeholder="6 位数字" maxlength="6" style="font-size:28px;letter-spacing:10px;text-align:center" onkeydown="if(event.key==='Enter')bindJoin()"></div><button class="btn big" onclick="bindJoin()">✅ 加入家庭</button><div class="hint" id="bindErr" style="color:var(--danger);margin-top:8px">${esc(bindError||'')}</div><p class="hint">提示：当前演示家庭组的绑定码是 <b>${db.code}</b>（子女端可查看/更换）。</p></div>`:'';return`${bindHtml}${bindHtml?'':`<div class="card" style="background:var(--safe-bg)"><h2 class="sec-title">👋 ${esc(db.members.find(m=>m.id==='u_parent')?.name||'爸妈')}，${new Date().getHours()<12?'早上好':new Date().getHours()<18?'下午好':'晚上好'}！</h2><p class="hint">${pendingPlans} 个新计划等待子女确认；今天有 ${pendingR.length} 次服药提醒待回执。</p></div>`}${pendingR.length?`<h2 class="sec-title">⏰ 现在该吃药了</h2>${pendingR.map(renderReminderCard).join('')}`:''}${doneR.length?`<h2 class="sec-title">✅ 今天已回执</h2>${doneR.map(renderDoneCard).join('')}`:''}<h2 class="sec-title">💊 我的药</h2><div class="card" style="background:var(--safe-bg);text-align:center"><button class="btn big" onclick="openScan()">📷 拍一下药盒（自动识别）</button><div style="height:14px"></div><button class="btn big secondary" onclick="openAddPlan()">✍️ 手动填写（子女帮核对）</button></div><div class="hint" style="margin:4px 2px 10px">拍药盒/手填后先生成<b>草案</b>，子女确认后才会开始提醒。</div>${db.plans.map(renderParentPlan).join('')||'<div class="card hint">还没有计划。</div>'}<div class="card"><h2 class="sec-title">📝 记下不舒服（带去看医生）</h2><div class="field"><input id="symInput" placeholder="例如：这两天头晕、血压偏高" onkeydown="if(event.key==='Enter')addSymptom()"></div><button class="btn" onclick="addSymptom()">记下来</button><div class="hint">这些记录会出现在复查摘要里。</div>${db.symptoms.slice().reverse().slice(0,5).map(s=>`<div style="margin-top:4px">· ${esc(s.date)}：${esc(s.note)}</div>`).join('')}</div>`}
+function renderReminderCard(r){const p=db.plans.find(x=>x.id===r.planId);return`<div class="reminder-card ${r.escalated?'urgent':''}"><div class="reminder-title">⏰ ${r.timeStr} ${esc(r.timeLabel||'')} <span class="tag ${r.escalated?'pending':'active'}">${r.escalated?'已通知子女':'待回执'}</span></div><div class="reminder-time">${esc(p?p.drug_name:'')} ${esc(p?p.dose:'')} · ${esc(p?p.frequency:'')}</div>${p&&p.notes?`<div class="reminder-time">⚠️ ${esc(p.notes)}</div>`:''}<div class="reminder-actions"><button class="btn" onclick="feedback('${r.id}',true)">✅ 已吃</button><button class="btn danger" onclick="feedback('${r.id}',false)">❌ 没吃</button></div></div>`}
+function renderDoneCard(r){const p=db.plans.find(x=>x.id===r.planId),taken=r.feedback==='taken',canUndo=r.undoableUntil&&Date.now()<r.undoableUntil;return`<div class="reminder-card" style="border-color:${taken?'var(--primary)':'var(--danger)'}"><div class="reminder-title">${r.timeStr} ${esc(r.timeLabel||'')} <span class="tag ${taken?'active':'muted'}">${taken?'已吃 ✅':'没吃 ⚠️'}</span></div><div class="reminder-time">${esc(p?p.drug_name:'')} ${esc(p?p.dose:'')}</div>${canUndo?`<div style="margin-top:8px"><button class="btn secondary" onclick="undoFeedback('${r.id}')">↩️ 点错了，撤回</button></div>`:''}</div>`}
+function renderParentPlan(p){return`<div class="card plan-card ${p.status==='已生效'?'active':''}" style="padding:14px 16px"><div class="plan-name"><b>${esc(p.drug_name)}</b> <span class="tag ${p.status==='已生效'?'active':'pending'}">${p.status==='已生效'?'已生效':'待确认（子女确认后生效）'}</span></div><div class="plan-detail" style="font-size:18px"><span>${esc(p.dose)}</span><span>${esc(p.frequency)}</span><span>${esc(p.timing.join('、'))}</span></div><div class="hint">${esc(p.notes)}</div><div class="hint" style="margin-top:6px">信息有误？请让子女修改（父母端不开放修改，防误操作）</div></div>`}
+function openScan(){openModal({title:'📷 拍一下药盒',saveLabel:'开始识别',body:`<p class="hint">本地原型：选择下方“常见药盒样例”模拟拍照识别；选“其他”则走手动填写兜底。</p><div class="field"><label>选择样例（拍照识别）</label><select id="scanSample"><option value="prescription1">阿莫西林胶囊（处方）</option><option value="prescription2">二甲双胍片（处方）</option><option value="prescription3">硝苯地平缓释片（处方）</option><option value="unknown">其他 / 拍不清（手动填写）</option></select></div>`,save:()=>scanSubmit()})}
+async function scanSubmit(){const sample=$('#scanSample').value;const ocr=await ocrImage(sample);if(!ocr.ok||!ocr.text){closeModal();openModal({title:'😟 识别未通过',saveLabel:'手动填写',save:()=>{closeModal();openAddPlan()},body:`<p>${esc(ocr.message)}</p><p class="hint">线上实现：提示重拍 / 转子女手动填写（禁止模型瞎猜剂量）。</p>`});return}const parsed=parseMedicine(ocr.text);if(!parsed.ok||!parsed.plan){closeModal();openModal({title:'😟 解析未通过（未知药盒）',saveLabel:'手动填写',save:()=>{closeModal();openAddPlan()},body:`<p>${esc(parsed.message)}</p><p class="hint">未知药品标“待人工核对”，由子女填写或咨询药师。</p>`});return}const pl=parsed.plan;db.plans.push({id:'p'+(db.planSeq++),drug_name:pl.drug_name,spec:pl.spec,dose:pl.dose,frequency:pl.frequency,timing:pl.timing,notes:pl.notes,course:pl.course,status:'待确认',created_at:Date.now(),confirm_info:'',confidence:pl.confidence,source:'AI 识别（mock，待替换云端 OCR+LLM）'});closeModal();saveDB();render();toast('已生成计划草案：'+pl.drug_name+'（待子女确认后生效，确认前不提醒）');if(currentRole==='parent')renderParent()}
+function openAddPlan(){const empty={drug_name:'',spec:'',dose:'',frequency:'',timing:[],notes:'',course:''};openModal({title:'✍️ 手动填写药盒信息',saveLabel:'生成草案',body:planEditForm(empty),save:()=>{const name=$('#pName').value.trim();if(!name){toast('请填写药名');return}const timingSel=$$('.pTiming').filter(c=>c.checked).map(c=>c.value);db.plans.push({id:'p'+(db.planSeq++),drug_name:name,spec:$('#pSpec').value.trim()||'—',dose:$('#pDose').value.trim()||'—',frequency:$('#pFreq').value.trim()||'—',timing:timingSel.length?timingSel:['早'],notes:$('#pNotes').value.trim()||'',course:$('#pCourse').value.trim()||'长期',status:'待确认',created_at:Date.now(),confirm_info:'',confidence:null,source:'手动填写（子女核对）'});closeModal();saveDB();render();toast('已生成计划草案：'+name+'（待子女确认后生效）');if(currentRole==='parent')renderParent()}})}
+function bindJoin(){const code=($('#bindCode').value||'').trim();if(code!==db.code){bindError='绑定码不正确，请向子女确认后重试。';$('#bindErr').textContent=bindError;return}localStorage.setItem('parent_bound','1');bindError=null;render();toast('✅ 已加入家庭，欢迎！')}
+function addSymptom(){const v=$('#symInput').value.trim();if(!v){toast('请先输入');return}db.symptoms.push({date:fmtDate(new Date()),note:v});saveDB();render();toast('已记录，复查摘要会带上')}
+function simulateNow(){const today=fmtDate(new Date());refreshTodayReminders();db.reminders.filter(r=>r.date===today&&r.status==='pending').forEach(r=>{clearTimeout(r._timerId);clearTimeout(r._secondTimer);clearTimeout(r._escalateTimer);r._timerId=null;scheduleReminderTimer(r,0)});render()}
+const SAMPLE_TEXTS={'prescription1':'阿莫西林胶囊 0.25g，口服，一次2粒，一日3次，饭后服用，疗程7天','prescription2':'二甲双胍片 0.5g，口服，一次1片，一日2次，早晚餐随餐服用','prescription3':'硝苯地平缓释片 30mg，口服，一次1片，一日1次，晨起服用'};
+async function ocrImage(imageId){const text=SAMPLE_TEXTS[imageId];return{ok:!!text,text:text||null,imageId,message:text?'OCR 识别成功':'未命中模拟样例，请手动填写'}}
+function parseMedicine(text){const lower=(text||'').replace(/\s+/g,'');if(!lower)return{ok:false,message:'没有可解析的文本',plan:null};const defs=[{keys:['阿莫西林','amoxicillin'],plan:{drug_name:'阿莫西林胶囊',spec:'0.25g×20粒',dose:'一次2粒',frequency:'一日3次',timing:['早','中','晚'],notes:'饭后服用；对青霉素过敏者禁用',course:'7天',confidence:.92}},{keys:['二甲双胍','metformin','格华止'],plan:{drug_name:'二甲双胍片',spec:'0.5g×48片',dose:'一次1片',frequency:'一日2次',timing:['早','晚'],notes:'随餐服用；避免饮酒',course:'长期',confidence:.88}},{keys:['硝苯地平','nifedipine'],plan:{drug_name:'硝苯地平缓释片',spec:'30mg×14片',dose:'一次1片',frequency:'一日1次',timing:['早'],notes:'晨起服用；不可嚼碎，整片吞服',course:'长期',confidence:.9}},{keys:['氯沙坦','losartan'],plan:{drug_name:'氯沙坦钾片',spec:'50mg×14片',dose:'一次1片',frequency:'一日1次',timing:['早'],notes:'每日固定时间服用；监测血压',course:'长期',confidence:.85}},{keys:['阿司匹林','aspirin'],plan:{drug_name:'阿司匹林肠溶片',spec:'100mg×30片',dose:'一次1片',frequency:'一日1次',timing:['晚'],notes:'餐前半小时或空腹服用；出血倾向者慎用',course:'长期',confidence:.9}}];const hit=defs.find(d=>d.keys.some(k=>lower.includes(k)));if(!hit)return{ok:false,message:'未识别出常见药品，已跳转人工填写（禁止猜测剂量，剂量由子女手动核对）',plan:null};return{ok:true,message:'解析成功（mock）',plan:hit.plan}}
+(function init(){if(typeof localStorage==='undefined'){alert('需要浏览器 localStorage');return}refreshTodayReminders();scheduleTodayTimers();localStorage.removeItem('parent_bound');switchRole('child')})();
+</script>
+<script>
+
+/* ===== polish: 稳定性 / 交互 / 可访问性（不改变业务逻辑） ===== */
+(function(){
+  'use strict';
+  // 1) localStorage 写入保护
+  //    存储写满 / 隐私模式下 setItem 会抛异常。静默吞掉是最坏的失败模式——
+  //    用户看到"已保存"，刷新后数据却没了。这里降级为：不中断交互，但明确告知，
+  //    并提示导出/清理路径，避免"看起来成功实则丢数据"。
+  var _storageWarned = 0;
+  function storageFullNotice() {
+    var nowTs = Date.now();
+    if (nowTs - _storageWarned < 15000) return;   // 15 秒内只提醒一次，避免刷屏
+    _storageWarned = nowTs;
+    var msg = '⚠️ 本地存储已满，本次修改可能无法保存。请导出备份或清理旧数据后重试。';
+    if (typeof window.toast === 'function') { try { window.toast(msg); return; } catch (e) {} }
+    var bar = document.getElementById('polish-storage-warn');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'polish-storage-warn';
+      bar.setAttribute('role', 'alert');
+      bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:96px;z-index:9999;' +
+        'background:#b42318;color:#fff;padding:12px 16px;border-radius:10px;' +
+        'font-size:14px;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.28)';
+      document.body.appendChild(bar);
+    }
+    bar.textContent = msg;
+    clearTimeout(bar._t);
+    bar._t = setTimeout(function(){ if (bar.parentNode) bar.parentNode.removeChild(bar); }, 8000);
+  }
+  try {
+    var _set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(k, v){
+      try { return _set.call(this, k, v); }
+      catch (e) {
+        console.warn('[polish] 本地存储写入失败（可能已满或隐私模式）', e);
+        try { storageFullNotice(); } catch (e2) {}
+        return undefined;
+      }
+    };
+  } catch (e) {}
+
+  // 2) 全局错误兜底：单个 onclick 抛错不再阻断其余交互
+  window.addEventListener('error', function(ev){
+    if (ev && ev.message) console.warn('[polish] 已捕获运行时错误:', ev.message);
+  });
+  window.addEventListener('unhandledrejection', function(ev){
+    console.warn('[polish] 未处理的 Promise 拒绝:', ev && ev.reason);
+  });
+
+  // 3) Esc 关闭弹层（各原型弹层结构不同，按已知选择器兼容）
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape') return;
+    if (typeof window.closeModal === 'function' && document.getElementById('modalRoot') && document.getElementById('modalRoot').innerHTML) {
+      window.closeModal(); return;
+    }
+    if (typeof window.closeProfileModal === 'function') {
+      var m = document.getElementById('profileModal');
+      if (m && !m.classList.contains('hidden')) { window.closeProfileModal(); return; }
+    }
+    if (typeof window.handleReminder === 'function') {
+      var rp = document.getElementById('reminderPopup');
+      if (rp && !rp.classList.contains('hidden')) { window.handleReminder(false); return; }
+    }
+  });
+
+  // 4) 弹层焦点管理：打开后把焦点移到弹层内第一个可交互元素
+  var lastFocus = null;
+  var observer = new MutationObserver(function(){
+    var mask = document.querySelector('.modal-mask, .modal:not(.hidden)');
+    if (mask) {
+      if (!lastFocus) lastFocus = document.activeElement;
+      var focusable = mask.querySelector('input:not([type=hidden]),select,textarea,button');
+      if (focusable && document.activeElement !== focusable) {
+        try { focusable.focus({ preventScroll: true }); } catch (e) {}
+      }
+    } else if (lastFocus) {
+      try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+      lastFocus = null;
+    }
+  });
+  document.addEventListener('DOMContentLoaded', function(){
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+
+  // 5) 轻提示无障碍：toast 挂 role=status，屏幕阅读器可播报
+  document.addEventListener('DOMContentLoaded', function(){
+    var t = document.getElementById('toast');
+    if (t) { t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); }
+    // 6) 主内容区加 skip-link 落点，键盘用户可跳过顶栏
+    var main = document.querySelector('main');
+    if (main && !main.id) main.id = 'main-content';
+  });
+
+  // 7) 离线/恢复提示（不打断业务）
+  window.addEventListener('offline', function(){
+    if (typeof window.toast === 'function') window.toast('网络已断开，本地数据仍可用');
+  });
+  window.addEventListener('online', function(){
+    if (typeof window.toast === 'function') window.toast('网络已恢复');
+  });
+
+  // 8) 暗色模式动态兜底
+  //    站点 v2darkfix 只在 data-theme 变化时修一次浅底元素；本应用大量内容由 JS
+  //    渲染（生成结果、列表、弹层），新节点不会被修正 → 暗色下出现白底刺眼块。
+  //    这里监听子树变化，给"浅底深字"的节点打 data-polish-dark 标记，由 CSS 接管。
+  function isDark() {
+    return document.documentElement.getAttribute('data-theme') === 'dark';
+  }
+  function lum(c) {
+    var m = /rgba?\(([^)]+)\)/.exec(c || '');
+    if (!m) return null;
+    var p = m[1].split(',').map(Number);
+    var a = p.length > 3 ? p[3] : 1;
+    if (a < 0.5) return null;            // 透明背景不处理
+    return (p[0] || 0) * 0.299 + (p[1] || 0) * 0.587 + (p[2] || 0) * 0.114;
+  }
+  function paintDark(root) {
+    if (!isDark()) return;
+    var nodes = (root || document.body).querySelectorAll('*');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      // 跳过站点注入层与已处理过的节点
+      if (el.id && el.id.indexOf('v2-') === 0) continue;
+      if (el.closest && el.closest('.v2-toast,.v2-share-fb,.v2-diy,[data-polish-skip]')) continue;
+      if (el.getAttribute('data-polish-dark') === '1') continue;
+      var cs = getComputedStyle(el);
+      var l = lum(cs.backgroundColor);
+      if (l === null || l <= 200) continue;   // 已经是深底，跳过
+      el.setAttribute('data-polish-dark', '1');
+    }
+  }
+  function unpaint() {
+    document.querySelectorAll('[data-polish-dark]').forEach(function(el){
+      el.removeAttribute('data-polish-dark');
+    });
+  }
+  var darkTimer = null;
+  function schedulePaint(root) {
+    clearTimeout(darkTimer);
+    darkTimer = setTimeout(function(){ paintDark(root); }, 60);
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    schedulePaint();
+    new MutationObserver(function(records){
+      if (!isDark()) return;
+      var hasNew = records.some(function(r){ return r.addedNodes && r.addedNodes.length; });
+      if (hasNew) schedulePaint();
+    }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function(){
+      if (isDark()) schedulePaint(); else unpaint();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  });
+
+  // 9) 数据备份：导出 / 导入本应用的 localStorage
+  //    单文件本地应用的唯一数据载体就是 localStorage，存储写满或换设备时
+  //    没有备份路径等于数据无法迁移。这里提供通用的 JSON 导出/导入。
+  var APP_KEY_RE = /^(med_reminder_db_v1|parent_bound|listingai_db_v1|contract-review:input|ch_)/;
+  function collectData() {
+    var out = {};
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (APP_KEY_RE.test(k)) out[k] = localStorage.getItem(k);
+    }
+    return out;
+  }
+  window.polishExportData = function () {
+    var data = { app: document.title, exportedAt: new Date().toISOString(), data: collectData() };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    if (typeof window.toast === 'function') window.toast('已导出备份文件');
+  };
+  window.polishImportData = function (file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var payload = JSON.parse(reader.result);
+        var data = payload && payload.data ? payload.data : payload;
+        var n = 0;
+        Object.keys(data).forEach(function (k) {
+          if (!APP_KEY_RE.test(k)) return;
+          try { localStorage.setItem(k, data[k]); n++; } catch (e) {}
+        });
+        if (typeof window.toast === 'function') window.toast('已导入 ' + n + ' 项数据，即将刷新');
+        setTimeout(function(){ location.reload(); }, 900);
+      } catch (e) {
+        if (typeof window.toast === 'function') window.toast('导入失败：文件格式不正确');
+      }
+    };
+    reader.readAsText(file);
+  };
+  // 键盘可达的备份入口：Alt+B 导出（不占用页面空间，也不与站点 FAB 冲突）
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey && (e.key === 'b' || e.key === 'B')) {
+      e.preventDefault();
+      window.polishExportData();
+    }
+  });
+})();
+
+</script>
+<script>
+
+/* 站内双主题兼容：避免与站点注入的主题按钮冲突 */
+(function(){
+  function hideLegacyFab(){
+    if (!document.getElementById('v2-theme-fab')) return;
+    ['v2fab','theme-fab','themeToggle','theme-toggle'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hideLegacyFab);
+  else hideLegacyFab();
+  new MutationObserver(hideLegacyFab).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
+</script>
+
+<!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-health.html">健康与照护</a></p><ul><li><a href="/web/mp-20261022b-ai-gen-editing.html">基因编辑新纪元：从实验室到医院的产业化之路</a><time></time></li><li><a href="/web/mp-20260917-pc-healthcheck.html">设备观察台 · 软硬件体检与估值 | 2026.09.17</a><time>2026-09-17</time></li><li><a href="/web/mp-20260925-ai-medical-archive.html">给爸妈做电子病历册：多重用药率 70.8% 背后的整理流程</a><time>2026-09-25</time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+<!--v2themelayer-->
+<style id="v2theme-layer">
+/* 🔴 2026-10-19：隐藏页面自带旧主题按钮 #themeToggle —— 它与注入 FAB(v2-theme-fab)
+   形成双按钮并存，且其脚本写旧键 aihot_theme_v1，与 v3 失同步。FAB 是三态唯一入口。 */
+#themeToggle{display:none!important}
+/* 🔴 2026-10-20 任务B/C：小文字抬升（11px → 12px，WCAG AA 建议值，全站 390 页）
+   构成（39 页样本 55 处）：daily 页 .pill 来源胶囊 38 / mp 页正文 .tag 小标签 16 / bookmarks .foot 1
+   页面自带 <style> 里 .pill/.tag 为 11px，注入层 !important 统一覆盖。 */
+.pill,.tag,.foot{font-size:12px!important}
+/* 🔴 2026-10-20 任务B/C：小点击区热区补齐（44×44，密集 chips 40px 折中，全站 245 页）
+   构成（39 页样本 157 处）：
+   ① .top a   section/topic/mp 页顶导 24px → 44px（竖排 3 个，非密集）
+   ② .nav a   section 页主题 chips 29px → 40px（横排 12 个密集 → 折中）
+   ③ .list li a  topic 页全量列表：li padding 清零改由 A padding 撑，
+      A 热区 25px → 45px，文字垂直位置不变（原 li padding 10px = 新 A padding 10px）
+   ④ .thread li a  topic 页主线阅读 inline 21px → padding 热区 45px（inline padding 不占布局）
+   ⑤ .v2-related li a  日报/周报/deep 同主题推荐 26px → 44px（同 ③ 手法） */
+.top a{min-height:44px;display:inline-flex;align-items:center}
+.nav a{min-height:40px;display:flex;align-items:center}
+.list li{padding-top:0!important;padding-bottom:0!important}
+.list li a{padding-top:10px;padding-bottom:10px}
+.thread li a{padding-top:12px;padding-bottom:12px}
+.v2-related li{padding-top:0!important;padding-bottom:0!important}
+.v2-related li a{padding-top:11px;padding-bottom:11px}
+/* 2026-10-20 任务B/C 二轮：老文章页与报告页内联 11px 小字（栏目标签/时间戳/点赞在看转发/序号/表格小字）
+   全站 #334 方针「字号 ≥12px」收尾；属性选择器 + !important 覆盖元素内联 style。
+   实测：1237 页均有注入，仅影响带该内联的元素（无内联者不命中）。 */
+[style*="font-size:12px"],[style*="font-size:12px"]{font-size:12px!important}
+/* 2026-10-20 任务B/C 终极兜底：code/kbd/samp/.tagx 一律 12px!important
+   原因：各页 code 规则用 .75~.86em/.rem 相对单位，在 12.5-16px 父级下
+   算出 10.3-13.8px 不等，逐页 patch 整不干净；注入层一条统一（重注入不丢）。
+   特异性：(0,1,0)+!important 覆盖页面 .xx code(0,1,1) 与无特异性内联。 */
+code,kbd,samp,.tagx{font-size:12px!important}
+/* 2026-10-20 任务B/C 热区兜底（从页级 patch 固化为注入层，重注入必带、永不失丢）
+   静态老报告页目录导航与复制按钮实测 24-37px。选择器均为结构特定类
+   （仅老报告页出现），!important 覆盖页面自有规则。 */
+.side nav a,.toc a,.mnav a,.sidebar nav a,.sidebar li.sub a.sub,.stat .s{min-height:45px!important;display:flex!important;align-items:center!important}
+.cb-copy{min-height:45px!important;display:inline-flex!important;align-items:center!important;padding:0 14px!important}
+/* 2026-10-20 深色表格兜底：上游同步页（含 01-13 老页）的斑马纹
+   tr:nth-child td{background:#f6f6f6} 在深色下呈白底；DARKFIX 的 JS rgb 解析
+   对部分页未命中，故在注入层用 CSS 统一兜底（仅 dark）。 */
+html[data-theme="dark"] table td,html[data-theme="dark"] table th{
+  background-color:#171c22!important;color:#e8ecf1!important;border-bottom-color:#2a3038!important}
+/* weekly 统计条目补充说明 .stat .s（实测 11.5px，仅 weekly/bookmarks/hodl-or-fold 等少数页有 .stat 容器） */
+.stat .s{font-size:12px!important}
+/* 老页 v2-related 短标题链接行高 21px + padding 22 = 43px，差 1px → min-height 兜底 */
+.v2-related li a{min-height:44px;display:flex;align-items:center}
+/* 中性刊物色板 · 深（默认） */
+:root{--bg:#101418;--bg2:#15191f;--bg3:#1a2027;--card:#171c22;--card-2:#1c222a;
+--border:rgba(255,255,255,.09);--border-strong:rgba(255,255,255,.16);
+--text:#e8ecf1;--text2:#98a3b1;--text3:#6f7a88;
+--accent:#4f8cff;--primary:#4f8cff;--primary2:#8b5cf6;--primary-dark:#2563eb;
+--chip-bg:rgba(255,255,255,.06);--chip-ink:#98a3b1;--pill-bg:rgba(255,255,255,.05);--pill-ink:#98a3b1;
+--code-bg:#1a2027;--code-text:#e8ecf1;
+--danger:#f26d6d;--success:#34d399;--info:#22d3ee;
+--gradient1:#3b82f6;--gradient2:#8b5cf6;--gradient3:#22d3ee;
+--shadow:0 8px 24px rgba(0,0,0,.35)}
+/* 浅 */
+html[data-theme="light"]{--bg:#f7f8fa;--bg2:#eef0f3;--bg3:#e6e9ee;--card:#ffffff;--card-2:#fbfcfe;
+--border:rgba(0,0,0,.08);--border-strong:rgba(0,0,0,.15);
+--text:#14181d;--text2:#5b6472;--text3:#8a929c;
+--accent:#1d4ed8;--primary:#1d4ed8;--primary2:#8b5cf6;--primary-dark:#1d4ed8;
+--chip-bg:rgba(0,0,0,.05);--chip-ink:#5b6472;--pill-bg:rgba(0,0,0,.04);--pill-ink:#5b6472;
+--code-bg:#f1f3f6;--code-text:#14181d;
+--danger:#d23f3f;--success:#0b7a54;--info:#0c7d8a;
+--gradient1:#3b82f6;--gradient2:#8b5cf6;--gradient3:#0ea5b7;
+--shadow:0 8px 24px rgba(0,0,0,.06)}
+/* B 类硬编码页兜底（仅颜色，不动布局） */
+html[data-theme] body{background:var(--bg);color:var(--text)}
+html[data-theme] h1,html[data-theme] h2,html[data-theme] h3,html[data-theme] h4{color:var(--text)}
+html[data-theme] a{color:var(--accent)}
+html[data-theme] .card,html[data-theme] .card-body{background:var(--card);border-color:var(--border)}
+html[data-theme] code,html[data-theme] pre{background:var(--code-bg);color:var(--code-text)}
+html[data-theme] blockquote{background:var(--bg2);border-left-color:var(--accent)}
+/* 悬浮切换钮 */
+#v2-theme-fab{position:fixed;right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 16px);
+width:44px;height:44px;border-radius:50%;border:1px solid var(--border-strong);cursor:pointer;z-index:9999;
+background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--text);font-size:18px;line-height:1;
+box-shadow:var(--shadow);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#v2-theme-fab:hover{transform:translateY(-2px)}
+/* 返回首页浮钮（优化项3：子页返回入口） */
+#v2-home-fab{position:fixed;right:calc(env(safe-area-inset-right) + 68px);bottom:calc(env(safe-area-inset-bottom) + 16px);
+width:44px;height:44px;border-radius:50%;border:1px solid var(--border-strong);z-index:9999;display:flex;
+align-items:center;justify-content:center;text-decoration:none;font-size:17px;color:var(--text);
+background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:var(--shadow);
+-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#v2-home-fab:hover{transform:translateY(-2px)}
+/* === 返回入口可发现性修复（2026-10-09）===
+   根因：返回浮钮原本是纯符号 ⌂，且与主题按钮并排在右下角，用户找不到。
+   修复：① 浮钮改为「← 返回」胶囊（文字+符号），触摸目标≥44px；
+        ② ≥720px 视口隐藏浮钮，改用顶部固定返回栏（长文页最熟悉的位置）。 */
+#v2-home-fab{gap:5px;padding:0 14px;width:auto;min-width:44px;
+font-family:var(--font,inherit)}
+.v2-fab-ico{font-size:17px;line-height:1}
+.v2-fab-txt{font-size:13px;font-weight:600;line-height:1}
+@media (max-width:719px){.v2-fab-txt{display:none}
+#v2-home-fab{width:44px;padding:0;justify-content:center}}
+/* 顶部返回栏 */
+.v2-topbar{position:fixed;top:0;left:0;right:0;z-index:9998;display:none;
+align-items:center;gap:10px;height:42px;padding:0 14px;
+background:color-mix(in srgb,var(--bg) 88%,transparent);
+border-bottom:1px solid var(--border,rgba(128,128,128,.2));
+-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+font-size:13px;box-sizing:border-box}
+.v2-topbar-back{display:inline-flex;align-items:center;gap:5px;
+padding:5px 10px;border-radius:8px;text-decoration:none;
+color:var(--text);font-weight:600;min-height:32px}
+.v2-topbar-back:hover{background:var(--card)}
+.v2-topbar-ico{font-size:16px;line-height:1}
+.v2-topbar-txt{white-space:nowrap}
+.v2-topbar-brand{margin-left:auto;color:var(--text3,var(--text));
+font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ≥720px 显示顶部栏并隐藏右下角浮钮；<720px 反之（手机避免手势区冲突） */
+@media (min-width:720px){
+  /* 顶部返回栏已移除（2026-10-11），不再需要下移正文。
+     #v2-home-fab 现在桌面端也显示，位于右下角 style-fab 左侧。 */
+}
+@media (max-width:719px){.v2-topbar{display:none!important}}
+/*v2mobile-subpages*/
+/* ===== 移动端适配（iPhone 16 Pro Max 430x932）===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:clip}
+body{-webkit-text-size-adjust:100%}
+img,video,svg,canvas,iframe{max-width:100%!important;height:auto}
+img[width]{width:100%!important}
+
+/* 顶部安全区（Pro Max 59px，非全屏为 0）+ 底部 Home Indicator 34px */
+body{padding-top:env(safe-area-inset-top);
+  padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+
+/* B7 修复（2026-10-18）：sticky 元素避让刘海（Pro Max Dynamic Island） */
+.v2-topbar,.sticky-nav,nav.sticky{top:env(safe-area-inset-top);
+  padding-top:env(safe-area-inset-top)}
+[id]{scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}
+
+/* 677px 微信固定宽度 -> 响应式 */
+section[max-width],section[style*="max-width:677px"]{max-width:100%!important}
+section[max-width="677px"]{max-width:100%!important}
+section[style*="677px"]{max-width:100%!important}
+
+/* B5 修复（2026-10-18）：代码块允许横滚而非强制折行（pre-wrap 与 overflow-x 互斥二选一） */
+pre{white-space:pre!important;overflow-x:auto!important;
+  -webkit-overflow-scrolling:touch;word-break:normal!important;
+  overflow-wrap:normal!important;max-width:100%!important}
+code{overflow-wrap:anywhere}
+@media (max-width:719px){pre{font-size:12px}}
+table{max-width:100%!important;width:100%!important;border-collapse:collapse}
+@media (max-width:719px){
+  table:not(.table-wrap table){display:table!important;width:100%!important;
+    max-width:100%!important;table-layout:fixed;overflow-x:visible!important}
+  table:not(.table-wrap table) th,
+  table:not(.table-wrap table) td{white-space:normal!important;
+    word-break:break-word;overflow-wrap:anywhere;vertical-align:top}
+}
+
+/* ===== B8 修复（2026-10-20）：移动端正文布局溢出 =====
+   成因：① 页面自带 grid-template-columns:1fr 在窄屏被内容撑开
+        （1fr 隐含 minmax(auto,1fr)，子项 min-content 撑破轨道）；
+        ② 页面自带 table{min-width:460px} 强制超出视图；
+        ③ 行内长串（URL / 标记）无断点。
+   后果：html,body{overflow-x:clip} 把超出部分裁掉，用户**无法滚动触达**（比横向滚动更严重）。
+   52 页审计中 overs 项 100% 由此产生。 */
+@media (max-width:719px){
+  .wrap,.layout,.container,.dev-grid,
+  [class$="-grid"],[class^="grid-"],[class*="-grid "],
+  [style*="display:grid"],[style*="display: grid"]{
+    grid-template-columns:minmax(0,1fr)!important}
+  .wrap>*,.layout>*,.container>*,.dev-grid>*{min-width:0!important}
+}
+@media (max-width:719px){
+  table{min-width:0!important;table-layout:fixed!important;
+    width:100%!important;max-width:100%!important}
+  table th,table td{white-space:normal!important;
+    word-break:break-word!important;overflow-wrap:anywhere!important}
+}
+@media (max-width:719px){
+  code:not(pre code){white-space:normal!important;
+    overflow-wrap:anywhere!important;word-break:break-all!important}
+  label.txt,label.txt code,li>strong,span.tagx,
+  span.topo-bus-txt,span.tag.src,span.tag{
+    white-space:normal!important;overflow-wrap:anywhere!important;
+    word-break:break-word!important;max-width:100%!important}
+}
+
+/* ===== B9 修复（2026-10-20）：移动端触控热区 >= 44x44（WCAG 2.5.5）=====
+   实测 118 处不达标，集中在目录 / 案例卡 / 顶栏 / 返回栏 / 筛选控件。
+   注意：正文流内行内链接按既定铁律豁免（撑 44px 会破坏排版），此处只列真实控件。 */
+@media (max-width:719px){
+  .toc-inner a,.toc-item,.case-card a.case-link,.topbar-links a,
+  header nav a,.topbar nav a,.back-bar a,.site-bar a,.mnav a{
+    min-height:44px!important;min-width:44px!important;
+    display:flex!important;align-items:center!important;
+    justify-content:center!important;box-sizing:border-box!important}
+  select,input#searchInput,button#sortReset,#lb-view-btn{
+    min-height:44px!important;box-sizing:border-box!important}
+  .betctl button,#botInner button,.song-picker button,#song-picker button{
+    min-height:44px!important;min-width:44px!important;
+    box-sizing:border-box!important}
+  a.brand,header .brand,.topbar .brand{min-height:44px!important;box-sizing:border-box!important}
+  span.tag.src>a,span.tag>a,.tag a{
+    min-height:44px!important;min-width:44px!important;
+    display:inline-block!important;line-height:44px!important;
+    vertical-align:middle!important;box-sizing:border-box!important}
+}
+
+/* ===== B10 修复（2026-10-20）：字号下限 + 勾选框尺寸 =====
+   small（<12px）残留：td.dname>small、code>sub（真实问题）。
+   svg>text 图表标注随 viewBox 缩放，属审计判据外，不修。 */
+@media (max-width:719px){
+  td.dname small,code sub,small{font-size:12px!important}
+  .checklist li input[type="checkbox"]{width:22px!important;height:22px!important}
+}
+
+/* ===== B11 修复（2026-10-20）：表单控件触控热区 =====
+   实测 input[type=search/number] 仅 33-36px 高、button 37px 高。
+   复选框/单选框豁免（热区由关联 label 提供）。 */
+@media (max-width:719px){
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select,textarea{
+    min-height:44px!important;box-sizing:border-box!important}
+  button{min-height:44px!important;box-sizing:border-box!important}
+}
+
+/* ===== B12 修复（2026-10-20）：网格溢出运行时自愈 =====
+   问题：各页自建网格容器类名千变万化（.kpis/.columns/.facts/.dev-grid...），
+        静态选择器永远追不上 —— B8 覆盖到 .dev-grid，漏了 .kpis/.columns/.facts。
+        且 grid-template-columns:1fr 隐含 minmax(auto,1fr)，子项 min-content 会撑破轨道，
+        被 html,body{overflow-x:clip} 裁掉后用户无法触达（比横滚更严重）。
+   方案：改为运行时检测（GRIDFIX）—— 扫描所有 display:grid 容器，比较子项最小需求宽度
+        与容器可用宽度，超出的打 data-v2gf="1"，由下方 CSS 强制单列。
+        **新增页面无需改 CSS**，一次修复覆盖全站与未来内容。
+   与既有「深色浅底兜底」同思路：静态规则 + JS computed 兜底。 */
+@media (max-width:719px){
+  [data-v2gf="1"]{grid-template-columns:minmax(0,1fr)!important;
+    max-width:100%!important;overflow-x:visible!important}
+  [data-v2gf="1"]>*{min-width:0!important;max-width:100%!important}
+}
+
+/* ===== B13 修复（2026-10-20）：无 JS 环境下的网格兜底（纯 CSS）=====
+   场景：mp-20260917-pc-healthcheck / mp-20261012-coremark-bench 两页自带
+         <meta http-equiv="Content-Security-Policy" content="script-src 'none'">
+         -> 注入层所有内联脚本（READ / DARKFIX / GRIDFIX）全部被 CSP 拦截，
+            GRIDFIX 运行时自愈在这两页永久失效。
+   定位：这是页面作者的有意安全设计（自包含离线报告页），不应篡改其 CSP。
+   方案：GRIDFIX 仍是全站主力（覆盖未知类名）；此处对这 2 页的已知网格类
+         补纯 CSS 单列规则，保证「无 JS」页面也有基本保障。
+   同时覆盖常见通用网格类名（.kpi-grid/.grid-2/.grid-3/.grid-4），
+   这些类名在多页复现，纯 CSS 兜底对它们同样有效且零风险。 */
+@media (max-width:719px){
+  /* coremark-bench：.kpis/.columns/.facts 网格 + 43px 大字号数字 */
+  .kpis,.columns,.facts,.verdict-grid,.actions{
+    grid-template-columns:minmax(0,1fr)!important}
+  .kpis>*,.columns>*,.facts>*,.verdict-grid>*,.actions>*{
+    min-width:0!important;max-width:100%!important}
+  .metric{font-size:32px!important;letter-spacing:-1px!important}
+  .metric em{font-size:13px!important;margin-left:4px!important}
+  .fact strong{font-size:17px!important}
+  /* pc-healthcheck：KPI / 栅格类 */
+  .kpi-grid,.grid-2,.grid-3,.grid-4{
+    grid-template-columns:minmax(0,1fr)!important}
+  .kpi-grid>*,.grid-2>*,.grid-3>*,.grid-4>*{
+    min-width:0!important;max-width:100%!important}
+  /* 长串断行兜底 */
+  .metric,.fact strong,.fact p,.kpis em{
+    overflow-wrap:anywhere!important;word-break:break-word!important}
+}
+
+/* ===== 深色模式：强制对齐主站（用户裁决）=====
+   子页内联 style="color:#333333" / style="background:#ffffff" 优先级 1000，
+   普通 CSS 选择器无法压过，必须 !important。 */
+html[data-theme="dark"] body{background:#101418!important;color:#e8ecf1}
+/* B3 修复（2026-10-18）：只对明确容器覆盖，保留页面语义色（错/对卡、提示块、标签）
+   —— 无差别压平正文树摧毁 .cmp-wrong/.cmp-right/.flag-* 等语义编码 */
+html[data-theme="dark"] body .card,
+html[data-theme="dark"] body .panel,
+html[data-theme="dark"] body .step,
+html[data-theme="dark"] body .scene,
+html[data-theme="dark"] body .dict-item,
+html[data-theme="dark"] body .card-block,
+html[data-theme="dark"] body .cmp-box,
+html[data-theme="dark"] body .callout{
+  background:#171c22;border-color:rgba(255,255,255,.09)}
+
+/* 次级文本 / 弱化文字 */
+html[data-theme="dark"] body span[style*="color:#8"],
+html[data-theme="dark"] body span[style*="color:#9"],
+html[data-theme="dark"] body span[style*="color:#a"],
+html[data-theme="dark"] body p[style*="color:#8"],
+html[data-theme="dark"] body p[style*="color:#9"]{color:#98a3b1!important}
+
+/* 强调色：链接 / 主题色文字 */
+html[data-theme="dark"] body a{color:#4f8cff!important}
+html[data-theme="dark"] body span[style*="color:#0"],
+html[data-theme="dark"] body span[style*="color:#1"],
+html[data-theme="dark"] body span[style*="color:#2"],
+html[data-theme="dark"] body span[style*="color:#3"]{color:#4f8cff!important}
+
+/* 渐变条 / 彩色横条：背景保留深色化，文字必须白字 */
+/* B4 修复（2026-10-18）：渐变保留色相，只用 brightness 深色化；选择器不限 section */
+html[data-theme="dark"] body [style*="linear-gradient"]{
+  filter:brightness(.72) saturate(1.1)}
+html[data-theme="dark"] body [style*="linear-gradient"] p,
+html[data-theme="dark"] body [style*="linear-gradient"] span,
+html[data-theme="dark"] body [style*="linear-gradient"] a{
+  color:rgba(255,255,255,.94)!important}
+
+/* 浅色底块（目录、引用等）在深色下改为深色底 */
+html[data-theme="dark"] body section[style*="background:#f"],
+html[data-theme="dark"] body section[style*="background-color:#f"],
+html[data-theme="dark"] body div[style*="background:#f"],
+html[data-theme="dark"] body p[style*="background:#f"]{
+  background-color:#1a2027!important;
+  border-color:rgba(255,255,255,.09)!important}
+
+/* 代码块（子页常内联深灰底 + 白字） */
+html[data-theme="dark"] body code,
+html[data-theme="dark"] body pre{
+  background-color:#1a2027!important;
+  color:#e8ecf1!important}
+
+/* ===== 浅色模式：确认内联白底不被误伤 ===== */
+html[data-theme="light"] body{background:#f7f8fa!important}
+/* ===== WCAG-A11Y 专题报告板块对比度修复 2026-09-27 =====
+   正文>=4.5:1 大字>=3:1 映射取站点自身令牌 */
+html[data-theme="dark"] body strong,html[data-theme="dark"] body b,
+html[data-theme="dark"] body em,html[data-theme="dark"] body i,
+html[data-theme="dark"] body u,html[data-theme="dark"] body small,
+html[data-theme="dark"] body sub,html[data-theme="dark"] body sup{
+  color:color-mix(in srgb, currentColor 50%, #fff)}
+html[data-theme="dark"] body span[style*="background:#f"],
+html[data-theme="dark"] body li[style*="background:#f"],
+html[data-theme="dark"] body td[style*="background:#f"],
+html[data-theme="dark"] body th[style*="background:#f"],
+html[data-theme="dark"] body blockquote[style*="background:#f"],
+html[data-theme="dark"] body figure[style*="background:#f"],
+html[data-theme="dark"] body aside[style*="background:#f"]{
+  background-color:#1a2027!important}
+html[data-theme="dark"] body *[style*="background:#07c160"],
+html[data-theme="dark"] body *[style*="background:#07C160"],
+html[data-theme="dark"] body *[style*="background:#10c469"]{
+  background-color:#0b7a54!important}
+html[data-theme="light"] body *[style*="color:#07c160"],
+html[data-theme="light"] body *[style*="color:#10c469"]{color:#0b7a54!important}
+html[data-theme="light"] body *[style*="background:#07c160"],
+html[data-theme="light"] body *[style*="background-color:#07c160"],
+html[data-theme="light"] body *[style*="background:#10c469"]{
+  background-color:#0b7a54!important}
+html[data-theme="light"] body *[style*="color:#e4393c"]{color:#c81e1e!important}
+html[data-theme="light"] body *[style*="color:#16a34a"]{color:#15803d!important}
+html[data-theme="light"] body *[style*="color:#1e7e34"]{color:#155724!important}
+html[data-theme="light"] body *[style*="color:#888888"],
+html[data-theme="light"] body *[style*="color:#888"],
+html[data-theme="light"] body *[style*="color:#8e8e93"]{color:#5b6472!important}
+html[data-theme="light"] body *[style*="color:#e6a23c"]{color:#7a5b00!important}
+
+
+/* ---- 主题风格层（子页命名空间，由 tools/gen_theme_layer.py 生成）---- */
+html[data-style="tech"][data-theme="dark"]{--bg:#101418;--bg2:#15191f;--bg3:#171c22;--card:#171c22;--card-2:#1c222a;--border:rgba(255,255,255,.09);--border-strong:rgba(255,255,255,.16);--text:#e8ecf1;--text2:#98a3b1;--text3:#7d8899;--accent:#4f8cff;--primary:#2563eb;--primary2:#7c3aed;--primary-dark:#2563eb;--chip-bg:#252a2f;--chip-ink:#a8b3c0;--pill-bg:#1f242a;--pill-ink:#a8b3c0;--code-bg:#1a2027;--code-text:#e8ecf1;--danger:#f26d6d;--success:#34d399;--info:#22d3ee;--gradient1:#2563eb;--gradient2:#7c3aed;--gradient3:#22d3ee;--shadow:0 16px 40px rgba(0,0,0,.45)}
+html[data-style="tech"][data-theme="dark"] .v2-topbar{border-bottom-color:#3c4045}
+html[data-style="tech"][data-theme="light"]{--bg:#f7f8fa;--bg2:#eef0f3;--bg3:#ffffff;--card:#ffffff;--card-2:#fbfcfe;--border:rgba(0,0,0,.08);--border-strong:rgba(0,0,0,.15);--text:#14181d;--text2:#5b6472;--text3:#666f7d;--accent:#1d4ed8;--primary:#2563eb;--primary2:#7c3aed;--primary-dark:#2563eb;--chip-bg:#f2f2f2;--chip-ink:#4e5764;--pill-bg:#f6f6f6;--pill-ink:#4e5764;--code-bg:#f1f3f6;--code-text:#14181d;--danger:#b52b2b;--success:#0b7a54;--info:#075e69;--gradient1:#2563eb;--gradient2:#7c3aed;--gradient3:#075e69;--shadow:0 16px 40px rgba(0,0,0,.18)}
+html[data-style="tech"][data-theme="light"] .v2-topbar{border-bottom-color:#d9d9d9}
+html[data-style="minimal"][data-theme="dark"]{--bg:#0a0b0c;--bg2:#101113;--bg3:#131517;--card:#131517;--card-2:#191b1e;--border:rgba(255,255,255,.13);--border-strong:rgba(255,255,255,.30);--text:#f4f5f7;--text2:#adb3bd;--text3:#8b929d;--accent:#8fb3ea;--primary:#e6e9ee;--primary2:#b8bfc9;--primary-dark:#e6e9ee;--chip-bg:#26282a;--chip-ink:#b6bcc6;--pill-bg:#1e2021;--pill-ink:#b6bcc6;--code-bg:#191b1e;--code-text:#f4f5f7;--danger:#e08e8e;--success:#8dc9a8;--info:#8fb8cf;--gradient1:#e6e9ee;--gradient2:#b8bfc9;--gradient3:#8fb8cf;--shadow:0 14px 34px rgba(0,0,0,.5)}
+html[data-style="minimal"][data-theme="dark"] .v2-topbar{border-bottom-color:#5a5b5d}
+html[data-style="minimal"][data-theme="light"]{--bg:#ffffff;--bg2:#f4f5f6;--bg3:#ffffff;--card:#ffffff;--card-2:#fafbfc;--border:rgba(0,0,0,.13);--border-strong:rgba(0,0,0,.30);--text:#0d0f11;--text2:#4b5158;--text3:#63696f;--accent:#0b5cad;--primary:#17191c;--primary2:#454b52;--primary-dark:#17191c;--chip-bg:#ededed;--chip-ink:#454b52;--pill-bg:#f5f5f5;--pill-ink:#454b52;--code-bg:#f1f2f4;--code-text:#0d0f11;--danger:#a92d26;--success:#0c6b48;--info:#0a6572;--gradient1:#17191c;--gradient2:#454b52;--gradient3:#0a6572;--shadow:0 14px 34px rgba(0,0,0,.14)}
+html[data-style="minimal"][data-theme="light"] .v2-topbar{border-bottom-color:#b2b2b2}
+html[data-style="warm"][data-theme="dark"]{--bg:#16120f;--bg2:#1c1713;--bg3:#211a15;--card:#211a15;--card-2:#292118;--border:rgba(255,228,196,.13);--border-strong:rgba(255,228,196,.30);--text:#f7ece0;--text2:#c9b49c;--text3:#a28d74;--accent:#f0a860;--primary:#f0a860;--primary2:#d97a34;--primary-dark:#f0a860;--chip-bg:#352c25;--chip-ink:#d3bfa6;--pill-bg:#2c241e;--pill-ink:#d3bfa6;--code-bg:#241c16;--code-text:#f7ece0;--danger:#e2705f;--success:#9ec97e;--info:#7fb6a8;--gradient1:#f0a860;--gradient2:#d97a34;--gradient3:#7fb6a8;--shadow:0 16px 40px rgba(40,24,10,.5)}
+html[data-style="warm"][data-theme="dark"] .v2-topbar{border-bottom-color:#64574a}
+html[data-style="warm"][data-theme="light"]{--bg:#fbf5ec;--bg2:#f4ead9;--bg3:#fffdf8;--card:#fffdf8;--card-2:#fdf7ee;--border:rgba(90,58,26,.14);--border-strong:rgba(90,58,26,.28);--text:#2b211a;--text2:#6b5847;--text3:#7d6653;--accent:#a04d10;--primary:#a04d10;--primary2:#8a3a1e;--primary-dark:#a04d10;--chip-bg:#f0ebe4;--chip-ink:#5d4c3c;--pill-bg:#f7f3ed;--pill-ink:#5d4c3c;--code-bg:#f0e6d6;--code-text:#2b211a;--danger:#b33424;--success:#356a26;--info:#0f6f63;--gradient1:#a04d10;--gradient2:#8a3a1e;--gradient3:#0f6f63;--shadow:0 18px 44px rgba(120,80,40,.22)}
+html[data-style="warm"][data-theme="light"] .v2-topbar{border-bottom-color:#d1c6ba}
+html[data-style="pro"][data-theme="dark"]{--bg:#0f1420;--bg2:#131a28;--bg3:#151c2b;--card:#151c2b;--card-2:#1c2536;--border:rgba(150,180,255,.12);--border-strong:rgba(150,180,255,.28);--text:#dfe6f2;--text2:#9aa7bd;--text3:#7e8ca3;--accent:#6ea8fe;--primary:#7aa2f7;--primary2:#4fd1c5;--primary-dark:#7aa2f7;--chip-bg:#1e283e;--chip-ink:#a7b4c9;--pill-bg:#1a2336;--pill-ink:#a7b4c9;--code-bg:#111826;--code-text:#dfe6f2;--danger:#f07178;--success:#56d364;--info:#4fd1c5;--gradient1:#7aa2f7;--gradient2:#4fd1c5;--gradient3:#4fd1c5;--shadow:0 16px 40px rgba(3,7,18,.6)}
+html[data-style="pro"][data-theme="dark"] .v2-topbar{border-bottom-color:#394766}
+html[data-style="pro"][data-theme="light"]{--bg:#f2f4f8;--bg2:#e6eaf1;--bg3:#ffffff;--card:#ffffff;--card-2:#f7f9fc;--border:rgba(15,26,43,.12);--border-strong:rgba(15,26,43,.26);--text:#0f1a2b;--text2:#4d5a70;--text3:#5f6b7f;--accent:#0f62fe;--primary:#0f62fe;--primary2:#006d6e;--primary-dark:#0f62fe;--chip-bg:#e9eaec;--chip-ink:#43505f;--pill-bg:#f3f4f4;--pill-ink:#43505f;--code-bg:#eef1f6;--code-text:#0f1a2b;--danger:#c1322a;--success:#0f7a52;--info:#0072a3;--gradient1:#0f62fe;--gradient2:#006d6e;--gradient3:#0072a3;--shadow:0 16px 40px rgba(7,17,33,.16)}
+html[data-style="pro"][data-theme="light"] .v2-topbar{border-bottom-color:#c1c3c8}
+
+/* ---- 子页风格切换入口（桌面并进顶部返回栏 / 移动端右下胶囊）---- */
+.v2-topbar-style{display:inline-flex;align-items:center;gap:5px;margin-left:6px;
+padding:5px 10px;border-radius:8px;border:1px solid var(--border-strong);
+background:transparent;color:var(--text);font:inherit;font-size:12px;font-weight:600;
+cursor:pointer;min-height:32px;white-space:nowrap}
+.v2-topbar-style:hover{background:var(--card)}
+.v2-topbar-style .v2-fab-txt{font-size:12px;font-weight:600;line-height:1}
+#v2-style-fab{position:fixed;right:calc(env(safe-area-inset-right) + 16px);
+bottom:calc(env(safe-area-inset-bottom) + 68px);z-index:9999;display:inline-flex;
+align-items:center;justify-content:center;gap:5px;padding:0 14px;width:auto;
+min-width:44px;height:44px;border-radius:22px;border:1px solid var(--border-strong);
+color:var(--text);font:inherit;font-size:13px;cursor:pointer;
+background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:var(--shadow);
+-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#v2-style-fab:hover{transform:translateY(-2px)}
+#v2-style-fab .v2-fab-txt{font-size:13px;font-weight:600;line-height:1}
+/* #460-7：基态已 display:inline-flex，全端显示浮钮（topbar 已于 2026-10-11 移除） */
+
+@media print{.v2-topbar-style,#v2-style-fab{display:none!important}}
+
+/* ---- 移动端专项（MOBILE-POLISH-SUBPAGES，2026-10-10）----
+   ⚠️ 本块必须写在生成器里，不能手改 patch_subpages_theme.py 的 STYLE_LAYER ——
+      write_patch() 用 re.S 整体替换该常量，手改会被下次生成抹掉。
+   实测（真实浏览器 320/375/390/414/430 五档）：
+     · #v2-style-fab 只有 22×21，远不到 44×44
+       根因：按钮内容是两个 span（emoji + 文字标签），paint() 在无标签时
+       把 .v2-fab-txt 留空 → flex 容器无内容撑开，且 height:44px 被
+       「内容为空 + 无 min-height 兜底」压回内容高度。
+       修法：min-height + flex-shrink:0 + 固定图标尺寸，三者齐备才不塌。
+     · 注入层出现 11.5px 字号，移动端正文不低于 12px。*/
+@media (max-width:900px){
+  #v2-style-fab,#v2-theme-fab,#v2-home-fab{
+    /* ⚠️ 这三个必须 !important：内容页自带内联 <style> 里有
+       `#v2-style-fab{...}` 之类更高优先级或后写入的规则，
+       实测不加时按钮只有 22×21（内容塌陷，非 CSS 缺陷而是 flex 无内容撑开）。
+       min-height 与固定 icon 尺寸齐备才不塌。 */
+    min-width:44px!important;min-height:44px!important;height:44px!important;
+    width:auto;box-sizing:border-box;flex-shrink:0;
+    align-items:center;justify-content:center}
+  #v2-style-fab{width:44px!important;padding:0!important}
+  #v2-style-fab .v2-fab-txt{display:none!important}
+  #v2-style-fab span[aria-hidden]{font-size:16px!important;line-height:1!important;display:block!important}
+  .v2-topbar-style{min-height:44px;padding:0 14px;font-size:13px}
+  #v2-topbar,.v2-topbar a,.v2-topbar button{font-size:12px}
+  .v2-fab-txt{font-size:12px}
+  /* 子页表格与代码：移动端字号下限 12px。
+     ⚠️ 必须 !important —— 内容页（server-diy/*.html 等）大量使用
+     **内联 style 属性**（style="font-size:12px"），
+     内联样式特异性高于任何选择器，不加 !important 一律盖不住。
+     实测：11.5px 的表格数字与结论短句在 320px 上已难辨认。 */
+  /* B2 修复（2026-10-18）：收窄到表格/代码类，不再压平正文 p/li */
+  table:not(.table-wrap table) td,
+  table:not(.table-wrap table) th,
+  .mono,.kpi .k,.kpi .d,.badge,.sub,.k,.d{font-size:12px}
+  /* 表格移动端兜底：不破坏布局，只限制宽度（2026-10-18 B1 修复：display:block 使 table-layout:fixed 失效） */
+  table{max-width:100%!important;width:100%!important;border-collapse:collapse}
+}
+
+/*v2-dark-legacy-ctrl*/ /* 深色模式：页面自带的浅色控件需跟随主题。
+   全站逐页审计发现 1200+ 页共性问题 —— 旧日报页自带 .theme-toggle（硬编码
+   background:#fff，深色下白底刺眼），以及风格切换钮 .v2-style-fab 底色偏浅。
+   子页变量是 --card/--text/--border-strong（不是 --v2-*），见子页注入三铁律。 */
+html[data-theme="dark"] .theme-toggle{background:var(--card,#171c22)!important;
+  color:var(--text,#e8ecf1)!important;border-color:var(--border-strong,rgba(255,255,255,.16))!important}
+html[data-theme="dark"] .v2-style-fab{background:var(--card,#171c22)!important;
+  color:var(--text,#e8ecf1)!important}
+@media (max-width:640px){
+  .theme-toggle{width:44px!important;height:44px!important}
+}
+
+/*v2-dark-bg-override*/ /* 深色模式：内联硬编码浅色背景兜底（第二版）。
+   全站逐页审计（1228 页）发现 1168 页在深色模式下有浅色背景（95%）。
+   ⚠️ 第一版写的是 [style*="background:#fff"]，只命中 background: 简写，
+      漏掉 background-color: 写法 —— dating-guide 的 1086 处一处没变。
+      属性选择器是子串匹配，直接匹配颜色值能覆盖所有写法
+      （background / background-color / border-color 都能命中）。
+      副作用可控：白字元素被改深底后仍是白字，依然可读。 */
+html[data-theme="dark"] [style*="#fff"],
+html[data-theme="dark"] [style*="#ffffff"],
+html[data-theme="dark"] [style*="white"],
+html[data-theme="dark"] [style*="rgb(255"],
+html[data-theme="dark"] [style*="#f7f8fa"],
+html[data-theme="dark"] [style*="#fafafa"],
+html[data-theme="dark"] [style*="#f5f5f5"],
+html[data-theme="dark"] [style*="#f8f9fa"],
+html[data-theme="dark"] [style*="#fbfbfb"]{
+  background-color:var(--card,#171c22)!important;
+  color:var(--text,#e8ecf1)!important;
+}
+/* 浅色模式反向兜底：避免深色硬编码在浅色下变成黑底 */
+html[data-theme="light"] [style*="background:#101418"],
+html[data-theme="light"] [style*="background:#171c22"],
+html[data-theme="light"] [style*="background:#1a1a1a"]{
+  background-color:var(--card,#fff)!important;
+  color:var(--text,#14181d)!important;
+}
+</style><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

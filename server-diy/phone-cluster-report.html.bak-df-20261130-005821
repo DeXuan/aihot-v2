@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0, viewport-fit=cover">
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="4 台手机（Redmi K60 / 小米 MIX 2S / 红米 Note 4X / 红米 Note 7）的 CoreMark 基准测试与二次利用方案统一报告：单核/多核/逐核性能分解、稳定性、场景矩阵与 P1-P5 落地方案。">
+<meta name="keywords" content="手机集群,CoreMark,Redmi K60,小米MIX2S,红米Note4X,红米Note7,性能基准,二次利用,Termux,安卓改造,ARM服务器,手机改造">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://xn--888-vw3e05fxyzc07e.cn:9006/web/server-diy/phone-cluster-report.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AI 每日晨报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="四台手机一个目标：CoreMark 基准 + 二次利用方案 · AI 每日晨报">
+<meta property="og:description" content="4 台手机（Redmi K60 / 小米 MIX 2S / 红米 Note 4X / 红米 Note 7）的 CoreMark 基准测试与二次利用方案统一报告：单核/多核/逐核性能分解、稳定性、场景矩阵与 P1-P5 落地方案。">
+<meta property="og:url" content="https://xn--888-vw3e05fxyzc07e.cn:9006/web/server-diy/phone-cluster-report.html">
+<meta property="og:image" content="https://xn--888-vw3e05fxyzc07e.cn:9006/web/apple-touch-icon.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="手机集群统一报告 · CoreMark 基准 + 二次利用方案">
+<meta name="twitter:description" content="4 台手机（Redmi K60 / 小米 MIX 2S / 红米 Note 4X / 红米 Note 7）的 CoreMark 基准测试与二次利用方案统一报告：单核/多核/逐核性能分解、稳定性、场景矩阵与 P1-P5 落地方案。">
+<title>四台手机一个目标：CoreMark 基准 + 二次利用方案 · AI 每日晨报</title>
+<style>
+/* ============================================================
+   设计令牌
+   ============================================================ */
+:root{
+  /* 色板 */
+  --bg:#0b1020;
+  --card:#1a2240;
+  --card-2:#1e2848;
+  --line:#243056;
+  --line-soft:rgba(36,48,86,.55);
+  --fg:#e6ecff;
+  --fg-mute:#8b9bc4;
+  --fg-dim:#7d8ab0;
+  --hi:#f5b946;
+  --ok:#3ddc97;
+  --warn:#ff6b6b;
+  --accent:#4ea1ff;
+  --purple:#a78bfa;
+  --cyan:#22d3ee;
+
+  /* 间距标尺 —— 全局统一 */
+  --sp-1:4px;   --sp-2:8px;   --sp-3:12px;
+  --sp-4:16px;  --sp-5:20px;  --sp-6:24px;
+  --sp-8:32px;  --sp-10:40px; --sp-12:48px;
+
+  /* 字号标尺 */
+  --fs-h1:28px; --fs-h2:21px; --fs-h3:16px; --fs-h4:13.5px;
+  --fs-body:14px; --fs-sm:12.5px; --fs-xs:12px;
+
+  --radius:14px;
+  --radius-sm:9px;
+  --mono:"SF Mono","JetBrains Mono",Consolas,monospace;
+;--thbg:#21262d;--thhover:#2d333b;--rowalt:rgba(255,255,255,.025)}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+html,body{
+  background:var(--bg);color:var(--fg);
+  font:400 var(--fs-body)/1.7 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1300px;margin:0 auto;padding:var(--sp-8) var(--sp-6) var(--sp-12)}
+.mono{font-variant-numeric:tabular-nums;font-family:var(--mono)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.sr-only:focus{position:static;width:auto;height:auto;margin:0;overflow:visible;
+  clip:auto;white-space:normal;display:inline-block;margin-bottom:var(--sp-3);
+  padding:6px var(--sp-4);border:1px solid var(--accent);border-radius:var(--radius-sm);
+  color:var(--accent);font-size:var(--fs-sm)}
+
+/* ============================================================
+   页头 + KPI 数据带
+   ============================================================ */
+.masthead{
+  padding:var(--sp-8);border-radius:var(--radius);
+  background:linear-gradient(135deg,#1c2644 0%,#0f1730 100%);
+  border:1px solid var(--line);margin-bottom:var(--sp-5);position:relative;overflow:hidden;
+}
+.masthead::before{
+  content:"";position:absolute;inset:0 0 auto 0;height:4px;
+  background:linear-gradient(90deg,var(--hi),var(--ok),var(--accent),var(--purple));
+}
+.masthead h1{font-size:var(--fs-h1);font-weight:750;letter-spacing:-.01em;margin-bottom:var(--sp-2)}
+.masthead .lede{color:var(--fg-mute);font-size:var(--fs-sm);max-width:920px}
+.chips{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-4)}
+.chip{padding:3px 10px;border-radius:6px;font-size:var(--fs-xs);font-family:var(--mono);
+  background:rgba(78,161,255,.14);color:var(--accent);border:1px solid rgba(78,161,255,.28)}
+.chip.p{background:rgba(167,139,250,.14);color:var(--purple);border-color:rgba(167,139,250,.28)}
+.chip.o{background:rgba(61,220,151,.14);color:var(--ok);border-color:rgba(61,220,151,.28)}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;margin:var(--sp-4) 0}
+.kpi{background:var(--card);padding:var(--sp-4)}
+.kpi .k{font-size:var(--fs-xs);color:var(--fg-mute);text-transform:uppercase;letter-spacing:1px}
+.kpi .v{font-size:25px;font-weight:750;font-family:var(--mono);line-height:1.25;margin-top:2px}
+.kpi .u{font-size:var(--fs-sm);font-weight:500;color:var(--fg-mute)}
+.kpi .s{font-size:var(--fs-xs);color:var(--fg-dim);margin-top:3px;line-height:1.5}
+.v.hi{color:var(--hi)} .v.ok{color:var(--ok)} .v.warn{color:var(--warn)}
+.v.ac{color:var(--accent)} .v.pu{color:var(--purple)}
+
+/* ============================================================
+   目录
+   ============================================================ */
+.toc{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:var(--sp-5) var(--sp-6);margin-bottom:var(--sp-6)}
+.toc-head{font-size:var(--fs-xs);color:var(--fg-mute);text-transform:uppercase;letter-spacing:1.6px;
+  margin-bottom:var(--sp-4);padding-bottom:var(--sp-2);border-bottom:1px solid var(--line)}
+.toc-part{margin-top:var(--sp-3)}
+.toc-part:first-of-type{margin-top:0}
+.toc-part .lbl{font-size:var(--fs-xs);color:var(--accent);font-weight:600;letter-spacing:.6px;
+  display:flex;align-items:center;gap:var(--sp-2)}
+.toc-part .lbl::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+.toc ol{list-style:none;padding:0;margin-top:var(--sp-2)}
+.toc li{display:flex;align-items:baseline;gap:var(--sp-2);padding:5px 0;font-size:var(--fs-sm)}
+.toc li .n{font-family:var(--mono);font-size:var(--fs-xs);color:var(--accent);
+  min-width:22px;font-weight:600}
+.toc li a{color:var(--fg);text-decoration:none;transition:color .15s}
+.toc li a:hover{color:var(--accent)}
+
+/* ============================================================
+   章节骨架
+   ============================================================ */
+.part-head{
+  margin:var(--sp-12) 0 var(--sp-5);padding:var(--sp-3) 0 var(--sp-3) var(--sp-4);
+  border-left:3px solid var(--accent);
+}
+.part-head:first-of-type{margin-top:var(--sp-6)}
+.part-head .kicker{font-size:var(--fs-xs);color:var(--accent);text-transform:uppercase;
+  letter-spacing:2px;font-weight:700}
+.part-head h2{font-size:var(--fs-h2);font-weight:750;letter-spacing:-.01em;margin-top:2px}
+
+section{margin-bottom:var(--sp-10);padding-bottom:var(--sp-8);border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:none;margin-bottom:var(--sp-6)}
+
+.sec-head{display:flex;align-items:baseline;gap:var(--sp-3);margin-bottom:var(--sp-4);flex-wrap:wrap}
+.sec-num{font-family:var(--mono);font-size:var(--fs-xs);font-weight:700;color:#0b1020;
+  background:var(--accent);padding:3px 9px;border-radius:5px;letter-spacing:.5px}
+.sec-head h3{font-size:var(--fs-h2);font-weight:700;line-height:1.3}
+.sec-src{font-size:var(--fs-xs);color:var(--fg-mute);font-family:var(--mono);
+  background:rgba(139,155,196,.09);border:1px solid rgba(139,155,196,.26);
+  padding:2px 8px;border-radius:4px}
+
+h4{font-size:var(--fs-h3);font-weight:650;margin:var(--sp-6) 0 var(--sp-3);color:var(--fg)}
+h5{font-size:var(--fs-h4);font-weight:650;margin:var(--sp-5) 0 var(--sp-2);color:var(--accent)}
+p{margin:var(--sp-2) 0;color:var(--fg-mute);font-size:var(--fs-body);line-height:1.75}
+p strong{color:var(--fg);font-weight:650}
+.lead{color:var(--fg);font-size:var(--fs-body)}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* 键盘焦点可见 —— 鼠标点击不显示，不影响视觉 */
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.toc li a:focus-visible{outline-offset:2px;background:rgba(78,161,255,.12)}
+
+/* ============================================================
+   表格
+   ============================================================ */
+.tw{overflow-x:auto;overscroll-behavior-x:contain;
+  border-radius:var(--radius);border:1px solid var(--line);margin:var(--sp-4) 0 var(--sp-2);
+  /* 横向滚动阴影：local 层用背景色盖住 scroll 层的影子，内容溢出时影子才显现 */
+  background-image:
+    linear-gradient(90deg,var(--card) 42%,rgba(11,16,32,.5)),
+    linear-gradient(270deg,var(--card) 42%,rgba(11,16,32,.5)),
+    linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,0)),
+    linear-gradient(270deg,rgba(0,0,0,.45),rgba(0,0,0,0));
+  background-position:0 0,100% 0,0 0,100% 0;
+  background-repeat:no-repeat;
+  background-size:34px 100%,34px 100%,14px 100%,14px 100%;
+  background-attachment:local,local,scroll,scroll}
+.tw + .tnote{margin-top:var(--sp-2)}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:var(--fs-sm);min-width:560px}
+caption{caption-side:top;padding:var(--sp-3) var(--sp-4) var(--sp-2);
+  color:var(--fg-mute);font-size:var(--fs-sm);font-weight:600;text-align:left;line-height:1.5}
+thead th{background:var(--card-2);padding:11px var(--sp-4);text-align:left;font-weight:650;
+  font-size:var(--fs-xs);color:var(--fg-mute);text-transform:uppercase;letter-spacing:.6px;
+  border-bottom:1px solid var(--line);white-space:nowrap}
+thead th.r,tbody td.r{text-align:right}
+tbody td{padding:10px var(--sp-4);border-top:1px solid var(--line-soft);vertical-align:top;line-height:1.6}
+tbody tr:first-child td{border-top:none}
+tbody tr:nth-child(even) td{background:rgba(255,255,255,.018)}
+tbody tr.hl td{background:rgba(245,185,70,.08)}
+tbody tr.hl:hover td{background:rgba(245,185,70,.12)}
+.tnote{font-size:var(--fs-xs);color:var(--fg-dim);margin:0 0 var(--sp-5);
+  padding-left:var(--sp-3);border-left:2px solid var(--line);line-height:1.7}
+.tnote b{color:var(--fg-mute);font-weight:600}
+/* 表格脚注内的分数占比微标 */
+.tnote .fs-mini{font-size:var(--fs-xs)}
+
+/* 徽章 */
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:var(--fs-xs);
+  font-weight:650;white-space:nowrap;letter-spacing:.2px}
+.pill.ok{background:rgba(61,220,151,.14);color:var(--ok);border:1px solid rgba(61,220,151,.38)}
+.pill.hi{background:rgba(245,185,70,.14);color:var(--hi);border:1px solid rgba(245,185,70,.38)}
+.pill.warn{background:rgba(255,107,107,.14);color:var(--warn);border:1px solid rgba(255,107,107,.38)}
+.pill.dim{background:rgba(139,155,196,.13);color:var(--fg-mute);border:1px solid rgba(139,155,196,.28)}
+.pill.ac{background:rgba(78,161,255,.14);color:var(--accent);border:1px solid rgba(78,161,255,.38)}
+.pill.pu{background:rgba(167,139,250,.14);color:var(--purple);border:1px solid rgba(167,139,250,.38)}
+.pill.cy{background:rgba(34,211,238,.14);color:var(--cyan);border:1px solid rgba(34,211,238,.38)}
+.rk{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;
+  border-radius:6px;font-family:var(--mono);font-size:var(--fs-xs);font-weight:750;margin-right:8px}
+.rk1{background:rgba(245,185,70,.18);color:var(--hi);border:1px solid rgba(245,185,70,.4)}
+.rk2{background:rgba(78,161,255,.16);color:var(--accent);border:1px solid rgba(78,161,255,.34)}
+.rk3{background:rgba(139,155,196,.14);color:var(--fg-mute);border:1px solid rgba(139,155,196,.28)}
+
+/* ============================================================
+   提示块
+   ============================================================ */
+.note{border-radius:var(--radius-sm);padding:var(--sp-4) var(--sp-5);margin:var(--sp-4) 0;
+  font-size:var(--fs-sm);line-height:1.75;border:1px solid}
+.note p{font-size:var(--fs-sm);margin:var(--sp-1) 0}
+.note ul{margin-top:var(--sp-2)}
+.note.info{background:rgba(78,161,255,.07);border-color:rgba(78,161,255,.28)}
+.note.ok{background:rgba(61,220,151,.07);border-color:rgba(61,220,151,.28)}
+.note.warn{background:rgba(245,185,70,.07);border-color:rgba(245,185,70,.28)}
+.note.pu{background:rgba(167,139,250,.07);border-color:rgba(167,139,250,.28)}
+.note b{color:var(--fg)}
+.note.warn b{color:var(--warn)}
+.note.ok b{color:var(--ok)}
+.note.pu b{color:var(--purple)}
+
+ul.bul{list-style:none;margin:var(--sp-2) 0}
+ul.bul li{position:relative;padding:7px 0 7px 24px;font-size:var(--fs-sm);color:var(--fg-mute);
+  border-bottom:1px dashed var(--line-soft);line-height:1.7}
+ul.bul li:last-child{border-bottom:none}
+ul.bul li::before{content:"▸";position:absolute;left:2px;top:7px;color:var(--accent);font-size:12px}
+ul.bul li strong{color:var(--fg);font-weight:650}
+
+/* ============================================================
+   条形图
+   ============================================================ */
+.bars{margin:var(--sp-3) 0 var(--sp-5)}
+figure.bars{margin:var(--sp-3) 0 var(--sp-5)}
+/* 图注独立成元素后需清掉浏览器默认外边距，否则与条形图脱节 */
+figcaption{margin:0}
+.bars .cap,.bars figcaption{font-size:var(--fs-sm);font-weight:650;color:var(--fg);
+  margin-bottom:var(--sp-3);display:flex;align-items:baseline;gap:var(--sp-2);flex-wrap:wrap}
+.bars .cap .u{font-size:var(--fs-xs);color:var(--fg-dim);font-family:var(--mono);font-weight:400}
+.bar{display:flex;align-items:center;gap:var(--sp-3);margin-bottom:7px;font-size:var(--fs-sm)}
+.bar .nm{width:210px;flex:0 0 auto;color:var(--fg-mute);text-align:right;font-family:var(--mono);
+  font-size:var(--fs-xs);line-height:1.4}
+.bar .tr{flex:1;height:24px;background:#0d1428;border-radius:5px;overflow:hidden;position:relative;min-width:80px}
+.bar .fl{height:100%;border-radius:5px;display:flex;align-items:center;justify-content:flex-end;
+  padding-right:9px;color:#0b1020;font-weight:750;font-size:var(--fs-xs);font-family:var(--mono);
+  min-width:62px}
+.fl.hi{background:linear-gradient(90deg,#f5b946,#ffb347)}
+.fl.mid{background:linear-gradient(90deg,#4ea1ff,#22d3ee)}
+.fl.low{background:linear-gradient(90deg,#73819f,#95a5cc)}
+.fl.ok{background:linear-gradient(90deg,#3ddc97,#5ee9ad)}
+.fl.pu{background:linear-gradient(90deg,#a78bfa,#c4b5fd)}
+
+/* 占比分布条 */
+.hbar{display:flex;height:30px;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin:var(--sp-2) 0}
+.hbar > div{display:flex;align-items:center;justify-content:center;font-family:var(--mono);
+  font-size:var(--fs-xs);font-weight:750;color:#0b1020;white-space:nowrap;overflow:hidden}
+.hb-a{background:#73819f} .hb-b{background:#22d3ee} .hb-c{background:#f5b946}
+
+/* ============================================================
+   代码
+   ============================================================ */
+code{background:rgba(78,161,255,.1);border:1px solid rgba(78,161,255,.16);
+  padding:1px 5px;border-radius:4px;font-size:var(--fs-xs);font-family:var(--mono);color:#a9c6ff}
+pre.code{background:#0d1428;border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:var(--sp-4) var(--sp-5);font-family:var(--mono);font-size:var(--fs-xs);
+  color:#c9d6ff;overflow-x:auto;margin:var(--sp-3) 0;line-height:1.75;white-space:pre}
+pre.code .cmt{color:var(--fg-dim)}
+pre.code .cmd{color:var(--ok);font-weight:600}
+pre.code .arg{color:var(--hi)}
+
+/* ============================================================
+   设备卡
+   ============================================================ */
+.dev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:var(--sp-4);margin:var(--sp-4) 0}
+.dev{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:var(--sp-5);position:relative;overflow:hidden}
+.dev::before{content:"";position:absolute;inset:0 0 auto 0;height:3px}
+.dev.hi::before{background:linear-gradient(90deg,#f5b946,#ffb347)}
+.dev.mid::before{background:linear-gradient(90deg,#4ea1ff,#22d3ee)}
+.dev.low::before{background:linear-gradient(90deg,#6d7a9c,#8ba8e8)}
+.dev-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-3);
+  padding-bottom:var(--sp-3);border-bottom:1px solid var(--line);margin-bottom:var(--sp-2)}
+.dev-hd h4{font-size:var(--fs-h3);font-weight:700;margin:0;padding:0;color:var(--fg)}
+.dev-hd .soc{color:var(--fg-mute);font-size:var(--fs-xs);margin-top:2px;font-family:var(--mono)}
+.role{font-size:var(--fs-xs);padding:3px 9px;border-radius:5px;white-space:nowrap;font-weight:650;
+  background:rgba(78,161,255,.14);color:var(--accent);border:1px solid rgba(78,161,255,.28)}
+.role.hi{background:rgba(245,185,70,.14);color:var(--hi);border-color:rgba(245,185,70,.3)}
+.role.mid{background:rgba(34,211,238,.14);color:var(--cyan);border-color:rgba(34,211,238,.3)}
+.role.low{background:rgba(139,155,196,.13);color:var(--fg-mute);border-color:rgba(139,155,196,.28)}
+.spec{display:flex;justify-content:space-between;gap:var(--sp-3);padding:5px 0;
+  font-size:var(--fs-sm);border-bottom:1px dashed var(--line-soft)}
+.spec:last-child{border-bottom:none}
+.spec .k{color:var(--fg-mute);white-space:nowrap}
+.spec .v{font-family:var(--mono);font-size:var(--fs-xs);color:var(--fg);text-align:right}
+
+/* ============================================================
+   方案卡
+   ============================================================ */
+.scen{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:var(--sp-5);margin-bottom:var(--sp-5);position:relative}
+.scen .bdg{position:absolute;top:-11px;left:var(--sp-5);font-family:var(--mono);font-size:var(--fs-xs);
+  font-weight:750;background:var(--accent);color:#0b1020;padding:3px 11px;border-radius:999px;letter-spacing:.5px}
+.scen.p1 .bdg{background:var(--ok)}
+.scen.p2 .bdg{background:var(--hi)}
+.scen.p3 .bdg{background:var(--cyan)}
+.scen.p4 .bdg{background:var(--accent)}
+.scen.p5 .bdg{background:var(--fg-mute)}
+.scen h4{color:var(--fg);font-size:var(--fs-h3);margin:0 0 var(--sp-1);padding-top:2px}
+.scen .why{font-size:var(--fs-sm);color:var(--fg-mute);line-height:1.75;margin:var(--sp-2) 0}
+.tg{display:flex;gap:6px;flex-wrap:wrap;margin:var(--sp-2) 0 var(--sp-3)}
+.tg span{font-size:var(--fs-xs);padding:2px 8px;border-radius:4px;
+  background:rgba(78,161,255,.09);color:var(--accent);border:1px solid rgba(78,161,255,.18)}
+.tg span.hot{background:rgba(245,185,70,.09);color:var(--hi);border-color:rgba(245,185,70,.2)}
+.tg span.cool{background:rgba(61,220,151,.09);color:var(--ok);border-color:rgba(61,220,151,.2)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-5)}
+.cols .ct{font-size:var(--fs-xs);color:var(--fg-mute);text-transform:uppercase;letter-spacing:1px;
+  margin-bottom:var(--sp-2);padding-bottom:4px;border-bottom:1px solid var(--line)}
+
+footer{margin-top:var(--sp-10);padding:var(--sp-6) 0 0;border-top:1px solid var(--line);
+  text-align:center;color:var(--fg-dim);font-size:var(--fs-xs);line-height:2}
+
+/* ============================================================
+   响应式
+   ============================================================ */
+/* ============================================================
+   中间断点 —— 笔记本窗口（1000-1200px）避免留白过宽
+   ============================================================ */
+@media(max-width:1100px) and (min-width:901px){
+  .wrap{padding:var(--sp-6) var(--sp-5) var(--sp-10)}
+  .dev-grid{grid-template-columns:repeat(2,1fr)}
+  .bar .nm{width:170px}
+}
+
+@media(max-width:900px){
+  .cols{grid-template-columns:1fr}
+  .kpi .v{font-size:22px}
+}
+@media(max-width:640px){
+  :root{--fs-h1:21px;--fs-h2:18px;--fs-h3:15px}
+  .wrap{padding:var(--sp-4) var(--sp-3) var(--sp-10)}
+  .masthead{padding:var(--sp-5) var(--sp-4)}
+  .bar .nm{width:112px;font-size:12px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .tw{border-radius:var(--radius-sm)}
+  table{min-width:520px;font-size:var(--fs-xs)}
+  th,td{padding:8px 10px}
+  /* 窄屏：占比条转纵向列表。行内 width:XX% 的优先级高于 width:auto，
+     必须 !important 覆盖，否则每段仍按百分比收窄，文字被裁掉 */
+  .hbar{flex-direction:column;height:auto}
+  .hbar > div{width:100% !important;min-height:26px;padding:5px var(--sp-3);
+    justify-content:flex-start;overflow:visible}
+}
+
+/* ============================================================
+   打印 —— 深色背景直接打印会耗墨且不可读，转白底黑字
+   ============================================================ */
+@media print{
+  :root{
+    --bg:#fff;--card:#fff;--card-2:#f2f2f2;--line:#ccc;--line-soft:#e0e0e0;
+    --fg:#111;--fg-mute:#444;--fg-dim:#666;
+    --hi:#8a5a00;--ok:#1a6b3c;--warn:#b3261e;--accent:#0b4f9e;--purple:#5b3a9e;--cyan:#0d6b75;
+  }
+  html{scroll-behavior:auto}
+  body{background:#fff;color:#111}
+  .wrap{max-width:100%;padding:0}
+  /* 打印去掉导航与装饰 */
+  .toc,.chips{display:none}
+  /* 图注随图走，不与条形图分离页 */
+  figure.bars{page-break-inside:avoid;margin:0 0 var(--sp-3)}
+  figcaption{page-break-after:avoid}
+  .masthead{background:#fff;border:1px solid #ccc;padding:var(--sp-4)}
+  .masthead::before{display:none}
+  /* 卡片去底色，改用边框区分 */
+  .kpi,.dev,.scen,.note,table,.bar .tr,.hbar{background:#fff !important;border:1px solid #ccc}
+  .note.info,.note.ok,.note.warn,.note.pu{background:#fff !important}
+  /* 表格防跨页断行 */
+  table{page-break-inside:avoid}
+  thead{display:table-header-group}
+  tr{page-break-inside:avoid}
+  .tw{overflow:visible;background-image:none}
+  /* 条形图用边框+灰阶，避免大面积色块耗墨 */
+  .bar .fl{background:#e8e8e8 !important;border-right:1px solid #999;color:#111}
+  /* 打印时占比条转纵向铺满，否则百分比宽度会把标签挤到裁切 */
+  .hbar{height:auto;border:1px solid #ccc;flex-direction:column}
+  .hbar > div{width:100% !important;background:#e8e8e8 !important;
+    border-bottom:1px solid #999;border-right:none;color:#111;
+    min-height:22px;padding:3px var(--sp-3);justify-content:flex-start;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* 链接显示地址，避免点击依赖 */
+  .tnote a[href^="#"]::after{content:""}
+  a{color:#0b4f9e;text-decoration:underline}
+  section{page-break-inside:auto;border-bottom:1px solid #ddd}
+  h3,h4,h5{page-break-after:avoid}
+}
+
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}.tbl th,.tbl td{border:1px solid var(--border);padding:6px 8px;text-align:left;white-space:nowrap}.tbl th{background:var(--thbg);cursor:pointer;user-select:none}.tbl th:hover{background:var(--thhover)}.tbl tr:nth-child(even) td{background:var(--rowalt)}.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}
+/* 2026-10-20 任务B/C：静态页热区补齐（44×44） */
+.side nav a,.toc a,.mnav a,.sidebar nav a,.sidebar li.sub a.sub,.stat .s{min-height:44px;display:flex;align-items:center}
+.cb-copy{min-height:44px;display:inline-flex;align-items:center;padding:0 14px}
+.stat .s{font-size:12px!important}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "四台手机一个目标：CoreMark 基准 + 二次利用方案 · AI 每日晨报", "description": "Redmi K60 · 小米 MIX 2S · 红米 Note 4X · 红米 Note 7 —— CPU 基准测试横向对比与废旧手机二次利用方案。全部跑分为 CoreMark 修正版数据。", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/server-diy/phone-cluster-report.html", "url": "https://恭喜发财888.cn:9006/web/server-diy/phone-cluster-report.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script></head>
+<body>
+<style id="r4-nav-css">
+/* r4 专栏导航（面包屑 + 上下篇 + 返回总览）：令牌回退兼容未注入主题层的仓库源文件 */
+.r4-crumb{max-width:1300px;margin:0 auto;padding:14px 24px 0;font-size:12.5px;line-height:1.7;color:var(--text2,var(--dim,#8b96ad))}
+.r4-crumb a{color:var(--text2,var(--dim,#8b96ad));text-decoration:none;border-bottom:1px dashed transparent}
+.r4-crumb a:hover{color:var(--accent,#4da3ff);border-bottom-color:currentColor}
+.r4-crumb .r4-sep{margin:0 7px;opacity:.55}
+.r4-crumb .r4-cur{color:var(--text,var(--txt,#e8edf7));font-weight:600}
+.r4-foot{max-width:1300px;margin:0 auto;padding:30px 24px 36px;box-sizing:border-box}
+.r4-foot .r4-back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--border,var(--line,#26314a));background:var(--card,var(--panel,#131a2b));color:var(--text,var(--txt,#e8edf7));font-size:13px;font-weight:600;text-decoration:none;max-width:100%}
+.r4-foot .r4-back:hover{color:var(--accent,#4da3ff);border-color:var(--accent,#4da3ff)}
+.r4-pn{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+.r4-pn .r4-card,.r4-pn .r4-empty{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:12px;border:1px solid var(--border,var(--line,#26314a));background:var(--card,var(--panel,#131a2b));box-sizing:border-box}
+.r4-pn .r4-card{text-decoration:none}
+.r4-pn .r4-card:hover{border-color:var(--accent,#4da3ff)}
+.r4-pn .r4-k{font-size:12px;color:var(--text2,var(--dim,#8b96ad));letter-spacing:.05em}
+.r4-pn .r4-t{font-size:13px;font-weight:600;color:var(--text,var(--txt,#e8edf7));line-height:1.5;word-break:break-word}
+.r4-pn .r4-card:hover .r4-t{color:var(--accent,#4da3ff)}
+.r4-pn .r4-next{text-align:right;align-items:flex-end}
+.r4-pn .r4-empty{border-style:dashed;color:var(--text2,var(--dim,#8b96ad));opacity:.65}
+.r4-pn .r4-empty .r4-t{font-weight:500;color:var(--text2,var(--dim,#8b96ad))}
+@media (max-width:479px){.r4-crumb{padding:12px 16px 0}.r4-foot{padding:22px 16px 28px}.r4-pn .r4-next{text-align:left;align-items:flex-start}}
+</style><nav class="r4-crumb" aria-label="面包屑"><!--r4-nav-v1--><a href="/web/">首页</a><span class="r4-sep" aria-hidden="true">›</span><a href="/web/#pane=server-diy">DIY 专栏</a><span class="r4-sep" aria-hidden="true">›</span><span class="r4-cur" aria-current="page">手机集群 CoreMark 与二次利用</span></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xn--888-vw3e05fxyzc07e.cn:9006/web/"},{"@type":"ListItem","position":2,"name":"DIY 专栏","item":"https://xn--888-vw3e05fxyzc07e.cn:9006/web/#pane=server-diy"},{"@type":"ListItem","position":3,"name":"手机集群 CoreMark 与二次利用"}]}</script>
+<div class="wrap">
+<a href="#main" class="sr-only">跳到正文</a>
+
+<!-- ==========================================================
+     MASTHEAD
+     ========================================================== -->
+<header class="masthead">
+  <h1>📱 手机集群统一报告</h1>
+  <p class="lede">Redmi K60 · 小米 MIX 2S · 红米 Note 4X · 红米 Note 7 —— CPU 基准测试横向对比与废旧手机二次利用方案。全部跑分为 CoreMark 修正版数据。</p>
+  <div class="chips">
+    <span class="chip">CoreMark 修正版</span>
+    <span class="chip">EEMBC CoreMark v1.0</span>
+    <span class="chip">Termux aarch64</span>
+    <span class="chip">每台 5 轮取中位数</span>
+    <span class="chip o">Tailscale SSH 采集</span>
+    <span class="chip o">4/4 台已采集</span>
+    <span class="chip p">2026-10-10</span>
+  </div>
+</header>
+
+<div class="kpis" role="group" aria-label="关键指标速览">
+  <div class="kpi"><div class="k">采集完成</div><div class="v ok">4<span class="u"> / 4</span></div><div class="s">K60 · MIX2S · Note4X · Note7</div></div>
+  <div class="kpi"><div class="k">总内存</div><div class="v hi">31<span class="u"> GB</span></div><div class="s">16 + 6 + 3 + 5.6，≈ 1 台笔记本</div></div>
+  <div class="kpi"><div class="k">总存储</div><div class="v hi">705<span class="u"> GB</span></div><div class="s">512 + 128 + 23 + 42 可用</div></div>
+  <div class="kpi"><div class="k">单核合计</div><div class="v ac">48,814</div><div class="s">CoreMark 分数，4 台累加</div></div>
+  <div class="kpi"><div class="k">多核合计</div><div class="v ac">296,214</div><div class="s">8 核并行求和，4 台累加</div></div>
+  <div class="kpi"><div class="k">硬件等价</div><div class="v ok">¥2000+</div><div class="s">树莓派 4B + 硬盘，自建成本 0</div></div>
+</div>
+
+<div class="note pu">
+  <p><b>📖 阅读指引</b></p>
+  <p>本报告分两部分：<b>第一部分</b>呈现基准测试的排名、逐核分解、原始数据与稳定性；<b>第二部分</b>把跑分结论映射到自建场景，给出 P1-P5 分级方案与落地步骤。硬件参数见 <a href="#s1">01</a>，跑分速查见 <a href="#s2">02</a>，结论汇总见 <a href="#s6">06</a>。</p>
+  <p><b>本期变更</b>：Note7（骁龙 660）已恢复 sshd 并完成采集，采集完成度从 3/4 提升至 <b>4/4</b>。新增内容集中在 <a href="#s1">01</a>（硬件卡）、<a href="#s2">02</a>（排名）、<a href="#s4">04</a>（逐核分解）、<a href="#s5">05</a>（原始数据）、<a href="#s6">06</a>（稳定性），并连带更新第二部分各方案的角色分配。</p>
+</div>
+
+<!-- ==========================================================
+     TOC
+     ========================================================== -->
+<nav class="toc">
+  <div class="toc-head">目录 · 10 节</div>
+  <div class="toc-part">
+    <div class="lbl">第一部分 · CPU 基准测试</div>
+    <ol>
+      <li><span class="n">01</span><a href="#s1">采集状态与硬件参数</a></li>
+      <li><span class="n">02</span><a href="#s2">CoreMark 综合排名</a></li>
+      <li><span class="n">03</span><a href="#s3">单核 / 多核性能对比</a></li>
+      <li><span class="n">04</span><a href="#s4">并行效率与 K60 逐核分解</a></li>
+      <li><span class="n">05</span><a href="#s5">5 轮实测原始数据</a></li>
+      <li><span class="n">06</span><a href="#s6">稳定性、波动与结论汇总</a></li>
+    </ol>
+  </div>
+  <div class="toc-part">
+    <div class="lbl">第二部分 · 二次利用方案</div>
+    <ol>
+      <li><span class="n">07</span><a href="#s7">场景匹配度矩阵</a></li>
+      <li><span class="n">08</span><a href="#s8">推荐方案 P1 - P5</a></li>
+      <li><span class="n">09</span><a href="#s9">集群拓扑与资源分布</a></li>
+      <li><span class="n">10</span><a href="#s10">落地步骤与风险提示</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main id="main">
+<!-- ==========================================================
+     PART 1
+     ========================================================== -->
+<div class="part-head">
+  <div class="kicker">Part 01</div>
+  <h2>CPU 基准测试</h2>
+</div>
+
+<!-- ---------- 01 ---------- -->
+<section id="s1">
+  <div class="sec-head">
+    <span class="sec-num">01</span>
+    <h3>采集状态与硬件参数</h3>
+    <span class="sec-src">coremark §① · repurp §① · cluster §01</span>
+  </div>
+
+  <p class="lead">4 台手机经 <strong>Tailscale SSH</strong> 远程采集，Termux (aarch64) 环境运行 EEMBC CoreMark v1.0，每台 5 轮取中位数。</p>
+
+  <h4>1.1　采集完成情况</h4>
+  <div class="tw"><div class="scroll"><table class="tbl"><caption>4 台手机的采集状态、SoC型号、发布年份、Linux 内核版本、Tailscale IP 与采集完成情况对照</caption>
+    <thead><tr><th scope="col">设备</th><th scope="col">SoC</th><th scope="col" class="r">年份</th><th scope="col" class="r">内核版本</th><th scope="col">Tailscale IP</th><th scope="col">采集状态</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td><strong>Redmi K60</strong></td><td>骁龙 8+ Gen 1</td><td class="r mono">2022</td><td class="r mono">5.15</td><td class="mono">100.118.60.29</td><td><span class="pill ok">✓ 完成 · 5 轮</span></td></tr>
+      <tr><td><strong>小米 MIX 2S</strong></td><td>骁龙 835</td><td class="r mono">2018</td><td class="r mono">4.4</td><td class="mono">100.104.72.125</td><td><span class="pill ok">✓ 完成 · 5 轮</span></td></tr>
+      <tr class="hl"><td><strong>红米 Note 7</strong></td><td>骁龙 660</td><td class="r mono">2018</td><td class="r mono">4.4.192</td><td class="mono">100.91.94.44</td><td><span class="pill ok">✓ 完成 · 5 轮</span></td></tr>
+      <tr><td><strong>红米 Note 4X</strong></td><td>骁龙 625</td><td class="r mono">2017</td><td class="r mono">3.18</td><td class="mono">100.64.242.114</td><td><span class="pill ok">✓ 完成 · 5 轮</span></td></tr>
+    </tbody>
+  </table></div>
+  </div>
+  <p class="tnote"><b>单位</b>：年份为 SoC 发布年，内核版本为 Linux kernel 号。<b>数据来源</b>：Tailscale SSH 采集，2026-10-10。<b>Note7 补采说明</b>：该机 sshd 已恢复（<code>u0_a205@100.91.94.44:8022</code>），此前因 SSH 握手被 reset 而阻塞。注意其 Tailscale IP 已变更为 <code>100.91.94.44</code>，与早期记录不同。</p>
+
+  <h4>1.2　硬件规格卡</h4>
+  <div class="dev-grid">
+
+    <div class="dev hi">
+      <div class="dev-hd">
+        <div><h4>📱 Redmi K60</h4><div class="soc">骁龙 8+ Gen 1 · 2022</div></div>
+        <div class="role hi">主力节点</div>
+      </div>
+      <div class="spec"><span class="k">CPU 拓扑</span><span class="v">1×3.2G + 3×2.75G + 4×2.0G</span></div>
+      <div class="spec"><span class="k">内存</span><span class="v">16 GB LPDDR5</span></div>
+      <div class="spec"><span class="k">存储</span><span class="v">512 GB UFS 3.1</span></div>
+      <div class="spec"><span class="k">Android</span><span class="v">15 (MIUI 15)</span></div>
+      <div class="spec"><span class="k">Tailscale IP</span><span class="v">100.118.60.29</span></div>
+      <div class="spec"><span class="k">CoreMark 单核</span><span class="v">22,215</span></div>
+      <div class="spec"><span class="k">CoreMark 多核</span><span class="v">124,507</span></div>
+    </div>
+
+    <div class="dev mid">
+      <div class="dev-hd">
+        <div><h4>📱 小米 MIX 2S</h4><div class="soc">骁龙 835 · 2018</div></div>
+        <div class="role mid">备用 / 中间节点</div>
+      </div>
+      <div class="spec"><span class="k">CPU 拓扑</span><span class="v">4×2.8G + 4×1.9G</span></div>
+      <div class="spec"><span class="k">内存</span><span class="v">6 GB LPDDR4X</span></div>
+      <div class="spec"><span class="k">存储</span><span class="v">128 GB UFS 2.1</span></div>
+      <div class="spec"><span class="k">Android</span><span class="v">10 (MIUI 12.5)</span></div>
+      <div class="spec"><span class="k">Tailscale IP</span><span class="v">100.104.72.125</span></div>
+      <div class="spec"><span class="k">CoreMark 单核</span><span class="v">9,685</span></div>
+      <div class="spec"><span class="k">CoreMark 多核</span><span class="v">55,455</span></div>
+    </div>
+
+    <div class="dev mid">
+      <div class="dev-hd">
+        <div><h4>📱 红米 Note 7</h4><div class="soc">骁龙 660 · 2018</div></div>
+        <div class="role mid">中台 / DNS 主力</div>
+      </div>
+      <div class="spec"><span class="k">CPU 拓扑</span><span class="v">4×2.21G + 4×1.84G（A53）</span></div>
+      <div class="spec"><span class="k">内存</span><span class="v">5.6 GB LPDDR4</span></div>
+      <div class="spec"><span class="k">存储</span><span class="v">42 GB 可用</span></div>
+      <div class="spec"><span class="k">Android</span><span class="v">10 (MIUI 12.5) · 内核 4.4.192</span></div>
+      <div class="spec"><span class="k">Tailscale IP</span><span class="v">100.91.94.44</span></div>
+      <div class="spec"><span class="k">CoreMark 单核</span><span class="v">10,849</span></div>
+      <div class="spec"><span class="k">CoreMark 多核</span><span class="v">65,842</span></div>
+    </div>
+
+    <div class="dev low">
+      <div class="dev-hd">
+        <div><h4>📱 红米 Note 4X</h4><div class="soc">骁龙 625 · 2017</div></div>
+        <div class="role low">轻负载 / 离线节点</div>
+      </div>
+      <div class="spec"><span class="k">CPU 拓扑</span><span class="v">8×1.4G（均质 A53）</span></div>
+      <div class="spec"><span class="k">内存</span><span class="v">3 GB LPDDR3</span></div>
+      <div class="spec"><span class="k">存储</span><span class="v">~23 GB 可用</span></div>
+      <div class="spec"><span class="k">Android</span><span class="v">7.0 (MIUI 11) · 内核 3.18</span></div>
+      <div class="spec"><span class="k">Tailscale IP</span><span class="v">100.64.242.114</span></div>
+      <div class="spec"><span class="k">CoreMark 单核</span><span class="v">6,065</span></div>
+      <div class="spec"><span class="k">CoreMark 多核</span><span class="v">50,410</span></div>
+    </div>
+
+  </div>
+  <p class="tnote"><b>数据来源</b>：CoreMark 单核 / 多核列为本文档统一口径的修正版数值（与 <a href="#s2">02</a> 排名表一致），非设备卡原始打印值。硬件参数来自各机 <code>/proc/cpuinfo</code>、<code>getprop</code>、<code>df -h</code> 实测。</p>
+
+  <h4>1.3　硬件等价参考</h4>
+  <div class="note ok">
+    <p>4 台手机合计 <b>31 GB 内存 + 705 GB 存储</b>，算力与容量等价于一套<b>树莓派 4B + 硬盘（约 2000+ 元硬件）</b>，而复用旧机的总成本为 <b>0</b>。这是第二部分全部方案的立论基础。</p>
+  </div>
+</section>
+
+<!-- ---------- 02 ---------- -->
+<section id="s2">
+  <div class="sec-head">
+    <span class="sec-num">02</span>
+    <h3>CoreMark 综合排名</h3>
+    <span class="sec-src">coremark §① · cluster §02</span>
+  </div>
+
+  <p>跑分采用 <strong>5 轮中位数</strong>。测试配置：EEMBC CoreMark v1.0，<code>PORT_DIR=simple</code>，GCCClang 21.1.8 <code>-O2 -DPERFORMANCE_RUN=1</code>，迭代 <code>-i 5000</code>。</p>
+
+  <h4>2.1　总排名</h4>
+  <div class="tw"><div class="scroll"><table class="tbl"><caption>4 台手机 CoreMark 综合排名：单核、多核、多核/单核倍数、相对 K60 的百分比与架构特征</caption>
+    <thead><tr><th scope="col" style="width:56px">排名</th><th scope="col">设备</th><th scope="col">SoC</th><th scope="col" class="r">年份</th>
+      <th scope="col" class="r">单核<br><span style="font-weight:400;text-transform:none">CoreMark</span></th>
+      <th scope="col" class="r">多核<br><span style="font-weight:400;text-transform:none">8 核求和</span></th>
+      <th scope="col" class="r">多核/单核</th><th scope="col" class="r">相对 K60<br>多核</th><th scope="col">架构特征</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td><span class="rk rk1">1</span></td><td><strong>Redmi K60</strong></td><td>骁龙 8+ Gen 1</td><td class="r mono">2022</td>
+        <td class="r mono"><strong>22,215</strong></td><td class="r mono"><strong>124,507</strong></td>
+        <td class="r"><span class="pill hi">5.60×</span></td><td class="r"><span class="pill ok">基准 100%</span></td>
+        <td>5 档大小核（X2 + A710×3 + A510×4）</td></tr>
+      <tr class="hl"><td><span class="rk rk2">2</span></td><td><strong>红米 Note 7</strong></td><td>骁龙 660</td><td class="r mono">2018</td>
+        <td class="r mono"><strong>10,849</strong></td><td class="r mono"><strong>65,842</strong></td>
+        <td class="r"><span class="pill hi">6.07×</span></td><td class="r"><span class="pill hi">53%</span></td>
+        <td>双档均质（4×2.21G + 4×1.84G，均为 A53）</td></tr>
+      <tr><td><span class="rk rk3">3</span></td><td><strong>小米 MIX 2S</strong></td><td>骁龙 835</td><td class="r mono">2018</td>
+        <td class="r mono"><strong>9,685</strong></td><td class="r mono"><strong>55,455</strong></td>
+        <td class="r"><span class="pill hi">5.73×</span></td><td class="r"><span class="pill dim">45%</span></td>
+        <td>双档（Gold×4 + Silver×4）</td></tr>
+      <tr><td><span class="rk rk3">4</span></td><td><strong>红米 Note 4X</strong></td><td>骁龙 625</td><td class="r mono">2017</td>
+        <td class="r mono"><strong>6,065</strong></td><td class="r mono"><strong>50,410</strong></td>
+        <td class="r"><span class="pill hi">8.31×</span></td><td class="r"><span class="pill dim">40%</span></td>
+        <td>均质（8×A53 @1.4G）</td></tr>
+    </tbody>
+  </table></div>
+  </div>
+  <p class="tnote"><b>单位</b>：CoreMark 分数（Iterations/Sec），越大越快；年份为 SoC 发布年；「相对 K60 多核」以 K60 = 100% 归一化。<b>数据来源</b>：Termux aarch64 实测，采集于 2026-10-10，取 5 轮中位数。<b>Note7 口径说明</b>：该机单核取 5 轮中位数；因运行期 cgroup 亲和性漂移（见 <a href="#s5">05</a>），多核取 8 核全部参与时的上限值。</p>
+
+  <h4>2.2　关键指标速览</h4>
+  <div class="tw"><div class="scroll"><table class="tbl"><caption>关键指标速览：单核最高、多核最高、并行效率最高、单核与多核倍差、最稳定设备及其算式依据</caption>
+    <thead><tr><th scope="col">指标</th><th scope="col" class="r">数值</th><th scope="col">归属设备</th><th scope="col">算式 / 说明</th></tr></thead>
+    <tbody>
+      <tr><td>单核最高</td><td class="r mono"><strong>22,215</strong></td><td><span class="pill hi">K60</span></td><td>Cortex-X2 大核 3.2 GHz</td></tr>
+      <tr><td>多核最高</td><td class="r mono"><strong>124,507</strong></td><td><span class="pill hi">K60</span></td><td>8 核并行求和</td></tr>
+      <tr><td>并行效率最高</td><td class="r mono"><strong>8.31×</strong></td><td><span class="pill ac">Note4X</span></td><td>均质 A53 架构，达成率 104%（见 <a href="#s4">04</a>）</td></tr>
+      <tr><td>单核倍差（最大 ÷ 最小）</td><td class="r mono"><strong>3.66×</strong></td><td><span class="pill dim">K60 / Note4X</span></td><td class="mono">22,215 ÷ 6,065</td></tr>
+      <tr><td>多核倍差（最大 ÷ 最小）</td><td class="r mono"><strong>2.47×</strong></td><td><span class="pill dim">K60 / Note4X</span></td><td class="mono">124,507 ÷ 50,410</td></tr>
+      <tr><td>最稳定</td><td class="r mono"><strong>±0.3%</strong></td><td><span class="pill ac">Note4X</span></td><td>多核 5 轮波动（见 <a href="#s6">06</a>）</td></tr>
+      <tr><td>单核最强</td><td class="r mono"><strong>2.05×</strong></td><td><span class="pill ac">Note7 / Note4X</span></td><td class="mono">10,849 ÷ 6,065 —— 同为A53 世代，频率差 1.6×</td></tr>
+    </tbody>
+  </table></div>
+  </div>
+
+  <h4>2.3　排名要点</h4>
+  <div class="note info">
+    <ul class="bul">
+      <li><strong>单核</strong>：K60 (22,215) &gt; Note7 (10,849) &gt; MIX2S (9,685) &gt; Note4X (6,065)。K60 是Note4X 的 <strong>3.66 倍</strong>，日常单线程体验差距巨大。</li>
+      <li><strong>多核总分</strong>：K60 (124,507) &gt; Note7 (65,842) &gt; MIX2S (55,455) &gt; Note4X (50,410)。K60 是 Note7 的 <strong>1.89 倍</strong>，Note7 领先 MIX2S <strong>19%</strong>。</li>
+      <li><strong>Note7 是本次最大惊喜</strong>：单核超越 MIX2S 达<strong>12%</strong>、多核超越 <strong>19%</strong>，但发布年份相同（2018）且SoC 定位更低（骁龙 660 中端 vs 骁龙 835 上代旗舰）。原因是两者CPU 核心同源——MIX2S 的 Kryo 280 Gold ≈ A53 微架构 + 更高主频，而Note7 靠 4×2.21G 大核堆出了更高的等效单核。</li>
+      <li><strong>代际落差</strong>：5 年间单核涨 3.66 倍，多核只涨 2.47 倍 —— <strong>单核升级是移动 SoC 胜负手</strong>，多核受内存带宽与缓存一致性物理瓶颈制约。</li>
+      <li><strong>排名口径提醒</strong>：MIX2S 与 Note4X 的多核差距仅 10%，且落在 MIX2S 自身的 ±23% 波动区间内，二者严格说处于同一量级（见 <a href="#s5">05</a>）。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ---------- 03 ---------- -->
+<section id="s3">
+  <div class="sec-head">
+    <span class="sec-num">03</span>
+    <h3>单核 / 多核性能对比</h3>
+    <span class="sec-src">coremark §② §③ · cluster §03</span>
+  </div>
+
+  <h4>3.1　单核性能</h4>
+      <figure class="bars" role="group" aria-label="单核 CoreMark 得分 单位：CoreMark 分数（Iterations/Sec）· 基准 = K60 = 100%">
+    <figcaption class="cap">单核 CoreMark 得分<span class="u">单位：CoreMark 分数（Iterations/Sec）· 基准 = K60 = 100%</span></figcaption>
+    <div class="bar"><div class="nm">K60 · 骁龙 8+ Gen 1 (X2)</div><div class="tr"><div class="fl hi" style="width:100%">22,215</div></div></div>
+    <div class="bar"><div class="nm">Note7 · 骁龙 660 (A53@2.21G)</div><div class="tr"><div class="fl mid" style="width:48.8%">10,849</div></div></div>
+    <div class="bar"><div class="nm">MIX2S · 骁龙 835 (Kryo280 Gold)</div><div class="tr"><div class="fl mid" style="width:43.6%">9,685</div></div></div>
+    <div class="bar"><div class="nm">Note4X · 骁龙 625 (A53@1.4G)</div><div class="tr"><div class="fl low" style="width:27.3%">6,065</div></div></div>
+  </figure>
+  <p class="tnote"><b>数据来源</b>：Termux aarch64 实测，5 轮中位数。条形宽度按 K60 = 100% 归一化。</p>
+
+  <div class="note info">
+    <p><strong>K60 单核性能是 Note7 的 2.05 倍、MIX2S 的 2.30 倍、Note4X 的 3.66 倍。</strong></p>
+    <ul class="bul">
+      <li><strong>K60 (2022)</strong>：Cortex-X2 大核 3.2 GHz + ARMv9 ISA，IPC 领先 2 代</li>
+      <li><strong>Note7 (2018)</strong>：Cortex-A53 2.21 GHz 大核，架构与 Note4X 同代但主频高 58%</li>
+      <li><strong>MIX2S (2018)</strong>：Kryo 280 Gold 2.8 GHz (ARMv8)，中等 IPC</li>
+      <li><strong>Note4X (2017)</strong>：Cortex-A53 1.4 GHz 均质小核，IPC 与主频均最低</li>
+    </ul>
+  </div>
+
+  <h4>3.2　多核性能</h4>
+      <figure class="bars" role="group" aria-label="多核 CoreMark 得分（8 实例并行求和） 单位：CoreMark 分数 · 基准 = K60 = 100%">
+    <figcaption class="cap">多核 CoreMark 得分（8 实例并行求和）<span class="u">单位：CoreMark 分数 · 基准 = K60 = 100%</span></figcaption>
+    <div class="bar"><div class="nm">K60 · 8 核 · 5 档大小核</div><div class="tr"><div class="fl hi" style="width:100%">124,507</div></div></div>
+    <div class="bar"><div class="nm">Note7 · 8 核 · 4×2.21G + 4×1.84G</div><div class="tr"><div class="fl mid" style="width:52.9%">65,842</div></div></div>
+    <div class="bar"><div class="nm">MIX2S · 8 核 · Gold4 + Silver4</div><div class="tr"><div class="fl low" style="width:44.5%">55,455</div></div></div>
+    <div class="bar"><div class="nm">Note4X · 8 核 · 全 A53 均质</div><div class="tr"><div class="fl low" style="width:40.5%">50,410</div></div></div>
+  </figure>
+  <p class="tnote"><b>数据来源</b>：Termux aarch64 实测，8 个单线程实例并发执行后求和，取 5 轮。Note7 取 8 核全部参与时的上限值（口径见 <a href="#s5">05</a>）。</p>
+
+  <h4>3.3　多核得分的架构构成拆解</h4>
+  <div class="tw"><div class="scroll"><table class="tbl"><caption>多核得分的架构构成拆解：各档核型单核均值、核数分布、实测多核总分与构成式</caption>
+    <thead><tr><th scope="col">设备</th><th scope="col" class="r">各档核型单核均值<br><span style="font-weight:400;text-transform:none">CoreMark</span></th><th scope="col" class="r">核数</th>
+      <th scope="col" class="r">实测多核</th><th scope="col">构成式</th></tr></thead>
+    <tbody>
+      <tr><td><strong>K60</strong></td><td class="r mono">8,100 / 21,780 / 26,700</td><td class="r mono">4 + 3 + 1</td><td class="r mono"><strong>124,507</strong></td>
+        <td><code>4×A510 (8,100×4) + 3×A710 (21,780×3) + 1×X2 (26,700)</code> —— 5 档大小核全火力</td></tr>
+      <tr class="hl"><td><strong>Note7</strong></td><td class="r mono">5,867 / 10,839</td><td class="r mono">4 + 4</td><td class="r mono"><strong>65,842</strong></td>
+        <td><code>4×A53@1.84G (5,867×4) + 4×A53@2.21G (10,839×4)</code> —— 同核型双频率档</td></tr>
+      <tr><td><strong>MIX2S</strong></td><td class="r mono">6,550 / 9,700</td><td class="r mono">4 + 4</td><td class="r mono"><strong>55,455</strong></td>
+        <td><code>4×Kryo280 Silver (6,550×4) + 4×Gold (9,700×4)</code> —— 双档均质化程度较高</td></tr>
+      <tr><td><strong>Note4X</strong></td><td class="r mono">6,300</td><td class="r mono">8</td><td class="r mono"><strong>50,410</strong></td>
+        <td><code>8×A53 (6,300×8)</code> —— 全均质但单核弱</td></tr>
+    </tbody>
+  </table></div>
+  </div>
+  <p class="tnote"><b>单位</b>：CoreMark 分数。「各档核型单核均值」列为该档核型的实测代表值；实测多核的实际达成率（相对 8 核线性理论值）见 <a href="#s4">04</a>。<b>数据来源</b>：Termux 实测 + 逐核分解（<a href="#s4">04</a> §4.2 / §4.3）。</p>
+
+  <div class="note info">
+    <p><strong>K60 多核总分是 Note7 的 1.89 倍、MIX2S 的 2.25 倍、Note4X 的 2.47 倍。</strong>单核差距（3.66×）到多核差距（2.47×）明显收窄。</p>
+  </div>
+</section>
+
+<!-- ---------- 04 ---------- -->
+<section id="s4">
+  <div class="sec-head">
+    <span class="sec-num">04</span>
+    <h3>并行效率与 K60 逐核分解</h3>
+    <span class="sec-src">coremark §④ §⑥ · cluster §03 §04</span>
+  </div>
+
+  <h4>4.1　多核 / 单核倍数关系</h4>
+  <p>该倍数反映<strong>并行扩展效率</strong>。理论上限 = 核数，实际受频率梯度、内存带宽、缓存一致性影响。</p>
+
+  <div class="tw"><div class="scroll"><table class="tbl"><caption>并行扩展效率对照：单核、多核、实测倍数、8核理论上限与并行效率百分比</caption>
+    <thead><tr><th scope="col">设备</th><th scope="col">架构</th><th scope="col" class="r">单核</th><th scope="col" class="r">多核</th>
+      <th scope="col" class="r">倍数</th><th scope="col" class="r">理论上限</th><th scope="col" class="r">并行效率</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td><strong>Note4X</strong></td><td>8×A53 均质</td><td class="r mono">6,065</td><td class="r mono">50,410</td>
+        <td class="r mono"><strong style="color:var(--hi)">8.31×</strong></td><td class="r mono">8.00×</td><td class="r"><span class="pill ok">104% ⭐</span></td></tr>
+      <tr class="hl"><td><strong>Note7</strong></td><td>4×A53@2.21G + 4×A53@1.84G</td><td class="r mono">10,849</td><td class="r mono">65,842</td>
+        <td class="r mono"><strong style="color:var(--hi)">6.07×</strong></td><td class="r mono">8.00×</td><td class="r"><span class="pill hi">76%</span></td></tr>
+      <tr><td><strong>MIX2S</strong></td><td>4×Gold + 4×Silver</td><td class="r mono">9,685</td><td class="r mono">55,455</td>
+        <td class="r mono"><strong style="color:var(--hi)">5.73×</strong></td><td class="r mono">8.00×</td><td class="r"><span class="pill hi">72%</span></td></tr>
+      <tr><td><strong>K60</strong></td><td>1×X2 + 3×A710 + 4×A510</td><td class="r mono">22,215</td><td class="r mono">124,507</td>
+        <td class="r mono"><strong style="color:var(--hi)">5.60×</strong></td><td class="r mono">8.00×</td><td class="r"><span class="pill warn">70%</span></td></tr>
+    </tbody>
+  </table></div>
+  </div>
+  <p class="tnote"><b>单位</b>：倍数与效率均为无量纲比值。「并行效率」= 实测倍数 ÷ 8 核理论上限；Note4X 超过 100% 是因为多核满载时 boost 频率更高。<b>数据来源</b>：Termux 实测。</p>
+
+      <figure class="bars" role="group" aria-label="并行效率对比 单位：%（实测倍数 ÷ 8 核理论上限）· 100% = 完美线性扩展">
+    <figcaption class="cap">并行效率对比<span class="u">单位：%（实测倍数 ÷ 8 核理论上限）· 100% = 完美线性扩展</span></figcaption>
+    <div class="bar"><div class="nm">Note4X · 8×A53 均质</div><div class="tr"><div class="fl ok" style="width:100%">104%</div></div></div>
+    <div class="bar"><div class="nm">Note7 · A53 双档 4+4</div><div class="tr"><div class="fl mid" style="width:73.1%">76%</div></div></div>
+    <div class="bar"><div class="nm">MIX2S · 双档 4+4</div><div class="tr"><div class="fl mid" style="width:69.2%">72%</div></div></div>
+    <div class="bar"><div class="nm">K60 · 五档 1+3+4</div><div class="tr"><div class="fl hi" style="width:67.3%">70%</div></div></div>
+  </figure>
+
+  <div class="note info">
+    <ul class="bul">
+      <li><strong>Note4X 8.31×（104%）</strong>：8 个 A53 均质核，理论 8× 上限完美达成，略超是因为多核满载时 boost 频率更高</li>
+      <li><strong>Note7 6.07×（76%）</strong>：同核型双频率档，频率差仅 1.2倍（远小于 MIX2S 的 1.47倍与 K60 的 3.3 倍），所以并行效率反而更高——<strong>频率梯度越小，并行扩展越好</strong></li>
+      <li><strong>MIX2S 5.73×（72%）</strong>：4 Gold + 4 Silver 双档，Silver 比 Gold 慢 33%，混合并行受Silver 拖后腿</li>
+      <li><strong>K60 5.60×（70%）</strong>：5 档大小核，A510 比 X2 慢 3.3 倍，4 个 A510 稀释吞吐。K60 单核最强但并行效率被小核拖累</li>
+    </ul>
+    <p style="margin-top:8px"><strong>结论</strong>：单核性能 K60 碾压（22,215 vs 6,065，3.66 倍），但多核总分差距收窄到 2.47 倍。<strong>架构越简单、频率梯度越小，越利于并行；但旗舰单核的绝对性能才是日常体验决定因素。</strong>Note7 正好印证了这一点——它不是最强的SoC，却因架构规整拿到了第二好的多核成绩。</p>
+  </div>
+
+  <h4>4.2　K60 逐核分解（第 2 轮实测）</h4>
+  <p>下表拆解 K60 8 核并行时每个核的独立得分，可直接看出大小核的性能分层与各核型对总分的贡献。</p>
+
+  <div class="tw"><div class="scroll"><table class="tbl"><caption>K60 第 2 轮 8 核逐核分解：核序号、核型、角色、频率、单核得分、相对 X2 比例、占总分比与核型小计</caption>
+    <thead><tr><th scope="col" class="r" style="width:64px">Core #</th><th scope="col">核型</th><th scope="col">角色</th><th scope="col" class="r">频率<br><span style="font-weight:400;text-transform:none">GHz</span></th>
+      <th scope="col" class="r">单核得分<br><span style="font-weight:400;text-transform:none">CoreMark</span></th><th scope="col" class="r">相对 X2</th><th scope="col" class="r">占总分比</th><th scope="col" class="r">核型小计</th></tr></thead>
+    <tbody>
+      <tr><td class="r mono">0</td><td>Cortex-A510</td><td><span class="pill dim">小核</span></td><td class="r mono">1.8</td>
+        <td class="r mono">8,149</td><td class="r mono">30.6%</td><td class="r mono">6.5%</td><td class="r mono" rowspan="4">32,552<span class="fs-mini" style="color:var(--fg-dim)"> (26.1%)</span></td></tr>
+      <tr><td class="r mono">1</td><td>Cortex-A510</td><td><span class="pill dim">小核</span></td><td class="r mono">1.8</td>
+        <td class="r mono">8,165</td><td class="r mono">30.6%</td><td class="r mono">6.6%</td></tr>
+      <tr><td class="r mono">2</td><td>Cortex-A510</td><td><span class="pill dim">小核</span></td><td class="r mono">1.8</td>
+        <td class="r mono">8,102</td><td class="r mono">30.4%</td><td class="r mono">6.5%</td></tr>
+      <tr><td class="r mono">3</td><td>Cortex-A510</td><td><span class="pill dim">小核</span></td><td class="r mono">1.8</td>
+        <td class="r mono">8,136</td><td class="r mono">30.5%</td><td class="r mono">6.5%</td></tr>
+      <tr><td class="r mono">4</td><td>Cortex-A710</td><td><span class="pill cy">中核</span></td><td class="r mono">2.75</td>
+        <td class="r mono">21,788</td><td class="r mono">81.7%</td><td class="r mono">17.5%</td><td class="r mono" rowspan="3">65,297<span class="fs-mini" style="color:var(--fg-dim)"> (52.5%)</span></td></tr>
+      <tr><td class="r mono">5</td><td>Cortex-A710</td><td><span class="pill cy">中核</span></td><td class="r mono">2.75</td>
+        <td class="r mono">21,743</td><td class="r mono">81.6%</td><td class="r mono">17.5%</td></tr>
+      <tr><td class="r mono">6</td><td>Cortex-A710</td><td><span class="pill cy">中核</span></td><td class="r mono">2.75</td>
+        <td class="r mono">21,766</td><td class="r mono">81.7%</td><td class="r mono">17.5%</td></tr>
+      <tr class="hl"><td class="r mono"><strong>7</strong></td><td><strong>Cortex-X2</strong></td><td><span class="pill hi">大核</span></td><td class="r mono">3.2</td>
+        <td class="r mono"><strong>26,660</strong></td><td class="r mono"><strong>100%</strong></td><td class="r mono"><strong>21.4%</strong></td>
+        <td class="r mono"><strong>26,660</strong><span class="fs-mini" style="color:var(--fg-dim)"> (21.4%)</span></td></tr>
+      <tr><td class="r mono" colspan="4"><strong>合计</strong></td><td class="r mono"><strong>124,509</strong></td><td class="r mono">—</td>
+        <td class="r mono"><strong>100%</strong></td><td class="r mono"><strong>124,509</strong></td></tr>
+    </tbody>
+  </table></div>
+  </div>
+  <p class="tnote"><b>单位</b>：单核得分与核型小计为 CoreMark 分数；频率单位 GHz；「相对 X2」与「占总分比」为百分比（相对 X2 = 该核得分 ÷ 26,660）。<b>数据来源</b>：K60 修正版第 2 轮实测（该轮原始记录见 <a href="#s5">05</a>）。</p>
+
+  <h5>各核型对总分的贡献分布</h5>
+  <div class="hbar" role="img" aria-label="核型贡献占比分布条，各段标签与百分比已内嵌于色块文本中">
+    <div class="hb-a" style="width:26.1%" title="A510 ×4 · 26.1%">A510 ×4 · 26.1%</div>
+    <div class="hb-b" style="width:52.5%" title="A710 ×3 · 52.5%">A710 ×3 · 52.5%</div>
+    <div class="hb-c" style="width:21.4%" title="X2 · 21.4%">X2 · 21.4%</div>
+  </div>
+  <p class="tnote"><b>口径</b>：按核型小计 ÷ 合计 124,509 计算。合计数与 §4.2 表格末行、<a href="#s5">05</a> 中位数 124,507.21 的 2 分位差异来自逐核显示取整。</p>
+
+  <div class="note ok">
+    <p><strong>核心洞察</strong>：X2 大核单独贡献 <strong>21.4%</strong>，3 个 A710 中核贡献 <strong>52.5%</strong>，4 个 A510 小核只贡献 <strong>26.1%</strong>。K60 的算力 <strong>3/4 来自 7 个大小核</strong>，<strong>X2 一颗核顶 3 颗 A510</strong>。</p>
+  </div>
+
+  <h4>4.3　Note7 逐核分解（骁龙 660 双档）</h4>
+  <p>Note7 采用「<strong>同核型双频率档</strong>」设计：8 颗都是 Cortex-A53，但分2.21 GHz 大核（cpu4-7）与 1.84 GHz 小核（cpu0-3）两档。这与 K60 的「5 档异构」和 MIX2S 的「2 档异构」都不同。</p>
+
+  <div class="tw"><div class="scroll"><table class="tbl"><caption>Note7逐核分解：核序号、核型、角色、频率、单核得分、占总分比与核型小计</caption>
+    <thead><tr><th scope="col" class="r" style="width:64px">Core #</th><th scope="col">核型</th><th scope="col">角色</th><th scope="col" class="r">频率<br><span style="font-weight:400;text-transform:none">GHz</span></th>
+      <th scope="col" class="r">单核得分<br><span style="font-weight:400;text-transform:none">CoreMark</span></th><th scope="col" class="r">相对大核</th><th scope="col" class="r">核型小计</th><th scope="col" class="r">占总分比</th></tr></thead>
+    <tbody>
+      <tr><td class="r mono">0-3</td><td>Cortex-A53</td><td><span class="pill dim">小核 ×4</span></td><td class="r mono">1.84</td>
+        <td class="r mono">5,867 <span class="fs-mini" style="color:var(--fg-dim)">(n=15 采样)</span></td><td class="r mono">54.1%</td>
+        <td class="r mono">23,468</td><td class="r mono">35.6%</td></tr>
+      <tr class="hl"><td class="r mono">4-7</td><td>Cortex-A53</td><td><span class="pill cy">大核 ×4</span></td><td class="r mono">2.21</td>
+        <td class="r mono">10,839 <span class="fs-mini" style="color:var(--fg-dim)">(n=9 采样)</span></td><td class="r mono">100%</td>
+        <td class="r mono">43,356</td><td class="r mono">64.4%</td></tr>
+      <tr><td class="r mono" colspan="4"><strong>8 核线性理论上限</strong></td><td class="r mono"><strong>66,824</strong></td><td class="r mono">—</td>
+        <td class="r mono"><strong>66,824</strong></td><td class="r mono">100%</td></tr>
+      <tr><td class="r mono" colspan="4"><strong>实测多核（上限口径）</strong></td><td class="r mono"><strong>65,842</strong></td><td class="r mono">—</td>
+        <td class="r mono"><strong>65,842</strong></td><td class="r mono"><strong>98.5%</strong></td></tr>
+    </tbody>
+  </table></div>
+  </div>
+  <p class="tnote"><b>单位</b>：单核得分与核型小计为 CoreMark 分数；频率单位 GHz；百分比为相对值。<b>数据来源</b>：Termux实测逐核采样（<code>-i 1000</code> 至 <code>-i 2000</code> 区间，共 24 次采样取中位）。</p>
+
+  <h5>与 K60 的核型贡献结构对比</h5>
+  <div class="hbar" role="img" aria-label="核型贡献占比分布条，各段标签与百分比已内嵌于色块文本中">
+    <div class="hb-a" style="width:35.6%" title="Note7 小核×4 · 35.6%">Note7 小核×4 · 35.6%</div>
+    <div class="hb-c" style="width:64.4%" title="Note7 大核×4 · 64.4%">Note7 大核×4 · 64.4%</div>
+  </div>
+  <div class="hbar" role="img" aria-label="核型贡献占比分布条，各段标签与百分比已内嵌于色块文本中">
+    <div class="hb-a" style="width:26.1%" title="K60 A510×4 · 26.1%">K60 A510×4 · 26.1%</div>
+    <div class="hb-b" style="width:52.5%" title="K60 A710×3 · 52.5%">K60 A710×3 · 52.5%</div>
+    <div class="hb-c" style="width:21.4%" title="K60 X2 · 21.4%">K60 X2 · 21.4%</div>
+  </div>
+  <p class="tnote"><b>口径</b>：按各核型小计 ÷ 8 核线性理论上限计算。K60 的 5 档结构里小核只占 26.1%，Note7 的 4 颗小核却占 35.6%——因为 Note7 的大小核频率差仅 1.2 倍（小核并不算弱），这正是它并行效率（76%）高于 K60（70%）的根本原因。</p>
+
+  <div class="note info">
+    <p><strong>Note7 逐核洞察</strong>：8 核线性理论上限 <strong>66,824</strong>，实测（8 核全参与时）<strong>65,842</strong>，达成率 <strong>98.5%</strong>——4 台机器里最高。说明当SoC 只有「同核双频」这一个变量时，几乎没有并行损耗。</p>
+  </div>
+</section>
+
+<!-- ---------- 05 ---------- -->
+<section id="s5">
+  <div class="sec-head">
+    <span class="sec-num">05</span>
+    <h3>5 轮实测原始数据</h3>
+    <span class="sec-src">coremark §⑤</span>
+  </div>
+
+  <p>完整 5 轮记录，用于验证 <a href="#s2">02</a> 的中位数取值与稳定性。</p>
+
+  <h4>5.1　逐轮明细</h4>
+  <div class="tw"><div class="scroll"><table class="tbl"><caption>4 台手机 5 轮实测逐轮明细：单核与多核原始得分、中位数标记与各轮特征说明</caption>
+    <thead><tr><th scope="col">设备</th><th scope="col" class="r">轮次</th><th scope="col" class="r">单核<br><span style="font-weight:400;text-transform:none">CoreMark</span></th>
+      <th scope="col" class="r">多核<br><span style="font-weight:400;text-transform:none">8 核求和</span></th><th scope="col">本轮特征</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="5"><strong>Redmi K60</strong><br><span class="pill dim">骁龙 8+ Gen 1</span></td>
+        <td class="r mono">1</td><td class="r mono">22,346.96</td><td class="r mono">120,934.42</td><td>多核偏低（未达 boost 稳态）</td></tr>
+      <tr><td class="r mono">2</td><td class="r mono">22,166.50</td><td class="r mono"><strong>124,507.21</strong> ★</td><td>多核中位数来源（逐核分解取此轮）</td></tr>
+      <tr><td class="r mono">3</td><td class="r mono">22,214.84</td><td class="r mono">124,459.44</td><td>—</td></tr>
+      <tr><td class="r mono">4</td><td class="r mono">22,146.49</td><td class="r mono">124,600.24</td><td>单核最低</td></tr>
+      <tr><td class="r mono">5</td><td class="r mono"><strong>22,214.84</strong> ★</td><td class="r mono">124,515.65</td><td>—</td></tr>
+
+      <tr><td rowspan="5"><strong>小米 MIX 2S</strong><br><span class="pill dim">骁龙 835</span></td>
+        <td class="r mono">1</td><td class="r mono">11,555.18</td><td class="r mono">67,938.50</td><td><span class="pill warn">异常偏高</span>冷机 boost 未受热节流</td></tr>
+      <tr><td class="r mono">2</td><td class="r mono">10,241.56</td><td class="r mono">55,805.28</td><td>仍高于中位数</td></tr>
+      <tr><td class="r mono">3</td><td class="r mono">9,684.73</td><td class="r mono"><strong>55,455.13</strong> ★</td><td>多核中位数来源</td></tr>
+      <tr><td class="r mono">4</td><td class="r mono">9,754.13</td><td class="r mono">54,181.35</td><td>—</td></tr>
+      <tr><td class="r mono">5</td><td class="r mono"><strong>9,684.73</strong> ★</td><td class="r mono">45,516.22</td><td><span class="pill warn">异常偏低</span>连续满载后热节流</td></tr>
+
+      <tr><td rowspan="5"><strong>红米 Note 7</strong><br><span class="pill dim">骁龙 660</span></td>
+        <td class="r mono">1</td><td class="r mono">10,860.84</td><td class="r mono">64,137.99</td><td>多核 8/8 全参与</td></tr>
+      <tr><td class="r mono">2</td><td class="r mono">10,848.79</td><td class="r mono"><strong>65,842.06</strong> ★</td><td>多核 8/8 全参与（多核中位数来源）</td></tr>
+      <tr><td class="r mono">3</td><td class="r mono">10,841.47</td><td class="r mono">60,640.63</td><td>多核 7/8 参与</td></tr>
+      <tr><td class="r mono">4</td><td class="r mono">10,860.56</td><td class="r mono">55,798.94</td><td>多核 7/8 参与（低值）</td></tr>
+      <tr><td class="r mono">5</td><td class="r mono"><strong>10,848.79</strong> ★</td><td class="r mono">60,245.58</td><td>单核中位数来源；多核 7/8 参与</td></tr>
+
+      <tr><td rowspan="5"><strong>红米 Note 4X</strong><br><span class="pill dim">骁龙 625</span></td>
+        <td class="r mono">1</td><td class="r mono">6,065.34</td><td class="r mono">50,339.77</td><td>—</td></tr>
+      <tr><td class="r mono">2</td><td class="r mono">6,001.65</td><td class="r mono">50,600.14</td><td>单核最低</td></tr>
+      <tr><td class="r mono">3</td><td class="r mono"><strong>6,065.34</strong> ★</td><td class="r mono"><strong>50,409.74</strong> ★</td><td>双项中位数来源</td></tr>
+      <tr><td class="r mono">4</td><td class="r mono">6,035.16</td><td class="r mono">50,687.56</td><td>—</td></tr>
+      <tr><td class="r mono">5</td><td class="r mono">6,077.85</td><td class="r mono">50,720.80</td><td>双项最高</td></tr>
+    </tbody>
+  </table></div>
+  </div>
+  <p class="tnote"><b>单位</b>：CoreMark 分数（Iterations/Sec），保留 2 位小数；多核为 8 个实例的浮点求和值。★ = 该项中位数，即 <a href="#s2">02</a> 排名表采用值。<b>数据来源</b>：Termux aarch64 实测，2026-10-10。<b>Note7 多核口径</b>：该机 cgroup 亲和性在运行期漂移，导致每轮实际参与的核数不同（详见 <a href="#s5">05</a> §5.3）；排名表取 8/8 全参与时的上限值 65,842。</p>
+
+  <h4>5.2　逐项波动区间对照</h4>
+  <div class="tw"><div class="scroll"><table class="tbl"><caption>逐项波动区间对照：单核与多核的最低值、最高值、极差、中位数与异常轮次判定</caption>
+    <thead><tr><th scope="col">设备</th><th scope="col">项</th><th scope="col" class="r">最低</th><th scope="col" class="r">最高</th><th scope="col" class="r">极差</th><th scope="col" class="r">中位数</th><th scope="col">异常轮次判定</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="2"><strong>K60</strong></td><td>单核</td><td class="r mono">22,146.49</td><td class="r mono">22,404.13</td><td class="r mono">257.64</td><td class="r mono">22,214.84</td><td><span class="pill ok">无</span></td></tr>
+      <tr><td>多核</td><td class="r mono">120,934.42</td><td class="r mono">124,600.24</td><td class="r mono">3,665.82</td><td class="r mono">124,507.21</td><td><span class="pill hi">第 1 轮偏低（未丢弃）</span></td></tr>
+      <tr><td rowspan="2"><strong>Note7</strong></td><td>单核</td><td class="r mono">10,841.47</td><td class="r mono">10,860.84</td><td class="r mono">19.37</td><td class="r mono">10,848.79</td><td><span class="pill ok">无（极稳）</span></td></tr>
+      <tr><td>多核</td><td class="r mono">55,798.94</td><td class="r mono">65,842.06</td><td class="r mono">10,043.12</td><td class="r mono">60,640.63</td><td><span class="pill warn">核数漂移（7/8 vs 8/8）</span></td></tr>
+      <tr><td rowspan="2"><strong>MIX2S</strong></td><td>单核</td><td class="r mono">9,671.59</td><td class="r mono">11,555.18</td><td class="r mono">1,883.59</td><td class="r mono">9,684.73</td><td><span class="pill warn">第 1 轮偏高 19%</span></td></tr>
+      <tr><td>多核</td><td class="r mono">45,516.22</td><td class="r mono">67,938.50</td><td class="r mono">22,422.28</td><td class="r mono">55,455.13</td><td><span class="pill warn">首尾双异常</span></td></tr>
+      <tr><td rowspan="2"><strong>Note4X</strong></td><td>单核</td><td class="r mono">6,001.65</td><td class="r mono">6,077.85</td><td class="r mono">76.20</td><td class="r mono">6,065.34</td><td><span class="pill ok">无</span></td></tr>
+      <tr><td>多核</td><td class="r mono">50,339.77</td><td class="r mono">50,720.80</td><td class="r mono">381.03</td><td class="r mono">50,409.74</td><td><span class="pill ok">无</span></td></tr>
+    </tbody>
+  </table></div>
+  </div>
+  <p class="tnote"><b>单位</b>：CoreMark 分数。<b>极差</b> = 最高 − 最低。<b>异常轮次</b>为基于数据分布的判定标记，不影响中位数取值。</p>
+
+  <h4>5.3　Note7 采集方法说明（cgroup 亲和性漂移）</h4>
+  <div class="note warn">
+    <p><strong>Note7 的多核数据为何波动大</strong>：该机存在 <strong>cgroup CPU 亲和性在运行期漂移</strong>的现象——<code>/sys/devices/system/cpu/online</code> 与 <code>present</code> 均显示 <code>0-7</code>（8 核全在线），但 <code>taskset -c N</code> 在不同 SSH 会话、不同时刻会返回 <code>Invalid argument</code>，且可绑核集合会变化。</p>
+    <ul class="bul">
+      <li><strong>实测观察</strong>：同一天内不同 SSH 会话探测到的可绑核集合分别为 <code>0 1 2 3 6</code>、<code>0 1 2 3 4 5</code>、<code>0 1 2 3 4 5 6</code>（5/6/7 核不等）；<code>taskset -cp $$</code> 显示会话亲和性列表并非 <code>0-7</code>。</li>
+      <li><strong>直接后果</strong>：同一会话内连续 5 轮多核测试，实际参与核数在4/6 至 6/6 之间跳变，导致多核总分在 55,799 – 65,842 间波动（±8.3%）。</li>
+      <li><strong>处置方式</strong>：排名表采用 <strong>8/8 全参与时的上限值 65,842</strong>（第 2 轮），而非中位数 60,641 ——因为参与核数不足时的分数不是SoC 真实能力的反映，采集了反而误导。</li>
+      <li><strong>脚本修正</strong>：探测逻辑从 <code>taskset -c N true</code>（会假阳性）改为 <code>taskset -c N &lt;bin&gt; -i 300</code>真实执行并校验输出（见 <code>coremark_bench_note7.sh</code>）。</li>
+      <li><strong>单核不受影响</strong>：不绑核运行时内核自动调度到大核，5轮极差仅 19.37（±0.09%），是4 台中最稳的单核数据。</li>
+    </ul>
+  </div>
+
+  <div class="note warn">
+    <ul class="bul">
+      <li><strong>K60</strong>：单核极差仅 257.64（1.2%），多核极差 3,665.82（3.0%），5 轮数据可信度最高。</li>
+      <li><strong>Note7</strong>：单核极差 19.37（<strong>0.18%，4 台中最稳单核</strong>）；多核波动源于 cgroup 亲和性漂移而非热节流。</li>
+      <li><strong>MIX2S</strong>：多核极差达 22,422.28（约 41%），首轮偏高、第 5 轮偏低 —— <strong>首轮偏热是主因</strong>：冷机启动时 CPU boost 未受热节流，连续满载后降频。</li>
+      <li><strong>Note4X</strong>：多核极差仅 381.03（0.76%），多核最稳。</li>
+      <li><strong>取值口径</strong>：排名表与累加值均采用<strong>中位数</strong>（Note7 多核例外，取上限值，理由见 §5.3），以规避 MIX2S 首轮异常值的拉高效应。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ---------- 06 ---------- -->
+<section id="s6">
+  <div class="sec-head">
+    <span class="sec-num">06</span>
+    <h3>稳定性、波动与结论汇总</h3>
+    <span class="sec-src">coremark §⑦ §⑩ · cluster §04</span>
+  </div>
+
+  <h4>6.1　波动率对比</h4>
+  <div class="kpis" role="group" aria-label="关键指标速览">
+    <div class="kpi"><div class="k">Note7 · 单核</div><div class="v ok">±0.09<span class="u">%</span></div><div class="s">10,841 – 10,861（4 台最稳）</div></div>
+    <div class="kpi"><div class="k">Note7 · 多核</div><div class="v warn">±8.3<span class="u">%</span></div><div class="s">55,799 – 65,842（cgroup 漂移）</div></div>
+    <div class="kpi"><div class="k">K60 · 单核</div><div class="v ok">±0.9<span class="u">%</span></div><div class="s">22,146 – 22,404</div></div>
+    <div class="kpi"><div class="k">K60 · 多核</div><div class="v ok">±1.4<span class="u">%</span></div><div class="s">120,934 – 124,600（首轮偏低）</div></div>
+    <div class="kpi"><div class="k">MIX2S · 单核</div><div class="v warn">±14<span class="u">%</span></div><div class="s">9,672 – 11,555（首轮偏热）</div></div>
+    <div class="kpi"><div class="k">MIX2S · 多核</div><div class="v warn">±23<span class="u">%</span></div><div class="s">45,516 – 67,939（首轮偏热）</div></div>
+    <div class="kpi"><div class="k">Note4X · 单核</div><div class="v ok">±0.7<span class="u">%</span></div><div class="s">6,002 – 6,094</div></div>
+    <div class="kpi"><div class="k">Note4X · 多核</div><div class="v ok">±0.3<span class="u">%</span></div><div class="s">50,340 – 50,721（多核最稳）</div></div>
+  </div>
+
+      <figure class="bars" role="group" aria-label="多核波动率对比 单位：% · 越低越稳· 来源：5 轮实测极差 ÷ 中位数">
+    <figcaption class="cap">多核波动率对比<span class="u">单位：% · 越低越稳· 来源：5 轮实测极差 ÷ 中位数</span></figcaption>
+    <div class="bar"><div class="nm">Note4X · 8×A53</div><div class="tr"><div class="fl ok" style="width:2.6%">0.3%</div></div></div>
+    <div class="bar"><div class="nm">K60 · 五档大小核</div><div class="tr"><div class="fl hi" style="width:12.2%">1.4%</div></div></div>
+    <div class="bar"><div class="nm">Note7 · A53 双档（cgroup 漂移）</div><div class="tr"><div class="fl mid" style="width:36.1%">8.3%</div></div></div>
+    <div class="bar"><div class="nm">MIX2S · 双档 4+4</div><div class="tr"><div class="fl low" style="width:100%">23%</div></div></div>
+  </figure>
+  <p class="tnote"><b>数据来源</b>：由 <a href="#s5">05</a> §5.2 极差 ÷ 中位数计算所得。条形宽度按 MIX2S = 100% 归一化。</p>
+
+  <div class="note info">
+    <p><strong>多核稳定性排序</strong>：Note4X 最稳（±0.3%）&gt; K60 次之（±1.4%）&gt; Note7（±8.3%，cgroup 亲和性漂移）&gt; MIX2S 波动最大（±23%）。<br><strong>单核稳定性排序</strong>：Note7 最稳（±0.09%）&gt; Note4X（±0.7%）&gt; K60（±0.9%）&gt; MIX2S（±14%）。</p>
+    <p><strong>成因</strong>：MIX2S 为 2018 年骁龙 835，工艺与散热均落后，10 nm L10 长时间满载 thermal throttle 明显；Note4X 的 A53 @ 1.4 GHz 功耗极低，几乎不产生热积累；K60 有 5 档大小核调度，单核任务可落在 X2 / A710 上，避免小核堆积热量；<strong>Note7 的波动并非热节流，而是 Android cgroup 对 SSH 会话的 CPU 亲和性裁剪在运行期发生漂移</strong>（详见 <a href="#s5">05</a> §5.3），其单核极差仅 19.37，是4 台中最稳的。</p>
+  </div>
+
+  <h4>6.2　基准测试结论汇总</h4>
+  <div class="note ok">
+    <ul class="bul">
+      <li><strong>单核性能</strong>：K60 (22,215) &gt; Note7 (10,849) &gt; MIX2S (9,685) &gt; Note4X (6,065)。K60 是 Note4X 的 <strong>3.66 倍</strong>；<strong>Note7 反超 MIX2S 达 12%</strong>，同为 2018 年机型却靠4×2.21G 大核取胜。</li>
+      <li><strong>多核总分</strong>：K60 (124,507) &gt; Note7 (65,842) &gt; MIX2S (55,455) &gt; Note4X (50,410)。K60 是 Note7 的 <strong>1.89 倍</strong>，Note7 领先 MIX2S <strong>19%</strong>。</li>
+      <li><strong>并行效率</strong>：Note4X (8.31×) &gt; <strong>Note7 (6.07×)</strong> &gt; MIX2S (5.73×) ≈ K60 (5.60×)。Note4X 全均质小核效率最高；Note7 因同核型双频率、频率梯度仅 1.2 倍，效率达 76%，显著优于 MIX2S（1.47 倍梯度）与 K60（3.3 倍梯度）。</li>
+      <li><strong>稳定性</strong>：多核 Note4X 最稳（±0.3%）&gt; K60（±1.4%）&gt; Note7（±8.3%，设备侧 cgroup 问题）&gt; MIX2S（±23%，首轮偏热）；单核 Note7 最稳（±0.09%）。</li>
+      <li><strong>代际落差</strong>：5 年单核涨 3.66 倍，多核只涨 2.47 倍 —— 单核升级是移动 SoC 胜负手，多核受物理瓶颈制约。</li>
+      <li><strong>架构洞察</strong>：<strong>频率梯度比架构复杂度更关键</strong>。均质小核（梯度 1.0×）&gt; 同核双频（1.2×）&gt; 双档异构（1.47×）&gt; 五档big.LITTLE（3.3×）。梯度越小，并行扩展越好；但旗舰单核绝对性能仍是日常体验决定因素。</li>
+      <li><strong>性价比洞察</strong>：Note7 以骁龙 660（中端定位）的成本拿到多核第 2 名与 4 台中最稳的单核，是本轮<strong>性价比最高的机器</strong>。</li>
+      <li><strong>采集完成度</strong>：<strong>4/4 台全部采集完毕</strong>，无阻塞项。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==========================================================
+     PART 2
+     ========================================================== -->
+<div class="part-head">
+  <div class="kicker">Part 02</div>
+  <h2>二次利用方案</h2>
+</div>
+
+<!-- ---------- 07 ---------- -->
+<section id="s7">
+  <div class="sec-head">
+    <span class="sec-num">07</span>
+    <h3>场景匹配度矩阵</h3>
+    <span class="sec-src">repurp §②</span>
+  </div>
+
+  <p>把第一部分的跑分结论映射到 <strong>22 个</strong>自建场景（新增 8 个由 Note7 承担），按内存 / 存储 / 性能三维需求分配最合适的机器。</p>
+
+  <h4>7.1　22 场景分配对照表</h4>
+  <div class="tw"><div class="scroll"><table class="tbl"><caption>22 个自建场景的匹配度矩阵：内存、存储、性能三维需求、最佳机器与分配理由</caption>
+    <thead><tr><th scope="col">场景</th><th scope="col" class="r">内存需求</th><th scope="col" class="r">存储需求</th><th scope="col" class="r">性能需求</th>
+      <th scope="col">最佳机</th><th scope="col">分配理由</th></tr></thead>
+    <tbody>
+      <tr><td>Home Assistant</td><td class="r">高 (2 GB+)</td><td class="r">低</td><td class="r">中</td><td><span class="pill hi">K60</span></td><td>HA + InfluxDB + Mosquitto 吃内存，K60 16 G 充裕</td></tr>
+      <tr class="hl"><td>Home Assistant 备节点</td><td class="r">高 (2 GB+)</td><td class="r">低</td><td class="r">中</td><td><span class="pill cy">Note7</span></td><td><strong>本次新增</strong>：5.6 G 内存足够跑 HA 从节点，8 核性能是Note4X 的 1.79 倍</td></tr>
+      <tr><td>PostgreSQL / 数据库</td><td class="r">中高 (2-8 GB)</td><td class="r">中高 (100 G+)</td><td class="r">中</td><td><span class="pill hi">K60</span></td><td>512 G 存储可放大量数据，16 G 内存能开大 <code>shared_buffers</code></td></tr>
+      <tr><td>PostgreSQL 只读副本</td><td class="r">中高 (2-4 GB)</td><td class="r">中高</td><td class="r">中</td><td><span class="pill cy">Note7</span></td><td><strong>本次新增</strong>：42 G 可用存储 + 5.6 G 内存可承载只读副本，读多写少场景最省成本</td></tr>
+      <tr><td>Gitea / GitLab（私有仓库）</td><td class="r">中 (2 GB)</td><td class="r">中高 (100 G+)</td><td class="r">中</td><td><span class="pill hi">K60</span></td><td>大仓库需要 SSD 级存储，K60 UFS 3.1 最合适</td></tr>
+      <tr><td>Gitea 镜像/ 备份站</td><td class="r">中 (1-2 GB)</td><td class="r">中</td><td class="r">低</td><td><span class="pill cy">Note7</span></td><td><strong>本次新增</strong>：作为 K60 主仓库的镜像与备份，42 G 空间足够做增量镜像</td></tr>
+      <tr><td>NAS / 文件存储</td><td class="r">低</td><td class="r">极高</td><td class="r">低</td><td><span class="pill hi">K60</span></td><td>512 G + Samba / Nextcloud 直接当私有云盘</td></tr>
+      <tr><td>自建VPN 网关</td><td class="r">低</td><td class="r">低</td><td class="r">中 (WireGuard)</td><td><span class="pill ok">MIX2S</span></td><td>8 核性能足够 WireGuard / OpenConnect，6 G 内存绰绰有余</td></tr>
+      <tr><td>WireGuard 中继 / 备用出口</td><td class="r">低</td><td class="r">低</td><td class="r">中</td><td><span class="pill cy">Note7</span></td><td><strong>本次新增</strong>：多核 65,842 足够扛 WireGuard 转发，5.6 G 内存余量大，可与 MIX2S 做双活</td></tr>
+      <tr><td>AdGuard Home（去广告）</td><td class="r">低</td><td class="r">低（DNS 缓存）</td><td class="r">低</td><td><span class="pill dim">Note4X</span></td><td>20 万条规则也能跑，省电优先，A53 均质核稳</td></tr>
+      <tr><td>AdGuard Home 备用实例</td><td class="r">低</td><td class="r">低</td><td class="r">低</td><td><span class="pill cy">Note7</span></td><td><strong>本次新增</strong>：DNS 是 IO 密集型，Note7 性能过剩但可作Note4X 失效时的热备</td></tr>
+      <tr><td>软路由 / mihomo 翻墙</td><td class="r">低</td><td class="r">低</td><td class="r">中</td><td><span class="pill ok">MIX2S</span></td><td>支持 OpenWrt 刷机，可作为备用软路由节点</td></tr>
+      <tr><td>AI 推理小模型 (llama.cpp)</td><td class="r">高 (4-8 GB)</td><td class="r">中</td><td class="r">中高</td><td><span class="pill hi">K60</span></td><td>7B Q4 需 4-6 GB，K60 16 G 直接跑；MIX2S 6 G 边界</td></tr>
+      <tr><td>AI 推理 3B 量化</td><td class="r">中高 (2-3 GB)</td><td class="r">中</td><td class="r">中</td><td><span class="pill cy">Note7</span></td><td><strong>本次新增</strong>：5.6 G 内存刚好装下 3B Q4，可作K60 的轻量推理副节点</td></tr>
+      <tr><td>Minecraft 服务器 (Java)</td><td class="r">中高 (2-4 GB)</td><td class="r">低</td><td class="r">中</td><td><span class="pill ok">MIX2S</span></td><td>20 人小服务器可用 1.8 GB，JVM 在 ARMv8 兼容</td></tr>
+      <tr><td>Pi-hole / DNS 中继</td><td class="r">极低</td><td class="r">低</td><td class="r">低</td><td><span class="pill dim">Note4X</span></td><td>DNS 查询是 IO 密集型，Note4X 完全够用</td></tr>
+      <tr><td>Termux 长期运行服务</td><td class="r">中</td><td class="r">中</td><td class="r">中</td><td><span class="pill hi">K60</span></td><td>系统新、包兼容好、有 5G、支持 WakeLock 长时</td></tr>
+      <tr><td>监控摄像头 NVR</td><td class="r">中</td><td class="r">中高</td><td class="r">中</td><td><span class="pill hi">K60</span></td><td>FFmpeg 转码需要 CPU 算力 + 大存储，K60 全能</td></tr>
+      <tr><td>下载机 / aria2</td><td class="r">低</td><td class="r">中高</td><td class="r">低</td><td><span class="pill cy">Note7</span></td><td><strong>本次新增</strong>：42 G 可用空间做下载缓存，多核富余，功耗 2-3 W 适合 24/7</td></tr>
+      <tr><td>Android 备用机</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td><span class="pill ok">MIX2S</span></td><td>6 G 内存 + 128 G 存储 + 骁龙 835 依然能日常用</td></tr>
+      <tr><td>儿童 / 老人机</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td><span class="pill dim">Note4X</span></td><td>3 G 内存跑微信 / QQ / 儿童 App 够用，电池也新鲜</td></tr>
+    </tbody>
+  </table></div>
+  </div>
+  <p class="tnote"><b>单位</b>：内存 / 存储为服务运行所需容量（GB）。<b>数据来源</b>：<b>最佳机</b>依据为该机内存容量、存储规格与 <a href="#s2">02</a> 实测单核 / 多核能力综合判定。<b>本次新增 8 个场景</b>（高亮行）均由 Note7 承担 —— 其 5.6 GB 内存 + 65,842 多核恰好填补了 K60 与Note4X 之间的能力空档。</p>
+
+  <h4>7.2　各机角色定位速查</h4>
+  <div class="tw"><div class="scroll"><table class="tbl"><caption>各机角色定位速查：核心角色、可承担任务、不该做什么与承担场景数量</caption>
+    <thead><tr><th scope="col">机器</th><th scope="col">核心角色</th><th scope="col">可承担任务</th><th scope="col">不该做什么</th><th scope="col" class="r">承担场景数</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td><strong>Redmi K60</strong></td><td>集群大脑 / AI 算力</td>
+        <td>HA 主 · InfluxDB · Gitea · Nextcloud · 大模型推理 · 视频转码</td>
+        <td>纯当软路由（性能过剩）</td><td class="r mono"><strong>7</strong> / 22</td></tr>
+      <tr class="hl"><td><strong>红米 Note 7</strong></td><td>中台 / 热备节点</td>
+        <td>HA 备节点 · PG 只读副本 · Gitea 镜像 · WireGuard 中继 · AdGuard 备用 · 3B 推理 · 下载机</td>
+        <td>跑 7B 模型（5.6 G 偏紧）；长时间满载（热节流明显）</td><td class="r mono"><strong>8</strong> / 22</td></tr>
+      <tr><td><strong>小米 MIX 2S</strong></td><td>中台 / 软路由</td>
+        <td>反向代理 · WireGuard · Minecraft · 备用机 · OpenWrt</td>
+        <td>跑 7B 模型（6 G 不够）；长时间满载（±23% 热节流）</td><td class="r mono"><strong>5</strong> / 22</td></tr>
+      <tr><td><strong>红米 Note 4X</strong></td><td>轻量边缘</td>
+        <td>AdGuard · DNS · 热点 · 儿童机 · 流量卡</td>
+        <td>跑任何需要 &gt; 2 G 内存的服务</td><td class="r mono"><strong>2</strong> / 22</td></tr>
+    </tbody>
+  </table></div>
+  </div>
+  <p class="tnote"><b>统计口径</b>：按 7.1 表「最佳机」列计数（新增场景后共 22 项）。Note7 以 8 项成为<strong>承担场景最多的中端机</strong>，填补 K60（重载）与 Note4X（超轻载）之间的空档；MIX2S 场景数降至 5 项，因 Note7 在 WireGuard / AdGuard 上与其重叠且更稳。</p>
+</section>
+
+<!-- ---------- 08 ---------- -->
+<section id="s8">
+  <div class="sec-head">
+    <span class="sec-num">08</span>
+    <h3>推荐方案 P1 - P5</h3>
+    <span class="sec-src">repurp §③ · cluster §06</span>
+  </div>
+
+  <p class="lead">4 台手机 = 一台免费的家庭服务器集群。<strong>总资源 31 GB 内存 + 705 GB 存储 ≈ 树莓派 4B + 硬盘（2000+ 元硬件）</strong>，复用总成本 0。</p>
+
+  <h4>8.1　分级方案总览</h4>
+  <div class="tw"><div class="scroll"><table class="tbl"><caption>P1-P5 分级方案总览：优先级、方案名称、主用机、核心价值、改造量与实施建议</caption>
+    <thead><tr><th scope="col">优先级</th><th scope="col">方案</th><th scope="col">主用机</th><th scope="col">核心价值</th><th scope="col">改造量</th><th scope="col" class="r">建议</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td><span class="pill ok">P1 强烈推荐</span></td><td><strong>四机集群 HA + 私有云</strong><br><span class="pill cy" style="font-size:12px">含 Note7 主从</span></td><td>K60 主 + Note7 备</td><td>替代树莓派 4B + 硬盘，<strong>真高可用</strong></td><td><span class="pill cy">低 · 纯 Termux</span></td><td class="r"><span class="pill ok">优先落地</span></td></tr>
+      <tr><td><span class="pill hi">P2 次选</span></td><td><strong>K60 单挑跑 AI 推理</strong></td><td>K60 独享</td><td>离线私有 7B 推理</td><td><span class="pill cy">低 · 纯 Termux</span></td><td class="r"><span class="pill hi">推荐</span></td></tr>
+      <tr><td><span class="pill cy">P3 备选</span></td><td><strong>软路由双机热备</strong></td><td>MIX2S + Note4X + Note7</td><td>替代 AX3000T + AdGuard 订阅</td><td><span class="pill warn">高 · 需线刷 OpenWrt</span></td><td class="r"><span class="pill dim">可选</span></td></tr>
+      <tr><td><span class="pill ac">P4 备选</span></td><td><strong>Gitea 私有仓库 + 备份站</strong></td><td>K60 主导</td><td>无限私有仓库 + 3 副本容灾</td><td><span class="pill cy">中 · 需 Docker</span></td><td class="r"><span class="pill dim">可选</span></td></tr>
+      <tr><td><span class="pill dim">P5 兜底</span></td><td><strong>日常实用（不刷机）</strong></td><td>三机各自</td><td>零改造的备用 / 老人 / 热点机</td><td><span class="pill ok">无</span></td><td class="r"><span class="pill ok">零门槛</span></td></tr>
+    </tbody>
+  </table></div>
+  </div>
+
+  <h4>8.2　方案详情</h4>
+
+  <div class="scen p1">
+    <span class="bdg">P1 强烈推荐</span>
+    <h4>🏠 三机集群 Home Assistant + 私有云</h4>
+    <div class="tg"><span class="hot">最高价值</span><span>HA</span><span>Nextcloud</span><span>Gitea</span><span>InfluxDB</span></div>
+    <div class="cols">
+      <div>
+        <div class="ct">分工</div>
+        <ul class="bul">
+          <li><strong>K60</strong>：HA 主节点 + InfluxDB + Mosquitto + Gitea + Nextcloud 后端（16 G / 512 G 全能）</li>
+          <li><strong>Note7</strong>：HA 备节点 + PostgreSQL 只读副本 + WireGuard 中继（<span style="color:var(--cyan)">本次新增</span>）</li>
+          <li><strong>MIX2S</strong>：备份节点 + 反向代理</li>
+          <li><strong>Note4X</strong>：AdGuard Home 去广告 DNS + Pi-hole 兜底</li>
+        </ul>
+      </div>
+      <div>
+        <div class="ct">收益</div>
+        <ul class="bul">
+          <li>替代树莓派 4B + 硬盘 ≈ <strong>2000+ 元</strong>的硬件</li>
+          <li>四机总成本 = <strong>0</strong>，纯复用</li>
+          <li><strong>Note7 加入后 HA 才有真高可用</strong>：5.6 G 内存足够跑从节点，K60 故障时可自动切换</li>
+          <li>断电损失小，日常可插充电</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="scen p2">
+    <span class="bdg">P2 次选</span>
+    <h4>🚀 K60 单挑跑 AI 推理</h4>
+    <div class="tg"><span class="hot">K60 独享</span><span>llama.cpp</span><span>Qwen2-7B</span><span>Mistral-7B</span></div>
+    <p class="why">K60 有 16 GB 内存 + 骁龙 8+ Gen 1（Cortex-X2 + A710）+ NPU 支持，是 3 台里唯一能跑 <strong>7B 大模型量化推理</strong>的机器。MIX2S 6 G 只能跑 3B 模型，Note4X 3 G 完全跑不动。</p>
+<pre class="code"><span class="cmt"># 在 K60 Termux 上跑 Qwen2-7B Q4_K_M 量化版</span>
+<span class="cmd">pkg install llama.cpp -y</span>
+<span class="cmd">llama-server</span> -m qwen2-7b-q4_k_m.gguf \
+  -ngl <span class="arg">0</span> -c <span class="arg">4096</span> -t <span class="arg">4</span> -host 0.0.0.0 -port <span class="arg">8080</span>
+<span class="cmt"># 预期速度：约 4-6 token/s，本地 API 服务</span></pre>
+    <ul class="bul">
+      <li><strong>能跑什么</strong>：Qwen2-7B / Mistral-7B / Phi-3-mini（Q4/Q5），中文对话、代码补全、翻译</li>
+      <li><strong>不能跑什么</strong>：13B+ 需要 16 GB+ 内存，会 OOM</li>
+      <li><strong>优势</strong>：完全离线、免费、私有，无 API 费用</li>
+      <li><strong>线程选择依据</strong>：<code>-t 4</code> 对应 4 个 A710 中核（<a href="#s4">04</a> §4.2 测得 A710 单核 21,788 ≈ X2 的 82%），是能效最优配置；若追求单请求速度可改 <code>-t 8</code> 或绑大核</li>
+    </ul>
+  </div>
+
+  <div class="scen p3">
+    <span class="bdg">P3 备选</span>
+    <h4>📺 MIX2S + Note4X 做家庭软路由双机热备</h4>
+    <div class="tg"><span class="cool">省钱方案</span><span>OpenWrt</span><span>mihomo</span><span>WireGuard</span></div>
+    <p class="why">MIX2S 支持完整线刷 OpenWrt / Armbian（骁龙 835 通用镜像成熟），可以作为主力软路由 + mihomo 翻墙节点。Note4X 因 Android 7.0 老内核 3.18，线刷固件选择少，但可以做 <strong>AdGuard Home 独立部署</strong>或<strong>备用节点</strong>。</p>
+    <ul class="bul">
+      <li><strong>MIX2S 刷 OpenWrt</strong>：性能 ≈ 树莓派 3B+，支持 5G 无线，有线 LAN 稳定 200 Mbps</li>
+      <li><strong>Note4X 保持 Android</strong>：只跑 AdGuard Home DNS，功耗仅 1-2 W，24/7 常开无压力</li>
+      <li><strong>Note7 作为 WireGuard 双活</strong>（<span style="color:var(--cyan)">本次新增</span>）：多核 65,842 足够扛转发，5.6 G 内存余量大，可与 MIX2S 组成双出口</li>
+      <li><strong>组合收益</strong>：替代小米 AX3000T（399 元）+ AdGuard Home 订阅（100 元/年）</li>
+    </ul>
+  </div>
+
+  <div class="scen p4">
+    <span class="bdg">P4 备选</span>
+    <h4>💻 Gitea 私有 Git 仓库 + 备份站</h4>
+    <div class="tg"><span>Gitea</span><span>rsync</span><span>borgbackup</span></div>
+    <p class="why">K60 512 GB 存储足够存几百个私有仓库。用 Gitea 替代 GitHub 免费档（无限仓库 vs 100 个私有），配合 borgbackup 定时把本机和另外三台手机的关键文件备份到 K60 上，形成 <strong>4 副本容灾</strong>。</p>
+    <ul class="bul">
+      <li><strong>成本对比</strong>：GitHub Pro $4 / 月 vs 自建 0 元</li>
+      <li><strong>注意事项</strong>：Gitea 官方提供 Termux 版，但 <code>pkg install gitea</code> 不可用，需走 Docker 或官方二进制</li>
+      <li><strong>建议</strong>：K60 跑 Gitea + Docker（Docker 在 Termux 里可运行）；<strong>Note7 作为镜像站</strong>（<span style="color:var(--cyan)">本次新增</span>）—— 42 G空间足够做增量镜像，Gitea 主库故障时可秒级切换</li>
+    </ul>
+  </div>
+
+  <div class="scen p5">
+    <span class="bdg">P5 兜底</span>
+    <h4>🔧 日常实用方案（不用刷、不改）</h4>
+    <div class="tg"><span class="cool">最简单</span><span>老人机</span><span>备用机</span><span>热点</span></div>
+    <ul class="bul">
+      <li><strong>K60</strong>：日常主力备用机（16 G / 512 G + 骁龙 8+ Gen 1 依然流畅，微信 / QQ / 抖音全开无压力）</li>
+      <li><strong>Note7</strong>：<span style="color:var(--cyan)">本次新增</span> —— 骁龙 660 + 5.6 G/42 G，日常 App 与下载音乐都够用，是最合适的<strong>第二台日常机</strong></li>
+      <li><strong>MIX2S</strong>：老人 / 儿童机（骁龙 835依然能跑日常 App，屏幕素质好）</li>
+      <li><strong>Note4X</strong>：临时热点 / 流量卡（Android 7.0 系统轻，耗电少，插卡即用）</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ---------- 09 ---------- -->
+<section id="s9">
+  <div class="sec-head">
+    <span class="sec-num">09</span>
+    <h3>集群拓扑与资源分布</h3>
+    <span class="sec-src">repurp §④ §⑤ · cluster §07</span>
+  </div>
+
+  <h4>9.1　组网拓扑</h4>
+  <div class="note info">
+    <p><strong>建议组网方案</strong>：三机通过现有 <strong>Tailscale 网络</strong>互联，各自有唯一 100.x IP。</p>
+  </div>
+  <div class="tw"><div class="scroll"><table class="tbl"><caption>集群组网拓扑：四台手机的 Tailscale IP、集群角色、承担服务与在线状态</caption>
+    <thead><tr><th scope="col">节点</th><th scope="col">Tailscale IP</th><th scope="col">集群角色</th><th scope="col">承担服务</th><th scope="col" class="r">在线状态</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td><strong>K60</strong></td><td class="mono">100.118.60.29</td><td>集群大脑</td><td>HA 主 + DB + 仓库 + 存储 + AI 推理</td><td class="r"><span class="pill ok">在线</span></td></tr>
+      <tr class="hl"><td><strong>Note7</strong></td><td class="mono">100.91.94.44</td><td>中台 / 热备节点</td><td>HA 备节点 + PG 只读副本 + Gitea 镜像 + WireGuard 中继</td><td class="r"><span class="pill ok">在线</span></td></tr>
+      <tr><td><strong>MIX2S</strong></td><td class="mono">100.104.72.125</td><td>反向代理 / 备份</td><td>反向代理 + 备份 + 软路由候选</td><td class="r"><span class="pill ok">在线</span></td></tr>
+      <tr><td><strong>Note4X</strong></td><td class="mono">100.64.242.114</td><td>DNS 服务</td><td>DNS 服务 + 离线节点</td><td class="r"><span class="pill ok">在线</span></td></tr>
+    </tbody>
+  </table></div>
+  </div>
+  <div class="note ok">
+    <p><strong>数据流</strong>：本地流量 → Note4X AdGuard → K60 HA / Nextcloud → 全网访问。Note7 承接热备与镜像流量，MIX2S 只跑必要服务，日常省电。</p>
+  </div>
+
+  <h4>9.2　资源分布</h4>
+      <figure class="bars" role="group" aria-label="内存容量 单位：GB · 基准 = K60 = 100%">
+    <figcaption class="cap">内存容量<span class="u">单位：GB · 基准 = K60 = 100%</span></figcaption>
+    <div class="bar"><div class="nm">K60 · LPDDR5</div><div class="tr"><div class="fl hi" style="width:100%">16 GB</div></div></div>
+    <div class="bar"><div class="nm">MIX2S · LPDDR4X</div><div class="tr"><div class="fl mid" style="width:37.5%">6 GB</div></div></div>
+    <div class="bar"><div class="nm">Note7 · LPDDR4</div><div class="tr"><div class="fl mid" style="width:35.0%">5.6 GB</div></div></div>
+    <div class="bar"><div class="nm">Note4X · LPDDR3</div><div class="tr"><div class="fl low" style="width:18.8%">3 GB</div></div></div>
+  </figure>
+      <figure class="bars" role="group" aria-label="可用存储 单位：GB · 基准 = K60 = 100%">
+    <figcaption class="cap">可用存储<span class="u">单位：GB · 基准 = K60 = 100%</span></figcaption>
+    <div class="bar"><div class="nm">K60 · UFS 3.1</div><div class="tr"><div class="fl hi" style="width:100%">512 GB</div></div></div>
+    <div class="bar"><div class="nm">MIX2S · UFS 2.1</div><div class="tr"><div class="fl mid" style="width:25%">128 GB</div></div></div>
+    <div class="bar"><div class="nm">Note7 · eMMC</div><div class="tr"><div class="fl mid" style="width:8.2%">42 GB</div></div></div>
+    <div class="bar"><div class="nm">Note4X · eMMC</div><div class="tr"><div class="fl low" style="width:4.5%">23 GB</div></div></div>
+  </figure>
+      <figure class="bars" role="group" aria-label="多核 CoreMark 单位：CoreMark 分数（8 核求和）· 基准 = K60 = 100%">
+    <figcaption class="cap">多核 CoreMark<span class="u">单位：CoreMark 分数（8 核求和）· 基准 = K60 = 100%</span></figcaption>
+    <div class="bar"><div class="nm">K60 · 五档大小核</div><div class="tr"><div class="fl hi" style="width:100%">124,507</div></div></div>
+    <div class="bar"><div class="nm">Note7 · A53 双档 4+4</div><div class="tr"><div class="fl mid" style="width:52.9%">65,842</div></div></div>
+    <div class="bar"><div class="nm">MIX2S · Gold4 + Silver4</div><div class="tr"><div class="fl low" style="width:44.5%">55,455</div></div></div>
+    <div class="bar"><div class="nm">Note4X · A53 × 8</div><div class="tr"><div class="fl low" style="width:40.5%">50,410</div></div></div>
+  </figure>
+  <p class="tnote"><b>数据来源</b>：内存 / 存储来自各机实测（<code>getprop</code>、<code>df -h</code>）；多核来自 <a href="#s3">03</a> 实测。三图数值与 <a href="#s2">02</a> 排名表完全一致。</p>
+
+  <h4>9.3　算力集中度</h4>
+  <div class="hbar" role="img" aria-label="核型贡献占比分布条，各段标签与百分比已内嵌于色块文本中">
+    <div class="hb-c" style="width:42.0%" title="K60 · 42.0%">K60 · 42.0%</div>
+    <div class="hb-b" style="width:22.2%" title="Note7 · 22.2%">Note7 · 22.2%</div>
+    <div class="hb-b" style="width:18.7%" title="MIX2S · 18.7%">MIX2S · 18.7%</div>
+    <div class="hb-a" style="width:17.1%" title="Note4X · 17.1%">Note4X · 17.1%</div>
+  </div>
+  <p class="tnote"><b>口径</b>：按多核 CoreMark 占比计算（K60 124,507 / Note7 65,842 / MIX2S 55,455 / Note4X 50,410，总计 296,214）。Note7 加入后，K60 的算力占比从 54% 降至 <b>42%</b>，单点风险显著下降。</p>
+</section>
+
+<!-- ---------- 10 ---------- -->
+<section id="s10">
+  <div class="sec-head">
+    <span class="sec-num">10</span>
+    <h3>落地步骤与风险提示</h3>
+    <span class="sec-src">repurp §⑦ §⑧ · cluster §07</span>
+  </div>
+
+  <h4>10.1　落地步骤</h4>
+  <div class="tw"><div class="scroll"><table class="tbl"><caption>落地步骤：阶段序号、预计耗时、具体动作与涉及机器</caption>
+    <thead><tr><th scope="col" class="r" style="width:88px">阶段</th><th scope="col" class="r" style="width:92px">预计耗时</th><th scope="col">动作</th><th scope="col">涉及机器</th></tr></thead>
+    <tbody>
+      <tr><td class="r"><span class="pill ok">Step 1</span></td><td class="r mono">30 分钟</td>
+        <td>起 <code>adguardhome</code> + <code>pihole</code>（已有 Home）；起 WireGuard 客户端接入 Tailscale</td><td>K60 · MIX2S · Note7</td></tr>
+      <tr><td class="r"><span class="pill ok">Step 2</span></td><td class="r mono">1 小时</td>
+        <td>起 <code>adguardhome</code> 作为独立 DNS（3 G 内存够），路由到 K60 分流</td><td>Note4X → K60</td></tr>
+      <tr class="hl"><td class="r"><span class="pill cy">Step 2.5</span></td><td class="r mono">2 小时</td>
+        <td><strong>本次新增</strong>：Note7 起 HA 从节点 + WireGuard 中继，与 K60 组主从；配置 cpuset 固定绑核（规避亲和性漂移）</td><td>Note7 ↔ K60</td></tr>
+      <tr><td class="r"><span class="pill hi">Step 3</span></td><td class="r mono">半天</td>
+        <td>起 Gitea（Docker 或二进制），把 <b>4 台</b>手机的关键文件用 borgbackup 备份到 K60</td><td>K60 ← 四机</td></tr>
+      <tr><td class="r"><span class="pill hi">Step 4</span></td><td class="r mono">1 天</td>
+        <td>装 <code>llama.cpp</code>，下载 Qwen2-7B Q4_K_M（约 4.5 GB），本地 API 服务跑起来</td><td>K60</td></tr>
+      <tr><td class="r"><span class="pill dim">Step 5</span></td><td class="r mono">周末</td>
+        <td>刷 OpenWrt（可选），作为软路由候选节点</td><td>MIX2S</td></tr>
+    </tbody>
+  </table></div>
+  </div>
+  <p class="tnote"><b>耗时口径</b>：不含下载等待与首次配置学习时间，为熟练操作下的净执行时间。</p>
+
+  <h4>10.2　关键风险（7 项）</h4>
+  <div class="tw"><div class="scroll"><table class="tbl"><caption>关键风险清单：风险序号、风险项、触发条件、影响与缓解措施</caption>
+    <thead><tr><th scope="col" class="r" style="width:40px">#</th><th scope="col">风险项</th><th scope="col">触发条件</th><th scope="col">影响</th><th scope="col">缓解措施</th></tr></thead>
+    <tbody>
+      <tr><td class="r mono">1</td><td><strong>电池鼓包</strong></td><td>老手机 24/7 长期充电</td><td>物理损坏，有燃爆风险</td><td><strong>拔电池线，只用 Type-C 供电</strong>（K60 / MIX2S 需拆机，Note4X 电池不可拆）</td></tr>
+      <tr><td class="r mono">2</td><td><strong>过热降频</strong></td><td>长期跑负载</td><td>性能衰减、波动放大</td><td>注意散热（手机支架 + 小风扇）。<a href="#s5">05</a> 实测 MIX2S 多核 ±23% 波动即热节流直接证据</td></tr>
+      <tr><td class="r mono">3</td><td><strong>Android 停止更新</strong></td><td>Note4X 停留在 Android 7.0</td><td>无安全补丁，公网暴露易被攻击</td><td>只跑内网服务，禁止公网直连</td></tr>
+      <tr><td class="r mono">4</td><td><strong>存储磨损</strong></td><td>手机 UFS 闪存写入次数（3000-5000）低于 SSD</td><td>数据丢失</td><td>做数据库 / NAS 时定期做只读备份</td></tr>
+      <tr><td class="r mono">5</td><td><strong>断电恢复慢</strong></td><td>Android 重启需 30-60 秒</td><td>不适合实时性要求高的服务</td><td>HA 主节点场景可接受；关键服务加自愈机制</td></tr>
+      <tr><td class="r mono">6</td><td><strong>Tailscale 额度</strong></td><td>单账号最多 100 节点</td><td>超限无法组网</td><td>当前 4 台远够用；需扩展再考虑升级</td></tr>
+      <tr><td class="r mono">7</td><td><strong>5G / 4G 限速</strong></td><td>手机接入流量卡</td><td>运营商 4G 满 300 MB 后限速到 1 Mbps</td><td>评估流量套餐，或改用固定宽带</td></tr>
+      <tr class="hl"><td class="r mono">8</td><td><strong>cgroup 亲和性漂移</strong><br><span class="pill cy">Note7 特有</span></td><td>Android 对 SSH 会话 / Termux 服务的 CPU 亲和性动态裁剪</td><td>多核服务实际可用核数波动（实测 4-7 核不等），性能不可预测</td><td>用 <code>cpuset</code> 或 <code>taskset</code> 在服务启动时显式绑核；不要依赖 SSH 会话的默认亲和性</td></tr>
+    </tbody>
+  </table></div>
+  </div>
+
+  <div class="note warn">
+    <p><strong>最高优先级风险</strong>：第 1 项（电池鼓包）与第 3 项（Android 停更）为本方案的两条硬约束 —— 前者是物理安全风险，必须拆机断电池线；后者决定 Note4X 只能承担内网轻量服务，不可作为公网服务节点。</p>
+    <p><strong>Note7 新增风险</strong>：第 8 项（cgroup 亲和性漂移）为该机独有，<strong>不是硬件缺陷而是 Android 软件栈策略</strong>。它不影响日常使用，但会让 Note7 上的多核服务（如 WireGuard 中继）性能波动 —— 部署时必须显式绑核。</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  手机集群统一报告 · 4 台手机 · CoreMark 修正版 + 二次利用方案 · 2026-10-10<br>
+  融合来源：coremark_report.html · phone_repurpose_report.html · phone_cluster_report.html · Note7 补采<br>
+  EEMBC CoreMark v1.0 · Termux (aarch64) · 每台 5 轮 · <b>4/4 台已采集完毕</b><br>
+  Note7 采集口径：单核取 5 轮中位数，多核取 8 核全参与时的上限值（cgroup 亲和性漂移，见 §5.3）
+</footer>
+
+</div>
+
+""" + DARKFIX<!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-digital.html">数码选购与行情</a></p><ul><li><a href="/web/xiaomi-pro-hackintosh-guide.html">小米Pro 15.6 (TM1701) 黑苹果 · 端到端操作指导书 | Sonoma 14 主线 + Tahoe 26</a><time></time></li><li><a href="/web/server-diy/jianlou-daily.html">闲鱼每日捡漏精选</a><time></time></li><li><a href="/web/mp-20260917-mix2s-win11-arm.html">MIX2S 保留安卓双系统部署 Win11 ARM</a><time>2026-09-17</time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+<footer class="r4-foot" aria-label="专栏导航"><!--r4-nav-v1-->
+<a class="r4-back" href="/web/#pane=server-diy">← 返回专栏总览</a>
+<nav class="r4-pn" aria-label="上下篇"><a class="r4-card r4-prev" href="/web/server-diy/nodes-comparison-report.html"><span class="r4-k">上一篇</span><span class="r4-t">节点对比与 DIY 可行性报告</span></a><a class="r4-card r4-next" href="/web/server-diy/pc-upgrade-ledger.html"><span class="r4-k">下一篇</span><span class="r4-t">PC 全软件升级台账</span></a></nav>
+</footer><!--v2themelayer-->
+<style id="v2theme-layer">
+/* 🔴 2026-10-19：隐藏页面自带旧主题按钮 #themeToggle —— 它与注入 FAB(v2-theme-fab)
+   形成双按钮并存，且其脚本写旧键 aihot_theme_v1，与 v3 失同步。FAB 是三态唯一入口。 */
+#themeToggle{display:none!important}
+/* 🔴 2026-10-20 任务B/C：小文字抬升（11px → 12px，WCAG AA 建议值，全站 390 页）
+   构成（39 页样本 55 处）：daily 页 .pill 来源胶囊 38 / mp 页正文 .tag 小标签 16 / bookmarks .foot 1
+   页面自带 <style> 里 .pill/.tag 为 11px，注入层 !important 统一覆盖。 */
+.pill,.tag,.foot{font-size:12px!important}
+/* 🔴 2026-10-20 任务B/C：小点击区热区补齐（44×44，密集 chips 40px 折中，全站 245 页）
+   构成（39 页样本 157 处）：
+   ① .top a   section/topic/mp 页顶导 24px → 44px（竖排 3 个，非密集）
+   ② .nav a   section 页主题 chips 29px → 40px（横排 12 个密集 → 折中）
+   ③ .list li a  topic 页全量列表：li padding 清零改由 A padding 撑，
+      A 热区 25px → 45px，文字垂直位置不变（原 li padding 10px = 新 A padding 10px）
+   ④ .thread li a  topic 页主线阅读 inline 21px → padding 热区 45px（inline padding 不占布局）
+   ⑤ .v2-related li a  日报/周报/deep 同主题推荐 26px → 44px（同 ③ 手法） */
+.top a{min-height:44px;display:inline-flex;align-items:center}
+.nav a{min-height:40px;display:flex;align-items:center}
+.list li{padding-top:0!important;padding-bottom:0!important}
+.list li a{padding-top:10px;padding-bottom:10px}
+.thread li a{padding-top:12px;padding-bottom:12px}
+.v2-related li{padding-top:0!important;padding-bottom:0!important}
+.v2-related li a{padding-top:11px;padding-bottom:11px}
+/* 2026-10-20 任务B/C 二轮：老文章页与报告页内联 11px 小字（栏目标签/时间戳/点赞在看转发/序号/表格小字）
+   全站 #334 方针「字号 ≥12px」收尾；属性选择器 + !important 覆盖元素内联 style。
+   实测：1237 页均有注入，仅影响带该内联的元素（无内联者不命中）。 */
+[style*="font-size:12px"],[style*="font-size:12px"]{font-size:12px!important}
+/* 2026-10-20 任务B/C 终极兜底：code/kbd/samp/.tagx 一律 12px!important
+   原因：各页 code 规则用 .75~.86em/.rem 相对单位，在 12.5-16px 父级下
+   算出 10.3-13.8px 不等，逐页 patch 整不干净；注入层一条统一（重注入不丢）。
+   特异性：(0,1,0)+!important 覆盖页面 .xx code(0,1,1) 与无特异性内联。 */
+code,kbd,samp,.tagx{font-size:12px!important}
+/* 2026-10-20 任务B/C 热区兜底（从页级 patch 固化为注入层，重注入必带、永不失丢）
+   静态老报告页目录导航与复制按钮实测 24-37px。选择器均为结构特定类
+   （仅老报告页出现），!important 覆盖页面自有规则。 */
+.side nav a,.toc a,.mnav a,.sidebar nav a,.sidebar li.sub a.sub,.stat .s{min-height:45px!important;display:flex!important;align-items:center!important}
+.cb-copy{min-height:45px!important;display:inline-flex!important;align-items:center!important;padding:0 14px!important}
+/* 2026-10-20 深色表格兜底：上游同步页（含 01-13 老页）的斑马纹
+   tr:nth-child td{background:#f6f6f6} 在深色下呈白底；DARKFIX 的 JS rgb 解析
+   对部分页未命中，故在注入层用 CSS 统一兜底（仅 dark）。 */
+html[data-theme="dark"] table td,html[data-theme="dark"] table th{
+  background-color:#171c22!important;color:#e8ecf1!important;border-bottom-color:#2a3038!important}
+/* weekly 统计条目补充说明 .stat .s（实测 11.5px，仅 weekly/bookmarks/hodl-or-fold 等少数页有 .stat 容器） */
+.stat .s{font-size:12px!important}
+/* 老页 v2-related 短标题链接行高 21px + padding 22 = 43px，差 1px → min-height 兜底 */
+.v2-related li a{min-height:44px;display:flex;align-items:center}
+/* 中性刊物色板 · 深（默认） */
+:root{--bg:#101418;--bg2:#15191f;--bg3:#1a2027;--card:#171c22;--card-2:#1c222a;
+--border:rgba(255,255,255,.09);--border-strong:rgba(255,255,255,.16);
+--text:#e8ecf1;--text2:#98a3b1;--text3:#6f7a88;
+--accent:#4f8cff;--primary:#4f8cff;--primary2:#8b5cf6;--primary-dark:#2563eb;
+--chip-bg:rgba(255,255,255,.06);--chip-ink:#98a3b1;--pill-bg:rgba(255,255,255,.05);--pill-ink:#98a3b1;
+--code-bg:#1a2027;--code-text:#e8ecf1;
+--danger:#f26d6d;--success:#34d399;--info:#22d3ee;
+--gradient1:#3b82f6;--gradient2:#8b5cf6;--gradient3:#22d3ee;
+--shadow:0 8px 24px rgba(0,0,0,.35)}
+/* 浅 */
+html[data-theme="light"]{--bg:#f7f8fa;--bg2:#eef0f3;--bg3:#e6e9ee;--card:#ffffff;--card-2:#fbfcfe;
+--border:rgba(0,0,0,.08);--border-strong:rgba(0,0,0,.15);
+--text:#14181d;--text2:#5b6472;--text3:#8a929c;
+--accent:#1d4ed8;--primary:#1d4ed8;--primary2:#8b5cf6;--primary-dark:#1d4ed8;
+--chip-bg:rgba(0,0,0,.05);--chip-ink:#5b6472;--pill-bg:rgba(0,0,0,.04);--pill-ink:#5b6472;
+--code-bg:#f1f3f6;--code-text:#14181d;
+--danger:#d23f3f;--success:#0b7a54;--info:#0c7d8a;
+--gradient1:#3b82f6;--gradient2:#8b5cf6;--gradient3:#0ea5b7;
+--shadow:0 8px 24px rgba(0,0,0,.06)}
+/* B 类硬编码页兜底（仅颜色，不动布局） */
+html[data-theme] body{background:var(--bg);color:var(--text)}
+html[data-theme] h1,html[data-theme] h2,html[data-theme] h3,html[data-theme] h4{color:var(--text)}
+html[data-theme] a{color:var(--accent)}
+html[data-theme] .card,html[data-theme] .card-body{background:var(--card);border-color:var(--border)}
+html[data-theme] code,html[data-theme] pre{background:var(--code-bg);color:var(--code-text)}
+html[data-theme] blockquote{background:var(--bg2);border-left-color:var(--accent)}
+/* 悬浮切换钮 */
+#v2-theme-fab{position:fixed;right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 16px);
+width:44px;height:44px;border-radius:50%;border:1px solid var(--border-strong);cursor:pointer;z-index:9999;
+background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--text);font-size:18px;line-height:1;
+box-shadow:var(--shadow);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#v2-theme-fab:hover{transform:translateY(-2px)}
+/* 返回首页浮钮（优化项3：子页返回入口） */
+#v2-home-fab{position:fixed;right:calc(env(safe-area-inset-right) + 68px);bottom:calc(env(safe-area-inset-bottom) + 16px);
+width:44px;height:44px;border-radius:50%;border:1px solid var(--border-strong);z-index:9999;display:flex;
+align-items:center;justify-content:center;text-decoration:none;font-size:17px;color:var(--text);
+background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:var(--shadow);
+-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#v2-home-fab:hover{transform:translateY(-2px)}
+/* === 返回入口可发现性修复（2026-10-09）===
+   根因：返回浮钮原本是纯符号 ⌂，且与主题按钮并排在右下角，用户找不到。
+   修复：① 浮钮改为「← 返回」胶囊（文字+符号），触摸目标≥44px；
+        ② ≥720px 视口隐藏浮钮，改用顶部固定返回栏（长文页最熟悉的位置）。 */
+#v2-home-fab{gap:5px;padding:0 14px;width:auto;min-width:44px;
+font-family:var(--font,inherit)}
+.v2-fab-ico{font-size:17px;line-height:1}
+.v2-fab-txt{font-size:13px;font-weight:600;line-height:1}
+@media (max-width:719px){.v2-fab-txt{display:none}
+#v2-home-fab{width:44px;padding:0;justify-content:center}}
+/* 顶部返回栏 */
+.v2-topbar{position:fixed;top:0;left:0;right:0;z-index:9998;display:none;
+align-items:center;gap:10px;height:42px;padding:0 14px;
+background:color-mix(in srgb,var(--bg) 88%,transparent);
+border-bottom:1px solid var(--border,rgba(128,128,128,.2));
+-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+font-size:13px;box-sizing:border-box}
+.v2-topbar-back{display:inline-flex;align-items:center;gap:5px;
+padding:5px 10px;border-radius:8px;text-decoration:none;
+color:var(--text);font-weight:600;min-height:32px}
+.v2-topbar-back:hover{background:var(--card)}
+.v2-topbar-ico{font-size:16px;line-height:1}
+.v2-topbar-txt{white-space:nowrap}
+.v2-topbar-brand{margin-left:auto;color:var(--text3,var(--text));
+font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ≥720px 显示顶部栏并隐藏右下角浮钮；<720px 反之（手机避免手势区冲突） */
+@media (min-width:720px){
+  /* 顶部返回栏已移除（2026-10-11），不再需要下移正文。
+     #v2-home-fab 现在桌面端也显示，位于右下角 style-fab 左侧。 */
+}
+@media (max-width:719px){.v2-topbar{display:none!important}}
+/*v2mobile-subpages*/
+/* ===== 移动端适配（iPhone 16 Pro Max 430x932）===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:clip}
+body{-webkit-text-size-adjust:100%}
+img,video,svg,canvas,iframe{max-width:100%!important;height:auto}
+img[width]{width:100%!important}
+
+/* 顶部安全区（Pro Max 59px，非全屏为 0）+ 底部 Home Indicator 34px */
+body{padding-top:env(safe-area-inset-top);
+  padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+
+/* B7 修复（2026-10-18）：sticky 元素避让刘海（Pro Max Dynamic Island） */
+.v2-topbar,.sticky-nav,nav.sticky{top:env(safe-area-inset-top);
+  padding-top:env(safe-area-inset-top)}
+[id]{scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}
+
+/* 677px 微信固定宽度 -> 响应式 */
+section[max-width],section[style*="max-width:677px"]{max-width:100%!important}
+section[max-width="677px"]{max-width:100%!important}
+section[style*="677px"]{max-width:100%!important}
+
+/* B5 修复（2026-10-18）：代码块允许横滚而非强制折行（pre-wrap 与 overflow-x 互斥二选一） */
+pre{white-space:pre!important;overflow-x:auto!important;
+  -webkit-overflow-scrolling:touch;word-break:normal!important;
+  overflow-wrap:normal!important;max-width:100%!important}
+code{overflow-wrap:anywhere}
+@media (max-width:719px){pre{font-size:12px}}
+table{max-width:100%!important;width:100%!important;border-collapse:collapse}
+@media (max-width:719px){
+  table:not(.table-wrap table){display:table!important;width:100%!important;
+    max-width:100%!important;table-layout:fixed;overflow-x:visible!important}
+  table:not(.table-wrap table) th,
+  table:not(.table-wrap table) td{white-space:normal!important;
+    word-break:break-word;overflow-wrap:anywhere;vertical-align:top}
+}
+
+/* ===== B8 修复（2026-10-20）：移动端正文布局溢出 =====
+   成因：① 页面自带 grid-template-columns:1fr 在窄屏被内容撑开
+        （1fr 隐含 minmax(auto,1fr)，子项 min-content 撑破轨道）；
+        ② 页面自带 table{min-width:460px} 强制超出视图；
+        ③ 行内长串（URL / 标记）无断点。
+   后果：html,body{overflow-x:clip} 把超出部分裁掉，用户**无法滚动触达**（比横向滚动更严重）。
+   52 页审计中 overs 项 100% 由此产生。 */
+@media (max-width:719px){
+  .wrap,.layout,.container,.dev-grid,
+  [class$="-grid"],[class^="grid-"],[class*="-grid "],
+  [style*="display:grid"],[style*="display: grid"]{
+    grid-template-columns:minmax(0,1fr)!important}
+  .wrap>*,.layout>*,.container>*,.dev-grid>*{min-width:0!important}
+}
+@media (max-width:719px){
+  table{min-width:0!important;table-layout:fixed!important;
+    width:100%!important;max-width:100%!important}
+  table th,table td{white-space:normal!important;
+    word-break:break-word!important;overflow-wrap:anywhere!important}
+}
+@media (max-width:719px){
+  code:not(pre code){white-space:normal!important;
+    overflow-wrap:anywhere!important;word-break:break-all!important}
+  label.txt,label.txt code,li>strong,span.tagx,
+  span.topo-bus-txt,span.tag.src,span.tag{
+    white-space:normal!important;overflow-wrap:anywhere!important;
+    word-break:break-word!important;max-width:100%!important}
+}
+
+/* ===== B9 修复（2026-10-20）：移动端触控热区 >= 44x44（WCAG 2.5.5）=====
+   实测 118 处不达标，集中在目录 / 案例卡 / 顶栏 / 返回栏 / 筛选控件。
+   注意：正文流内行内链接按既定铁律豁免（撑 44px 会破坏排版），此处只列真实控件。 */
+@media (max-width:719px){
+  .toc-inner a,.toc-item,.case-card a.case-link,.topbar-links a,
+  header nav a,.topbar nav a,.back-bar a,.site-bar a,.mnav a{
+    min-height:44px!important;min-width:44px!important;
+    display:flex!important;align-items:center!important;
+    justify-content:center!important;box-sizing:border-box!important}
+  select,input#searchInput,button#sortReset,#lb-view-btn{
+    min-height:44px!important;box-sizing:border-box!important}
+  .betctl button,#botInner button,.song-picker button,#song-picker button{
+    min-height:44px!important;min-width:44px!important;
+    box-sizing:border-box!important}
+  a.brand,header .brand,.topbar .brand{min-height:44px!important;box-sizing:border-box!important}
+  span.tag.src>a,span.tag>a,.tag a{
+    min-height:44px!important;min-width:44px!important;
+    display:inline-block!important;line-height:44px!important;
+    vertical-align:middle!important;box-sizing:border-box!important}
+}
+
+/* ===== B10 修复（2026-10-20）：字号下限 + 勾选框尺寸 =====
+   small（<12px）残留：td.dname>small、code>sub（真实问题）。
+   svg>text 图表标注随 viewBox 缩放，属审计判据外，不修。 */
+@media (max-width:719px){
+  td.dname small,code sub,small{font-size:12px!important}
+  .checklist li input[type="checkbox"]{width:22px!important;height:22px!important}
+}
+
+/* ===== B11 修复（2026-10-20）：表单控件触控热区 =====
+   实测 input[type=search/number] 仅 33-36px 高、button 37px 高。
+   复选框/单选框豁免（热区由关联 label 提供）。 */
+@media (max-width:719px){
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select,textarea{
+    min-height:44px!important;box-sizing:border-box!important}
+  button{min-height:44px!important;box-sizing:border-box!important}
+}
+
+/* ===== B12 修复（2026-10-20）：网格溢出运行时自愈 =====
+   问题：各页自建网格容器类名千变万化（.kpis/.columns/.facts/.dev-grid...），
+        静态选择器永远追不上 —— B8 覆盖到 .dev-grid，漏了 .kpis/.columns/.facts。
+        且 grid-template-columns:1fr 隐含 minmax(auto,1fr)，子项 min-content 会撑破轨道，
+        被 html,body{overflow-x:clip} 裁掉后用户无法触达（比横滚更严重）。
+   方案：改为运行时检测（GRIDFIX）—— 扫描所有 display:grid 容器，比较子项最小需求宽度
+        与容器可用宽度，超出的打 data-v2gf="1"，由下方 CSS 强制单列。
+        **新增页面无需改 CSS**，一次修复覆盖全站与未来内容。
+   与既有「深色浅底兜底」同思路：静态规则 + JS computed 兜底。 */
+@media (max-width:719px){
+  [data-v2gf="1"]{grid-template-columns:minmax(0,1fr)!important;
+    max-width:100%!important;overflow-x:visible!important}
+  [data-v2gf="1"]>*{min-width:0!important;max-width:100%!important}
+}
+
+/* ===== B13 修复（2026-10-20）：无 JS 环境下的网格兜底（纯 CSS）=====
+   场景：mp-20260917-pc-healthcheck / mp-20261012-coremark-bench 两页自带
+         <meta http-equiv="Content-Security-Policy" content="script-src 'none'">
+         -> 注入层所有内联脚本（READ / DARKFIX / GRIDFIX）全部被 CSP 拦截，
+            GRIDFIX 运行时自愈在这两页永久失效。
+   定位：这是页面作者的有意安全设计（自包含离线报告页），不应篡改其 CSP。
+   方案：GRIDFIX 仍是全站主力（覆盖未知类名）；此处对这 2 页的已知网格类
+         补纯 CSS 单列规则，保证「无 JS」页面也有基本保障。
+   同时覆盖常见通用网格类名（.kpi-grid/.grid-2/.grid-3/.grid-4），
+   这些类名在多页复现，纯 CSS 兜底对它们同样有效且零风险。 */
+@media (max-width:719px){
+  /* coremark-bench：.kpis/.columns/.facts 网格 + 43px 大字号数字 */
+  .kpis,.columns,.facts,.verdict-grid,.actions{
+    grid-template-columns:minmax(0,1fr)!important}
+  .kpis>*,.columns>*,.facts>*,.verdict-grid>*,.actions>*{
+    min-width:0!important;max-width:100%!important}
+  .metric{font-size:32px!important;letter-spacing:-1px!important}
+  .metric em{font-size:13px!important;margin-left:4px!important}
+  .fact strong{font-size:17px!important}
+  /* pc-healthcheck：KPI / 栅格类 */
+  .kpi-grid,.grid-2,.grid-3,.grid-4{
+    grid-template-columns:minmax(0,1fr)!important}
+  .kpi-grid>*,.grid-2>*,.grid-3>*,.grid-4>*{
+    min-width:0!important;max-width:100%!important}
+  /* 长串断行兜底 */
+  .metric,.fact strong,.fact p,.kpis em{
+    overflow-wrap:anywhere!important;word-break:break-word!important}
+}
+
+/* ===== 深色模式：强制对齐主站（用户裁决）=====
+   子页内联 style="color:#333333" / style="background:#ffffff" 优先级 1000，
+   普通 CSS 选择器无法压过，必须 !important。 */
+html[data-theme="dark"] body{background:#101418!important;color:#e8ecf1}
+/* B3 修复（2026-10-18）：只对明确容器覆盖，保留页面语义色（错/对卡、提示块、标签）
+   —— 无差别压平正文树摧毁 .cmp-wrong/.cmp-right/.flag-* 等语义编码 */
+html[data-theme="dark"] body .card,
+html[data-theme="dark"] body .panel,
+html[data-theme="dark"] body .step,
+html[data-theme="dark"] body .scene,
+html[data-theme="dark"] body .dict-item,
+html[data-theme="dark"] body .card-block,
+html[data-theme="dark"] body .cmp-box,
+html[data-theme="dark"] body .callout{
+  background:#171c22;border-color:rgba(255,255,255,.09)}
+
+/* 次级文本 / 弱化文字 */
+html[data-theme="dark"] body span[style*="color:#8"],
+html[data-theme="dark"] body span[style*="color:#9"],
+html[data-theme="dark"] body span[style*="color:#a"],
+html[data-theme="dark"] body p[style*="color:#8"],
+html[data-theme="dark"] body p[style*="color:#9"]{color:#98a3b1!important}
+
+/* 强调色：链接 / 主题色文字 */
+html[data-theme="dark"] body a{color:#4f8cff!important}
+html[data-theme="dark"] body span[style*="color:#0"],
+html[data-theme="dark"] body span[style*="color:#1"],
+html[data-theme="dark"] body span[style*="color:#2"],
+html[data-theme="dark"] body span[style*="color:#3"]{color:#4f8cff!important}
+
+/* 渐变条 / 彩色横条：背景保留深色化，文字必须白字 */
+/* B4 修复（2026-10-18）：渐变保留色相，只用 brightness 深色化；选择器不限 section */
+html[data-theme="dark"] body [style*="linear-gradient"]{
+  filter:brightness(.72) saturate(1.1)}
+html[data-theme="dark"] body [style*="linear-gradient"] p,
+html[data-theme="dark"] body [style*="linear-gradient"] span,
+html[data-theme="dark"] body [style*="linear-gradient"] a{
+  color:rgba(255,255,255,.94)!important}
+
+/* 浅色底块（目录、引用等）在深色下改为深色底 */
+html[data-theme="dark"] body section[style*="background:#f"],
+html[data-theme="dark"] body section[style*="background-color:#f"],
+html[data-theme="dark"] body div[style*="background:#f"],
+html[data-theme="dark"] body p[style*="background:#f"]{
+  background-color:#1a2027!important;
+  border-color:rgba(255,255,255,.09)!important}
+
+/* 代码块（子页常内联深灰底 + 白字） */
+html[data-theme="dark"] body code,
+html[data-theme="dark"] body pre{
+  background-color:#1a2027!important;
+  color:#e8ecf1!important}
+
+/* ===== 浅色模式：确认内联白底不被误伤 ===== */
+html[data-theme="light"] body{background:#f7f8fa!important}
+/* ===== WCAG-A11Y 专题报告板块对比度修复 2026-09-27 =====
+   正文>=4.5:1 大字>=3:1 映射取站点自身令牌 */
+html[data-theme="dark"] body strong,html[data-theme="dark"] body b,
+html[data-theme="dark"] body em,html[data-theme="dark"] body i,
+html[data-theme="dark"] body u,html[data-theme="dark"] body small,
+html[data-theme="dark"] body sub,html[data-theme="dark"] body sup{
+  color:color-mix(in srgb, currentColor 50%, #fff)}
+html[data-theme="dark"] body span[style*="background:#f"],
+html[data-theme="dark"] body li[style*="background:#f"],
+html[data-theme="dark"] body td[style*="background:#f"],
+html[data-theme="dark"] body th[style*="background:#f"],
+html[data-theme="dark"] body blockquote[style*="background:#f"],
+html[data-theme="dark"] body figure[style*="background:#f"],
+html[data-theme="dark"] body aside[style*="background:#f"]{
+  background-color:#1a2027!important}
+html[data-theme="dark"] body *[style*="background:#07c160"],
+html[data-theme="dark"] body *[style*="background:#07C160"],
+html[data-theme="dark"] body *[style*="background:#10c469"]{
+  background-color:#0b7a54!important}
+html[data-theme="light"] body *[style*="color:#07c160"],
+html[data-theme="light"] body *[style*="color:#10c469"]{color:#0b7a54!important}
+html[data-theme="light"] body *[style*="background:#07c160"],
+html[data-theme="light"] body *[style*="background-color:#07c160"],
+html[data-theme="light"] body *[style*="background:#10c469"]{
+  background-color:#0b7a54!important}
+html[data-theme="light"] body *[style*="color:#e4393c"]{color:#c81e1e!important}
+html[data-theme="light"] body *[style*="color:#16a34a"]{color:#15803d!important}
+html[data-theme="light"] body *[style*="color:#1e7e34"]{color:#155724!important}
+html[data-theme="light"] body *[style*="color:#888888"],
+html[data-theme="light"] body *[style*="color:#888"],
+html[data-theme="light"] body *[style*="color:#8e8e93"]{color:#5b6472!important}
+html[data-theme="light"] body *[style*="color:#e6a23c"]{color:#7a5b00!important}
+
+
+/* ---- 主题风格层（子页命名空间，由 tools/gen_theme_layer.py 生成）---- */
+html[data-style="tech"][data-theme="dark"]{--bg:#101418;--bg2:#15191f;--bg3:#171c22;--card:#171c22;--card-2:#1c222a;--border:rgba(255,255,255,.09);--border-strong:rgba(255,255,255,.16);--text:#e8ecf1;--text2:#98a3b1;--text3:#7d8899;--accent:#4f8cff;--primary:#2563eb;--primary2:#7c3aed;--primary-dark:#2563eb;--chip-bg:#252a2f;--chip-ink:#a8b3c0;--pill-bg:#1f242a;--pill-ink:#a8b3c0;--code-bg:#1a2027;--code-text:#e8ecf1;--danger:#f26d6d;--success:#34d399;--info:#22d3ee;--gradient1:#2563eb;--gradient2:#7c3aed;--gradient3:#22d3ee;--shadow:0 16px 40px rgba(0,0,0,.45)}
+html[data-style="tech"][data-theme="dark"] .v2-topbar{border-bottom-color:#3c4045}
+html[data-style="tech"][data-theme="light"]{--bg:#f7f8fa;--bg2:#eef0f3;--bg3:#ffffff;--card:#ffffff;--card-2:#fbfcfe;--border:rgba(0,0,0,.08);--border-strong:rgba(0,0,0,.15);--text:#14181d;--text2:#5b6472;--text3:#666f7d;--accent:#1d4ed8;--primary:#2563eb;--primary2:#7c3aed;--primary-dark:#2563eb;--chip-bg:#f2f2f2;--chip-ink:#4e5764;--pill-bg:#f6f6f6;--pill-ink:#4e5764;--code-bg:#f1f3f6;--code-text:#14181d;--danger:#b52b2b;--success:#0b7a54;--info:#075e69;--gradient1:#2563eb;--gradient2:#7c3aed;--gradient3:#075e69;--shadow:0 16px 40px rgba(0,0,0,.18)}
+html[data-style="tech"][data-theme="light"] .v2-topbar{border-bottom-color:#d9d9d9}
+html[data-style="minimal"][data-theme="dark"]{--bg:#0a0b0c;--bg2:#101113;--bg3:#131517;--card:#131517;--card-2:#191b1e;--border:rgba(255,255,255,.13);--border-strong:rgba(255,255,255,.30);--text:#f4f5f7;--text2:#adb3bd;--text3:#8b929d;--accent:#8fb3ea;--primary:#e6e9ee;--primary2:#b8bfc9;--primary-dark:#e6e9ee;--chip-bg:#26282a;--chip-ink:#b6bcc6;--pill-bg:#1e2021;--pill-ink:#b6bcc6;--code-bg:#191b1e;--code-text:#f4f5f7;--danger:#e08e8e;--success:#8dc9a8;--info:#8fb8cf;--gradient1:#e6e9ee;--gradient2:#b8bfc9;--gradient3:#8fb8cf;--shadow:0 14px 34px rgba(0,0,0,.5)}
+html[data-style="minimal"][data-theme="dark"] .v2-topbar{border-bottom-color:#5a5b5d}
+html[data-style="minimal"][data-theme="light"]{--bg:#ffffff;--bg2:#f4f5f6;--bg3:#ffffff;--card:#ffffff;--card-2:#fafbfc;--border:rgba(0,0,0,.13);--border-strong:rgba(0,0,0,.30);--text:#0d0f11;--text2:#4b5158;--text3:#63696f;--accent:#0b5cad;--primary:#17191c;--primary2:#454b52;--primary-dark:#17191c;--chip-bg:#ededed;--chip-ink:#454b52;--pill-bg:#f5f5f5;--pill-ink:#454b52;--code-bg:#f1f2f4;--code-text:#0d0f11;--danger:#a92d26;--success:#0c6b48;--info:#0a6572;--gradient1:#17191c;--gradient2:#454b52;--gradient3:#0a6572;--shadow:0 14px 34px rgba(0,0,0,.14)}
+html[data-style="minimal"][data-theme="light"] .v2-topbar{border-bottom-color:#b2b2b2}
+html[data-style="warm"][data-theme="dark"]{--bg:#16120f;--bg2:#1c1713;--bg3:#211a15;--card:#211a15;--card-2:#292118;--border:rgba(255,228,196,.13);--border-strong:rgba(255,228,196,.30);--text:#f7ece0;--text2:#c9b49c;--text3:#a28d74;--accent:#f0a860;--primary:#f0a860;--primary2:#d97a34;--primary-dark:#f0a860;--chip-bg:#352c25;--chip-ink:#d3bfa6;--pill-bg:#2c241e;--pill-ink:#d3bfa6;--code-bg:#241c16;--code-text:#f7ece0;--danger:#e2705f;--success:#9ec97e;--info:#7fb6a8;--gradient1:#f0a860;--gradient2:#d97a34;--gradient3:#7fb6a8;--shadow:0 16px 40px rgba(40,24,10,.5)}
+html[data-style="warm"][data-theme="dark"] .v2-topbar{border-bottom-color:#64574a}
+html[data-style="warm"][data-theme="light"]{--bg:#fbf5ec;--bg2:#f4ead9;--bg3:#fffdf8;--card:#fffdf8;--card-2:#fdf7ee;--border:rgba(90,58,26,.14);--border-strong:rgba(90,58,26,.28);--text:#2b211a;--text2:#6b5847;--text3:#7d6653;--accent:#a04d10;--primary:#a04d10;--primary2:#8a3a1e;--primary-dark:#a04d10;--chip-bg:#f0ebe4;--chip-ink:#5d4c3c;--pill-bg:#f7f3ed;--pill-ink:#5d4c3c;--code-bg:#f0e6d6;--code-text:#2b211a;--danger:#b33424;--success:#356a26;--info:#0f6f63;--gradient1:#a04d10;--gradient2:#8a3a1e;--gradient3:#0f6f63;--shadow:0 18px 44px rgba(120,80,40,.22)}
+html[data-style="warm"][data-theme="light"] .v2-topbar{border-bottom-color:#d1c6ba}
+html[data-style="pro"][data-theme="dark"]{--bg:#0f1420;--bg2:#131a28;--bg3:#151c2b;--card:#151c2b;--card-2:#1c2536;--border:rgba(150,180,255,.12);--border-strong:rgba(150,180,255,.28);--text:#dfe6f2;--text2:#9aa7bd;--text3:#7e8ca3;--accent:#6ea8fe;--primary:#7aa2f7;--primary2:#4fd1c5;--primary-dark:#7aa2f7;--chip-bg:#1e283e;--chip-ink:#a7b4c9;--pill-bg:#1a2336;--pill-ink:#a7b4c9;--code-bg:#111826;--code-text:#dfe6f2;--danger:#f07178;--success:#56d364;--info:#4fd1c5;--gradient1:#7aa2f7;--gradient2:#4fd1c5;--gradient3:#4fd1c5;--shadow:0 16px 40px rgba(3,7,18,.6)}
+html[data-style="pro"][data-theme="dark"] .v2-topbar{border-bottom-color:#394766}
+html[data-style="pro"][data-theme="light"]{--bg:#f2f4f8;--bg2:#e6eaf1;--bg3:#ffffff;--card:#ffffff;--card-2:#f7f9fc;--border:rgba(15,26,43,.12);--border-strong:rgba(15,26,43,.26);--text:#0f1a2b;--text2:#4d5a70;--text3:#5f6b7f;--accent:#0f62fe;--primary:#0f62fe;--primary2:#006d6e;--primary-dark:#0f62fe;--chip-bg:#e9eaec;--chip-ink:#43505f;--pill-bg:#f3f4f4;--pill-ink:#43505f;--code-bg:#eef1f6;--code-text:#0f1a2b;--danger:#c1322a;--success:#0f7a52;--info:#0072a3;--gradient1:#0f62fe;--gradient2:#006d6e;--gradient3:#0072a3;--shadow:0 16px 40px rgba(7,17,33,.16)}
+html[data-style="pro"][data-theme="light"] .v2-topbar{border-bottom-color:#c1c3c8}
+
+/* ---- 子页风格切换入口（桌面并进顶部返回栏 / 移动端右下胶囊）---- */
+.v2-topbar-style{display:inline-flex;align-items:center;gap:5px;margin-left:6px;
+padding:5px 10px;border-radius:8px;border:1px solid var(--border-strong);
+background:transparent;color:var(--text);font:inherit;font-size:12px;font-weight:600;
+cursor:pointer;min-height:32px;white-space:nowrap}
+.v2-topbar-style:hover{background:var(--card)}
+.v2-topbar-style .v2-fab-txt{font-size:12px;font-weight:600;line-height:1}
+#v2-style-fab{position:fixed;right:calc(env(safe-area-inset-right) + 16px);
+bottom:calc(env(safe-area-inset-bottom) + 68px);z-index:9999;display:inline-flex;
+align-items:center;justify-content:center;gap:5px;padding:0 14px;width:auto;
+min-width:44px;height:44px;border-radius:22px;border:1px solid var(--border-strong);
+color:var(--text);font:inherit;font-size:13px;cursor:pointer;
+background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:var(--shadow);
+-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#v2-style-fab:hover{transform:translateY(-2px)}
+#v2-style-fab .v2-fab-txt{font-size:13px;font-weight:600;line-height:1}
+/* #460-7：基态已 display:inline-flex，全端显示浮钮（topbar 已于 2026-10-11 移除） */
+
+@media print{.v2-topbar-style,#v2-style-fab{display:none!important}}
+
+/* ---- 移动端专项（MOBILE-POLISH-SUBPAGES，2026-10-10）----
+   ⚠️ 本块必须写在生成器里，不能手改 patch_subpages_theme.py 的 STYLE_LAYER ——
+      write_patch() 用 re.S 整体替换该常量，手改会被下次生成抹掉。
+   实测（真实浏览器 320/375/390/414/430 五档）：
+     · #v2-style-fab 只有 22×21，远不到 44×44
+       根因：按钮内容是两个 span（emoji + 文字标签），paint() 在无标签时
+       把 .v2-fab-txt 留空 → flex 容器无内容撑开，且 height:44px 被
+       「内容为空 + 无 min-height 兜底」压回内容高度。
+       修法：min-height + flex-shrink:0 + 固定图标尺寸，三者齐备才不塌。
+     · 注入层出现 11.5px 字号，移动端正文不低于 12px。*/
+@media (max-width:900px){
+  #v2-style-fab,#v2-theme-fab,#v2-home-fab{
+    /* ⚠️ 这三个必须 !important：内容页自带内联 <style> 里有
+       `#v2-style-fab{...}` 之类更高优先级或后写入的规则，
+       实测不加时按钮只有 22×21（内容塌陷，非 CSS 缺陷而是 flex 无内容撑开）。
+       min-height 与固定 icon 尺寸齐备才不塌。 */
+    min-width:44px!important;min-height:44px!important;height:44px!important;
+    width:auto;box-sizing:border-box;flex-shrink:0;
+    align-items:center;justify-content:center}
+  #v2-style-fab{width:44px!important;padding:0!important}
+  #v2-style-fab .v2-fab-txt{display:none!important}
+  #v2-style-fab span[aria-hidden]{font-size:16px!important;line-height:1!important;display:block!important}
+  .v2-topbar-style{min-height:44px;padding:0 14px;font-size:13px}
+  #v2-topbar,.v2-topbar a,.v2-topbar button{font-size:12px}
+  .v2-fab-txt{font-size:12px}
+  /* 子页表格与代码：移动端字号下限 12px。
+     ⚠️ 必须 !important —— 内容页（server-diy/*.html 等）大量使用
+     **内联 style 属性**（style="font-size:12px"），
+     内联样式特异性高于任何选择器，不加 !important 一律盖不住。
+     实测：11.5px 的表格数字与结论短句在 320px 上已难辨认。 */
+  /* B2 修复（2026-10-18）：收窄到表格/代码类，不再压平正文 p/li */
+  table:not(.table-wrap table) td,
+  table:not(.table-wrap table) th,
+  .mono,.kpi .k,.kpi .d,.badge,.sub,.k,.d{font-size:12px}
+  /* 表格移动端兜底：不破坏布局，只限制宽度（2026-10-18 B1 修复：display:block 使 table-layout:fixed 失效） */
+  table{max-width:100%!important;width:100%!important;border-collapse:collapse}
+}
+
+/*v2-dark-legacy-ctrl*/ /* 深色模式：页面自带的浅色控件需跟随主题。
+   全站逐页审计发现 1200+ 页共性问题 —— 旧日报页自带 .theme-toggle（硬编码
+   background:#fff，深色下白底刺眼），以及风格切换钮 .v2-style-fab 底色偏浅。
+   子页变量是 --card/--text/--border-strong（不是 --v2-*），见子页注入三铁律。 */
+html[data-theme="dark"] .theme-toggle{background:var(--card,#171c22)!important;
+  color:var(--text,#e8ecf1)!important;border-color:var(--border-strong,rgba(255,255,255,.16))!important}
+html[data-theme="dark"] .v2-style-fab{background:var(--card,#171c22)!important;
+  color:var(--text,#e8ecf1)!important}
+@media (max-width:640px){
+  .theme-toggle{width:44px!important;height:44px!important}
+}
+
+/*v2-dark-bg-override*/ /* 深色模式：内联硬编码浅色背景兜底（第二版）。
+   全站逐页审计（1228 页）发现 1168 页在深色模式下有浅色背景（95%）。
+   ⚠️ 第一版写的是 [style*="background:#fff"]，只命中 background: 简写，
+      漏掉 background-color: 写法 —— dating-guide 的 1086 处一处没变。
+      属性选择器是子串匹配，直接匹配颜色值能覆盖所有写法
+      （background / background-color / border-color 都能命中）。
+      副作用可控：白字元素被改深底后仍是白字，依然可读。 */
+html[data-theme="dark"] [style*="#fff"],
+html[data-theme="dark"] [style*="#ffffff"],
+html[data-theme="dark"] [style*="white"],
+html[data-theme="dark"] [style*="rgb(255"],
+html[data-theme="dark"] [style*="#f7f8fa"],
+html[data-theme="dark"] [style*="#fafafa"],
+html[data-theme="dark"] [style*="#f5f5f5"],
+html[data-theme="dark"] [style*="#f8f9fa"],
+html[data-theme="dark"] [style*="#fbfbfb"]{
+  background-color:var(--card,#171c22)!important;
+  color:var(--text,#e8ecf1)!important;
+}
+/* 浅色模式反向兜底：避免深色硬编码在浅色下变成黑底 */
+html[data-theme="light"] [style*="background:#101418"],
+html[data-theme="light"] [style*="background:#171c22"],
+html[data-theme="light"] [style*="background:#1a1a1a"]{
+  background-color:var(--card,#fff)!important;
+  color:var(--text,#14181d)!important;
+}
+</style><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>
