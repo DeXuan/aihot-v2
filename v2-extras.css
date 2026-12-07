@@ -1,0 +1,569 @@
+/* ===== stats.css  合并自 /web/stats.css（#465 P2-C）===== */
+/* stats.css — 站点统计 tab 样式（2026-10-13）
+   对齐极简轻科技：低饱和渐变、毛玻璃柔光、单一视觉锚点、大量留白
+
+   🔴 2026-10-13 浅色模式不可见 bug 修复（v2）：
+   原版直接引用 `var(--text, #f1f5f9)` / `var(--card, rgba(30,41,59,.6))` 等
+   **站点不存在的变量名**，导致永远走硬编码深色兜底 —— 浅色模式下白字浮在
+   浅色页面上（对比度 ≈1.1:1，完全不可见）。
+   正解：定义 `--stats-*` 别名层，从站点真实令牌 `--v2-*` 取值
+   （`--v2-*` 已按 4 风格 × 明暗 全部定义，别名自动继承 8 种组合）。
+   禁止在本文件再写死任何颜色字面量作为兜底（兜底值仅防变量缺失）。
+*/
+
+/* ---- 令牌别名层：唯一颜色来源 = 站点 --v2-* ---- */
+:root {
+  --stats-text: var(--v2-ink, #14181d);
+  --stats-text2: var(--v2-ink2, #5b6472);
+  --stats-text3: var(--v2-ink3, #666f7d);
+  --stats-card: var(--v2-card, #ffffff);
+  --stats-card-hover: var(--v2-card-hover, #fbfcfe);
+  --stats-line: var(--v2-line, rgba(0, 0, 0, .08));
+  --stats-primary: var(--v2-accent, #1d4ed8);
+  --stats-accent: var(--v2-amber, #8a5f14);
+  /* 进度条底槽：需与填充色形成 ≥3:1 非文本对比 */
+  --stats-track: rgba(0, 0, 0, .07);
+}
+html[data-theme="dark"] {
+  --stats-track: rgba(255, 255, 255, .10);
+}
+
+.stats-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px 60px;
+}
+.stats-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding: 0 4px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.stats-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--stats-text);
+}
+.stats-updated {
+  font-size: 12px;
+  color: var(--stats-text2);
+}
+.stats-kpi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.kpi-card {
+  background: var(--stats-card);
+  border: 1px solid var(--stats-line);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.kpi-value {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--stats-primary);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-label {
+  font-size: 12px;
+  color: var(--stats-text2);
+  margin-top: 4px;
+}
+.stats-section {
+  margin-bottom: 32px;
+}
+.stats-section h3 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--stats-text);
+  padding-left: 10px;
+  border-left: 3px solid var(--stats-primary);
+}
+.stats-chart {
+  width: 100%;
+  overflow-x: auto;
+}
+.stats-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#statsTopList {
+  display: grid;
+  gap: 6px;
+}
+.stats-top-row {
+  display: grid;
+  grid-template-columns: 32px 1fr 72px 72px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+.stats-top-row:hover {
+  background: var(--stats-card-hover);
+}
+.stats-rank {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--stats-text2);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.stats-rank.top3 { color: var(--stats-accent); }
+.stats-title-cell {
+  font-size: 13px;
+  color: var(--stats-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stats-title-cell a {
+  color: inherit;
+  text-decoration: none;
+}
+.stats-title-cell a:hover {
+  color: var(--stats-primary);
+  text-decoration: underline;
+}
+.stats-pv-cell {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--stats-primary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.stats-pv-cell.muted { color: var(--stats-text2); font-weight: 400; }
+.stats-cat-cell {
+  font-size: 12px;
+  color: var(--stats-text2);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stats-empty {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--stats-text2);
+  font-size: 14px;
+}
+.stats-loading {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--stats-text2);
+  font-size: 14px;
+}
+
+/* 分类色 token（对齐 taxonomy CAT_COLOR_VAR）
+   深色用原亮色；浅色下改用深一档，保证与底槽/卡片 ≥3:1 非文本对比。 */
+.cat-ainews { --cat-c: #3b82f6; }
+.cat-mp     { --cat-c: #f59e0b; }
+.cat-fund   { --cat-c: #8b5cf6; }
+.cat-games  { --cat-c: #ec4899; }
+.cat-news   { --cat-c: #3b82f6; }
+.cat-research { --cat-c: #8b5cf6; }
+.cat-shopping { --cat-c: #ff7a59; }
+.cat-travel { --cat-c: #2dd4bf; }
+.cat-insight { --cat-c: #f59e0b; }
+.cat-tools { --cat-c: #10b981; }
+.cat-industry { --cat-c: #06b6d4; }
+html[data-theme="light"] .cat-ainews,
+html[data-theme="light"] .cat-news   { --cat-c: #1d4ed8; }
+html[data-theme="light"] .cat-mp,
+html[data-theme="light"] .cat-insight { --cat-c: #a16207; }
+html[data-theme="light"] .cat-fund,
+html[data-theme="light"] .cat-research { --cat-c: #6d28d9; }
+html[data-theme="light"] .cat-games  { --cat-c: #be185d; }
+html[data-theme="light"] .cat-shopping { --cat-c: #c2410c; }
+html[data-theme="light"] .cat-travel { --cat-c: #0f766e; }
+html[data-theme="light"] .cat-tools  { --cat-c: #047857; }
+html[data-theme="light"] .cat-industry { --cat-c: #0e7490; }
+
+@media (max-width: 640px) {
+  .stats-wrap { padding: 16px 12px 40px; }
+  .stats-title { font-size: 17px; }
+  .kpi-value { font-size: 20px; }
+  .stats-top-row { grid-template-columns: 28px 1fr 60px; }
+  .stats-cat-cell { display: none; }
+}
+
+
+/* ===== rank.css  合并自 /web/rank.css（#465 P2-C）===== */
+/* =====================================================================
+ * rank.css — 推荐榜样式（独立文件，2026-10-10）
+ * =====================================================================
+ * 为什么要独立成文件（而不是塞进 aihot-v2.css）：
+ *   1. aihot-v2.js 已有 15.8KB / 20KB 硬预算，rank.js 独立同理；
+ *   2. 主 CSS 已1500+ 行且被 MEMORY 标记「生成器唯一数据源管调色板」，
+ *      新增令牌容易被 gen_theme_layer.py 的 re.S 区间抹掉；
+ *   3. 榜单是独立功能模块，出问题可整体摘除而不影响主站。
+ *
+ * 全部颜色 / 圆角 / 阴影走既有 --v2-*令牌 → 8 套主题（4 风格 × 2 明暗）
+ * 自动适配，本文件不需要任何硬编码颜色，也不需要进主题生成器模板。
+ *
+ * 移动端基线（对齐 v9 MOBILE-POLISH）：
+ *   · 触控热区 ≥ 44×44（.v2-rank-tab / .v2-title a）
+ *   · 字号层级 26 / 21 / 17 / 16 / 12（与全站单调一致）
+ *   · tab 条横滑 + scroll-snap，不换行不撑破 320px
+ *   · 底部叠加 env(safe-area-inset-bottom)
+ * ===================================================================== */
+
+/* ---------- 布局容器 ---------- */
+.v2-rank-wrap{display:flex;flex-direction:column;gap:var(--v2-block-gap)}
+
+.v2-rank-intro{margin-bottom:6px}
+.v2-rank-intromain{display:flex;flex-direction:column;gap:4px}
+
+/* ---------- 区块头（在 .v2-block-head 基础上增加 tab 条的换行空间） ---------- */
+.v2-rank-block .v2-block-head{flex-wrap:wrap;row-gap:10px}
+.v2-rank-block .v2-h2{flex:0 0 auto}
+.v2-rank-block .v2-cnt{flex:0 0 auto}
+
+/* ---------- tab 条 ---------- */
+.v2-rank-tabs{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  width:100%;margin-top:2px;
+}
+.v2-rank-tab{
+  appearance:none;-webkit-appearance:none;
+  background:var(--v2-surface);color:var(--v2-ink2);
+  border:1px solid var(--v2-line);border-radius:999px;
+  font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.2;
+  padding:9px 15px;min-height:44px;      /* 触控热区 ≥44px（v9 基线） */
+  cursor:pointer;white-space:nowrap;
+  transition:background-color var(--v2-dur-fast) var(--v2-ease),
+             border-color var(--v2-dur-fast) var(--v2-ease),
+             color var(--v2-dur-fast) var(--v2-ease);
+}
+.v2-rank-tab:hover{color:var(--v2-ink);border-color:var(--v2-line-strong)}
+.v2-rank-tab.is-on{
+  /* white on solid --v2-accent(#4f8cff) is only 3.22:1 in dark; --v2-grad stops are
+     darker, avg + --v2-on-accent >= 5.7:1 in all 8 combos (matches .v2-seg-btn.is-on) */
+  background:var(--v2-grad);color:var(--v2-on-accent);
+  border-color:transparent;
+}
+/* 键盘可达性：焦点环必须可见（无障碍） */
+.v2-rank-tab:focus-visible{
+  outline:2px solid var(--v2-accent);outline-offset:2px;
+}
+
+/* ---------- 降级提示 ---------- */
+.v2-rank-note{
+  margin:0 0 12px;font-size:12.5px;line-height:1.6;
+  color:var(--v2-ink2);
+  background:var(--v2-surface);border:1px solid var(--v2-line);
+  border-left:3px solid var(--v2-amber);
+  border-radius:var(--v2-radius-sm);
+  padding:8px 12px;
+}
+
+/* ---------- 榜单列表 ---------- */
+.v2-rank-list{
+  list-style:none;margin:0;padding:0;
+  display:flex;flex-direction:column;gap:var(--v2-gap);
+}
+.v2-rank-item{
+  position:relative;display:grid;
+  grid-template-columns:44px 1fr auto;
+  align-items:start;column-gap:14px;row-gap:4px;
+  background:var(--v2-card);border:1px solid var(--v2-line);
+  border-radius:var(--v2-radius);
+  padding:var(--v2-card-pad);
+  box-shadow:var(--v2-shadow-card);
+  transition:background-color var(--v2-dur-fast) var(--v2-ease),
+             border-color var(--v2-dur-fast) var(--v2-ease);
+}
+.v2-rank-item:hover{background:var(--v2-card-hover);border-color:var(--v2-line-strong)}
+
+/* ---------- 名次徽章 ----------
+ * ⚠️ 不用红涨绿跌：那是 A 股行情榜的约定。推荐榜用站点既有的
+ *    --v2-amber（金）/ --v2-ink2（银）/ --v2-cat-amber（铜）/ --v2-ink3（灰）。
+ *    Top3 由 [data-rank] 属性选择器驱动 → 数据变、样式自动跟随。
+ */
+.v2-rank-no{
+  grid-column:1;grid-row:1 / span 2;
+  display:flex;align-items:center;justify-content:center;
+  min-width:36px;min-height:36px;padding:0 6px;
+  font-size:17px;font-weight:700;line-height:1;
+  font-variant-numeric:tabular-nums;     /* 数字等宽，名次列不跳动 */
+  color:var(--v2-ink3);
+  background:var(--v2-surface-2);
+  border:1px solid var(--v2-line);
+  border-radius:var(--v2-radius-sm);
+}
+.v2-rank-item[data-rank="1"] .v2-rank-no{
+  color:var(--v2-amber);background:var(--v2-amber-bg);border-color:var(--v2-amber-line);
+}
+.v2-rank-item[data-rank="2"] .v2-rank-no{
+  color:var(--v2-ink2);background:var(--v2-surface-2);border-color:var(--v2-line-strong);
+}
+.v2-rank-item[data-rank="3"] .v2-rank-no{
+  /* same token as rank1: --v2-cat-amber is dark brown #a16207 in dark mode (2.65:1);
+     --v2-amber is the theme-reversing gold (dark 6.48 / light 4.72) */
+  color:var(--v2-amber);background:var(--v2-amber-bg);border-color:var(--v2-amber-line);
+}
+
+/* ---------- 条目主体 ---------- */
+.v2-rank-body{grid-column:2;min-width:0}   /* min-width:0 防长标题撑破 grid */
+.v2-rank-body .v2-title{margin-bottom:6px}
+.v2-rank-body .v2-sum{margin-bottom:10px}
+/* 热区：标题链接上下各扩12px，形成 ≥44px 可点区域。
+   ⚠️ 绝不能用 display:inline-flex —— 会撑破父级 -webkit-line-clamp:2（v9踩过）。*/
+.v2-rank-body .v2-title a{display:block;padding:12px 0;margin:-12px 0}
+
+.v2-rank-meta{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-top:auto;
+}
+.v2-rank-meta .v2-chip{margin-bottom:0}   /* 复用卡片 chip 样式但去掉下边距 */
+.v2-rank-meta .v2-src{flex:0 1 auto;min-width:0}
+.v2-rank-meta .v2-c-date{margin-left:auto;flex:0 0 auto}
+
+/* ---------- 分数 ---------- */
+.v2-rank-score{
+  grid-column:3;grid-row:1 / span 2;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;min-width:52px;padding:4px 0;
+  color:var(--v2-ink2);
+}
+.v2-rank-score b{
+  font-size:19px;font-weight:700;line-height:1.1;
+  font-variant-numeric:tabular-nums;
+  color:var(--v2-accent);
+}
+.v2-rank-score span{font-size:12px;line-height:1;color:var(--v2-ink3)}
+
+/* =====================================================================
+ * 移动端（≤640px）
+ * =====================================================================
+ * 条目改为「名次 + 内容」两列网格，分数移到内容行右侧（不再占独立列），
+ * 这样在 320px 宽度下标题仍有足够行宽，不会被分数挤成每行 3~4 个字。
+ */
+@media(max-width:640px){
+  .v2-rank-wrap{gap:var(--v2-block-gap)}
+
+  /* tab 条横滑：4 个榜名在 320px 放不下，换行会撑高头部 */
+  .v2-rank-tabs{
+    flex-wrap:nowrap;overflow-x:auto;
+    scroll-snap-type:x proximity;
+    -webkit-overflow-scrolling:touch;
+    /* 底部留出 safe-area，避免 iOS 手势条压住最后一个 tab */
+    padding-bottom:calc(4px + env(safe-area-inset-bottom));
+    scrollbar-width:none;                /* Firefox */
+  }
+  .v2-rank-tabs::-webkit-scrollbar{display:none}   /* Chrome/Safari */
+  .v2-rank-tab{scroll-snap-align:start;flex:0 0 auto}
+
+  /* 条目网格：名次 | 内容，两行 */
+  .v2-rank-item{
+    grid-template-columns:32px 1fr;
+    grid-template-areas:"no body" ". score";
+    column-gap:10px;row-gap:2px;
+    padding:12px 12px 11px;
+  }
+  .v2-rank-no{
+    grid-area:no;min-width:30px;min-height:30px;
+    font-size:15px;border-radius:7px;
+  }
+  .v2-rank-body{grid-area:body}
+  .v2-rank-score{
+    grid-area:score;justify-self:end;
+    flex-direction:row;align-items:baseline;gap:2px;
+    min-width:0;padding:0;margin-top:4px;
+  }
+  .v2-rank-score b{font-size:16px}
+  .v2-rank-score span{font-size:12px}
+
+  /* 字号层级（v9 移动端基线，显式定值防源序倒挂） */
+  .v2-rank-block .v2-h2{font-size:21px}
+  .v2-rank-intro .v2-cat-title{font-size:26px}
+  .v2-rank-body .v2-title{font-size:16px;line-height:1.45;min-height:44px}
+  .v2-rank-body .v2-sum{font-size:14px;line-height:1.55}
+  .v2-rank-meta .v2-src{font-size:12px}
+  .v2-rank-meta .v2-c-date{font-size:12px}
+  .v2-rank-note{font-size:12px}
+  .v2-rank-tab{font-size:13px;padding:9px 13px;min-height:44px}
+}
+
+/* 超窄屏（≤360px）：名次列再收窄，给标题让出宽度 */
+@media(max-width:360px){
+  .v2-rank-item{grid-template-columns:28px 1fr;column-gap:8px;padding:11px 10px 10px}
+  .v2-rank-no{min-width:26px;min-height:26px;font-size:14px}
+  .v2-rank-body .v2-title{font-size:15.5px}
+}
+
+/* =====================================================================
+ * 平板（641px~900px）：两列网格，充分利用横向空间
+ * ===================================================================== */
+@media(min-width:641px) and (max-width:900px){
+  .v2-rank-list{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+    gap:var(--v2-gap);
+  }
+  .v2-rank-item{grid-template-columns:36px 1fr auto}
+  .v2-rank-no{min-width:32px;min-height:32px;font-size:16px}
+}
+
+/* =====================================================================
+ * 无障碍 / 打印
+ * ===================================================================== */
+@media(prefers-reduced-motion:reduce){
+  .v2-rank-tab,.v2-rank-item{transition:none}
+}
+
+/* 打印：去掉交互元素，隐藏 tab 条（打印的是内容不是控件） */
+@media print{
+  .v2-rank-tabs{display:none}
+  .v2-rank-item{break-inside:avoid;box-shadow:none;border:1px solid #ddd!important}
+  .v2-rank-score b{color:#000!important}
+}
+
+/* 强制高对比模式：借用系统色，忽略主题层 */
+@media(forced-colors:active){
+  .v2-rank-tab.is-on{border:2px solid Highlight;background:Highlight;color:HighlightText}
+  .v2-rank-item{border-color:CanvasText}
+  .v2-rank-no{border-color:CanvasText}
+}
+
+/* ===== search.css  合并自 /web/search.css（#465 P2-C）===== */
+
+/* ============================================================================
+   v2-search — 全局搜索（2026-10-13）
+   入口：header .v2-head-tools 内的 .v2-search
+   面板：绝对定位下拉，桌面宽 560px，移动窄至 380px 或视口 90%
+   ========================================================================== */
+.v2-search{position:relative;display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+.v2-search-btn{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 10px 0 8px;
+  border:1px solid var(--v2-line);background:var(--v2-bg-2,var(--v2-bg));color:var(--v2-ink);
+  border-radius:16px;font-size:13px;cursor:pointer;transition:all var(--v2-dur-base) var(--v2-ease)}
+.v2-search-btn:hover{border-color:var(--v2-line-strong);background:var(--v2-bg-3)}
+.v2-search-btn svg{flex-shrink:0;opacity:.75}
+.v2-search-hint{font-size:12px;color:var(--v2-ink-3)}
+
+.v2-search-panel{position:absolute;top:calc(100% + 6px);right:0;width:min(560px,calc(100vw - 32px));
+  background:var(--v2-card);border:1px solid var(--v2-line);border-radius:12px;
+  box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:80;overflow:hidden;
+  font-size:14px;color:var(--v2-ink)}
+
+.v2-search-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--v2-line)}
+.v2-search-input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--v2-line);border-radius:8px;
+  background:var(--v2-bg);color:var(--v2-ink);font-size:14px;outline:none;
+  transition:border-color var(--v2-dur-base)}
+.v2-search-input:focus{border-color:var(--v2-accent,#4f46e5);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
+.v2-search-input::-webkit-search-cancel-button{-webkit-appearance:none}
+.v2-search-kbd{flex-shrink:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+  padding:2px 6px;border:1px solid var(--v2-line);border-radius:5px;color:var(--v2-ink-3);
+  background:var(--v2-bg-2,var(--v2-bg))}
+.v2-search-close{flex-shrink:0;width:28px;height:28px;border-radius:6px;border:none;
+  background:transparent;color:var(--v2-ink-3);font-size:14px;cursor:pointer;line-height:1}
+.v2-search-close:hover{background:var(--v2-bg-2);color:var(--v2-ink)}
+
+.v2-search-list{list-style:none;margin:0;padding:6px;max-height:min(560px,60vh);overflow-y:auto;outline:none}
+.v2-search-item{display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:8px;cursor:pointer;
+  transition:background var(--v2-dur-base)}
+.v2-search-item:hover,.v2-search-item.is-active{background:var(--v2-bg-2,var(--v2-bg))}
+.v2-search-item-cat{flex-shrink:0;font-size:12px;padding:3px 7px;border-radius:999px;
+  background:var(--v2-bg-3);color:var(--v2-ink-3);font-weight:600;line-height:1.4;
+  max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v2-search-item-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;color:var(--v2-ink);
+  text-decoration:none}
+.v2-search-item-title{margin:0;font-size:14px;font-weight:600;color:var(--v2-ink);
+  line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.v2-search-item-sum{margin:0;font-size:12px;color:var(--v2-ink-3);line-height:1.4;
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.v2-search-item-day{flex-shrink:0;font-size:12px;color:var(--v2-ink-3);font-family:ui-monospace,monospace}
+.v2-search-item mark{background:rgba(79,70,229,.18);color:inherit;padding:0 1px;border-radius:2px;font-weight:600}
+
+.v2-search-foot{padding:8px 12px;border-top:1px solid var(--v2-line);font-size:12px;
+  color:var(--v2-ink-3);background:var(--v2-bg)}
+.v2-search-tip{opacity:.85}
+.v2-search-empty{list-style:none;padding:20px 12px;text-align:center;color:var(--v2-ink-3);
+  display:flex;flex-direction:column;gap:6px;align-items:center;font-size:13px}
+.v2-search-empty b{color:var(--v2-ink);font-weight:600}
+.v2-search-empty-hint{font-size:12px;color:var(--v2-ink-3);opacity:.75}
+
+/* 移动端：header 空间紧张，面板宽度自适应、字体略小 */
+@media (max-width:719px){
+  .v2-search{flex-shrink:0}
+  .v2-search-btn{height:36px;padding:0 8px}
+  .v2-search-hint{display:none}
+  /* 窄屏：面板改为 fixed 全宽贴边，避免 right:0 对齐按钮时左侧溢出视口
+     （按钮 right 边缘距视口右边仅 ~35px，380px 宽面板必然左溢 22px） */
+  .v2-search-panel{position:fixed;left:12px;right:12px;width:auto;
+    top:calc(var(--v2-head-h,54px) + 6px)}
+  .v2-search-input{font-size:13px}
+  .v2-search-item-title{font-size:13px}
+  .v2-search-item-sum{font-size:12px}
+  .v2-search-item-cat{max-width:60px;font-size:12px}
+  .v2-search-list{max-height:min(400px,50vh)}
+}
+
+/* 深色主题下的高亮配色 */
+html[data-theme="dark"] .v2-search-item mark{background:rgba(147,130,255,.35);color:#fff}
+
+/* #464 2026-10-18：索引加载中 spinner + 就绪态提示 */
+.v2-search-loading{display:inline-flex;align-items:center;gap:6px}
+.v2-search-spin{width:12px;height:12px;border:2px solid var(--v2-line-strong, rgba(128,128,128,.35));
+  border-top-color:var(--v2-accent,#4f46e5);border-radius:50%;
+  animation:v2-search-spin .7s linear infinite;flex-shrink:0}
+@keyframes v2-search-spin{to{transform:rotate(360deg)}}
+
+/* #F1 2026-10-18：空态「最近搜索 + 热门搜索」chips */
+.v2-search-recent,.v2-search-hot{padding:10px 12px 2px}
+.v2-search-recent-hd{display:flex;align-items:center;justify-content:space-between;
+  font-size:12px;color:var(--v2-ink-3);margin-bottom:7px}
+.v2-search-recent-clear{border:0;background:none;color:var(--v2-accent,#4f46e5);font-size:12px;
+  cursor:pointer;padding:5px 8px;border-radius:6px;min-height:28px;font-family:inherit}
+.v2-search-recent-clear:hover{background:color-mix(in srgb,var(--v2-accent,#4f46e5) 14%,transparent)}
+.v2-search-chips{display:flex;flex-wrap:wrap;gap:6px}
+.v2-search-chip{display:inline-flex;align-items:center;gap:2px;min-height:30px;padding:0 4px 0 10px;
+  border:1px solid var(--v2-line);border-radius:999px;background:var(--v2-bg-2);
+  color:var(--v2-ink);font-size:12.5px;line-height:1;cursor:pointer;font-family:inherit;
+  transition:border-color var(--v2-dur-base,.18s) var(--v2-ease,ease),color var(--v2-dur-base,.18s) var(--v2-ease,ease)}
+.v2-search-chip.is-hot{padding:0 11px}
+.v2-search-chip:hover,.v2-search-chip:focus-visible{border-color:var(--v2-accent,#4f46e5);
+  color:var(--v2-accent,#4f46e5);outline:none}
+.v2-search-chip-x{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;
+  border-radius:50%;font-size:10px;font-style:normal;color:var(--v2-ink-3);cursor:pointer}
+.v2-search-chip-x:hover{background:color-mix(in srgb,var(--v2-accent,#4f46e5) 18%,transparent);
+  color:var(--v2-accent,#4f46e5)}
+.v2-search-hot-label{display:block;font-size:12px;color:var(--v2-ink-3);margin-bottom:7px}
+.v2-search-empty-hint{margin-top:10px;padding:0}
+@media (max-width:640px){
+  .v2-search-chip{min-height:34px}
+  .v2-search-recent,.v2-search-hot{padding:10px 10px 2px}
+}
+
+/* C3（2026-10-18）：搜索分类筛选栏 */
+.v2-search-cats{display:flex;gap:6px;padding:8px 12px 6px;overflow-x:auto;flex-shrink:0;
+  border-bottom:1px solid var(--v2-line);background:var(--v2-bg-2);scrollbar-width:none}
+.v2-search-cats::-webkit-scrollbar{display:none}
+.v2-cat-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;min-height:28px;
+  padding:0 10px;border:1px solid var(--v2-line);border-radius:999px;background:transparent;
+  color:var(--v2-ink-3);font:inherit;font-size:12px;line-height:1;cursor:pointer;white-space:nowrap;
+  transition:border-color .15s,color .15s,background .15s}
+.v2-cat-chip i{font-style:normal;font-size:11px;opacity:.72}
+.v2-cat-chip:hover{border-color:var(--v2-accent);color:var(--v2-accent)}
+.v2-cat-chip:focus-visible{outline:2px solid var(--v2-accent);outline-offset:1px}
+.v2-cat-chip.is-on{background:color-mix(in srgb,var(--v2-accent) 16%,transparent);
+  border-color:var(--v2-accent);color:var(--v2-accent);font-weight:600}
+.v2-cat-chip.is-on i{opacity:.9}
+@media (max-width:640px){.v2-cat-chip{min-height:32px;padding:0 11px}}
+
+/* 移动端触控区（2026-10-19）：原 32px 高，低于 44px 标准 */
+@media (max-width:640px){
+  .v2-search-btn{min-height:44px;min-width:44px;padding:0 12px}
+}
+

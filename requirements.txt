@@ -1,0 +1,30 @@
+# =============================================================================
+# aihot-v2 — 生产构建链 Python 依赖
+# -----------------------------------------------------------------------------
+# 用途：
+#   build_v2.py 主构建（读上游 → PG 配置/入库 → 渲染首页 → 搜索索引 → SEO →
+#   聚合页 → 同主题推荐 → gzip 预压缩）及其通过 sys.executable 调用的全部
+#   Python 子脚本（build_search_index / seo_fixup / patch_related /
+#   topics_pages / section_pages / patch_subpages_theme / tools/*）。
+#   另有运维定时任务：build_stats.py、tools/parse_access_log.py、
+#   migrations/seed_config.py。
+#
+# 扫描范围：仓库内全部 *.py（含函数内 import）；_qa/attic 归档代码仅作对照，
+#   不据此声明依赖。第三方包只有 psycopg2 一个；requests/Pillow/playwright
+#   等均未被使用。
+#
+# Python 版本：>=3.12,<3.13
+#   · 生产实测 3.12.3（Ubuntu 24.04.5 LTS）
+#   · 上限 <3.13 的硬约束：psycopg2-binary 2.9.9 的 PyPI 轮子只覆盖
+#     cp37–cp312，Python 3.13 无轮子会退回源码编译（需 gcc + libpq-dev）。
+#
+# 安装：
+#   python3 -m venv .venv
+#   .venv/bin/python -m pip install -r requirements.txt
+#
+# 命名说明：psycopg2-binary 安装后的 import 名是 psycopg2（版本同为 2.9.9）；
+#   它与源码包 psycopg2 互斥，不要同时安装。选 binary 是因为生产/冷启动都
+#   不需要 gcc 与 libpq-dev，安装成功率最高。详见 docs/REPRODUCIBILITY.md §3.7。
+# =============================================================================
+
+psycopg2-binary==2.9.9

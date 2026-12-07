@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 生成的代码归谁：许可证污染、依赖传染与那条没人查的合规线</title>
+<style>
+  :root,[data-theme="dark"]{
+    --bg:#0f172a; --bg2:#1e293b; --bg3:#334155;
+    --text:#f1f5f9; --text2:#94a3b8; --card:#1e293b; --border:#334155; --border-strong:#475569;
+    --primary:#6366f1; --primary-dark:#4f46e5; --primary2:#8b5cf6;
+    --accent:#f59e0b; --success:#10b981; --danger:#ef4444; --info:#3b82f6;
+    --gradient1:linear-gradient(135deg,#6366f1,#8b5cf6);
+    --gradient2:linear-gradient(135deg,#f59e0b,#ef4444);
+    --gradient3:linear-gradient(135deg,#10b981,#3b82f6);
+    --code-bg:#0d1117; --code-text:#c9d1d9;
+    --chip-bg:rgba(99,102,241,.15); --chip-ink:#a5b4fc;
+    --pill-bg:rgba(245,158,11,.15); --pill-ink:#fbbf24;
+    --shadow:0 1px 3px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.45);
+  }
+  [data-theme="light"]{
+    --bg:#f5f5f7; --bg2:#ffffff; --bg3:#e3e3e6;
+    --text:#1d1d1f; --text2:#6e6e73; --card:#ffffff; --border:#e3e3e6; --border-strong:#c7c7cc;
+    --primary:#0066cc; --primary-dark:#004a99; --primary2:#7c3aed;
+    --accent:#d97706; --success:#16a34a; --danger:#dc2626; --info:#2563eb;
+    --gradient1:linear-gradient(135deg,#0066cc,#7c3aed);
+    --gradient2:linear-gradient(135deg,#d97706,#dc2626);
+    --gradient3:linear-gradient(135deg,#16a34a,#2563eb);
+    --code-bg:#f6f8fa; --code-text:#24292e;
+    --chip-bg:#e8f1fd; --chip-ink:#0066cc;
+    --pill-bg:#f1ecfb; --pill-ink:#af52de;
+    --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.8;font-size:15px;padding:0 0 60px}
+  .container{max-width:860px;margin:0 auto;padding:0 20px}
+  .hero{padding:64px 20px 36px;text-align:center;background:linear-gradient(180deg,rgba(99,102,241,.16) 0%,transparent 100%)}
+  .hero .kicker{font-size:13px;letter-spacing:.16em;color:var(--text2);text-transform:uppercase;font-weight:600}
+  .hero h1{font-size:clamp(26px,5vw,40px);font-weight:800;margin:10px 0 8px;
+    background:var(--gradient1);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .date{font-size:15px;color:var(--text2)}
+  .content{margin-top:28px}
+  .content h2{font-size:22px;font-weight:700;margin:30px 0 12px;display:flex;align-items:center;gap:10px}
+  .content h2::before{content:'';width:5px;height:22px;background:var(--gradient1);border-radius:3px}
+  .content h3{font-size:18px;font-weight:650;margin:22px 0 10px;color:var(--text)}
+  .content p{margin:12px 0;color:var(--text)}
+  .content ul,.content ol{margin:12px 0 12px 22px;color:var(--text)}
+  .content li{margin:6px 0}
+  .content a{color:var(--primary);text-decoration:none}
+  .content a:hover{text-decoration:underline}
+  .content code{background:var(--code-bg);color:var(--code-text);padding:2px 6px;border-radius:6px;font-family:"JetBrains Mono",Consolas,monospace;font-size:13px}
+  .content pre{background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;margin:12px 0;font-size:13px;line-height:1.6}
+  .content blockquote{border-left:4px solid var(--primary);background:var(--card);padding:12px 16px;margin:14px 0;border-radius:0 10px 10px 0;color:var(--text2)}
+  .card-block{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:var(--shadow)}
+  .chip{display:inline-block;background:var(--chip-bg);color:var(--chip-ink);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;margin:0 6px 6px 0}
+  .pill{display:inline-block;background:var(--pill-bg);color:var(--pill-ink);font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+  footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--text2)}
+  /* 主题切换（太阳/月亮）—与首页一致（右下角） */
+  .theme-toggle{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
+    width:46px;height:46px;border-radius:50%;background:var(--card);color:var(--text);
+    display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;
+    border:1px solid var(--border);box-shadow:var(--shadow);z-index:9999;transition:.25s;padding:0}
+  .theme-toggle:hover{transform:translateY(-2px);border-color:var(--primary)}
+  .theme-toggle:active{transform:scale(.94)}
+  @media (max-width:640px){ .theme-toggle{right:calc(16px + env(safe-area-inset-right));width:42px;height:42px;font-size:18px} .hero{padding:48px 16px 28px} }
+</style>
+
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+</head>
+<body>
+<div class="hero">
+  <div class="container">
+    <div class="kicker">AI 每日晨报 · 公众号爆款 / 新闻</div>
+    <h1>AI 生成的代码归谁：许可证污染、依赖传染与那条没人查的合规线</h1>
+    <div class="date">2026年10月15日</div>
+  </div>
+</div>
+<main class="container content">
+<p>AI 编程助手的效率红利几乎人人都尝到了：过去要写半个小时的样板代码，现在一段自然语言描述就能生成可运行的骨架。但很少有人停下来问一个更基础的问题——你贴过来的每一段补全，许可证是哪一个？</p>
+
+<p>这不是一个可以靠"我觉得没问题"带过去的问题。开源世界的运转一直依赖一套看不见的协议：每段代码都带着它的许可证，许可证规定了谁能用、怎么用、用完能不能改、能不能卖、改了要不要回馈。这套协议在人类手写代码的时代还算清晰——你复制了哪段，就知道从哪来。当补全来自一个训练过海量代码的模型时，"从哪来"这件事本身就变得不可追溯了。</p>
+
+<p>更要紧的是，这种不可追溯并不是孤立的技术问题，它会顺着两条链条传出去：一条是<strong>许可证链条</strong>（你用的代码带着它的许可证，你的依赖带着它们的许可证，你的构建产物带着这些许可证的所有义务）；另一条是<strong>训练数据链条</strong>（模型可能复现它见过的代码，可能是宽松许可的，也可能是私有代码，而模型本身并没有记住自己"见过什么"）。这两条链条共同构成了 AI 编程的合规线——这条线目前没有多少人真正在查。</p>
+
+<h2>一、许可证的"传染"是怎么发生的</h2>
+
+<p>先说最确定的部分：开源许可证的传染机制。</p>
+
+<h3>宽松许可 vs 强 copyleft</h3>
+
+<p>开源许可证大致可以分为两类。<em>宽松许可</em>（permissive license），如 MIT、Apache 2.0、BSD，核心要求通常只有"保留版权声明和许可证文本"，你可以在自己的项目里修改、再分发，甚至纳入闭源商业产品。它们的义务很轻，所以绝大多数开源项目都优先采用。</p>
+
+<p><em>强 copyleft 许可</em>，如 GPL 系列（GPLv2、GPLv3）以及更严格的 AGPL，除保留声明外，还附带一个关键条件：如果你修改了受 copyleft 保护的代码，并把它分发给他人，你的修改版也必须以同一许可证开源。AGPL 把这条约束进一步扩展到网络服务——只要你的软件通过网络向用户提供功能，就触发开源义务。这条"网络分发也传染"的条款，是 copyleft 中最容易被忽略的。</p>
+
+<p>对普通人的含义很直接：<strong>同一个"复制粘贴"动作，许可证不同，后果可以是天差地别</strong>。MIT 代码你几乎可以直接用；GPL 代码你用了可能要开源整个项目；AGPL 代码你用了做 SaaS，理论上也不能豁免。这不是法律意见，是许可证条款本身的差异。</p>
+
+<h3>依赖是递归的</h3>
+
+<p>问题在于，现代软件的依赖关系不是树，而是个图。你写的一行代码可能引用了 A 库，A 库依赖 B 库，B 库依赖 C 库，C 库又依赖了 D 库的一个子模块——这个子模块的许可证可能是 AGPL，但你根本不会在依赖清单里直接看到它。</p>
+
+<div class="card-block">
+<p>在传统的 CI 流程里，这一步靠 <code>license scanning</code>（许可证扫描）工具完成：它递归解析 <code>package.json</code>、<code>requirements.txt</code>、<code>go.mod</code>、<code>pom.xml</code> 等锁文件，构建完整的依赖树，标注每个节点的许可证类型。扫描工具的输出里，"copyleft 风险"通常是最醒目的告警项。</p>
+</div>
+
+<p>这一步在 AI 编程的语境下变得棘手：<strong>生成出来的代码本身可能没有依赖文件</strong>。当你用 AI 补全一段逻辑，它可能调用了一个你之前没装过的库——AI 不会替你在锁文件里加一行，也不会告诉你这个库是什么许可证。依赖链是递归的，但"递归的起点"在 AI 这里断了。</p>
+
+<h2>二、训练数据带来的第二层不确定性</h2>
+
+<p>第一条链条——许可证传染——至少是机械的、可扫描的。第二条链条来自训练数据，要棘手得多。</p>
+
+<h3>模型可能复现它见过的代码</h3>
+
+<p>语言模型的训练过程，是从海量文本中学习时间上的 token 分布。当输入序列和训练语料中的某个片段高度相似时，模型有相当的概率"复现"出训练语料中的内容——这段内容可能是一段带着 <code>MIT License</code> 头部的代码，也可能是一段从未公开、来自私有仓库的代码。</p>
+
+<p>这带来一个根本性的区分问题：<strong>AI 生成的是"独立实现"还是"复现训练语料"</strong>？在著作权法上，"独立实现"（independent creation）受版权保护，"实质相似"（substantial similarity）的抄袭不受。但 AI 生成的代码既不完全算"模型独立实现"（因为它的输出受训练分布支配），也很难直接对应到某个具体的训练样本（因为它对输入做了概率重排）。这个法律区分在 AI 语境下目前没有公认答案。</p>
+
+<h3>美国版权局的两份讨论：框架有了，结论没闭环</h3>
+
+<p>美国版权局（U.S. Copyright Office）从 2023 年初启动 AI 议题专项工作，截至 2023 年 12 月收到<strong>超过 10,000 份</strong>公众意见。《版权与人工智能》报告分卷发布：</p>
+
+<ul>
+<li><strong>Part 2：可版权性（Copyrightability）</strong>，2025 年 1 月 29 日发布。讨论使用生成式 AI 创作的作品是否可获版权保护——核心是"人类作者"要求在 AI 语境下的适用边界。</li>
+<li><strong>Part 3：生成式 AI 训练（Generative AI Training）</strong>，2025 年 5 月 9 日发布预发布版（应国会质询）。讨论在 AI 训练中使用受版权保护材料的问题。最终版将另行发布，版权局称"预期分析或结论不作实质改动"。</li>
+</ul>
+
+<div class="card-block">
+<p>需要强调的三件事：<strong>第一</strong>，Part 3 目前是预发布版，正式结论以最终版为准；<strong>第二</strong>，美国版权局的讨论是"讨论"，不是立法，也不是判例，它本身不产生法律约束力；<strong>第三</strong>，中国、欧盟、英国等法域对此议题的分析框架不同，具体到"AI 生成的代码能否获得著作权"、"训练数据的合理使用边界在哪里"、"生成输出与训练语料实质相似的法律后果"，各法域结论信息暂缺，以当地官方口径为准。</p>
+</div>
+
+<p>对普通人的含义：AI 生成代码的<strong>著作权归属</strong>和<strong>是否构成侵权</strong>是两个独立的问题，且都尚未闭环。前者的答案在多数情况下倾向于"人类贡献的部分可受保护"，后者在训练语料与生成输出的相似度认定上高度依赖具体事实。这不是让你放弃用 AI 编程，而是让你知道——如果哪天真出了纠纷，目前的法律地图还没有画完。</p>
+
+<h2>三、企业侧的真实动作：把 AI 代码纳入供应链审计</h2>
+
+<p>个人层面的合规是"意识问题"，企业层面的合规是"流程问题"。企业侧已经能看到几条清晰的动作线。</p>
+
+<h3>三类工具与流程</h3>
+
+<p>第一类是<strong>许可证扫描工具</strong>。前面提到的递归依赖解析已经成熟，主流 CI 平台都有对应的开源或商业方案。它们的价值在于把"许可证合规"从"靠人记"变成"靠扫描器拦截"。</p>
+
+<p>第二类是<strong>生成代码的审查清单</strong>。部分企业内部流程要求：AI 生成的代码在被合入前，需要开发者确认（a）未包含疑似私有代码片段；（b）未直接引入新的第三方库而未声明；（c）许可证类型已标注。这是流程层面的补丁，成本比工具低，但依赖开发者的自觉。</p>
+
+<p>第三类是<strong>把"AI 生成代码"作为独立的供应链审计对象</strong>。这与传统的第三方组件审计不同——传统审计的对象是"确定的、有版本号的包"，AI 生成的代码对象是"概率性的、无明确出处的文本"。审计方式也不同：传统审计比对 SBOM（软件物料清单），AI 代码审计需要额外的"生成来源记录"，比如标注生成时间、模型版本、prompt 摘要。</p>
+
+<h3>这是合规成本，不是安全成本</h3>
+
+<p>一个容易被混淆的点是：<strong>许可证合规不等于安全合规</strong>。许可证扫描查的是"能不能用、怎么用"，代码漏洞扫描查的是"有没有已知 CVE"，两者是不同的问题。把 AI 生成代码纳入供应链审计，解决的是版权与分发义务，不是漏洞。企业如果只做了漏洞扫描而没做许可证扫描，合规线仍然是敞开的。</p>
+
+<h3>企业 AI 人才缺口是同一枚硬币的反面</h3>
+
+<p>Anthropic 官方于 2026 年 10 月 2 日披露，投入 1 亿美元设立 Claude Frontier Academy，用于培训 1 万名工程师（官方口径为"面向企业的 AI 人才培训"）。这是企业 AI 人才缺口的一种应对：企业既缺会用 AI 的工程师，也缺能审 AI 生成代码合规性的工程师——后者往往是同一批人，且都稀缺。</p>
+
+<p>这组数字本身的信号意义在于：头部模型厂商把"人才培训"作为一个可投资的产品来推，侧面说明企业侧对 AI 编程的需求已经不是"要不要用"，而是"怎么放心地用"。合规审计就是这个"放心"里的关键一项。</p>
+
+<h2>四、对个人开发者的风险窗口</h2>
+
+<p>把机制讲完，落到个人层面，有两个具体的风险窗口值得警惕。</p>
+
+<h3>窗口一：把私有代码贴进 AI 工具</h3>
+
+<p>当你把一段未开源的商业代码、客户代码或内部实现贴进 AI 编程助手的输入框，这段代码就进入了模型的上下文。上下文会被用于生成回答——这在会话层面是预期的行为。但更深层的问题是：<strong>这段代码会不会被模型"记住"并在后续对第三方的回答中被复现</strong>？</p>
+
+<p>不同厂商的条款不同。主流商业工具的服务条款通常会写明"输入不会被用于模型训练"，但这不意味着代码不会被写入会话日志或短期缓存。更现实的风险不是"被训练进权重"，而是"被写入日志后被未授权访问"。信息暂缺各工具的具体日志留存周期与访问控制细节。</p>
+
+<p>行动建议很朴素：<strong>不要把带有机密、客户数据、未申请专利的实现贴进 AI 工具</strong>。如果你必须用 AI 辅助调试私有代码，优先使用本地模型，或使用明确声明"零保留"模式的商业工具。</p>
+
+<h3>窗口二：把 AI 生成的代码直接推到公开仓库</h3>
+
+<p>另一个方向的风险：AI 生成的代码直接进公开仓库。这里有两层问题。</p>
+
+<p>第一层是<strong>许可证归属不明</strong>。AI 生成的代码是否受版权保护、归谁所有，取决于生成者与模型的关系，也取决于各法域对"人类作者"的要求。在多数情况下，如果生成者对 prompt 做了实质性选择、编排和修改，可能被视为"人类作者"而享有著作权；如果纯粹接受模型的默认输出，多数法域倾向于认为这不够构成"独创性表达"。具体结论信息暂缺，以当地官方口径为准。</p>
+
+<p>第二层是<strong>复现训练语料的风险</strong>。前面说过，AI 生成代码可能实质相似于训练语料中的私有代码。如果你把这段代码推到公开仓库，而某家公司发现自己的一段私有实现和它高度相似，理论上可以发起侵权主张。这个风险不是理论上的——训练语料里包含了大量 GitHub 公开仓库和半公开的代码片段，复现概率不为零。</p>
+
+<p>行动建议：AI 生成的代码在公开前，做一次"最小范围审查"——检查代码里有没有看起来"过于熟悉"的片段、有没有奇怪的注释头、有没有不常见的 API 调用组合。这些往往是复现训练语料的痕迹。</p>
+
+<h2>五、风险与盲点</h2>
+
+<ul>
+<li><strong>依赖链在 AI 处断裂</strong>。传统许可证扫描依赖锁文件递归解析，但 AI 生成的代码可能调用了未声明的库，锁文件里没有对应条目。扫描器看到的是一个"干净的"依赖树，实际却多了一层隐式依赖。</li>
+<li><strong>AGPL 的网络分发条款最容易被忽略</strong>。很多人知道 GPL，但不清楚 AGPL 把"通过网络提供服务"也纳入了开源触发条件。如果你的 AI 辅助项目是一个 SaaS，依赖链里混入了 AGPL 组件，合规线可能在你完全没意识到的地方被踩到。</li>
+<li><strong>"AI 生成"不等于"没有版权"</strong>。相反，AI 生成代码可能在生成者做了实质性编排的情况下受版权保护，也可能因为"实质相似于训练语料"而构成侵权。两个方向都可能发生，且目前没有统一的判定标准。</li>
+<li><strong>许可证扫描不是安全扫描</strong>。CI 里跑了 license scanner 不代表查了漏洞，反之亦然。把两者混为一谈会导致合规与安全同时留白。</li>
+<li><strong>私有代码贴进 AI 工具的风险常被低估</strong>。会话日志、短期缓存、厂商的内部使用边界各不相同，"不会被用于训练"不等于"不会被记录"。机密信息进 AI 输入框，风险不在权重里，在日志和访问控制里。</li>
+<li><strong>各法域结论差异大</strong>。美国版权局的讨论、欧盟《AI 法案》下的数据义务、中国的著作权法对"人类作者"的要求，框架不同，结论也不同。跨国项目不能假设"美国说行，全世界都行"。</li>
+</ul>
+
+<h2>六、结论与行动建议</h2>
+
+<p>AI 编程的代码归属问题，本质上不是技术问题，是<strong>许可证链条</strong>和<strong>训练数据链条</strong>两条链在生成式 AI 时代的耦合问题。许可证链条是机械的、可扫描的、可以靠工具管起来的；训练数据链条是概率的、难以追溯的、目前法律框架尚未闭环的。</p>
+
+<ol>
+<li><strong>做最小范围审查</strong>。AI 生成的代码在公开或合入前，人工过一遍：检查是否有疑似私有代码片段、是否有未声明的第三方库调用、是否有奇怪的许可证头或注释残留。这三项覆盖了大多数实际的合规风险。</li>
+<li><strong>保留生成来源记录</strong>。如果你的组织要把 AI 生成代码作为正式产物，为关键模块保留生成记录：时间、模型版本、prompt 摘要、修改历史。这不是法律强制，但在未来可能的纠纷里，它能帮你证明"这段代码是独立实现，不是复现训练语料"。</li>
+<li><strong>对 copyleft 依赖保持警觉</strong>。在依赖链上把 AGPL、GPL 视为"高危"级别，尤其是网络服务类项目。许可证扫描工具能自动拦截，但扫描器不会替你做"这个依赖该不该换"的判断——那是工程决策。</li>
+</ol>
+
+<p>合规不是要阻止你用 AI 编程，而是要让"用 AI 编程"这件事的边界是清晰的。效率红利归你，许可证义务也归你——这两件事从来都是同一枚硬币的两面。</p>
+
+</main>
+<footer>
+  <div class="container">由 AI 自动化任务生成 · 数据以原始来源为准 · <a href="/web/">返回 AI 每日晨报</a></div>
+</footer>
+<button class="theme-toggle" id="themeToggle" aria-label="切换浅色/深色" title="切换浅色 / 深色">🌙</button>
+<script>
+(function(){
+  var KEY="aihot_theme_v1";
+  function apply(t){document.documentElement.setAttribute("data-theme",t);
+    var b=document.getElementById("themeToggle");if(b)b.textContent=(t==="light")?"☀️":"🌙";}
+  var s=null;try{s=localStorage.getItem(KEY);}catch(e){}
+  if(!s){s=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}
+  apply(s);
+  var b=document.getElementById("themeToggle");
+  if(b)b.addEventListener("click",function(){var c=document.documentElement.getAttribute("data-theme");
+    var n=(c==="light")?"dark":"light";apply(n);try{localStorage.setItem(KEY,n);}catch(e){}});
+})();
+</script>
+<script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

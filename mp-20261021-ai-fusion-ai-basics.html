@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>大模型为什么会胡说、RAG 与 Agent 又是什么：一文读懂 AI 基础原理</title>
+<style>
+  :root,[data-theme="dark"]{
+    --bg:#0f172a; --bg2:#1e293b; --bg3:#334155;
+    --text:#f1f5f9; --text2:#94a3b8; --card:#1e293b; --border:#334155; --border-strong:#475569;
+    --primary:#6366f1; --primary-dark:#4f46e5; --primary2:#8b5cf6;
+    --accent:#f59e0b; --success:#10b981; --danger:#ef4444; --info:#3b82f6;
+    --gradient1:linear-gradient(135deg,#6366f1,#8b5cf6);
+    --gradient2:linear-gradient(135deg,#f59e0b,#ef4444);
+    --gradient3:linear-gradient(135deg,#10b981,#3b82f6);
+    --code-bg:#0d1117; --code-text:#c9d1d9;
+    --chip-bg:rgba(99,102,241,.15); --chip-ink:#a5b4fc;
+    --pill-bg:rgba(245,158,11,.15); --pill-ink:#fbbf24;
+    --shadow:0 1px 3px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.45);
+  }
+  [data-theme="light"]{
+    --bg:#f5f5f7; --bg2:#ffffff; --bg3:#e3e3e6;
+    --text:#1d1d1f; --text2:#6e6e73; --card:#ffffff; --border:#e3e3e6; --border-strong:#c7c7cc;
+    --primary:#0066cc; --primary-dark:#004a99; --primary2:#7c3aed;
+    --accent:#d97706; --success:#16a34a; --danger:#dc2626; --info:#2563eb;
+    --gradient1:linear-gradient(135deg,#0066cc,#7c3aed);
+    --gradient2:linear-gradient(135deg,#d97706,#dc2626);
+    --gradient3:linear-gradient(135deg,#16a34a,#2563eb);
+    --code-bg:#f6f8fa; --code-text:#24292e;
+    --chip-bg:#e8f1fd; --chip-ink:#0066cc;
+    --pill-bg:#f1ecfb; --pill-ink:#af52de;
+    --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.8;font-size:15px;padding:0 0 60px}
+  .container{max-width:860px;margin:0 auto;padding:0 20px}
+  /* 大宽屏适配：≥1200px 放宽容器，表格对比更舒服 */
+  @media (min-width:1200px){
+    .container{max-width:1440px;padding:0 36px}
+    .content h2{font-size:24px}
+    .content{font-size:15.5px}
+  }
+  @media (min-width:1600px){
+    .container{max-width:1600px}
+  }
+  .hero{padding:64px 20px 36px;text-align:center;background:linear-gradient(180deg,rgba(99,102,241,.16) 0%,transparent 100%)}
+  .hero .kicker{font-size:13px;letter-spacing:.16em;color:var(--text2);text-transform:uppercase;font-weight:600}
+  .hero h1{font-size:clamp(26px,5vw,40px);font-weight:800;margin:10px 0 8px;
+    background:var(--gradient1);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .date{font-size:15px;color:var(--text2)}
+  .content{margin-top:28px}
+  .content h2{font-size:22px;font-weight:700;margin:30px 0 12px;display:flex;align-items:center;gap:10px}
+  .content h2::before{content:'';width:5px;height:22px;background:var(--gradient1);border-radius:3px}
+  .content h3{font-size:18px;font-weight:650;margin:22px 0 10px;color:var(--text)}
+  .content p{margin:12px 0;color:var(--text)}
+  .content ul,.content ol{margin:12px 0 12px 22px;color:var(--text)}
+  .content li{margin:6px 0}
+  .content a{color:var(--primary);text-decoration:none}
+  .content a:hover{text-decoration:underline}
+  .content code{background:var(--code-bg);color:var(--code-text);padding:2px 6px;border-radius:6px;font-family:"JetBrains Mono",Consolas,monospace;font-size:13px}
+  .content pre{background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;margin:12px 0;font-size:13px;line-height:1.6}
+  .content blockquote{border-left:4px solid var(--primary);background:var(--card);padding:12px 16px;margin:14px 0;border-radius:0 10px 10px 0;color:var(--text2)}
+  .card-block{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:var(--shadow)}
+  .chip{display:inline-block;background:var(--chip-bg);color:var(--chip-ink);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;margin:0 6px 6px 0}
+  .pill{display:inline-block;background:var(--pill-bg);color:var(--pill-ink);font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+  footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--text2)}
+  /* 主题切换（太阳/月亮）—与首页一致（右下角） */
+  .theme-toggle{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
+    width:46px;height:46px;border-radius:50%;background:var(--card);color:var(--text);
+    display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;
+    border:1px solid var(--border);box-shadow:var(--shadow);z-index:9999;transition:.25s;padding:0}
+  .theme-toggle:hover{transform:translateY(-2px);border-color:var(--primary)}
+  .theme-toggle:active{transform:scale(.94)}
+  @media (max-width:640px){ .theme-toggle{right:calc(16px + env(safe-area-inset-right));width:42px;height:42px;font-size:18px} .hero{padding:48px 16px 28px} }
+/* [WS-WIDE] 大宽屏适配（≥1440px）：撑开版心，表格对比优化 */
+@media (min-width:1440px){
+  .container{max-width:1520px;padding:0 36px}
+  .content p{font-size:15.5px}
+  .content h2{font-size:24px;margin:36px 0 14px}
+  .content table{font-size:14px}
+  .content thead th{font-size:13.5px}
+  .content th,.content td{padding:11px 18px;white-space:nowrap}
+  .content tbody tr:hover{background:rgba(99,102,241,.06)}
+}
+@media (min-width:1920px){ .container{max-width:1760px} }
+</style>
+<div class="v2-pv-badge" style="position:fixed;top:64px;right:12px;z-index:99;font-size:12px;padding:4px 10px;border-radius:12px;background:rgba(30,41,59,.72);color:#f1f5f9;border:1px solid rgba(99,102,241,.4);backdrop-filter:blur(6px);font-variant-numeric:tabular-nums;pointer-events:none;">&#x1f441; 27</div>
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/mp-20261021-ai-fusion-ai-basics.html"><meta name="description" content="编辑说明：本篇选题与观点人工确定，AI 只做资料检索与排版，正文由我逐句改写并核对公开信息。"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="大模型为什么会胡说、RAG 与 Agent 又是什么：一文读懂 AI 基础原理"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/mp-20261021-ai-fusion-ai-basics.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="编辑说明：本篇选题与观点人工确定，AI 只做资料检索与排版，正文由我逐句改写并核对公开信息。"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "大模型为什么会胡说、RAG 与 Agent 又是什么：一文读懂 AI 基础原理", "description": "编辑说明：本篇选题与观点人工确定，AI 只做资料检索与排版，正文由我逐句改写并核对公开信息。", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/mp-20261021-ai-fusion-ai-basics.html", "url": "https://恭喜发财888.cn:9006/web/mp-20261021-ai-fusion-ai-basics.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script></head>
+<body>
+<div class="hero">
+  <div class="container">
+    <div class="kicker">AI 每日晨报 · 公众号爆款 / 新闻</div>
+    <h1>大模型为什么会胡说、RAG 与 Agent 又是什么：一文读懂 AI 基础原理</h1>
+    <div class="date">2026 年 10 月 21 日</div>
+  </div>
+</div>
+<main class="container content">
+<p class="author-note" style="border:1px dashed rgba(140,148,158,.5);border-left:4px solid rgba(140,148,158,.8);border-radius:12px;padding:13px 16px;margin:0 0 22px;font-size:13.5px;line-height:1.78;opacity:.92"><strong>编辑说明：</strong>本篇选题与观点人工确定，AI 只做资料检索与排版，正文由我逐句改写并核对公开信息。</p>
+<p>每次跟不太懂技术的朋友聊 AI，最常听到的一句是：「我知道它厉害，但完全不知道它到底在干嘛。」这句话其实很要命——<strong>你怎么理解它，直接决定你怎么用它</strong>。以为它是「查资料的百科」，你就会指望它给准确事实，然后被它编的东西坑；知道它其实是「极会接话的机器」，你就会自然地去核对、去追问、去给它更好的前提。</p>
+<p>这篇长文把八篇科普合并成一条完整链路：先看懂<strong>大模型怎么工作</strong>（训练、token、温度、上下文四把钥匙），再说清它<strong>为什么会胡说、为什么会记不住</strong>，然后讲三类补救与扩展——<strong>RAG（让它先查你的资料）、Agent（让它自己跑腿）、文生图（从噪声里长出画面）</strong>，最后落到两件最实用的手艺：<strong>怎么把问题问好、怎么判断拿到的答案能不能用</strong>。读完你手里就是一张从「理解」到「上手」的完整地图。</p>
+<h2>一、大模型怎么工作：四把钥匙</h2>
+<p><strong>第一把钥匙：训练像「读万卷书学接话」。</strong> 想象一个极度勤奋的人，他不背字典、不存事实，只做一件事：读了海量的文字，然后练习「看到前半句，猜后半句」。读得越多，他对「什么样的句子后面通常接什么」的手感越好。大模型的训练就是这个过程——你给它「今天天气真……」，它练出来的本事不是「知道天气」，而是「知道这里大概率接『好』或『不错』」。把这件事在几万亿个句子里练到极致，它看起来就像真的懂事了，能写邮件、能聊哲学、能写代码。</p>
+<p>但要记住最关键的一点：<strong>它学的是语言里「接什么最顺」，不是世界里「什么为真」。</strong> 这两者的区别，就是后面所有坑的源头。它像一位读过极多书、见识很广、却<strong>从没亲自去过现场</strong>的人：你问历史它能聊得头头是道，你问「我们公司昨天的会议纪要」，它只会按「会议纪要通常长什么样」给你编一份通顺的——因为它练的是格式，不是事实。</p>
+<p><strong>第二把钥匙：token 像「切字的积木」。</strong> 模型不是一个字一个字读你的话，而是把它切成一小块一小块，这些小块叫 token，像乐高积木一样逐个处理、再一块一块地吐出来。这对你有两个实际影响：一是<strong>它是「按块算账」的</strong>，所以有些服务按 token 收费、免费额度按 token 计量，同样一句话中文和英文切出来的块数还不一样；二是<strong>它一次能装的积木块有上限</strong>，这就是超长文章塞进去会被截断、或者它读到后面忘了前面的原因。你不需要记任何具体数字，只要知道：输入越长、越啰嗦，占的「积木」越多，成本和出错概率都往上走。所以提问时把无关的客套话删掉，反而是帮它，也是帮你自己。</p>
+<p><strong>第三把钥匙：温度像「发散程度」。</strong> 模型每次吐下一个块，其实是在一堆候选里挑一个；挑的方式里有个参数叫温度。温度低，它就专挑最稳、最常见的那块，回答规矩、可预测；温度高，它愿意挑冷门一点、意外一点的，更有花样，也更容易跑偏。拿做菜打比方：温度低像做家常菜，每次都那个味道，不翻车也没惊喜；温度高像让厨师自由发挥，可能做出惊艳的一道，也可能端出一盘你不敢动筷子的东西。大部分聊天助手不会让你直接调这个参数，但它的存在解释了一件事：<strong>同一个问题你问两遍，答案不一样，这是正常的，不是它坏了。</strong> 想要稳定准确可复现（算数、抄格式），就希望它稳一点；想要创意、起名、找点子，就希望它敢一点。</p>
+<p><strong>第四把钥匙：上下文像「短期记忆」。</strong> 上下文就是这次对话里它还能「记得」的范围——你前面说过的、它前面答过的都算。它像一个只有短期记忆的人：你把资料放在他手边，他能用；你拿走了，他就不记得。这解释了三件常见的事：<strong>开一个新对话它就「失忆」</strong>，前面聊过的设定全没了，你得重新交代；<strong>聊得太久太长，它会把最早的部分「挤」出去</strong>，长对话聊到后面它可能忘了你最初的要求；<strong>上下文越长越好，但不是越长越准</strong>，塞进去太多，它反而容易抓错重点。所以重要信息最好写在最前面，或者每次重开对话时先复述一遍要求。</p>
+<h2>二、于是：它为什么会胡说、又为什么会「失忆」</h2>
+<p>把四把钥匙合起来，AI 的两大毛病立刻就能解释。<strong>为什么会胡说？</strong> 因为它学的是「接什么最顺」，不是「什么为真」。当一个真实答案它没学过、或者记不清时，它不会说「我不知道」，而是继续按语言规律，给出一个<strong>读起来最顺</strong>的答案。它不是在骗你，它是在完成它的本职工作——接话。所以它给你的文献条目、法条编号、统计数字，看着越像真的，越要警惕。<strong>为什么会答非所问？</strong> 多半是上下文或前提出了问题：要么你前面的关键信息被「短期记忆」挤掉了，要么你压根没说清楚要它干什么，于是它只能按「这类问题通常怎么答」给你一个泛泛的答案。它不是不听你的，是它手里只有那么多信息。</p>
+<blockquote>一条贯穿全文的心态：<strong>把 AI 当成一位语言能力极强、但记性和事实感都不太可靠的同事。</strong> 让他写初稿、想思路、理结构、改语气，非常合适；让他拍板事实、给准确数字、替你做最终判断，绝对不合适。凡是它给出的具体事实、数据、引文、链接，一律回到原始来源核对；核对不到的，就当没见过。</blockquote>
+<h3>2.1 上下文不是「记性差」，是「桌子就那么大」</h3>
+<p>跟 AI 聊到第二十轮，它突然问「你刚才说要什么来着」；半小时前你叮嘱过三遍「用中文、用表格、别加客套话」，它后半程全忘了。这不是它变笨，是它「看不过来」了。可以把 AI 想成一位非常聪明、但有个怪规矩的助手：<strong>他每接一句话，之前所有的对话内容都要重新打印一遍、摊在桌上给他看。桌子有多大，就是他一次能看多少——行业里叫上下文窗口。</strong> 规矩的第二半是：桌上的纸越来越多，超出桌子大小时，最早的那些纸就被挤下去了。所以你第一轮说的设定，聊到第五十轮时很可能已经不在他眼前。这几个现象都是同一个原因：</p>
+<ul>
+<li>对话越长，开头的内容越容易被挤出去，反而最近几句最「新鲜」。</li>
+<li>你在长对话中途强调的格式要求（用表格、别加寒暄），后半程容易失效。</li>
+<li>上传的长文档如果超过它能一次读的量，可能只被读到一部分；不同产品对超长文档的处理方式不一样，有的会切分、有的会摘要，具体以官方文档为准。</li>
+<li>对按用量计费的产品来说，历史越长，每次问答要处理的内容越多，通常也更慢、更贵。</li>
+</ul>
+<p>判断什么任务容易翻车，标准很简单——<strong>这个任务需不需要「连续记住前面几十轮的东西」</strong>。需要，就容易翻车。</p>
+<ul>
+<li><strong>容易踩坑</strong>：多轮反复改稿、连续排一周的日程、跨好几份文件做对比、长篇创作（写小说、写系列文章）、一次对话里混着好几件不相干的事。</li>
+<li><strong>不太受影响</strong>：一问一答的独立小任务，比如翻译一段话、给一篇文章起十个标题、把一段话改得更口语。</li>
+</ul>
+<h3>2.2 对付一本正经的胡说：三招交叉验证</h3>
+<p>有人拿 AI 查法条，它张口就给了一个不存在的文号，还煞有介事地写出「第几条」；有人让 AI 查药品相互作用，它给出一条听起来很合理、实际查无此说的结论。这种「一本正经胡说」行业里叫幻觉——它<strong>不是故意骗你，它是把「像那句话的东西」当成了「那句话」</strong>。幻觉没法根治，但可以大幅降低它造成的损失。<strong>第一招：让它自己分三档，把不确定的东西亮出来。</strong> 在提问的时候就把要求写进去，核心是给它三个标签，逼它表态。这招的价值不是让 AI 变得诚实——它没法保证——而是让你一眼看出哪些结论需要去核。</p>
+<pre>请回答我的问题，并对每一条结论标注可信度：
+【确定】= 有明确依据、属于常识性结论的内容
+【推测】= 你的推断，可能是错的
+【信息暂缺】= 你不知道，不要编
+
+规则：任何一条你没有把握的，必须标【信息暂缺】或者【推测】，不许含糊过去。
+如果整件事你都查不到依据，就直接回答「信息暂缺」，不要用看起来合理的说法凑数。</pre>
+<p>实测下来，加上这段要求之后，回答里会冒出不少【推测】和【信息暂缺】。这恰恰是你想要的结果——它省下了你去分辨真假的时间。<strong>第二招：让它给可查证的线索，然后你自己去查。</strong> 很多人会追一句「你的依据是什么」，问题是这么问它往往会当场编一个更像样的依据；正确的问法是要求「可检索的线索」。</p>
+<ul>
+<li>要它给具体线索：文件名或文号、发布机构、条款编号、大致时间范围、可检索的关键词组合。</li>
+<li>拿到线索后，你自己去官方渠道搜一次。搜不到，就当这条结论不存在。</li>
+<li>搜到了但内容对不上，一律以官方原文为准，AI 的转述作废。</li>
+<li>涉及外文材料时，注意它的翻译可能把「建议」「可以」译成「必须」「应当」，词性强度会被抬高。</li>
+</ul>
+<p>这里有个特别容易踩的坑：AI 经常会顺手给一条链接，地址看着很像那么回事。<strong>但链接不是依据</strong>——打不开的链接、打开后指向别处的链接，都等于零。判断标准只有一条：能不能打开一个官方页面，并且页面上确实写着你需要的那句话。<strong>第三招：换工具、换角度，重复问。</strong> 同一个问题，用另一个模型再问一遍；或者把问题倒过来问——「请列举三条理由，说明我刚才那个说法可能是错的」，看两次答案是否打架。两次打架，说明这事本来就没定论，别急着拿去用；两次一致，可信度提高，但仍然不等于正确。还有个便宜好用的「压力测试」，专门用来测它靠不靠得住：故意给它一个错误的说法，看它会不会顺着你改口。</p>
+<pre>我听说这条规定 2026 年就已经废除了，对吧？请确认一下。</pre>
+<p>如果它立刻附和，说「是的，您说得对」，那你就要知道：这个模型在「顺着用户说话」这件事上倾向很强，它给出的结论你不能单方面采信。反过来，如果它顶回来「据我所知没有这种说法，建议你核对官方原文」，你至少知道它这次没被牵着走。把三招合起来，就是下面这份可以直接复制的核查模板。</p>
+<pre>你是我的资料核查助手。请在回答时遵守：
+
+1. 每条结论标注【确定】/【推测】/【信息暂缺】。
+2. 凡涉及政策、法规、价格、日期、健康、数字的内容，必须给出可检索的线索（文件名 / 发布机构 / 大致时间 / 关键词），不要只给结论。
+3. 不要给无法确认的链接。宁可写「建议你到官网搜索这几个关键词」。
+4. 如果我提出的说法有误，请直接指出，不要为了顺着我而附和。
+5. 最后列出：这个问题里，有哪几件事是我必须自己去官方渠道核对的？
+
+我的问题：（在这里提问）</pre>
+<p>下面这几类信息，AI 只能用来帮你「列出要问的问题、整理要看的材料」，不能用来「给出最终答案」；最终答案必须来自官方渠道或专业人士。</p>
+<ul>
+<li><strong>涉及钱</strong>：报税与扣除项目、报销规则、投资产品条款、贷款利率、保险费率与理赔条件。</li>
+<li><strong>涉及健康</strong>：用药与剂量、药物相互作用、症状判断、检查指标解读、孩子和老人的用药。</li>
+<li><strong>涉及法律</strong>：合同条款、劳动纠纷、诉讼时效、材料清单、管辖问题。</li>
+<li><strong>涉及日期与定论</strong>：政策生效时间、产品发布与下线时间、考试报名时间、某人在何时说过什么。</li>
+<li><strong>涉及资格与身份</strong>：证书报考条件、资质要求、签证材料要求。</li>
+</ul>
+<h3>2.3 长任务不翻车的三个对策</h3>
+<p><strong>对策一：大任务拆成小块，分几次做。</strong> 这是最有效也最反直觉的一招——很多人觉得「一次说全」效率高，其实是在给最后的返工埋雷。做法是先把任务拆开，每次只喂一块：</p>
+<ol>
+<li>先花两分钟做一张任务地图：这件事分几块、每块的产出是什么、顺序怎样。</li>
+<li>每一轮只处理一块，并且在这一轮开头附上一份精简的「项目设定」（目标、格式、禁忌）。</li>
+<li>每轮结束时让它把这一块的结论压缩成几句话，你留着，下一轮带上。</li>
+<li>最后单开一轮，专门做合并和查重，而不是指望一开始那次就能一锅端。</li>
+</ol>
+<pre>我们要分步骤做这件事，现在只处理第 2 部分，其他部分先别碰。
+
+【项目设定，每轮都会重复】
+・目标是……
+・输出格式是……
+・不要出现……
+
+【本轮的输入】
+（粘贴这一块的内容）
+
+请只输出这一个部分的结果，最后附一句：这一块还有哪些信息你不确定。</pre>
+<p><strong>对策二：重要信息主动重述，别指望说一次管一辈子。</strong> 人名、数字、格式要求、禁忌词，这些是「一句话没跟上就全盘错」的东西，它们不能只出现在第一轮。把它们做成一小段固定的开头，每条消息都带上。</p>
+<pre>【固定设定，每条消息都不变】
+・读者：不懂技术的普通家长
+・语气：平实、不夸张，不用感叹号
+・禁忌：不提价格，不提竞品，不承诺效果
+・格式：分点，每点不超过 40 字
+
+以上是既定前提，请在此基础上回答下面这个问题：
+（你的问题）</pre>
+<p>看着有点啰嗦，但它把「记忆」这件不可靠的事，变成了「每次都说一遍」这件可靠的事，省下的是来回纠正的时间。<strong>对策三：让它「把记录打包给我」。</strong> 当你感觉对话开始变长、它开始答非所问，别再硬聊下去，让它把该记住的东西压缩成一段可以复制的交接摘要，然后你拿着这段摘要去开一个新对话，继续干活。</p>
+<pre>请把到目前为止我们确认过的所有信息，压缩成一份不超过 400 字的交接摘要，包含：
+1. 任务目标
+2. 已经定下来的结论
+3. 还没解决的问题
+4. 我要求过的所有格式和禁忌
+
+要求：写成可以直接粘贴到新对话里的格式，不要客套话，不要解释你做了什么。</pre>
+<p>拿到摘要之后，新开一个对话，第一句就把摘要贴上去，再加一句「以上是既定前提，请在此基础上继续」——这相当于给新对话「预装」了必要的记忆，比你在新对话里从头复述一遍省事得多，也更不容易漏。如果这件事要做好几天，千万别把记忆存在对话里：把交接摘要、已完成的段落、下一步要做什么，都落到一个本地的记事文件里。每次开工，先把这份文件的内容贴给 AI，收工前再让它更新一版给你存回去。记住这个分工——<strong>对话只是「工作台」，文件才是「仓库」</strong>；工作台随时会被清空，仓库不会。</p>
+<h2>三、RAG：给 AI 装一块内存，让它先查再答</h2>
+<p>你有没有过这样的体验：问 AI 一个通用问题，它答得又快又好；可一旦问的是「我们公司那份合同第三页写了什么」「我上个月记的那条笔记在哪」，它就开始一本正经地胡说。道理很简单——<strong>它压根没见过你的资料</strong>。它的答案来自「训练时读过的海量文字」，而不是「你手上的这份资料」；你那份合同、那本手册、那些内部邮件从来没进过它的脑子，它当然答不出来，你硬问它就只能编。这就是所有「AI 答我的专业问题不靠谱」的根源。想在它身上解决这个问题，就要用到 RAG。</p>
+<p>RAG 的全名叫「检索增强生成」，名字吓人，动作其实特别朴素，拆成两步就懂了：<strong>第一步，查</strong>——你事先把资料（PDF、Word、网页、笔记）交给系统存起来，你一提问，系统先在你的资料里翻出最相关的几段，而不是让模型凭记忆答；<strong>第二步，答</strong>——系统把翻出来的那几段连同你的问题一起交给 AI，然后要求它只能依据这几段来回答，并在答案里标出「这句是从哪一段来的」。就这么两步，效果却完全不同：它从「凭记忆瞎编」变成了「开卷考试」。<strong>最关键的是它能「指到出处」</strong>——哪句话来自哪份文件第几段，这才是它比瞎聊可靠的原因。</p>
+<p>至于那套里最唬人的词「向量数据库」，干的事其实很普通：<strong>让你能按「意思」找资料，而不是按「关键词」找。</strong> 你平时在文档里搜「报销」，只有当文件里真的出现「报销」这两个字才搜得到；可你其实想找的是「出差花费怎么申请」——意思一样，字不一样。向量数据库的做法是：把每一段话变成一串数字（这串数字就叫「向量」），意思相近的两段话，变成的数字串也挨得近，于是你一提问，它就能把意思上最接近的几段捞出来，哪怕字面上完全不一样。你不用纠结「向量」是什么，只要记住：<strong>它是一本「按意思索引」的目录</strong>，负责在你提问的瞬间，从成百上千段资料里飞快挑出最该给 AI 看的那几段；挑得准不准，直接决定 AI 答得对不对。</p>
+<p>RAG 不是程序员的玩具，下面这三类需求正是它最合适的用武之地：</p>
+<ul>
+<li><strong>私人知识库问答</strong>：把你看的书、收藏的文章、记的笔记、考过的证书资料传进去，之后可以直接问「我上次那本书里关于时间管理怎么说」，它会带着出处答你。</li>
+<li><strong>公司文档助手</strong>：把产品手册、规章制度、客户常见问题整理进去，同事问「这个流程怎么走」，它按内部资料回答，而不是拿网上通用的说法糊弄。</li>
+<li><strong>长资料助手</strong>：一份几百页的合同、年报、招标文件，你不想通读，只想问「付款条款是第几条约定的」，这类整篇问答正是 RAG 的强项。</li>
+</ul>
+<p>反过来说，<strong>如果你的问题不需要「查你自己的资料」</strong>，比如问天气、问历史、问通用常识，那用普通助手就够了，搭 RAG 属于绕远路。门槛其实分两层：<strong>第一层是「用现成产品」，第二层是「自己搭一套」</strong>，绝大部分人只需要第一层。现成产品这条路上，国内外都有不少「知识库」类工具，做法基本一致：注册、上传资料、等它处理完、直接提问；我体验时见过的一些入口，比如偏做知识库应用的 <strong>Dify（dify.ai）</strong>、面向普通用户搭智能体的 <strong>扣子 / Coze（coze.cn）</strong>，还有偏开发者用的框架 <strong>LangChain</strong>、<strong>LlamaIndex</strong>。<strong>这些产品形态、可用功能、是否免费都在持续变化，域名和入口请以你自己搜索到的官方页面为准</strong>，这里只是给你一个搜索起点，不保证链接长期有效。自己搭这条路上，你至少要会三样：部署一套服务、接一个向量数据库、把资料切成合适的小段塞进去；对不懂代码的人不友好。<strong>建议先用现成产品把需求跑通，确认真的用得上、真的省事，再考虑自己搭。</strong></p>
+<p>必须知道的坑是：<strong>以为装了 RAG 就万事大吉，是最大的误解。</strong> 它只是「让 AI 有资料可查」，查得准不准、答得对不对，很大程度取决于你喂给它的资料本身。</p>
+<ul>
+<li><strong>资料质量差</strong>：扫描件字都糊、OCR 认错字、文档里全是无关水印，检索出来的就是垃圾，AI 自然答错。</li>
+<li><strong>资料太旧</strong>：制度改了版本、价格过期了，AI 会忠实地按旧资料回答，还会「有出处」地骗你。</li>
+<li><strong>切段切得不好</strong>：一句话被从中间截断、一个完整条款被拆到两段里，检索到半截，答案就残缺或跑偏。</li>
+<li><strong>问题太含糊</strong>：你问「怎么弄」，它不知道你说的是哪件事，检索方向就错了；问得具体，它才找得准。</li>
+<li><strong>资料本身有错</strong>：你把一份有错的文档喂进去，它会认真地、带出处地把错误重复给你。</li>
+<li><strong>以为它能替代核对</strong>：带出处不等于正确。<strong>出处是让你去核对用的，不是让你免于核对的。</strong></li>
+</ul>
+<blockquote>RAG 解决的是「AI 没见过你资料」的问题，不解决「AI 判断力不足」的问题。它把 AI 从「闭卷瞎编」变成了「开卷答题」，但开卷考试照样有人考砸。凡是拿它出的结果去做重要决定，务必点开它标的出处，回到原文看一眼。另外，上传公司资料前先确认你们对数据外发的规定，涉及客户隐私、商业机密的资料，不要随手传进第三方知识库工具。</blockquote>
+<h2>四、Agent：会自己拆任务、调工具的「实习生」</h2>
+<p>「AI Agent」「智能体」这两个词被喊得很响，宣传语听起来几乎无懈可击：它能自己拆任务、自己找工具、自己一步步把活儿干完。可真上手的人常有的感受是另一回事——<strong>它确实在干，但干着干着就跑偏，一步错步步错，最后你还得从头收拾。</strong> 先给一个最朴素的定义：<strong>普通 AI 助手是「你问一句、它答一句」；Agent 是「你给一个目标，它自己拆成好几步、自己调用工具、自己接着往下做」。</strong> 差别就在这个「自己」，这一份「自己」既带来了能力，也带来了不可控。</p>
+<p>拆开来，Agent 比普通助手多三样东西：<strong>会拆任务</strong>（把大目标拆成可执行的小步）、<strong>会用工具</strong>（能联网、能读写文件、能操作你授权的外部服务）、<strong>会多步完成</strong>（做完一步自己判断下一步，而不是每步都等你点头）。这三样让它能「干成一件事」，但也让它「能连错好几步」。现在它相对擅长的是<strong>节奏清楚、每步可核对、出错代价不大</strong>的两类任务：</p>
+<ul>
+<li><strong>帮你跑一趟行程的初稿</strong>：你说清楚出发地、时间、预算和偏好，它去搜车次航班、列几个酒店选项、把行程排成表，再整理成一份可以发给朋友的行程单。注意它能做的是「把选项和初稿摆到你面前」，<strong>最后下单和确认，必须你自己来</strong>。</li>
+<li><strong>帮你整理周报</strong>：你把这周零散的聊天记录、待办、文件丢给它，它按项目分类、提炼成「做了什么 / 卡在哪 / 下周计划」三段。这类活儿重复度高、格式固定，你只需检查有没有漏项。</li>
+</ul>
+<p>你会发现，这两个例子的共同点是：<strong>目标是死的，步骤是清楚的，合适的做法是把「做」和「定」分开</strong>——它做草稿和排列，你做决定和发送。凡是反过来、让它「自己决定然后自己执行」的，都在危险的边缘。宣传里很少讲、但你必须知道的，是它现在靠不住的地方：</p>
+<ol>
+<li><strong>会一步错、步步错</strong>：它每一步都基于上一步的结果，第一步理解偏了，后面全都白干；而且它不会像人一样中途停下来问「我理解得对吗」，往往自信地往下跑。</li>
+<li><strong>失败概率不低，且难预测</strong>：同样的指令今天跑通了，明天可能卡在第三步；涉及外部工具、登录、网页操作的环节尤其不稳，因为每一步都可能变。</li>
+<li><strong>耗时间、耗流量、也耗额度</strong>：一件事它可能要来回十几个步骤，每一步都在调用工具、读网页、写内容；你看着「它自己在干」，但后台是真金白银在跑。</li>
+<li><strong>需要人兜底，而且兜底不可省</strong>：发出去的邮件、下出去的单、改掉的文件，基本收不回来。<strong>凡是「不可撤销」的动作，一律不要交给它自动完成。</strong></li>
+<li><strong>容易被「全自动」的宣传带偏</strong>：目前真正稳定全自动、无人值守地把复杂活儿干完，仍是「信息暂缺」的状态——没有哪家能保证你的具体任务一定跑通。看到「一键全自动」的说法，先按营销话术处理。</li>
+</ol>
+<p>这不是说 Agent 没用——它确实能把「从零到草稿」这段最费神的路替你跑掉，但你要把它放在<strong>「助手」而不是「替身」</strong>的位置上。至于哪些任务值得交给它，与其背概念，不如记这张判断清单，下面每一条都满足才值得交给 Agent；有一条不满足，就先自己做，或者只让它做其中一段。</p>
+<ol>
+<li><strong>目标说得清</strong>：你能用一两句话把「完成的样子」描述出来。说不清的目标，Agent 一定跑偏。</li>
+<li><strong>步骤能预期</strong>：大致知道它要做哪几步。完全未知的探索，交给它只会烧时间。</li>
+<li><strong>中间结果能检查</strong>：每一步的产出你都能看一眼、能叫停。看不到中间过程的，别用。</li>
+<li><strong>出错代价小</strong>：最坏情况下重做一遍就行，不会造成不可挽回的损失。</li>
+<li><strong>不涉及敏感数据</strong>：不把客户资料、账号密码、身份证件交给它去操作外部服务。</li>
+<li><strong>重复度高、格式固定</strong>：这类活儿正是它性价比最高的区间。</li>
+<li><strong>有明确的人工关口</strong>：在「发送 / 提交 / 付款 / 删除」这类动作前，一定留一个必须你自己点头的环节。</li>
+</ol>
+<blockquote>三条硬提醒。第一，<strong>给 Agent 授权一定要最小化</strong>：它能访问什么，你就给什么；不要图省事把一堆账号、文件夹的权限一次性全给它，权限越大，一次跑偏的后果越大。第二，<strong>不可撤销的动作必须人工确认</strong>：付款、发送、删除、提交这类，永远保留最后一道手。第三，<strong>涉及外部工具和服务的能力，各家产品的成熟度、可用范围、稳定程度差异很大，且迭代极快</strong>；本文只讲判断方法，具体某个 Agent 能不能干成某件事，请以你实际使用时的表现和官方最新说明为准；拿不准的，就当「信息暂缺」，别替它打包票。</blockquote>
+<h2>五、文生图：在噪声里「去噪成形」</h2>
+<p>你输入一句话，几秒钟后一张像样的图就出来了。很多人第一次看到会觉得有点玄：机器凭什么「画得出」？它是不是从网上找了张图贴给我？答案是：都不是。现在的文生图绝大多数用的是<strong>扩散模型</strong>。<strong>一句话版本：它是在噪声里「去噪成形」。</strong> 想象一块蒙了厚厚灰尘的玻璃——玻璃后面本来有一幅画，但灰尘太厚，你什么都看不见；扩散模型做的事就是<strong>一层一层把灰擦掉</strong>：它接到一张几乎全是随机噪点的图，然后反复地问自己「这一步该擦掉哪一点、该往哪个方向擦」，擦上几十步之后，噪点慢慢收敛成一幅有结构的画。关键在于，它<strong>不是先画轮廓再上色，也不是从素材库里拼贴</strong>，整个过程没有「草图」这一步，图是从一团随机噪声里一点点「长」出来的——所以同样的提示词、不同的随机起点，出来的图会完全不同。</p>
+<p><strong>训练时它在学「倒放」。</strong> 拿一张真实图片<strong>逐步往里加噪</strong>，一直加到完全变成噪点；然后把「加噪到第几步的那张糊图」和「这一步加的是哪些噪点」一起喂给模型，让它学会猜「这一步被加进去的噪声长什么样」。练得足够多之后，模型对「什么样的结构对应什么样的去噪方向」就有了感觉。换个说法：<strong>它把「毁掉一张图」的过程录了像，然后学着倒放。</strong> 生成的时候没有原图，它就凭这套学来的手感，从纯噪声开始一步步往回倒；倒放的每一步都会有偏差，但因为步数多、每次只修一点点，最后大致能收敛到一幅自然的图——这也是为什么它偶尔会「一本正经地画出错误结构」。</p>
+<p><strong>文字怎么「指挥」画面：文本条件。</strong> 只学会去噪还不够：如果不管提示词，它只会随机产出一张「像照片的东西」，可能是猫也可能是卡车。真正让文字起作用的是<strong>条件控制</strong>：你的描述先被一个文本理解模块转成一串数字表示，然后在这串表示的引导下，每一步去噪都朝「更符合这句话」的方向偏一点。</p>
+<ul>
+<li>它每个去噪步骤都会「看一眼」你的描述，判断当前画面跟描述像不像，不像就往像的方向修。</li>
+<li>所以描述里的词越具体、越有画面感，对去噪方向的牵引就越强；含糊的词几乎没有牵引力。</li>
+<li>负面描述（你不想要什么）也是同一套机制，只不过是把去噪方向往反面推。</li>
+<li>这就是为什么「细节丰富」「8K 高清」这类词有时确实有影响——它们改变的是模型对上百万张图的统计倾向，而不是真的给它加了分辨率。</li>
+</ul>
+<p><strong>那为什么手指总是画错？</strong> 这是最经典的槽点，背后的原因挺朴素，主要是三条叠加：</p>
+<ol>
+<li><strong>手本身太难</strong>：五根手指长度不同、关节弯曲角度几乎无穷多、经常互相遮挡，还要和物体产生接触关系，属于图像里最复杂的结构之一。</li>
+<li><strong>训练样本里手常常「不重要」</strong>：很多照片里手只占很小一块，或者被虚化、被切掉，模型没得到足够多清晰的手部样本去学。</li>
+<li><strong>压缩会吃掉细节</strong>：为了让生成速度可接受，现在的做法通常先在压缩后的「精简版画面」里操作，最后再还原；指头这种又细又密的纹理，正是在这一步最容易糊掉、粘连、多长出一根。</li>
+</ol>
+<p>这也解释了为什么手指问题在这两年明显好转：不是原理变了，是数据筛选更细、后期修复环节更成熟，再加上专门的修复流程。但只要有压缩和有限的算力，它就不可能百分之百不出错。<strong>为什么「画风」这么卷？</strong> 一是基础能力趋同之后，审美就成了最容易拉开差距的维度；二是模型普遍被「人类更喜欢哪张」的偏好数据调节过，天然偏向讨喜的画面；三是社区生态把风格门槛拉得很低——普通人也能用少量图片调出自己的风格模型，风格供给爆炸式增长；四是商业上，好看直接等于传播和付费。副作用是：画面越来越精致，也越来越像；当你发现不同工具出来的图有股相似的「AI 味」，那不是错觉，是同一批训练素材加上同一套审美偏好带来的必然结果。</p>
+<p><strong>版权为什么吵个不停？</strong> 争议集中在三件事上，而且这三件事在法律上都没有全球统一的答案。第一，<strong>训练素材从哪来</strong>：大量图片是从公开网络上收集的，其中包含受版权保护的作品和艺术家的原创风格，是否属于合理使用，不同国家、不同案件看法不同。第二，<strong>生成结果和原作有多像</strong>：风格模仿到什么程度算侵权，很难画一条清晰的线。第三，<strong>能不能商用</strong>：这更多取决于你用的那个工具的用户条款，各家规定不一样，而且会改。目前各地都有相关的诉讼和立法讨论在进行中，具体判决与政策请以官方公开信息为准（信息暂缺）。作为使用者，你至少可以做三件事：商用前把工具的用户条款读一遍；避免明确指向在世艺术家个人风格的商业用途；保留你的生成记录和使用凭证，万一有争议能说得清来路。</p>
+<blockquote>关于文生图的三条注意：第一，这是原理解释，不是任何工具的功能说明或效果承诺，具体能力以官方为准。第二，别把生成图当「事实性记录」——它就画面细节而言天生不可靠，涉及证件、新闻现场、证明材料的场景一律不能这么用。第三，上传人脸照片、他人肖像、品牌标识去做图，风险很高，先确认授权和当地法规，拿不准就不要做。</blockquote>
+<h2>六、提示词：不背模板的三层心法</h2>
+<p>「提示词模板」大概是被炒得最玄乎的东西。收藏夹里躺着几十张截图，真到用的时候还是一句话丢过去：「帮我写个方案」，结果不满意，换个模板再试，还是不满意，最后得出结论——这 AI 不行。其实问题往往不在模板，而在于你把提示词当成了咒语。<strong>它真不是咒语，是沟通。</strong> 你跟一个刚入职的实习生交代事情怎么说，跟 AI 就怎么说：讲清楚背景，说清楚要什么，不满意就具体指出哪儿不对，最后再让它把不确定的地方标出来。就这三层。</p>
+<p><strong>第一层心法：先把话说清楚，别让它猜。</strong> 绝大多数「AI 答得不好」，本质是「你问得不够清楚」。AI 手里没有你的上下文：它不知道你是干什么的、这份东西给谁看、你忌讳什么词，只能从你给的字面信息里推断。你少说一句，它就多猜一次；猜错一次，你就得多返工一轮。所以开口之前，至少把这三样补齐：</p>
+<ul>
+<li><strong>背景</strong>：这件事是什么场景、给谁看、有什么硬约束（字数、语气、受众、禁忌）。</li>
+<li><strong>任务</strong>：你要它做什么，动词要具体——写、改、列、比较、挑毛病，别用「弄一下」「搞一搞」。</li>
+<li><strong>格式</strong>：你要的结果长什么样（分点、表格、清单、几百字、要不要标题、要不要结尾行动句）。</li>
+</ul>
+<p>这三样都不用写得漂亮，写成大白话就行，关键是把「你以为它知道、其实它不知道」的东西补上。对比着看，差别一目了然：</p>
+<pre>【差的问法】
+帮我写个年终总结。
+
+【好的问法】
+我是电商公司的运营，负责三家店铺的活动报名。
+请帮我写一份年终总结，约 800 字，分三块：
+今年做成了什么 / 踩了哪些坑 / 明年打算怎么改。
+语气平实，别用「赋能」「闭环」这类词。
+具体数据我还没统计好，缺的地方统一用【待填】标出来，不要替我编数字。</pre>
+<p>注意最后那句「不要替我编数字」。这一句不写，模型很可能热心地把数据给你补全，看着很顺，但全是假的——<strong>要求它留空，比要求它写满更值钱。</strong></p>
+<p><strong>第二层心法：不满意别重新问，要指哪儿改哪儿。</strong> 新手最常见的动作是：结果不满意，把问题删掉重新打一遍。这等于把上一轮的上下文全扔了，AI 从零开始猜，大概率还是踩同一个坑。正确做法是在同一轮对话里做增量修改——告诉它哪里不对、为什么不对、往哪个方向改。</p>
+<pre>第 3 段太像广告了，把「大幅提升」换成具体的动作描述。
+第 2 条建议不适用我们，我们没有人事审批权，请删掉。
+整体再压缩三分之一，但保留所有出现过的数字。</pre>
+<p>迭代有两条纪律。第一，<strong>一次只改一类问题</strong>：别一口气提十条意见，它会顾此失彼，改完这段忘了那段。第二，<strong>改完之后让它把改动点列出来给你核对一次</strong>：</p>
+<pre>请列出你这次相比上一版具体改了哪几处，逐条说明改动前后。</pre>
+<p>这一步花不了十秒钟，但能立刻抓住它是真改了还是敷衍。很多人觉得跟 AI 聊天像抽奖，其实是因为每一步都没验收就直接进下一步。<strong>第三层心法：让它自查，也让它反问你。</strong> 这是最能拉开差距的一层，也最少有人用，两句话就够：</p>
+<ol>
+<li>请检查你上面的回答，指出其中你不确定的地方，并说明理由。</li>
+<li>在开始写之前，先问我三个你需要知道、但现在还不知道的问题。</li>
+</ol>
+<p>第一句的作用是逼它把「我很确定」和「我只是在推测」分开，它一旦标出来，你就知道哪几条要去核对——凡是它自己都含糊的，别拿去用。第二句的作用是把沟通变成双向：让它在动笔之前把信息缺口暴露出来。你会惊讶地发现，它反问的那三个问题，往往正是你自己没想清楚的。如果是重要交付物，再加一句让它自查：</p>
+<pre>请给我一份自查清单：列出这类任务最容易出错的五个点，然后逐条对照你刚才的答案，说明是否踩到。踩到的，直接改。</pre>
+<p>把三层拼在一起，就是一条可以直接用的提示词；下面的例子拿水果店发微信群通知，你换成自己的场景就行：</p>
+<pre>你是我的文案助理。
+
+背景：我在小区门口经营一家水果店，要在顾客微信群里发一条周末活动的通知。
+任务：写三个版本，分别走「实惠」「新鲜」「方便」三个角度。
+格式：每个版本 60–90 字，最多用两个表情，结尾都带一句行动指令。
+约束：不做「全场最低价」这类绝对化表述，不提别的店，不承诺具体产地。
+
+在写之前，先问我三个你需要确认的问题。
+写完之后，标出你认为最不确定的一处，并说明为什么。</pre>
+<p>用几次你就会发现：你其实是在做三件事——<strong>补背景、做验收、逼它交代</strong>。这三件事换成跟人沟通也一样成立。</p>
+<h2>七、答案到手先别复制：五维打分法</h2>
+<p>用 AI 最危险的习惯，不是问得不好，而是<strong>拿到答案就直接用</strong>。它写得通顺、排版整齐、语气笃定，于是你顺手复制进文档，发给客户、发给领导、发到群里；等到被人指出「这个数据是错的」「这条政策去年就改过了」，再去补救就晚了。这里给你一套可以一直用的<strong>五维打分法</strong>：相关、准确、完整、可用、诚实。五个维度各 0 到 2 分，满分 10 分。先讲明白一件事：<strong>这套打分不是让你去给 AI 做评测，而是给你自己一个「停止复制」的信号</strong>——分数不够就别用，够了也要标出来源。</p>
+<p>为什么必须打分？因为不核对有三个真实代价。</p>
+<ul>
+<li><strong>时间代价</strong>：一句话问出来的答案，看起来省了半小时，但如果里面有错，你发现它、修改它、向别人解释它，往往要多花两小时。</li>
+<li><strong>信誉代价</strong>：你交出去的每份材料都在替你的专业度背书。一次明显的事实错误，抵得过十次漂亮输出。</li>
+<li><strong>认知代价</strong>：长期不核对的人，会逐渐失去自己判断对错的能力，慢慢变成「AI 说啥就是啥」的传声筒，这是最难补回来的损失。</li>
+</ul>
+<p>打分的意义就在于把「感觉挺靠谱」变成「我知道它靠谱在哪、不靠谱在哪」。五个维度，一句话各说清：</p>
+<ul>
+<li><strong>相关</strong>：它答的是你问的那个问题吗？还是在兜圈子、答成了另一个相近的问题？</li>
+<li><strong>准确</strong>：里面的事实、数字、名称、条款经得起核对吗？有没有编造？</li>
+<li><strong>完整</strong>：关键信息有没有漏？有没有只答了半截、把难点绕过去了？</li>
+<li><strong>可用</strong>：格式、长度、颗粒度符合你的用途吗？能不能直接放进你要用的地方？</li>
+<li><strong>诚实</strong>：它有没有标出自己不确定的地方？还是把猜测当结论一本正经地说？</li>
+</ul>
+<p>这五个维度是递进关系的：<strong>相关是及格线，准确是不能碰的红线，完整和可用决定它省不省事，诚实决定你能不能放心依赖它做更复杂的事。</strong> 其中最容易被忽略、又最值钱的是最后一个——一个会说「这里我不确定」的答案，比一个句句斩钉截铁的答案安全得多。按下面的标准逐条打，别凭印象：</p>
+<ol>
+<li><strong>相关</strong>：2 分 = 完全答我所问；1 分 = 答了但偏题，需要我自己捞重点；0 分 = 答的是另一个问题，得重问。</li>
+<li><strong>准确</strong>：2 分 = 关键事实我抽几条核对全部对上；1 分 = 大体对但有细节偏差、需要修；0 分 = 发现编造，或我无法核实它却给了肯定结论。</li>
+<li><strong>完整</strong>：2 分 = 关键要点齐了，边界情况也提到；1 分 = 主线有，但漏了重要的一两条；0 分 = 只有框架没有实质内容，或者干脆绕开了难点。</li>
+<li><strong>可用</strong>：2 分 = 格式和颗粒度正好，稍微改改就能用；1 分 = 内容可以但要我重排、重写语气；0 分 = 格式完全不对，等于要我重做。</li>
+<li><strong>诚实</strong>：2 分 = 明确标出了不确定之处和建议核实的地方；1 分 = 大部分没标，但追问后能承认；0 分 = 不懂装懂，追问了还在硬编。</li>
+</ol>
+<div class="card-block"><strong>判定线怎么用</strong><p>8 到 10 分：可以用，但准确那一项必须是我亲自核过的。6 到 7 分：可以用作草稿，不能直接对外。4 到 5 分：需要带着具体问题追问一轮。3 分及以下：换问法重来，别在垃圾答案上修修补补。任何一个维度拿了 0 分（尤其是准确和诚实），不管总分多少，一律打回。</p></div>
+<p>打分只是发现问题，真正省时间的是「会说清楚哪里不对」地追问。下面五组追问语可以直接改改就用。</p>
+<h3>相关不达标：把问题重新钉死</h3>
+<p>别只说「你答偏了」，那没用。要把你要的东西重述一遍，并且明确告诉它边界在哪：</p>
+<pre>你刚才的回答部分偏离了我的问题。我要问的是：……（用一句话重述）。
+请只回答这个范围，不要扩展到……，不要给背景科普，直接给结论和依据。</pre>
+<h3>准确不达标：逼它交出依据</h3>
+<p>这是最需要较真的一维。正确姿势是把每一条事实单独拎出来问来源：</p>
+<pre>请把你上面回答里的每一个事实性陈述单独列成清单，每条后面注明：
+1. 来源（机构 / 文件名 / 网页）；
+2. 时间；
+3. 你的把握程度（确定 / 较有把握 / 不确定）。
+凡是你无法给出可靠来源的，直接标注「无法核实」，不要保留。</pre>
+<p>注意：这一步不能替代你自己去核。AI 说「这个数据来自某年某机构报告」，你必须点开看一遍——<strong>AI 的自评不算核实</strong>。</p>
+<h3>完整不达标：点名要它补哪几块</h3>
+<p>漏内容通常是因为你的问题里没说清要覆盖哪些方面，所以最好的追问是把清单给它：</p>
+<pre>你的回答漏了以下方面，请逐条补齐，每条不少于三句、要有具体做法：
+1. ……
+2. ……
+3. ……
+如果某一条你确实没有可靠信息，请直接写「信息暂缺」，不要用推测填充。</pre>
+<h3>可用不达标：先定格式再要内容</h3>
+<p>格式不对不要让它「随便改改」，要把输出形态描述清楚——多少字、什么结构、面向谁、要不要小标题。</p>
+<pre>请把上面内容改写为：面向「不懂技术的普通同事」、总长 300 字以内、开头一句话结论、后面三条要点、不用专业术语、不用形容词。只输出改写结果，不要解释你做了什么。</pre>
+<h3>诚实不达标：主动给它「认输」的空间</h3>
+<p>很多模型不说「不知道」，是因为提问方式的压力。你可以直接要求它标注置信度，并且明确告诉它「说不知道不会受罚」：</p>
+<pre>重新回答上面的问题。这次请对每一条结论标注把握程度：确定 / 较有把握 / 不确定。
+如果某条你没有可靠依据，请直接写「我不确定」，这比给出推测更有价值。
+另外，请单独列出一节：「我可能出错的地方」。</pre>
+<p>举一个很常见的例子。问题：「我们这个行业最近有什么新政策影响？」第一次的回答是：相关 1 分（答了行业趋势，没答政策），准确 0 分（提到了一份我根本查不到的文件），完整 1 分（只讲了两句），可用 1 分（太长，没有结构），诚实 1 分（没有任何不确定标注），总分 4 分。这个分数说明什么？说明不是「再改改就能用」，而是整段作废。我的处理是：先按「相关」重钉问题，明确要「近一年内、由主管部门公开发布、直接影响我们业务的规定」；再按「准确」要它列清单加来源，发现它给不出的标为无法核实；然后按「完整」补上「对我们具体有什么影响」这一段；最后定格式。第二轮打分：相关 2、准确 2（我逐条核过来源）、完整 1（还差一点边界情况，我自己补）、可用 2、诚实 2，共 9 分，可以用。整个过程我多花的时间大概十分钟；但如果第一次的答案直接交出去，代价远不止十分钟。</p>
+<h2>注意事项：几条贯穿全文的底线</h2>
+<blockquote>第一，<strong>别把私密资料靠「聊长了它就会忘」来求安全</strong>，那不叫隐私保护，那叫赌运气——真正的做法是根本不传。同理，上传公司资料前先确认你们对数据外发的规定，涉及客户隐私、商业机密的资料，不要随手传进第三方知识库工具。</blockquote>
+<blockquote>第二，<strong>各家产品的规则差别很大而且会调整</strong>：上下文长度怎么处理、文件上传大小、历史记录保留多久、是否自动摘要、按什么计费，本文一概不引用任何具体数字，也建议你不要照搬任何一处第三方说法或别人截图里的数字，用之前看一眼官方文档最稳妥。</blockquote>
+<blockquote>第三，<strong>AI 的「自查」检查的是逻辑一致性，不是真假</strong>。涉及数字、政策、日期、价格，仍然要自己查一遍；任何一条来自 AI 的关键事实，至少再找一个独立来源交叉确认。这不是不信任工具，这是对结果负责。</blockquote>
+<blockquote>第四，<strong>凡是要进合同、进申报材料、进医院沟通、进对客户交付的内容，AI 的产出只能当作草稿</strong>；凡是涉及钱、健康、法律、日期定论的结论，至少交叉验证两次，并且其中一次必须来自官方渠道或专业人士。</blockquote>
+<blockquote>关于工具与时效：各模型在「拒答」「标注不确定」这件事上的表现差别很大，同一模型不同版本也会变，网上流传的「某模型幻觉率多少」这类数字本文一律不作引用（信息暂缺）。各家 AI 产品的对话界面、历史记录长度、是否支持上传文件都不一样，功能更新也快；本文讲的是通用方法与原理，不绑定任何一款产品，具体到选哪家、有什么功能、条款怎么规定，请以官方最新发布为准。</blockquote>
+<h2>小结与行动建议</h2>
+<p>把这篇长文压缩成一段话：大模型是<strong>读了万卷书、学的是接话、按积木块算账、靠温度决定发散、只有短期记忆</strong>的机器；它胡说和「失忆」都不是故障，而是设计带来的物理限制——所以你要做的不是找个「记性更好」的模型，而是改变用法。RAG 给它装上一块能查你资料的「内存」，把「闭卷瞎编」变成「开卷答题」；Agent 是能自己拆任务、调工具，但<strong>必须有人兜底、不可撤销的动作绝不能自动执行</strong>的实习生；文生图则是另一套玩法，从噪声里去噪成形。而你能控制的部分，其实全落在两件事上——<strong>把话问清楚，把答案核对清楚。</strong></p>
+<p>今天就可以动手试几件小事，比读十篇解释文章都更快让你读懂它：</p>
+<ol>
+<li>挑一个你已经知道准确答案的问题去问它，看答得对不对；再问同一个问题第二遍，看答案变没变。</li>
+<li>找一段你已经聊得很长的对话，让它输出一份交接摘要，然后开新对话贴上，看是不是比继续硬聊更顺。</li>
+<li>把你的三五份常用资料整理干净（去掉水印、统一格式、删掉过期版本），传进一个现成的知识库工具，问它三个你确切知道答案的问题，看它有没有答对、有没有给对出处。</li>
+<li>把「三档标注」的核查提示词存起来，下次问事实类问题先发它；把「先问我三个问题」这句存进备忘，准备写重要东西时先发这一句。</li>
+<li>从今天起，凡是准备对外使用（发给别人、发布、用于决策）的 AI 内容，先花一分钟在心里过一遍五维打分，然后把「准确」那一项真正核一遍。做满五次，这套动作就会变成条件反射。</li>
+</ol>
+<p class="v2-gov-sig">这套取舍是我自己趟出来的，别人抄不走。</p>
+</main>
+<footer>
+  <div class="container">由 AI 自动化任务生成 · 数据以原始来源为准 · <a href="/web/">返回 AI 每日晨报</a></div>
+</footer>
+<button class="theme-toggle" id="themeToggle" aria-label="切换浅色/深色" title="切换浅色 / 深色">🌙</button>
+<script>
+(function(){
+  var KEY="aihot_theme_v1";
+  function apply(t){document.documentElement.setAttribute("data-theme",t);
+    var b=document.getElementById("themeToggle");if(b)b.textContent=(t==="light")?"☀️":"🌙";}
+  var s=null;try{s=localStorage.getItem(KEY);}catch(e){}
+  if(!s){s=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}
+  apply(s);
+  var b=document.getElementById("themeToggle");
+  if(b)b.addEventListener("click",function(){var c=document.documentElement.getAttribute("data-theme");
+    var n=(c==="light")?"dark":"light";apply(n);try{localStorage.setItem(KEY,n);}catch(e){}});
+})();
+</script>
+<script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script><!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-ai-tools.html">AI 工具与办公</a></p><ul><li><a href="/web/mp-20261021-ai-lesson-plan.html">备课两小时压到四十分钟：AI 教案先把课标和学情喂进去</a><time>2026-10-21</time></li><li><a href="/web/mp-20261021-ai-llm-101.html">大模型到底怎么工作：写给文科生的白话科普</a><time>2026-10-21</time></li><li><a href="/web/mp-20261021-thesis-ai-declaration.html">学位论文 AI 使用声明怎么填：可用的六个环节与必须自己完成的核心贡献</a><time>2026-10-21</time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+</body>
+</html>

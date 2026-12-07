@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRIFT 漂 · 偏航审计仪</title>
+<style>
+:root{
+  --bg:#0c1013; --bg2:#11161b; --bg3:#171e25; --card:#131a21; --card2:#1a232c;
+  --ink:#e6e9e6; --ink2:#aeb8bd; --ink3:#8e9aa2; --line:#26313b; --line2:#37444f;
+  --gold:#d8b268; --gold2:#eccf8e; --golddim:rgba(216,178,104,.14);
+  --red:#e2685f; --green:#57c08f; --blue:#7f9ad6; --purple:#a483d6; --teal:#57bfae; --amber:#e0a15a; --yellow:#d9c25d;
+  --shadow:0 10px 30px rgba(0,0,0,.45); --radius:14px;
+  --serif:Georgia,'Songti SC','STSong','SimSun',serif;
+  --sans:-apple-system,'PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+}
+html[data-theme="light"]{
+  --bg:#f6f4ee; --bg2:#efece2; --bg3:#e6e1d4; --card:#fcfaf5; --card2:#f2eee3;
+  --ink:#22282b; --ink2:#4e585e; --ink3:#525b60; --line:#d9d2c1; --line2:#c5bca7;
+  --gold:#8a6118; --gold2:#7a5410; --golddim:rgba(138,97,24,.12);
+  --red:#a83e36; --green:#2f7350; --blue:#40548a; --purple:#5d418e; --teal:#226a5c; --amber:#7d5218; --yellow:#6d5f16;
+  --shadow:0 8px 24px rgba(90,70,30,.14);
+  --on-gold:#f8f5ec;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.65;min-height:100vh}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+h1,h2,h3{font-family:var(--serif);font-weight:600}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ── 顶栏 ── */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 22px 10px;max-width:1180px;margin:0 auto}
+h1.logo{display:flex;align-items:baseline;gap:10px;font-size:26px;font-weight:600}
+.logo .en{font-family:var(--serif);font-size:26px;letter-spacing:4px;color:var(--gold2)}
+.logo .cn{font-family:var(--serif);font-size:17px;color:var(--ink);border:1px solid var(--line2);border-radius:6px;padding:1px 8px}
+.tagline{font-size:13px;color:var(--ink3)}
+.top .grow{flex:1}
+.btn{background:var(--card2);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:7px 14px;transition:border-color .15s,color .15s}
+.btn:hover{border-color:var(--gold);color:var(--gold2)}
+.btn:disabled{opacity:.45;cursor:not-allowed;border-color:var(--line);color:var(--ink3)}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--on-gold,#141310);font-weight:600}
+.btn.primary:hover{background:var(--gold2);color:var(--on-gold,#141310)}
+.btn.primary:disabled{background:var(--line2);border-color:var(--line2);color:var(--on-gold,#141310)}
+.btn.small{padding:4px 10px;font-size:13px}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;border:1px solid var(--amber);color:var(--amber);border-radius:99px;padding:2px 10px;background:transparent;cursor:pointer}
+#themeBtn{min-width:76px}
+
+/* ── 页签 ── */
+nav{max-width:1180px;margin:0 auto;border-bottom:1px solid var(--line)}
+.navscroll{display:flex;overflow-x:auto;padding:8px 22px 0;scrollbar-width:thin}
+.navscroll::-webkit-scrollbar{height:6px}
+nav div[role="tablist"]{display:flex;gap:4px}
+nav div[role="tablist"] button{background:none;border:none;border-bottom:2px solid transparent;color:var(--ink3);padding:9px 16px;white-space:nowrap;font-size:14px}
+nav div[role="tablist"] button[aria-selected="true"]{color:var(--gold2);border-bottom-color:var(--gold);font-weight:600}
+nav div[role="tablist"] button:hover{color:var(--ink)}
+
+/* ── 布局 ── */
+main{max-width:1180px;margin:0 auto;padding:20px 22px 80px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.g21{grid-template-columns:2fr 1fr}.g12{grid-template-columns:1fr 2fr}
+@media(max-width:860px){.g2,.g3,.g21,.g12{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.card h2{font-size:16px;color:var(--gold2);margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 .hint{font-family:var(--sans);font-size:12px;font-weight:400;color:var(--ink3)}
+.card h2 .hint.push{margin-left:auto}
+.muted{color:var(--ink3)}.small{font-size:12.5px}
+.hr{border:none;border-top:1px dashed var(--line);margin:12px 0}
+.listbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+
+/* ── 判读首屏 ── */
+.verdictBox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.grade{font-family:var(--serif);font-size:44px;line-height:1;color:var(--gc,var(--gold2));min-width:150px;text-align:center;border:1px solid var(--golddim);background:var(--golddim);border-radius:14px;padding:12px 18px}
+.grade .gscore{font-size:20px;margin-left:6px;color:var(--ink2)}
+.grade small{display:block;font-size:12px;color:var(--ink3);font-family:var(--sans);letter-spacing:2px;margin-top:6px}
+.dims{flex:1;min-width:240px;display:grid;gap:9px}
+.dim{display:grid;grid-template-columns:92px 1fr 52px;gap:10px;align-items:center;font-size:13px}
+.dim .bar{height:8px;background:var(--bg3);border-radius:99px;overflow:hidden}
+.dim .bar i{display:block;height:100%;border-radius:99px;background:var(--gold)}
+.dim .v{color:var(--ink2);text-align:right;font-variant-numeric:tabular-nums}
+.vtext{width:100%;font-size:14px;color:var(--ink2);border-left:3px solid var(--gold);padding:8px 12px;background:var(--golddim);border-radius:0 10px 10px 0;margin-top:14px}
+.vtext strong{color:var(--gold2);font-weight:600}
+.formChips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.fchip{font-size:12px;border-radius:99px;padding:2px 10px;border:1px solid var(--line2);color:var(--ink2)}
+.fchip.on{color:var(--red);border-color:var(--red)}
+.fchip.off{color:var(--ink3)}
+
+/* ── 统计条 ── */
+.statrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.stat{position:relative;background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:9px 16px 9px 30px;min-width:104px;text-align:left;overflow:hidden}
+.stat::before{content:'';position:absolute;left:8px;top:6px;bottom:6px;width:8px;border-radius:3px;
+  background:repeating-linear-gradient(180deg,var(--line2) 0 6px,transparent 6px 11px)}
+.stat .n{font-family:var(--serif);font-size:23px;color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums}
+.stat .l{font-size:12px;color:var(--ink3)}
+
+/* ── 快录表单 ── */
+.qlform{display:grid;grid-template-columns:130px 110px 1fr 1fr auto;gap:10px;align-items:end}
+@media(max-width:860px){.qlform{grid-template-columns:1fr 1fr}.qlform .wide{grid-column:1/-1}}
+.qlform label{display:block;font-size:12px;color:var(--ink3);margin-bottom:4px}
+.entrylist{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow:auto;padding-right:4px}
+.entryrow{display:flex;gap:10px;align-items:baseline;background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.entryrow .d{color:var(--ink3);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.entryrow .m{font-family:var(--serif);font-size:16px;color:var(--gold2);min-width:64px;font-variant-numeric:tabular-nums}
+.entryrow .g{font-size:13px}
+.entryrow .g.pill-null{color:var(--ink3)}
+.entryrow .nt{color:var(--ink3);font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entryrow .ebtn{background:none;border:none;color:var(--ink3);font-size:12.5px;padding:2px 6px;border-radius:6px;white-space:nowrap}
+.entryrow .ebtn:hover{color:var(--red);background:var(--bg2)}
+
+/* ── 航向卡 ── */
+.courselist{display:flex;flex-direction:column;gap:10px;max-height:900px;overflow:auto;padding-right:4px}
+.course{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--sc,var(--line2));border-radius:12px;padding:12px 14px}
+.course .ph{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.cname{font-family:var(--serif);font-size:15.5px;color:var(--ink);font-weight:600}
+.pill{font-size:12px;border-radius:99px;padding:1px 10px;border:1px solid var(--line2);color:var(--ink2);white-space:nowrap}
+.pill.st-active{color:var(--green);border-color:var(--green)}
+.pill.st-retired{color:var(--blue);border-color:var(--blue)}
+.pill.st-achieved{color:var(--gold);border-color:var(--gold)}
+.chip{font-size:12px;border:1px solid var(--line2);border-radius:99px;padding:1px 9px;color:var(--ink2);white-space:nowrap}
+.chip.w{color:var(--gold2);border-color:var(--golddim);background:var(--golddim);letter-spacing:1px}
+.chip.silent{color:var(--red);border-color:var(--red)}
+.cmeta{font-size:12.5px;color:var(--ink3);margin-top:5px;display:flex;gap:6px 12px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.pops{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.ebtn{background:none;border:none;color:var(--ink3);font-size:12.5px;padding:2px 6px;border-radius:6px}
+.ebtn:hover{color:var(--gold2);background:var(--bg3)}
+.trace-row{font-size:12.5px;color:var(--ink2);padding:4px 0;border-bottom:1px dashed var(--line)}
+.trace-row .t{color:var(--ink3);font-variant-numeric:tabular-nums;margin-right:8px}
+.trace-row .arr{color:var(--gold2)}
+.empty{padding:26px 0;text-align:center}
+
+/* ── 图表 ── */
+.chart-wrap svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink3);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.formcard{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--sc,var(--gold));border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.formcard .fh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.formcard .fn{font-family:var(--serif);font-size:15px;font-weight:600}
+.formcard .fm{font-size:12.5px;color:var(--ink3);margin-top:4px;display:flex;gap:6px 14px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.cpitem{font-size:13px;color:var(--ink2);padding:6px 0;border-bottom:1px dashed var(--line)}
+.cpitem b{color:var(--gold2)}
+
+/* ── 处方 ── */
+.rxitem{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--sc,var(--gold));border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.rxitem .trig{font-size:12px;border:1px solid var(--line2);border-radius:99px;padding:1px 9px;color:var(--ink2);display:inline-block;margin-bottom:6px}
+.rxitem .txt{font-size:13.5px;color:var(--ink2)}
+.budget{background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13.5px;color:var(--ink2)}
+.budget .num{font-family:var(--serif);font-size:24px;color:var(--gold2);font-variant-numeric:tabular-nums}
+
+/* ── 弹窗 ── */
+dialog{border:none;border-radius:16px;background:var(--card);color:var(--ink);padding:0;max-width:660px;width:calc(100vw - 32px);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(5,8,14,.65)}
+.dlg-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dlg-h h2{font-size:16px;color:var(--gold2)}
+.dlg-b{padding:14px 18px;max-height:70vh;overflow:auto}
+.dlg-f{display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line)}
+.frow{display:grid;grid-template-columns:118px 1fr;gap:8px 12px;align-items:center;margin-bottom:11px}
+.frow label{font-size:13px;color:var(--ink2)}
+.rangerow{display:flex;align-items:center;gap:10px}
+.rangerow output{font-family:var(--serif);font-size:18px;min-width:52px;text-align:right;color:var(--gold2);font-variant-numeric:tabular-nums}
+input[type="range"]{padding:0;height:26px;accent-color:var(--gold)}
+
+/* ── 设置 ── */
+.setrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px dashed var(--line)}
+.setrow:last-child{border-bottom:none}
+.setrow .sk{font-size:13.5px;color:var(--ink);min-width:180px}
+.setrow .sd{font-size:12.5px;color:var(--ink3);flex:1;min-width:200px}
+
+/* ── toast ── */
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--gold);color:var(--ink);border-radius:10px;padding:9px 18px;font-size:13.5px;box-shadow:var(--shadow);opacity:0;transition:opacity .25s;pointer-events:none;z-index:99;max-width:86vw}
+#toast.show{opacity:1}
+footer{text-align:center;color:var(--ink3);font-size:12px;padding:20px 0 30px}
+@media(max-width:640px){
+  .top{padding:14px 14px 8px}
+  main{padding:14px 14px 60px}
+  nav{padding:6px 14px 0}
+  .grade{font-size:34px;min-width:110px}
+  .frow{grid-template-columns:1fr}
+  .frow label{margin-top:2px}
+  .dim{grid-template-columns:74px 1fr 42px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="logo"><span class="en">DRIFT</span><span class="cn">漂</span></h1>
+  <span class="tagline">把「当初要去的方向」和「实际在走的路」的夹角算出来</span>
+  <span class="grow"></span>
+  <button id="demoBadge" class="badge" type="button" aria-pressed="true" hidden title="示例账本：随便玩，不会写入你的真实数据；点此返回真实账本">示例账本</button>
+  <button id="themeBtn" class="btn small" type="button" aria-pressed="false" title="切换昼夜主题"><span id="themeIcon">◐</span> 昼夜</button>
+  <button id="exportBtn" class="btn small" type="button">导出</button>
+  <button id="importBtn" class="btn small" type="button">导入</button>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+  <button id="newCourseBtn" class="btn primary" type="button">＋ 新建航向</button>
+</header>
+
+<nav aria-label="功能页签">
+<div class="navscroll" role="region" aria-label="页签条（可横向滚动）" tabindex="0">
+<div role="tablist">
+  <button role="tab" id="tab-quick" aria-controls="panel-quick" aria-selected="true">快录</button>
+  <button role="tab" id="tab-courses" aria-controls="panel-courses" aria-selected="false">航向</button>
+  <button role="tab" id="tab-trail" aria-controls="panel-trail" aria-selected="false">轨迹</button>
+  <button role="tab" id="tab-rx" aria-controls="panel-rx" aria-selected="false">处方</button>
+  <button role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false">设置</button>
+</div>
+</nav>
+
+<main role="main" aria-label="DRIFT 漂主区">
+  <section role="tabpanel" id="panel-quick" aria-labelledby="tab-quick">
+    <div class="grid g21">
+      <div class="card">
+        <h2>偏航判读 <span class="hint push">偏航指数 = 1 − 28 天滚动加权对齐度 · 0 = 完全在航</span></h2>
+        <div id="verdictBox" class="verdictBox"></div>
+        <p id="verdictLine" class="vtext"></p>
+        <div id="formChips" class="formChips"></div>
+      </div>
+      <div class="card">
+        <h2>漂移成本 <span class="hint push">只陈述事实，不编收益</span></h2>
+        <div id="costBox"></div>
+      </div>
+    </div>
+    <div class="statrow" id="statRow"></div>
+    <div class="card" style="margin-top:16px">
+      <h2>快录一笔 <span class="hint push">minutes × 航向 · goalId 为空即无主漂流</span></h2>
+      <form id="qlForm" aria-label="快录表单">
+        <div class="qlform">
+          <div><label for="qf-day">日期</label><input type="date" id="qf-day" required></div>
+          <div><label for="qf-min">分钟</label><input type="number" id="qf-min" min="1" max="1440" step="1" required placeholder="如 90"></div>
+          <div><label for="qf-goal">航向</label><select id="qf-goal"></select></div>
+          <div><label for="qf-note">备注</label><input type="text" id="qf-note" maxlength="160" placeholder="可留空"></div>
+          <div class="wide" style="display:flex;gap:10px;align-items:center">
+            <button class="btn primary" type="submit" id="qfSubmit">记下这笔</button>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>最近日志 <span class="hint push" id="entryCount"></span></h2>
+      <div id="entryList" class="entrylist" tabindex="0" role="region" aria-label="行动日志列表（可滚动）"></div>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="panel-courses" aria-labelledby="tab-courses" hidden>
+    <div class="card listbar">
+      <h2 style="margin:0">航向声明</h2><span class="muted small" id="courseCount"></span>
+      <span style="flex:1"></span>
+      <button id="newCourseBtn2" class="btn primary" type="button">＋ 新建航向</button>
+    </div>
+    <div id="courseList" class="courselist" tabindex="0" role="region" aria-label="航向列表（可滚动）"></div>
+    <p class="muted small" style="margin-top:10px">编辑已有航向不覆盖——每次变更写入版本痕迹，把「当初写的」和「现在改的」分开。retired（改向）与 achieved（达成）是合法终态，不算漂移；静默换向只数「没宣布的掉头」。</p>
+  </section>
+
+  <section role="tabpanel" id="panel-trail" aria-labelledby="tab-trail" hidden>
+    <div class="card">
+      <h2>周对齐度轨迹 <span class="hint push" id="trailHint">每周窗口 7 天 · 加权在航 ÷ 总分钟</span></h2>
+      <div id="trailChart" class="chart-wrap"></div>
+      <div class="legend"><span><i style="background:var(--gold)"></i>周对齐度（0–1）</span><span><i style="background:var(--red)"></i>变点周（前后窗差 &gt; 0.15）</span></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>变点检测 <span class="hint push">周对齐度序列 ≥ 6 周 · 前后 3 周均值差 &gt; 0.15 即报告</span></h2>
+      <div id="cpBox"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>漂移形态三分类 <span class="hint push">规则固定，可手算复现</span></h2>
+      <div id="formBox"></div>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="panel-rx" aria-labelledby="tab-rx" hidden>
+    <div class="card">
+      <h2>判读与回航预算 <span class="hint push">回航预算 = 近 7 天总分钟 × 偏航指数 ÷ 60</span></h2>
+      <div id="rxVerdict"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>回归处方 <span class="hint push">由数据触发，不写固定文案</span></h2>
+      <div id="rxList"></div>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" hidden>
+    <div class="card">
+      <h2>数据与模式</h2>
+      <div class="setrow"><span class="sk">示例账本</span><span class="sd" id="demoDesc"></span><button id="demoToggle" class="btn small" type="button"></button></div>
+      <div class="setrow"><span class="sk">导出 JSON 备份</span><span class="sd">航向、日志与版本痕迹整本导出；只存本机浏览器。</span><button id="exportBtn2" class="btn small" type="button">导出</button></div>
+      <div class="setrow"><span class="sk">导入 JSON 备份</span><span class="sd">导入前做结构校验，非法文件报错且不改账本。</span><button id="importBtn2" class="btn small" type="button">导入</button></div>
+      <div class="setrow"><span class="sk">存储位置</span><span class="sd" id="storeDesc"></span></div>
+      <div class="setrow"><span class="sk">账本规模</span><span class="sd" id="scaleDesc"></span></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>口径说明 <span class="hint push">全部可手算复现</span></h2>
+      <div class="setrow"><span class="sk">加权在航分钟</span><span class="sd">Σ(minutes × 该航向 weight ÷ 5)；无主分钟 = goalId 为空的日志。指向已删除航向的日志按无主计。</span></div>
+      <div class="setrow"><span class="sk">周对齐度 / 偏航指数</span><span class="sd">周对齐度 = 加权在航 ÷ 总分钟（7 天滚动窗口）；偏航指数 = 1 − 28 天滚动加权对齐度。</span></div>
+      <div class="setrow"><span class="sk">三档判读</span><span class="sd">偏航指数 &lt; 0.3 在航；0.3–0.6 偏航；&gt; 0.6 严重偏航。28 天总分钟 &lt; 180 时样本不足，不读数。</span></div>
+      <div class="setrow"><span class="sk">三形态</span><span class="sd">无主漫游：无主占比 &gt; 50%；杂事蚕食：weight≤2 占在航分钟 &gt; 60%；静默换向：active 航向连续 ≥ 14 天零在航且未 retire。</span></div>
+      <div class="setrow"><span class="sk">变点</span><span class="sd">周对齐度序列 ≥ 6 周，前后各 3 周均值差 &gt; 0.15 即报告变点周。</span></div>
+    </div>
+  </section>
+</main>
+
+<footer>DRIFT 漂 v1.0.0 · 数据只存本机浏览器 · 零依赖单文件 · 漂移只认「没宣布的掉头」</footer>
+
+<dialog id="courseDlg" aria-labelledby="courseTitle">
+  <div class="dlg-h"><h2 id="courseTitle">新建航向</h2><span style="flex:1"></span><button class="btn small" data-close="courseDlg" type="button">关闭</button></div>
+  <form id="courseForm">
+    <div class="dlg-b" tabindex="0" role="region" aria-label="航向表单（可滚动）">
+      <div class="frow"><label for="cf-text">航向文本</label><input type="text" id="cf-text" maxlength="120" required placeholder="如：每天写作 90 分钟"></div>
+      <div class="frow"><label for="cf-weight">权重 1–5</label>
+        <div class="rangerow"><input type="range" id="cf-weight" min="1" max="5" step="1" value="3" aria-describedby="cf-weight-out"><output id="cf-weight-out" for="cf-weight">3</output></div>
+      </div>
+      <p class="muted small">权重决定加权折算比例：weight ÷ 5。编辑已有航向会写入版本痕迹，不覆盖原值。</p>
+    </div>
+  </form>
+  <div class="dlg-f">
+    <button class="btn" type="button" data-close="courseDlg">取消</button>
+    <button class="btn primary" type="submit" form="courseForm" id="courseSubmit">立为航向</button>
+  </div>
+</dialog>
+
+<dialog id="histDlg" aria-labelledby="histTitle">
+  <div class="dlg-h"><h2 id="histTitle">版本痕迹</h2><span style="flex:1"></span><button class="btn small" data-close="histDlg" type="button">关闭</button></div>
+  <div class="dlg-b" tabindex="0" role="region" aria-label="版本痕迹（可滚动）">
+    <p id="histTarget" class="muted small" style="margin-bottom:10px"></p>
+    <div id="histList"></div>
+  </div>
+  <div class="dlg-f"><button class="btn" type="button" data-close="histDlg">好</button></div>
+</dialog>
+
+<dialog id="confirmDlg" aria-labelledby="confirmTitle">
+  <div class="dlg-h"><h2 id="confirmTitle">确认</h2></div>
+  <div class="dlg-b"><p id="confirmText"></p></div>
+  <div class="dlg-f">
+    <button class="btn" type="button" data-close="confirmDlg">取消</button>
+    <button class="btn danger" type="button" id="confirmOk">确认</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+
+// DRIFT 漂 · 偏航审计仪 — 纯函数引擎（无 DOM、无 localStorage）
+// 核心思想：把「我当初要去的方向」和「我实际在走的路」的夹角算出来。
+// 航向(course)声明带版本痕迹——编辑不覆盖，逼「当初写的」和「现在改的」分开；
+// 行动日志(entry)按 weight/5 加权折算成对齐度；偏航指数、三形态、变点、成本、处方全部可手算复现。
+// 家族谱系：TEMPO(时间预算) × RIFT(岔路推演) × PLUMB(价值观对齐) × COMMIT(提交)。
+
+const STATUSES = ['active', 'retired', 'achieved'];
+const STATUS_NAME = { active: '在航', retired: '已改向', achieved: '已达成' };
+
+// ---- 阈值（全部写进代码与文案，可手算复现）----
+const SAMPLE_MIN = 180;        // 28 天总分钟 < 180 → 样本不足，不读数
+const ROAM_RATIO = 0.5;        // 无主漫游：28 天无主分钟占比 > 50%
+const NIBBLE_RATIO = 0.6;      // 杂事蚕食：在航分钟里 weight≤2 占比 > 60%
+const NIBBLE_MAX_WEIGHT = 2;
+const SILENT_DAYS = 14;        // 静默换向：active goal 连续 ≥14 天零在航
+const CP_WEEKS_MIN = 6;        // 变点检测：周对齐度序列至少 6 周
+const CP_SHIFT = 0.15;         // 变点：前后窗均值差 > 0.15
+const CP_HALF_WINDOW = 3;      // 变点：前后各 3 周的滚动均值
+
+// 三档判读：偏航指数 <0.3 在航 / 0.3–0.6 偏航 / >0.6 严重偏航
+const TIERS = [
+  { upTo: 0.3, key: 'onCourse', name: '在航' },
+  { upTo: 0.6, key: 'drift', name: '偏航' },
+  { upTo: Infinity, key: 'severe', name: '严重偏航' },
+];
+
+// ---- 工具 ----
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function mean(a) { return Array.isArray(a) && a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; }
+function round3(v) { return Math.round(v * 1000) / 1000; }
+
+function localISO(d = new Date()) {
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+function isRealDate(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(s + 'T00:00:00');
+  if (isNaN(d.getTime())) return false;
+  return localISO(d) === s;
+}
+function addDays(iso, n) {
+  const d = new Date(iso + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  return localISO(d);
+}
+function diffDays(a, b) { // b − a（天）
+  return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+}
+
+// mulberry32 确定性 PRNG（示例数据可复现）
+function rng(seed = 20261110) {
+  let s = seed >>> 0;
+  return function () {
+    s = (s + 0x6D2B79F5) | 0;
+    let z = Math.imul(s ^ (s >>> 15), 1 | s);
+    z = (z + Math.imul(z ^ (z >>> 7), 61 | z)) ^ z;
+    return ((z ^ (z >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function uid() {
+  return 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+// ---- 规整：航向（输入边界唯一入口，坏数据一律丢弃/回退）----
+function sanitizeCourse(c, today = localISO()) {
+  if (!c || typeof c !== 'object') return null;
+  const status = STATUSES.includes(c.status) ? c.status : 'active';
+  const obj = {
+    id: String(c.id || uid()),
+    text: String(c.text || '').trim().slice(0, 120),
+    weight: clamp(Math.round(Number(c.weight) || 1), 1, 5),
+    createdAt: isRealDate(c.createdAt) ? c.createdAt : today,
+    status,
+    retiredAt: status === 'retired' && isRealDate(c.retiredAt) ? c.retiredAt : null,
+    history: sanitizeTrace(c.history),
+  };
+  if (!obj.text) return null;
+  return obj;
+}
+
+function sanitizeTrace(rows) {
+  if (!Array.isArray(rows)) return [];
+  const out = [];
+  for (const r of rows.slice(-50)) {
+    if (!r || typeof r !== 'object') continue;
+    if (!isRealDate(r.ts)) continue;
+    const before = String(r.before == null ? '' : r.before).trim().slice(0, 160);
+    const after = String(r.after == null ? '' : r.after).trim().slice(0, 160);
+    if (!before && !after) continue;
+    out.push({ ts: r.ts, before, after });
+  }
+  return out.slice(-50);
+}
+
+// 航向摘要（版本痕迹里的「旧值摘要 / 新值摘要」就用它）
+function courseSummary(c) {
+  if (!c) return '';
+  return `${c.text}（权重${c.weight}·${STATUS_NAME[c.status] || c.status}）`;
+}
+
+function newCourse(input, today = localISO()) {
+  const base = { id: uid(), text: '', weight: 3, createdAt: today, status: 'active', retiredAt: null, history: [] };
+  const c = sanitizeCourse({ ...base, ...(input || {}) }, today);
+  return c && c.text ? c : null;
+}
+
+// 编辑已有航向不覆盖——写入版本痕迹（每次变更记录 {ts, 旧值摘要, 新值摘要}）。
+// 无实际变化则不追加痕迹，原样返回。
+function updateCourse(course, patch, today = localISO()) {
+  const cur = sanitizeCourse(course, today);
+  if (!cur) return null;
+  const next = { ...cur, history: [...cur.history] };
+  const before = courseSummary(cur);
+  let changed = false;
+  if (patch && patch.text != null) {
+    const t = String(patch.text).trim().slice(0, 120);
+    if (t && t !== cur.text) { next.text = t; changed = true; }
+  }
+  if (patch && patch.weight != null) {
+    const nw = Number(patch.weight);
+    if (Number.isFinite(nw)) {
+      const w = clamp(Math.round(nw), 1, 5);
+      if (w !== cur.weight) { next.weight = w; changed = true; }
+    }
+  }
+  if (patch && patch.status != null && STATUSES.includes(patch.status) && patch.status !== cur.status) {
+    next.status = patch.status;
+    changed = true;
+  }
+  if (!changed) return cur;
+  next.retiredAt = next.status === 'retired' ? (isRealDate(cur.retiredAt) ? cur.retiredAt : today) : null;
+  next.history.push({ ts: today, before, after: courseSummary(next) });
+  next.history = next.history.slice(-50);
+  return next;
+}
+
+// ---- 规整：行动日志 {ts, minutes, goalId|null, note?}（id 仅供删除定位）----
+function sanitizeEntry(e) {
+  if (!e || typeof e !== 'object') return null;
+  const ts = isRealDate(e.ts) ? e.ts : null;
+  const minutes = Math.round(Number(e.minutes));
+  if (!ts || !Number.isFinite(minutes) || minutes <= 0) return null;
+  const obj = { id: String(e.id || uid()), ts, minutes: Math.min(minutes, 1440) };
+  obj.goalId = e.goalId == null || e.goalId === '' ? null : String(e.goalId);
+  if (e.note != null && String(e.note).trim()) obj.note = String(e.note).trim().slice(0, 160);
+  return obj;
+}
+
+function sanitizeAllEntries(rows) {
+  const out = [];
+  for (const r of (rows || []).slice(-5000)) {
+    const e = sanitizeEntry(r);
+    if (e) out.push(e);
+  }
+  // 按 ts 升序，同日按插入序
+  return out.sort((a, b) => (a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0)).slice(-5000);
+}
+
+// 追加一条日志（返回新数组，不改原数组）
+function addEntry(entries, e) {
+  const s = sanitizeEntry(e);
+  if (!s) return Array.isArray(entries) ? entries : [];
+  return [...(Array.isArray(entries) ? entries : []), s].sort((a, b) => (a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0));
+}
+
+// 删除一条日志（按 id；返回新数组）
+function removeEntry(entries, id) {
+  return (Array.isArray(entries) ? entries : []).filter(e => e && e.id !== String(id));
+}
+
+// ---- 对齐度量化（全部可手算复现）----
+// 加权在航分钟 = Σ(minutes × 该 goal weight/5, goalId≠null)；无主分钟 = Σ(goalId=null)
+// goalId 指向已删除/不存在的航向时按无主计（防御性，文案写明）。
+function alignStats(entries, courses, from, to) {
+  const cmap = new Map((courses || []).map(c => [c.id, c]));
+  let totalMin = 0, weightedMin = 0, unanchoredMin = 0, onCourseMin = 0, lowWeightOnCourseMin = 0;
+  for (const e of (entries || [])) {
+    if (!e || e.ts < from || e.ts > to) continue;
+    totalMin += e.minutes;
+    const c = e.goalId ? cmap.get(e.goalId) : null;
+    if (c) {
+      onCourseMin += e.minutes;
+      weightedMin += e.minutes * (c.weight / 5);
+      if (c.weight <= NIBBLE_MAX_WEIGHT) lowWeightOnCourseMin += e.minutes;
+    } else {
+      unanchoredMin += e.minutes;
+    }
+  }
+  return { totalMin, weightedMin, unanchoredMin, onCourseMin, lowWeightOnCourseMin };
+}
+
+function windowStart28(today) { return addDays(today, -27); } // 含今天共 28 天
+function windowStart7(today) { return addDays(today, -6); }   // 含今天共 7 天
+
+// 周对齐度 = 加权在航分钟 / 总分钟（7 天窗口，滚动）
+function weeklyAlignment(entries, courses, today = localISO()) {
+  const s = alignStats(entries, courses, windowStart7(today), today);
+  return s.totalMin > 0 ? s.weightedMin / s.totalMin : null;
+}
+
+// 偏航指数 = 1 − 28 天滚动加权对齐度（0 = 完全在航）；总分钟 < SAMPLE_MIN → null（样本不足）
+function driftIndex(entries, courses, today = localISO()) {
+  const s = alignStats(entries, courses, windowStart28(today), today);
+  if (s.totalMin < SAMPLE_MIN) return null;
+  return 1 - s.weightedMin / s.totalMin;
+}
+
+// 某航向最后一次在航日（null = 从未在航）。
+// 传 today 时忽略未来日期条目——否则一笔误录的未来日志会把 since 变负，永久掩盖真正的静默。
+function lastOnCourseDay(entries, goalId, today = null) {
+  let last = null;
+  for (const e of (entries || [])) {
+    if (!e || e.goalId !== goalId) continue;
+    if (today && e.ts > today) continue;
+    if (last === null || e.ts > last) last = e.ts;
+  }
+  return last;
+}
+
+// ---- 漂移形态三分类（规则写死，可手算复现）----
+// 无主漫游：28 天内无主分钟占比 > 50%
+// 杂事蚕食：在航分钟里低权重 goal(weight≤2) 占比 > 60%
+// 静默换向：某 active goal 连续 ≥14 天零在航分钟且未 retire（retired 是合法改向，不算）
+function driftForms(entries, courses, today = localISO()) {
+  const ents = sanitizeAllEntries(entries);
+  const cs = (courses || []).map(c => sanitizeCourse(c, today)).filter(Boolean);
+  const s = alignStats(ents, cs, windowStart28(today), today);
+  const insufficient = s.totalMin < SAMPLE_MIN;
+  const index = insufficient ? null : 1 - s.weightedMin / s.totalMin;
+  const forms = [];
+  if (s.totalMin > 0 && s.unanchoredMin / s.totalMin > ROAM_RATIO) {
+    forms.push({ key: 'roam', name: '无主漫游', unanchoredMin: s.unanchoredMin, totalMin: s.totalMin, ratio: s.unanchoredMin / s.totalMin });
+  }
+  if (s.onCourseMin > 0 && s.lowWeightOnCourseMin / s.onCourseMin > NIBBLE_RATIO) {
+    const lowCourses = cs.filter(c => c.weight <= NIBBLE_MAX_WEIGHT);
+    forms.push({ key: 'nibble', name: '杂事蚕食', lowMin: s.lowWeightOnCourseMin, onCourseMin: s.onCourseMin, ratio: s.lowWeightOnCourseMin / s.onCourseMin, courses: lowCourses.map(c => ({ id: c.id, text: c.text, weight: c.weight })) });
+  }
+  for (const c of cs) {
+    if (c.status !== 'active') continue; // retired/achieved 是合法改向/达成，不算漂移
+    const last = lastOnCourseDay(ents, c.id, today);
+    const since = last ? diffDays(last, today) : diffDays(c.createdAt, today);
+    if (since >= SILENT_DAYS) {
+      forms.push({ key: 'silent', name: '静默换向', courseId: c.id, text: c.text, weight: c.weight, days: since, lastDay: last, createdAt: c.createdAt });
+    }
+  }
+  return { insufficient, stats: s, index, forms, entries: ents, courses: cs };
+}
+
+// ---- 变点检测：周对齐度序列（≥6 周）上做滚动均值偏移（前后窗差 > 0.15）----
+function weeklySeries(entries, courses, today = localISO(), weeks = 12) {
+  const ents = sanitizeAllEntries(entries);
+  const cs = (courses || []).map(c => sanitizeCourse(c, today)).filter(Boolean);
+  const out = [];
+  for (let k = weeks - 1; k >= 0; k--) {
+    const end = addDays(today, -7 * k);
+    const start = addDays(end, -6);
+    const s = alignStats(ents, cs, start, end);
+    out.push({ start, end, totalMin: s.totalMin, weightedMin: s.weightedMin, align: s.totalMin > 0 ? s.weightedMin / s.totalMin : null });
+  }
+  return out;
+}
+
+function changepoints(series) {
+  const pts = (series || []).filter(p => p.align != null);
+  if (pts.length < CP_WEEKS_MIN) return [];
+  const cands = [];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const front = pts.slice(Math.max(0, i - CP_HALF_WINDOW), i);
+    const back = pts.slice(i, Math.min(pts.length, i + CP_HALF_WINDOW));
+    if (front.length < 2 || back.length < 2) continue;
+    const diff = mean(back.map(p => p.align)) - mean(front.map(p => p.align));
+    if (Math.abs(diff) > CP_SHIFT) {
+      cands.push({ index: i, start: pts[i].start, end: pts[i].end, front: round3(mean(front.map(p => p.align))), back: round3(mean(back.map(p => p.align))), diff: round3(diff), abs: Math.abs(diff) });
+    }
+  }
+  // 相邻候选（窗口重叠）只留 |diff| 最大者，避免一周报三次
+  const kept = [];
+  for (const c of [...cands].sort((a, b) => b.abs - a.abs)) {
+    if (kept.some(k => Math.abs(k.index - c.index) < CP_HALF_WINDOW)) continue;
+    kept.push(c);
+  }
+  return kept.sort((a, b) => a.index - b.index).map(({ abs, ...rest }) => rest);
+}
+
+// ---- 漂移成本：28 天偏航分钟总数 + 「假设这些分钟有一半在航」对照值 ----
+// 偏航分钟 = 总分钟 − 加权在航分钟（按权重折算后没算进航向的分钟，与偏航指数同口径）。
+// 只陈述事实，不编收益。
+function driftCost(entries, courses, today = localISO()) {
+  const s = alignStats(sanitizeAllEntries(entries), (courses || []).map(c => sanitizeCourse(c, today)).filter(Boolean), windowStart28(today), today);
+  const insufficient = s.totalMin < SAMPLE_MIN;
+  const offMin = insufficient ? null : Math.max(0, Math.round(s.totalMin - s.weightedMin));
+  const halfOnCourseMin = insufficient ? null : Math.round(offMin / 2);
+  const currentAlign = s.totalMin > 0 ? s.weightedMin / s.totalMin : null;
+  const hypoAlign = insufficient ? null : (s.weightedMin + halfOnCourseMin) / s.totalMin;
+  return {
+    insufficient, totalMin: s.totalMin, weightedMin: Math.round(s.weightedMin),
+    unanchoredMin: s.unanchoredMin, onCourseMin: s.onCourseMin,
+    offMin, halfOnCourseMin,
+    currentAlign: currentAlign == null ? null : round3(currentAlign),
+    hypoAlign: hypoAlign == null ? null : round3(hypoAlign),
+  };
+}
+
+// ---- 三档判读 ----
+function tierOf(index) {
+  if (index == null) return null;
+  for (const t of TIERS) { if (index < t.upTo) return t; }
+  return TIERS[TIERS.length - 1];
+}
+
+function verdict(entries, courses, today = localISO()) {
+  const { insufficient, stats, index, forms } = driftForms(entries, courses, today);
+  const tier = tierOf(index);
+  const hasCourses = (courses || []).filter(c => c && sanitizeCourse(c, today)).length > 0;
+  return { insufficient, hasCourses, index, tier, stats, forms };
+}
+
+function verdictSentence(v) {
+  if (!v.hasCourses && v.stats.totalMin === 0) return '账本还空着。先立一条航向，再快录第一笔时间——偏航从有方向才开始量。';
+  if (v.insufficient) return `样本不足，不读数：近 28 天只录得 ${v.stats.totalMin} 分钟（读数门槛 ${SAMPLE_MIN} 分钟）。先别急着判自己，先把日子记下来。`;
+  const parts = [`偏航指数 ${v.index.toFixed(2)}（${v.tier.name}）`, `28 天加权对齐度 ${Math.round((1 - v.index) * 100)}%`];
+  const names = v.forms.map(f => f.name);
+  if (names.length) parts.push(`形态：${names.join('＋')}`);
+  else parts.push('未触发任何漂移形态');
+  return parts.join(' · ');
+}
+
+// ---- 回归处方（建议由数据触发，不写固定文案）----
+// 每周回航预算 = 近 7 天总分钟 × 目标对齐度缺口(= 偏航指数) ÷ 60，小时。
+function prescriptions(entries, courses, today = localISO()) {
+  const { insufficient, stats, index, forms, entries: ents, courses: cs } = driftForms(entries, courses, today);
+  const last7 = alignStats(ents, cs, windowStart7(today), today);
+  const budgetHours = (index != null && last7.totalMin > 0)
+    ? Math.round((last7.totalMin * index) / 6) / 10 : null;
+  const items = [];
+  if (!cs.length) {
+    items.push({ key: 'setup', trigger: '没有航向', text: '先立 1–3 条航向并标上权重 1–5——没有「当初要去的方向」，偏航无从谈起。' });
+    return { insufficient, budgetHours, items, forms };
+  }
+  const roam = forms.find(f => f.key === 'roam');
+  if (roam) {
+    const top = cs.filter(c => c.status === 'active').sort((a, b) => b.weight - a.weight)[0];
+    items.push({
+      key: 'roam', trigger: `无主漫游（${roam.unanchoredMin} 分钟无主，占 ${Math.round(roam.ratio * 100)}%）`,
+      text: top
+        ? `近 28 天有 ${roam.unanchoredMin} 分钟无主漂流。挑最大的一块固定下来：快录时把它挂到「${top.text}」，或新建一条航向收编它。`
+        : `近 28 天有 ${roam.unanchoredMin} 分钟无主漂流，且没有 active 航向可挂。先新建一条航向，再开始收编这段时间。`,
+    });
+  }
+  const nibble = forms.find(f => f.key === 'nibble');
+  if (nibble) {
+    const names = (nibble.courses || []).map(c => `「${c.text}」`).join('、') || '低权重航向';
+    items.push({
+      key: 'nibble', trigger: `杂事蚕食（weight≤2 占在航分钟 ${Math.round(nibble.ratio * 100)}%）`,
+      text: `${names}吃掉了 ${nibble.lowMin} 分钟在航时间（占在航 ${Math.round(nibble.ratio * 100)}%）。二选一：要么承认它重要、把权重调上去并给整块时间；要么压缩它，把时间转给权重更高的航向。`,
+    });
+  }
+  for (const f of forms.filter(f => f.key === 'silent')) {
+    // 回航小时数由数据推：该航向静默前 28 天的周均在航分钟折算成小时
+    // （只认它自己名下的日志——别的航向的节奏不能替它背书）
+    const last = f.lastDay || f.createdAt;
+    const courseEnts = ents.filter(e => e.goalId === f.courseId);
+    const prior = alignStats(courseEnts, cs, addDays(last, -27), last);
+    const coursePrior = prior.onCourseMin;
+    const hours = coursePrior > 0 ? Math.round((coursePrior / 4) / 6) / 10 : null;
+    items.push({
+      key: 'silent', trigger: `静默换向（「${f.text}」${f.days} 天零在航）`,
+      text: hours != null
+        ? `「${f.text}」已 ${f.days} 天零在航（最后在航 ${f.lastDay}）。二选一：本周给它排 ${hours} 小时（按它静默前的周均节奏折算），或正式 retire 宣布改向——漂移只认「没宣布的掉头」。`
+        : `「${f.text}」已 ${f.days} 天零在航（${f.lastDay ? `最后在航 ${f.lastDay}` : `建于 ${f.createdAt}，从未在航`}）。二选一：本周给它排一段整块时间（此前没有在航记录，可从每周 1 小时起步），或正式 retire 宣布改向——漂移只认「没宣布的掉头」。`,
+    });
+  }
+  if (!items.length && index != null) {
+    items.push({
+      key: 'keep', trigger: '未触发漂移形态',
+      text: `当前三形态都没触发（无主 ${Math.round(stats.unanchoredMin / Math.max(1, stats.totalMin) * 100)}%、低权重占在航 ${Math.round(stats.lowWeightOnCourseMin / Math.max(1, stats.onCourseMin) * 100)}%、无 ≥${SILENT_DAYS} 天静默的 active 航向）。保持节奏即可。`,
+    });
+  }
+  return { insufficient, budgetHours, budgetFormula: index != null ? `近 7 天 ${last7.totalMin} 分钟 × 偏航指数 ${index.toFixed(2)} ÷ 60` : null, items, forms };
+}
+
+// 导出 JSON（与 data.js 对齐）
+function exportJSON(store) {
+  return JSON.stringify({ version: 1, courses: (store && store.courses) || [], entries: (store && store.entries) || [] }, null, 2);
+}
+
+// src/data.js — 账本存储 + 示例语料 + 导入导出
+// 示例语料与真实账本物理隔离：示例写 drift.demo.v1，永不写回 drift.v1。
+// seedDemo 只有在 demoMode=true 时才允许写——严禁把示例数据写进真实键。
+
+const KEY = 'drift.v1';       // 真实账本
+const DEMO_KEY = 'drift.demo.v1'; // 示例账本（隔离，只写本键）
+
+function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function safeDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+function loadStore(mode = 'real') {
+  const key = mode === 'demo' ? DEMO_KEY : KEY;
+  try {
+    const raw = safeGet(key);
+    if (raw) {
+      const j = JSON.parse(raw);
+      if (j && typeof j === 'object') {
+        return {
+          version: 1,
+          courses: Array.isArray(j.courses) ? j.courses : [],
+          entries: Array.isArray(j.entries) ? j.entries : [],
+        };
+      }
+    }
+  } catch (e) {}
+  return { version: 1, courses: [], entries: [] };
+}
+
+function saveStore(store, mode = 'real') {
+  safeSet(mode === 'demo' ? DEMO_KEY : KEY, JSON.stringify(store));
+}
+
+function clearStore(mode = 'real') { safeDel(mode === 'demo' ? DEMO_KEY : KEY); }
+
+// 规整整本账本（唯一输入边界）
+function sanitizeStore(raw, today = localISO()) {
+  const courses = raw && Array.isArray(raw.courses) ? raw.courses : [];
+  const entries = raw && Array.isArray(raw.entries) ? raw.entries : [];
+  const seen = new Map();
+  for (const c of courses) {
+    const s = sanitizeCourse(c, today);
+    if (s) seen.set(s.id, s);
+  }
+  return { version: 1, courses: [...seen.values()], entries: sanitizeAllEntries(entries) };
+}
+
+function emptyStore() { return { version: 1, courses: [], entries: [] }; }
+
+// ── 示例语料：12 周合成数据，一段「从在航到漂移」的完整剧本 ─────────────
+// 剧情：前 6 周（days -83..-42）高对齐在航；后 6 周（days -41..0）降级为
+// 无主漫游＋散步蚕食；「开源项目推进」(-42) 与「学 Rust」(-26) 先后静默 ≥14 天；
+// 「备战半马」中途合法 retire（不算漂移）；「读完 4 本书」达成。
+// 可手算核验（干净周 d=-20..0）：每周 = 写作120＋散步315＋无主840+90 = 1365 分钟、
+// 加权 = 120×1.0＋315×0.4 = 246 分钟 → 周对齐度 ≈ 0.18；
+// 28 天窗（-27..0）另含学 Rust 在 -26 的尾巴一笔 45 → 指数 1−1011/5505 ≈ 0.816。
+function demoStore() {
+  const off = n => {
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n);
+    const p = x => String(x).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  };
+  const courses = [
+    { id: 'dc1', text: '每天写作 90 分钟', weight: 5, createdAt: off(-90), status: 'active' },
+    { id: 'dc2', text: '开源项目推进', weight: 4, createdAt: off(-88), status: 'active' },
+    { id: 'dc3', text: '散步思考', weight: 2, createdAt: off(-85), status: 'active' },
+    { id: 'dc4', text: '学 Rust', weight: 3, createdAt: off(-84), status: 'active' },
+    { id: 'dc5', text: '备战半马', weight: 5, createdAt: off(-90), status: 'retired', retiredAt: off(-30) },
+    { id: 'dc6', text: '读完 4 本书', weight: 3, createdAt: off(-80), status: 'achieved' },
+  ];
+  const entries = [];
+  const put = (day, minutes, goalId, note) => {
+    const e = { id: 'de' + entries.length, ts: off(day), minutes, goalId: goalId || null };
+    if (note) e.note = note;
+    entries.push(e);
+  };
+  // 前 7 周：高对齐。每周 ≈ 630+360+210+80 = 1280 在航，加权 ≈ 1109 → ≈0.86
+  for (let d = -83; d <= -42; d++) {
+    put(d, 90, 'dc1');
+    if (((d % 7) + 7) % 7 !== 6) put(d, 60, 'dc2');
+    put(d, 30, 'dc3');
+    if (((d % 7) + 7) % 7 === 2 || ((d % 7) + 7) % 7 === 5) put(d, 40, 'dc5', '配速跑');
+  }
+  // 学 Rust：每 3 天一笔，-83+3k ≤ -24 → 最后一笔落在 d=-26，此后静默 26 天 → 静默换向
+  for (let d = -83; d <= -24; d += 3) put(d, 45, 'dc4');
+  // 读书：days -80..-40，之后达成
+  for (let d = -80; d <= -40; d += 4) put(d, 50, 'dc6', '睡前读');
+  // 后 6 周：降级。每周 ≈ 120+315+930 = 1365 总分钟，加权 ≈ 246 → ≈0.18
+  for (let d = -41; d <= 0; d++) {
+    if (((d % 7) + 7) % 7 === 1 || ((d % 7) + 7) % 7 === 4) put(d, 60, 'dc1', '挤出来的');
+    put(d, 45, 'dc3');
+    put(d, 120, null, '刷手机');
+    if (((d % 7) + 7) % 7 === 0) put(d, 90, null, '深夜刷视频');
+  }
+  return { version: 1, courses, entries, demo: true };
+}
+
+// 只允许在示例模式播种——demoMode 不为 true 时绝不写任何键（防示例污染真实账本）
+function seedDemo(demoMode) {
+  if (demoMode !== true) return false;
+  const cur = loadStore('demo');
+  if (cur.courses.length || cur.entries.length) return true;
+  const demo = demoStore();
+  saveStore({ version: 1, courses: demo.courses, entries: demo.entries }, 'demo');
+  return true;
+}
+
+// ── 导入 / 导出 ───────────────────────────────────────────
+function backupJSON(store, mode = 'real') {
+  return JSON.stringify({
+    app: 'drift', version: 1, mode, exportedAt: new Date().toISOString(),
+    courses: (store && store.courses) || [], entries: (store && store.entries) || [],
+  }, null, 2);
+}
+
+function parseImport(text) {
+  let j;
+  try { j = JSON.parse(text); } catch (e) { throw new Error('不是合法的 JSON 文件'); }
+  if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('不是合法的备份文件');
+  if (j.app && j.app !== 'drift') throw new Error('这不是 DRIFT 的备份文件');
+  if (!Array.isArray(j.courses) || !Array.isArray(j.entries)) throw new Error('备份缺少 courses / entries 字段');
+  return j;
+}
+
+// src/ui.js — DRIFT 漂 UI 层：渲染 + 事件绑定（只调用 engine / data 的既有 API）
+// 纪律：列表容器重建后事件一律委托；切 tab 必触发对应面板重渲染；弹窗做焦点归还；
+// 示例/真实账本物理隔离——写哪个键完全由 mode 决定，示例永不写真实键。
+
+
+
+/* ───────────────────────── 状态 ───────────────────────── */
+
+let mode = 'real';            // 'real' | 'demo'
+let store = loadStore('real');
+let tab = 'quick';
+let editingCourseId = null;   // courseDlg 当前编辑的航向（null = 新建）
+let confirmAction = null;     // confirmDlg 待执行动作
+let dialogReturnFocus = null; // 弹窗关闭后焦点归还目标
+
+const THEME_KEY = 'drift.theme';
+const TABS = ['quick', 'courses', 'trail', 'rx', 'settings'];
+const TIER_COLOR = { onCourse: 'var(--green)', drift: 'var(--amber)', severe: 'var(--red)' };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const pct = x => (x == null ? '—' : Math.round(x * 100) + '%');
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ───────────────────────── 主题 ───────────────────────── */
+
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
+  $('themeBtn').setAttribute('aria-pressed', String(t === 'light'));
+  $('themeIcon').textContent = t === 'light' ? '◑' : '◐';
+}
+function currentTheme() { return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'; }
+
+/* ────────────────────── 模式与账本 ────────────────────── */
+
+function reloadStore() { store = loadStore(mode); }
+function persist() { saveStore(store, mode); }
+
+function switchMode(next) {
+  if (next !== 'real' && next !== 'demo') return;
+  if (next === mode) return;
+  if (next === 'demo') seedDemo(true); // 只有进示例才播种；seedDemo 内部再校验 demoMode===true
+  mode = next;
+  reloadStore();
+  renderAll();
+  toast(next === 'demo' ? '已切到示例账本——随便玩，不写真实数据' : '已回到真实账本');
+}
+
+/* ───────────────────────── 页签 ───────────────────────── */
+
+function switchTab(next) {
+  if (!TABS.includes(next)) return;
+  tab = next;
+  for (const t of TABS) {
+    const on = t === next;
+    const btn = $('tab-' + t);
+    btn.setAttribute('aria-selected', String(on));
+    btn.tabIndex = on ? 0 : -1;
+    const panel = $('panel-' + t);
+    if (on) panel.removeAttribute('hidden');
+    else panel.setAttribute('hidden', '');
+  }
+  renderTab(next); // 切 tab 必触发对应面板重渲染
+}
+
+function renderTab(t) {
+  if (t === 'quick') renderQuick();
+  else if (t === 'courses') renderCourses();
+  else if (t === 'trail') renderTrail();
+  else if (t === 'rx') renderRx();
+  else if (t === 'settings') renderSettings();
+}
+
+/* ───────────────────────── 弹窗 ───────────────────────── */
+
+function openDialog(dlg, trigger) {
+  dialogReturnFocus = trigger || document.activeElement;
+  if (typeof dlg.showModal === 'function' && !dlg.open) dlg.showModal();
+  else dlg.setAttribute('open', '');
+  const target = dlg.querySelector('input:not([hidden]), select, textarea') || dlg.querySelector('button');
+  if (target) target.focus();
+}
+
+function showConfirm(title, text, onOk) {
+  $('confirmTitle').textContent = title;
+  $('confirmText').textContent = text;
+  confirmAction = onOk;
+  openDialog($('confirmDlg'));
+}
+
+function onConfirmOk() {
+  const fn = confirmAction;
+  confirmAction = null;
+  const d = $('confirmDlg');
+  if (d.open && typeof d.close === 'function') d.close();
+  if (fn) fn();
+}
+
+function openCourseDlg(course, trigger) {
+  editingCourseId = course ? course.id : null;
+  $('courseTitle').textContent = course ? '编辑航向' : '新建航向';
+  $('courseSubmit').textContent = course ? '保存修改' : '立为航向';
+  $('cf-text').value = course ? course.text : '';
+  const w = course ? course.weight : 3;
+  $('cf-weight').value = String(w);
+  $('cf-weight-out').textContent = String(w);
+  openDialog($('courseDlg'), trigger);
+  $('cf-text').focus();
+}
+
+function openHist(course, trigger) {
+  $('histTarget').textContent = courseSummary(course);
+  const rows = (course && course.history) || [];
+  $('histList').innerHTML = rows.length
+    ? [...rows].reverse().map(r =>
+      `<div class="trace-row"><span class="t">${esc(r.ts)}</span>${esc(r.before)} <span class="arr">→</span> ${esc(r.after)}</div>`
+    ).join('')
+    : '<p class="muted small">这条航向还没有变更痕迹——它还是当初立下的样子。</p>';
+  openDialog($('histDlg'), trigger);
+}
+
+/* ─────────────────────── 快录表单 ─────────────────────── */
+
+function renderGoalOptions() {
+  const sel = $('qf-goal');
+  if (!sel) return;
+  const cur = sel.value;
+  const active = store.courses.filter(c => c.status === 'active');
+  sel.innerHTML = '<option value="">无主漂流（不挂航向）</option>' +
+    active.map(c => `<option value="${esc(c.id)}">${esc(c.text)}（权重${c.weight}）</option>`).join('');
+  if (Array.from(sel.options).some(o => o.value === cur)) sel.value = cur;
+  else sel.value = '';
+}
+
+function onQuickSubmit(e) {
+  e.preventDefault();
+  const day = $('qf-day').value;
+  const min = Math.round(Number($('qf-min').value));
+  const goalId = $('qf-goal').value || null;
+  const note = $('qf-note').value.trim();
+  if (!isRealDate(day)) { toast('日期不合法——按 YYYY-MM-DD 选一天'); return; }
+  if (!Number.isFinite(min) || min <= 0) { toast('分钟数要大于 0'); return; }
+  const before = store.entries.length;
+  const entries = addEntry(store.entries, { ts: day, minutes: min, goalId, note: note || undefined });
+  if (entries.length !== before + 1) { toast('这笔没记上——检查日期与分钟数'); return; }
+  store.entries = entries;
+  persist();
+  const keep = $('qf-goal').value;
+  $('qlForm').reset();
+  $('qf-day').value = localISO();
+  $('qf-goal').value = keep;
+  if ($('qf-goal').selectedIndex === -1) $('qf-goal').value = '';
+  renderAll();
+  toast(goalId ? '记下了一笔' : '记下了一笔（无主）');
+}
+
+/* ─────────────────────── 快录页渲染 ────────────────────── */
+
+function statTiles(s, wk) {
+  return [
+    ['28 天总分钟', s.totalMin],
+    ['加权在航分钟', Math.round(s.weightedMin)],
+    ['无主分钟', s.unanchoredMin],
+    ['在航分钟', s.onCourseMin],
+    ['近 7 天对齐度', wk == null ? '—' : Math.round(wk * 100) + '%'],
+  ].map(([l, n]) => `<div class="stat"><span class="n">${esc(String(n))}</span><span class="l">${esc(l)}</span></div>`).join('');
+}
+
+function dimBar(label, v, show) {
+  const w = Math.round(clamp(v, 0, 1) * 100);
+  return `<div class="dim"><span>${esc(label)}</span><div class="bar"><i style="width:${show ? w : 0}%"></i></div><span class="v">${show ? w + '%' : '—'}</span></div>`;
+}
+
+function renderQuick() {
+  const today = localISO();
+  const v = verdict(store.entries, store.courses, today);
+  const wk = weeklyAlignment(store.entries, store.courses, today);
+  const box = $('verdictBox');
+
+  if (!v.hasCourses && v.stats.totalMin === 0) {
+    // 空态：给引导 + 两个 CTA（载入示例 / 立第一条航向），不编造读数
+    box.innerHTML = '<div class="empty"><p>账本还空着。</p>' +
+      '<p class="muted small">先立一条航向，再在下方快录第一笔时间——偏航从有方向才开始量。</p>' +
+      '<div class="pops" style="justify-content:center;margin-top:10px">' +
+      '<button class="btn small" type="button" data-act="new">立第一条航向</button>' +
+      '<button class="btn small" type="button" data-act="demo">载入示例</button></div></div>';
+    $('verdictLine').textContent = verdictSentence(v);
+    $('formChips').innerHTML = '';
+    $('costBox').innerHTML = '';
+    $('statRow').innerHTML = '';
+  } else if (v.insufficient) {
+    box.innerHTML = `<div class="grade" style="--gc:var(--ink3)">—<small>不读数 · 样本不足 ${v.stats.totalMin} / ${SAMPLE_MIN} 分钟</small></div>` +
+      '<div class="dims" id="dimGrid">' +
+      dimBar('28天对齐', 1 - (v.index == null ? 0 : v.index), v.index != null) +
+      dimBar('无主占比', v.stats.totalMin ? v.stats.unanchoredMin / v.stats.totalMin : 0, v.stats.totalMin > 0) +
+      dimBar('低权重占在航', v.stats.onCourseMin ? v.stats.lowWeightOnCourseMin / v.stats.onCourseMin : 0, v.stats.onCourseMin > 0) +
+      '</div>';
+    $('verdictLine').textContent = verdictSentence(v);
+    $('formChips').innerHTML = formChipsHTML(v);
+    const cost = driftCost(store.entries, store.courses, today);
+    $('costBox').innerHTML = `<p class="muted small">样本不足（近 28 天 ${cost.totalMin} 分钟，门槛 ${SAMPLE_MIN} 分钟），成本不读数——先把日子记下来。</p>`;
+    $('statRow').innerHTML = statTiles(v.stats, wk);
+  } else {
+    const i = v.index;
+    const tier = v.tier;
+    box.innerHTML = `<div class="grade" style="--gc:${TIER_COLOR[tier.key] || 'var(--gold2)'}">${i.toFixed(2)}<small>偏航指数 · ${esc(tier.name)}</small></div>` +
+      '<div class="dims" id="dimGrid">' +
+      dimBar('28天对齐', 1 - i, true) +
+      dimBar('无主占比', v.stats.totalMin ? v.stats.unanchoredMin / v.stats.totalMin : 0, true) +
+      dimBar('低权重占在航', v.stats.onCourseMin ? v.stats.lowWeightOnCourseMin / v.stats.onCourseMin : 0, true) +
+      '</div>';
+    $('verdictLine').textContent = verdictSentence(v);
+    $('formChips').innerHTML = formChipsHTML(v);
+    const cost = driftCost(store.entries, store.courses, today);
+    const offPct = cost.totalMin ? cost.offMin / cost.totalMin : 0;
+    $('costBox').innerHTML =
+      `<div class="dim"><span>偏航分钟</span><div class="bar"><i style="width:${Math.round(offPct * 100)}%"></i></div><span class="v">${cost.offMin}</span></div>` +
+      `<p class="muted small" style="margin-top:8px">近 28 天共 ${cost.totalMin} 分钟：加权在航 ${cost.weightedMin} 分钟、无主 ${cost.unanchoredMin} 分钟。偏航分钟 = 总分钟 − 加权在航（与偏航指数同口径）。</p>` +
+      `<p class="muted small">对照：这些偏航分钟若有一半（${cost.halfOnCourseMin} 分钟）在航，对齐度会从 ${pct(cost.currentAlign)} 走到 ${pct(cost.hypoAlign)}。只陈述事实，不编收益。</p>`;
+    $('statRow').innerHTML = statTiles(v.stats, wk);
+  }
+
+  $('entryCount').textContent = `共 ${store.entries.length} 条`;
+  const cmap = new Map(store.courses.map(c => [c.id, c]));
+  const latest = [...store.entries].slice(-40).reverse();
+  $('entryList').innerHTML = latest.length
+    ? latest.map(e => {
+      const c = e.goalId ? cmap.get(e.goalId) : null;
+      const g = c ? esc(c.text) : (e.goalId ? '无主（航向已删）' : '无主');
+      return `<div class="entryrow"><span class="d">${esc(e.ts)}</span><span class="m">${e.minutes}分</span>` +
+        `<span class="g${c ? '' : ' pill-null'}">${g}</span><span class="nt">${esc(e.note || '')}</span>` +
+        `<button class="ebtn" data-act="del-entry" data-id="${esc(e.id)}" aria-label="删除这条日志">删</button></div>`;
+    }).join('')
+    : '<div class="empty muted small">还没有日志。上方快录一笔，或到「设置」进示例账本看看长什么样。</div>';
+}
+
+function formChipsHTML(v) {
+  const defs = [['roam', '无主漫游'], ['nibble', '杂事蚕食'], ['silent', '静默换向']];
+  return defs.map(([k, n]) => {
+    const hits = v.forms.filter(x => x.key === k);
+    const f = hits[0];
+    let tail = '未触发';
+    if (f) {
+      if (k === 'roam') tail = Math.round(f.ratio * 100) + '%';
+      else if (k === 'nibble') tail = Math.round(f.ratio * 100) + '%';
+      else tail = hits.length > 1 ? '×' + hits.length : '触发';
+    }
+    return `<span class="fchip ${f ? 'on' : 'off'}">${n} ${tail}</span>`;
+  }).join('');
+}
+
+/* ─────────────────────── 航向页渲染 ────────────────────── */
+
+function silentDaysOf(c, today) {
+  if (c.status !== 'active') return 0;
+  const last = lastOnCourseDay(store.entries, c.id, today);
+  return last ? diffDays(last, today) : diffDays(c.createdAt, today);
+}
+
+function renderCourses() {
+  const today = localISO();
+  const cs = store.courses;
+  $('courseCount').textContent = `${cs.length} 条`;
+  if (!cs.length) {
+    $('courseList').innerHTML = '<div class="empty"><p class="muted">还没有航向。</p>' +
+      '<p class="muted small">航向是「当初要去的方向」。立 1–3 条、标上权重 1–5，偏航才开始量。</p></div>';
+    return;
+  }
+  $('courseList').innerHTML = cs.map(c => {
+    const color = c.status === 'active' ? 'var(--green)' : c.status === 'retired' ? 'var(--blue)' : 'var(--gold)';
+    const silent = silentDaysOf(c, today);
+    const silentChip = silent >= SILENT_DAYS
+      ? `<span class="chip silent">静默 ${silent} 天</span>` : '';
+    const last = lastOnCourseDay(store.entries, c.id, today);
+    const metaBits = [`立航 ${c.createdAt}`];
+    if (c.status === 'retired' && c.retiredAt) metaBits.push(`改向于 ${c.retiredAt}`);
+    if (c.status === 'active') metaBits.push(last ? `最后在航 ${last}` : '从未在航');
+    const hist = (c.history || []).length;
+    return `<div class="course" data-id="${esc(c.id)}" style="--sc:${color}">` +
+      `<div class="ph"><span class="cname">${esc(c.text)}</span>` +
+      `<span class="pill st-${c.status}">${STATUS_NAME[c.status] || c.status}</span>` +
+      `<span class="chip w">权重 ${c.weight}</span>${silentChip}</div>` +
+      `<div class="cmeta">${metaBits.map(esc).join('<span>·</span>')}</div>` +
+      `<div class="pops">` +
+      `<button class="ebtn" data-act="edit" data-id="${esc(c.id)}">编辑</button>` +
+      `<button class="ebtn" data-act="hist" data-id="${esc(c.id)}">痕迹${hist ? ' ' + hist : ''}</button>` +
+      (c.status === 'active'
+        ? `<button class="ebtn" data-act="retire" data-id="${esc(c.id)}">宣布改向</button>`
+        : c.status === 'retired'
+          ? `<button class="ebtn" data-act="reactivate" data-id="${esc(c.id)}">重新在航</button>`
+          : '') +
+      `<button class="ebtn" data-act="del" data-id="${esc(c.id)}" aria-label="删除航向">删除</button>` +
+      `</div></div>`;
+  }).join('');
+}
+
+/* ─────────────────────── 轨迹页渲染 ────────────────────── */
+
+function chartSVG(series, cps) {
+  const W = 560, H = 132, padL = 8, padR = 8, padT = 10, padB = 14;
+  const n = series.length || 1;
+  const slot = (W - padL - padR) / n;
+  const bw = Math.min(34, slot * 0.62);
+  const cpSet = new Set((cps || []).map(c => c.index));
+  const lines = [0.3, 0.6].map(vv => {
+    const y = (padT + (1 - vv) * (H - padT - padB)).toFixed(1);
+    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke-dasharray="3 4" stroke-width="1" style="stroke:var(--line2)" opacity="0.9"/>`;
+  }).join('');
+  const bars = series.map((p, i) => {
+    if (p.align == null) return '';
+    const h = Math.max(2, p.align * (H - padT - padB));
+    const x = padL + i * slot + (slot - bw) / 2;
+    const y = padT + (H - padT - padB) - h;
+    const fill = cpSet.has(i) ? 'var(--red)' : 'var(--gold)';
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" title="${p.start} 那一周 · 对齐度 ${p.align.toFixed(2)}" style="fill:${fill}"/>`;
+  }).join('');
+  const base = `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke-width="1" style="stroke:var(--line2)"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="近 ${series.length} 周周对齐度柱状图，取值 0 到 1，两条虚线是 0.3 与 0.6 档位线，红色柱为变点周">${lines}${bars}${base}</svg>`;
+}
+
+function renderTrail() {
+  const today = localISO();
+  const series = weeklySeries(store.entries, store.courses, today, 12);
+  const cps = changepoints(series);
+  const withData = series.filter(p => p.align != null);
+  $('trailHint').textContent = `近 ${series.length} 周 · ${withData.length} 周有数据 · 每周窗口 7 天`;
+  $('trailChart').innerHTML = chartSVG(series, cps) +
+    `<p class="muted small" style="margin-top:6px">${withData.length
+      ? '各周对齐度：' + withData.map(p => p.align.toFixed(2)).join(' · ')
+      : '近 12 周还没有成周的数据——每周窗口 7 天，先记满一周再来看。'}</p>`;
+
+  const pts = series.filter(p => p.align != null);
+  if (pts.length < CP_WEEKS_MIN) {
+    $('cpBox').innerHTML = `<p class="muted small">周对齐度序列不足 ${CP_WEEKS_MIN} 周（现有 ${pts.length} 周），暂不检测变点——先把周记满。</p>`;
+  } else if (cps.length) {
+    $('cpBox').innerHTML = cps.map(p =>
+      `<div class="cpitem"><b>${esc(p.start)} 那一周</b>：对齐度从前 ${CP_HALF_WINDOW} 周均值 ${Number(p.front).toFixed(2)} → 后 ${CP_HALF_WINDOW} 周 ${Number(p.back).toFixed(2)}（差 ${Number(p.diff).toFixed(2)}，阈值 ${CP_SHIFT}）</div>`
+    ).join('');
+  } else {
+    $('cpBox').innerHTML = `<p class="muted small">近 ${pts.length} 周没有检测到前后均值差 &gt; ${CP_SHIFT} 的跳变——方向感还算稳定。</p>`;
+  }
+
+  const v = driftForms(store.entries, store.courses, today);
+  if (!v.forms.length) {
+    $('formBox').innerHTML = '<p class="muted small">三种漂移形态都没触发' +
+      (v.insufficient ? `（样本不足：28 天 ${v.stats.totalMin} / ${SAMPLE_MIN} 分钟，形态照规则判，指数不读数）` : '') + '。</p>';
+  } else {
+    $('formBox').innerHTML = v.forms.map(f => {
+      if (f.key === 'roam') {
+        return `<div class="formcard"><div class="fh"><span class="fn">无主漫游</span>` +
+          `<span class="fm"><span>无主 ${f.unanchoredMin} 分钟</span><span>总 ${f.totalMin} 分钟</span><span>占 ${Math.round(f.ratio * 100)}%（阈值 &gt; 50%）</span></span></div>` +
+          `<p class="muted small" style="margin-top:6px">这些分钟没挂到任何航向——要么收编进航向，要么承认它本来就该有主。</p></div>`;
+      }
+      if (f.key === 'nibble') {
+        const names = (f.courses || []).map(c => `「${esc(c.text)}」`).join('、') || '低权重航向';
+        return `<div class="formcard"><div class="fh"><span class="fn">杂事蚕食</span>` +
+          `<span class="fm"><span>低权重 ${f.lowMin} 分钟</span><span>在航 ${f.onCourseMin} 分钟</span><span>占 ${Math.round(f.ratio * 100)}%（阈值 &gt; 60%）</span></span></div>` +
+          `<p class="muted small" style="margin-top:6px">${names}吃掉了大半在航时间——二选一：调权认账，或压缩转投。</p></div>`;
+      }
+      return `<div class="formcard"><div class="fh"><span class="fn">静默换向</span>` +
+        `<span class="fm"><span>「${esc(f.text)}」</span><span>${f.days} 天零在航</span>` +
+        `<span>${f.lastDay ? `最后在航 ${esc(f.lastDay)}` : `建于 ${esc(f.createdAt)}，从未在航`}</span></span></div>` +
+        `<p class="muted small" style="margin-top:6px">retire（宣布改向）才是合法掉头——漂移只认「没宣布的掉头」。</p></div>`;
+    }).join('');
+  }
+}
+
+/* ─────────────────────── 处方页渲染 ────────────────────── */
+
+function renderRx() {
+  const today = localISO();
+  const v = verdict(store.entries, store.courses, today);
+  const rx = prescriptions(store.entries, store.courses, today);
+
+  if (!v.hasCourses && v.stats.totalMin === 0) {
+    $('rxVerdict').innerHTML = '<p class="muted small">账本还空着——先立航向、再记时间，处方才开始由数据触发。</p>';
+    $('rxList').innerHTML = '';
+    return;
+  }
+  const budget = rx.budgetHours != null
+    ? `<div class="budget">本周回航预算 <span class="num">${rx.budgetHours}</span> 小时` +
+      `<span class="muted small"> = ${esc(rx.budgetFormula || '')} ÷ 60</span></div>`
+    : '<p class="muted small">回航预算暂不读数：' +
+      (v.insufficient ? `28 天样本不足（${v.stats.totalMin} / ${SAMPLE_MIN} 分钟）` : '近 7 天没有记录') + '。</p>';
+  $('rxVerdict').innerHTML = budget + `<p class="vtext">${esc(verdictSentence(v))}</p>`;
+
+  $('rxList').innerHTML = rx.items.map(it =>
+    `<div class="rxitem" data-rx="${esc(it.key)}"><span class="trig">${esc(it.trigger)}</span>` +
+    `<p class="txt">${esc(it.text)}</p></div>`
+  ).join('');
+}
+
+/* ─────────────────────── 设置页渲染 ────────────────────── */
+
+function renderSettings() {
+  $('demoDesc').textContent = mode === 'demo'
+    ? '当前就在示例账本上：12 周合成剧本（从在航到漂移），随便点、随便删，不会写入真实数据。'
+    : '12 周合成数据（从在航到漂移的完整剧本），与真实账本物理隔离——只写示例键，永不碰真实键。';
+  $('demoToggle').textContent = mode === 'demo' ? '退出示例账本' : '进入示例账本';
+  $('storeDesc').textContent = mode === 'demo'
+    ? `示例账本写 ${DEMO_KEY}；真实账本 ${KEY} 不会被触碰。`
+    : `真实账本写 ${KEY}（localStorage）；导出可随时备份。`;
+  $('scaleDesc').textContent = `${store.courses.length} 条航向 · ${store.entries.length} 条日志（日志上限 5000 条，每条航向痕迹上限 50 条）`;
+}
+
+/* ─────────────────────── 总渲染 ───────────────────────── */
+
+function renderAll() {
+  $('demoBadge').hidden = mode !== 'demo';
+  $('demoBadge').setAttribute('aria-pressed', String(mode === 'demo'));
+  renderGoalOptions();
+  renderTab(tab); // 只渲染当前页；切 tab 时 switchTab 会补渲染
+}
+
+/* ─────────────────────── 导入 / 导出 ───────────────────── */
+
+function exportText() { return backupJSON(store, mode); }
+
+function doExport() {
+  const text = exportText();
+  try {
+    const blob = new Blob([text], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `drift-${mode}-${localISO()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch (e) { /* 下载通道不可用时文本仍在 exportText 里 */ }
+  toast('已导出 JSON 备份');
+}
+
+async function onImportFile(e) {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = ''; // 允许连续导入同一文件
+  if (!file) return;
+  let text;
+  try { text = await file.text(); } catch (err) { toast('导入失败：读文件出错'); return; }
+  let parsed;
+  try { parsed = parseImport(text); }
+  catch (err) { toast('导入失败：' + err.message); return; }
+  const label = mode === 'demo' ? '示例账本' : '真实账本';
+  showConfirm('导入备份',
+    `导入 ${parsed.courses.length} 条航向 · ${parsed.entries.length} 条日志，覆盖当前${label}？（含版本痕迹，导入前账本先在「导出」里留底）`,
+    () => {
+      store = sanitizeStore(parsed, localISO());
+      persist();
+      renderAll();
+      toast(`已导入：${store.courses.length} 条航向、${store.entries.length} 条日志`);
+    });
+}
+
+/* ─────────────────────── 列表事件委托 ──────────────────── */
+
+function onEntryListClick(e) {
+  const btn = e.target.closest('[data-act="del-entry"]');
+  if (!btn) return;
+  const id = btn.getAttribute('data-id');
+  if (!store.entries.some(x => x.id === id)) return;
+  store.entries = removeEntry(store.entries, id);
+  persist();
+  renderAll();
+  toast('已删除这笔日志');
+}
+
+function onCourseListClick(e) {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const act = btn.getAttribute('data-act');
+  const id = btn.getAttribute('data-id');
+  const c = store.courses.find(x => x.id === id);
+  if (!c) return;
+  if (act === 'edit') {
+    openCourseDlg(c, btn);
+  } else if (act === 'hist') {
+    openHist(c, btn);
+  } else if (act === 'retire') {
+    // 宣布改向是合法终态：直接生效（不算漂移），变更写版本痕迹
+    store.courses = store.courses.map(x => x.id === id ? updateCourse(x, { status: 'retired' }, localISO()) : x);
+    persist();
+    renderAll();
+    toast('已宣布改向——变更写入版本痕迹');
+  } else if (act === 'reactivate') {
+    store.courses = store.courses.map(x => x.id === id ? updateCourse(x, { status: 'active' }, localISO()) : x);
+    persist();
+    renderAll();
+    toast('已恢复在航——变更写入版本痕迹');
+  } else if (act === 'del') {
+    showConfirm('删除航向', `把「${c.text}」从航向册里删掉？指向它的历史日志会转成无主分钟，不会删除。`,
+      () => {
+        store.courses = store.courses.filter(x => x.id !== id);
+        persist();
+        renderAll();
+        toast('已删除航向');
+      });
+  }
+}
+
+/* ─────────────────────── 航向表单提交 ──────────────────── */
+
+function onCourseSubmit(e) {
+  e.preventDefault();
+  const text = $('cf-text').value.trim();
+  if (!text) { toast('航向文本不能为空'); $('cf-text').focus(); return; }
+  const weight = Number($('cf-weight').value) || 3;
+  if (editingCourseId) {
+    const cur = store.courses.find(c => c.id === editingCourseId);
+    if (!cur) { toast('找不到该航向'); return; }
+    const histBefore = (cur.history || []).length;
+    const next = updateCourse(cur, { text, weight }, localISO());
+    if (next && (next.history || []).length > histBefore) {
+      store.courses = store.courses.map(c => c.id === editingCourseId ? next : c);
+      toast('已保存——变更写入版本痕迹');
+    } else {
+      toast('没有实际变化，未写入痕迹');
+    }
+  } else {
+    const c = newCourse({ text, weight }, localISO());
+    if (!c) { toast('航向文本不能为空'); $('cf-text').focus(); return; }
+    store.courses.push(c);
+    toast('航向已立——从下一笔时间开始量');
+  }
+  persist();
+  const dlg = $('courseDlg');
+  if (dlg.open && typeof dlg.close === 'function') dlg.close();
+  renderAll();
+}
+
+function onWeightInput() { $('cf-weight-out').textContent = $('cf-weight').value; }
+
+/* ───────────────────────── boot ───────────────────────── */
+
+function boot() {
+  let saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch (e) { /* 无 localStorage 时保持默认深色 */ }
+  applyTheme(saved === 'light' ? 'light' : 'dark');
+
+  $('themeBtn').addEventListener('click', () => {
+    const t = currentTheme() === 'light' ? 'dark' : 'light';
+    applyTheme(t);
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* 私有模式等 */ }
+  });
+
+  for (const t of TABS) $('tab-' + t).addEventListener('click', () => switchTab(t));
+
+  // 页签键盘导航：左右方向键在页签间移动（焦点随行，aria-selected 跟进）
+  const tabBtns = TABS.map(t => $('tab-' + t));
+  tabBtns.forEach((b, i) => {
+    b.addEventListener('keydown', ev => {
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+      ev.preventDefault();
+      const j = (i + (ev.key === 'ArrowRight' ? 1 : tabBtns.length - 1)) % tabBtns.length;
+      tabBtns[j].focus();
+      tabBtns[j].click();
+    });
+  });
+
+  // 空态 CTA：载入示例 / 立第一条航向
+  $('verdictBox').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    if (b.getAttribute('data-act') === 'demo') switchMode('demo');
+    else if (b.getAttribute('data-act') === 'new') openCourseDlg(null, b);
+  });
+
+  $('demoBadge').addEventListener('click', () => switchMode('real'));
+  $('demoToggle').addEventListener('click', () => switchMode(mode === 'demo' ? 'real' : 'demo'));
+
+  $('exportBtn').addEventListener('click', doExport);
+  $('exportBtn2').addEventListener('click', doExport);
+  $('importBtn').addEventListener('click', () => $('importFile').click());
+  $('importBtn2').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', onImportFile);
+  $('newCourseBtn').addEventListener('click', e => openCourseDlg(null, e.currentTarget));
+  $('newCourseBtn2').addEventListener('click', e => openCourseDlg(null, e.currentTarget));
+
+  $('qlForm').addEventListener('submit', onQuickSubmit);
+  $('courseForm').addEventListener('submit', onCourseSubmit);
+  $('cf-weight').addEventListener('input', onWeightInput);
+  $('confirmOk').addEventListener('click', onConfirmOk);
+
+  // 列表容器每次渲染都重建 → 事件委托挂在容器上
+  $('entryList').addEventListener('click', onEntryListClick);
+  $('courseList').addEventListener('click', onCourseListClick);
+
+  // 弹窗：关闭（含 Esc）后焦点归还触发钮；confirm 取消即丢弃待执行动作
+  for (const id of ['courseDlg', 'histDlg', 'confirmDlg']) {
+    $(id).addEventListener('close', () => {
+      const t = dialogReturnFocus;
+      dialogReturnFocus = null;
+      if (id === 'confirmDlg') confirmAction = null;
+      if (t && typeof t.focus === 'function') { try { t.focus(); } catch (e) { /* 元素已移除 */ } }
+    });
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-close]');
+    if (!b) return;
+    const d = $(b.getAttribute('data-close'));
+    if (!d) return;
+    if (typeof d.close === 'function') d.close();
+    else d.removeAttribute('open');
+  });
+
+  $('qf-day').value = localISO();
+
+  // 空真实账本自动进示例；#demo 深链强制进示例；摘除深链退回真实账本
+  reloadStore();
+  const hashDemo = () => location.hash === '#demo';
+  if (hashDemo() || (!store.courses.length && !store.entries.length)) switchMode('demo');
+  else renderAll();
+  window.addEventListener('hashchange', () => {
+    if (hashDemo()) { if (mode !== 'demo') switchMode('demo'); }
+    else if (mode === 'demo') switchMode('real');
+  });
+}
+
+// 供 e2e / 控制台观察：只读视图 + 导出文本
+window.DRIFT = {
+  get mode() { return mode; },
+  get store() { return store; },
+  get tab() { return tab; },
+  exportText,
+};
+
+if (typeof boot === "function") boot();
+</script>
+</body>
+</html>

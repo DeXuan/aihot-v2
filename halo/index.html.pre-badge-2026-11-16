@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="HALO 光环 · 个人影响力场审计仪 —— 把影响力当成可测量的场，画出你的光环">
+<title>HALO · 光环 — 个人影响力场审计仪</title>
+<style>/* ══════════════════════════════════════════════════════════
+   HALO · 光环 — theme
+   Dark: deep field with a warm core. Light: paper with ink.
+   Every text color is chosen against its own background ≥ 4.5:1.
+   ══════════════════════════════════════════════════════════ */
+
+:root {
+  --bg: #07080d;
+  --bg-2: #0c0e16;
+  --panel: #11141f;
+  --panel-2: #171b28;
+  --line: #232838;
+  --line-soft: #1b2030;
+  --ink: #eceef6;
+  --ink-2: #b6bccd;
+  --ink-3: #8a93a8;
+  --accent: #5eead4;
+  --accent-ink: #04211d;
+  --warm: #fbbf24;
+  --good: #4ade80;
+  --bad: #fb7185;
+  --bal: #7dd3fc;
+  --halo-ring: #26304a;
+  --halo-core: #0e1320;
+  --shadow: 0 24px 60px -28px rgba(0, 0, 0, .9);
+  --r: 14px;
+  --font: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --serif: "Songti SC", "Noto Serif SC", ui-serif, Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+[data-theme="light"] {
+  --bg: #f6f5f1;
+  --bg-2: #efece5;
+  --panel: #ffffff;
+  --panel-2: #faf8f4;
+  --line: #ddd8cd;
+  --line-soft: #e8e3d9;
+  --ink: #17181c;
+  --ink-2: #454a55;
+  --ink-3: #626876;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --warm: #a16207;
+  --good: #15803d;
+  --bad: #be123c;
+  --bal: #0369a1;
+  --halo-ring: #cfcabf;
+  --halo-core: #f3f0e9;
+  --shadow: 0 20px 50px -30px rgba(40, 36, 28, .45);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background:
+    radial-gradient(900px 520px at 18% -10%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
+    radial-gradient(700px 420px at 92% 8%, color-mix(in srgb, var(--warm) 7%, transparent), transparent 70%),
+    var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+
+.app { max-width: 1180px; margin: 0 auto; padding: 0 20px 80px; }
+
+/* ── top bar ───────────────────────────────────────────── */
+.topbar {
+  display: flex; align-items: center; gap: 16px;
+  padding: 22px 0 18px;
+  border-bottom: 1px solid var(--line-soft);
+  position: sticky; top: 0; z-index: 40;
+  backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  margin-bottom: 32px;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: conic-gradient(from 200deg, var(--accent), var(--warm), var(--bal), var(--accent));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 26px -6px var(--accent);
+  flex: 0 0 auto;
+  position: relative;
+}
+.brand-mark::after {
+  content: ""; position: absolute; inset: 6px; border-radius: 50%;
+  background: var(--bg);
+}
+.brand h1 { font-family: var(--serif); font-size: 21px; font-weight: 600; margin: 0; letter-spacing: .02em; }
+.brand h1 small { font-family: var(--font); font-size: 12px; color: var(--ink-3); font-weight: 400; letter-spacing: .12em; margin-left: 8px; text-transform: uppercase; }
+.brand p { margin: 0; font-size: 12.5px; color: var(--ink-3); }
+
+.topbar-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ── buttons ───────────────────────────────────────────── */
+.btn {
+  appearance: none; cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: inherit; font-size: 13px;
+  padding: 8px 14px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: border-color .15s, background .15s, transform .1s;
+  white-space: nowrap;
+  min-height: 34px;
+}
+.btn:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--panel-2); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-primary {
+  background: var(--accent); color: var(--accent-ink);
+  border-color: transparent; font-weight: 600;
+}
+.btn-primary:hover { background: color-mix(in srgb, var(--accent) 88%, white); border-color: transparent; }
+.btn-ghost { background: transparent; }
+.btn-danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 35%, var(--line)); }
+.btn-danger:hover { background: color-mix(in srgb, var(--bad) 12%, transparent); border-color: var(--bad); }
+.btn-sm { font-size: 12px; padding: 5px 10px; min-height: 28px; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+/* ── layout ────────────────────────────────────────────── */
+.grid-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 26px; align-items: start; }
+@media (max-width: 900px) { .grid-hero { grid-template-columns: 1fr; } }
+
+.panel {
+  background: linear-gradient(180deg, var(--panel), var(--bg-2));
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r);
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+.panel-tight { padding: 16px 18px; }
+
+.sec { margin-top: 34px; }
+.sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.sec-head h2 {
+  font-family: var(--serif); font-size: 17px; font-weight: 600;
+  margin: 0; letter-spacing: .01em;
+}
+.sec-head .sub { font-size: 12.5px; color: var(--ink-3); }
+.sec-head .spacer { margin-left: auto; }
+
+/* ── halo figure ───────────────────────────────────────── */
+.halo-figure { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.halo-svg { width: 100%; max-width: 420px; height: auto; overflow: visible; }
+.halo-sec { stroke: var(--bg); stroke-width: 2; cursor: pointer; transition: opacity .15s; }
+.halo-sec:hover { opacity: .82; }
+/* The decorative centre disc must not intercept clicks aimed at the ring. */
+.halo-svg circle[fill="var(--halo-core)"] { pointer-events: none; }
+.halo-sec-nourish { fill: color-mix(in srgb, var(--good) 46%, var(--panel)); }
+.halo-sec-balanced { fill: color-mix(in srgb, var(--bal) 44%, var(--panel)); }
+.halo-sec-drain { fill: color-mix(in srgb, var(--bad) 44%, var(--panel)); }
+/* Labels must never swallow pointer events: with only one relationship the
+   sector fully wraps the ring, and the centred "N 段关系" text sat right on
+   top of it, making the halo unclickable. */
+.halo-lbl { fill: var(--ink-2); font-size: 12.5px; font-family: var(--font); pointer-events: none; }
+.halo-center-num { fill: var(--ink); font-size: 30px; font-family: var(--serif); font-weight: 600; pointer-events: none; }
+.halo-center-lbl { fill: var(--ink-3); font-size: 12px; font-family: var(--font); pointer-events: none; }
+.halo-empty {
+  text-align: center; padding: 54px 16px; color: var(--ink-3);
+  border: 1px dashed var(--line); border-radius: var(--r); font-size: 14px; line-height: 2;
+}
+.halo-empty-sub { font-size: 12.5px; }
+
+/* ── stat tiles ────────────────────────────────────────── */
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 460px) { .stats { grid-template-columns: 1fr; } }
+.stat {
+  background: var(--panel); border: 1px solid var(--line-soft);
+  border-radius: 12px; padding: 14px 16px;
+}
+.stat-k { font-size: 12px; color: var(--ink-3); letter-spacing: .06em; }
+.stat-v { font-family: var(--serif); font-size: 27px; font-weight: 600; line-height: 1.25; margin-top: 3px; }
+.stat-v small { font-size: 12.5px; font-family: var(--font); color: var(--ink-3); font-weight: 400; margin-left: 4px; }
+.stat-d { font-size: 12.5px; color: var(--ink-2); margin-top: 3px; }
+.stat-accent { color: var(--accent); }
+.stat-good { color: var(--good); }
+.stat-bad { color: var(--bad); }
+
+/* ── balance bars ──────────────────────────────────────── */
+.bal-wrap { display: flex; flex-direction: column; gap: 12px; }
+.bal-row { display: grid; grid-template-columns: 150px 1fr 96px; gap: 12px; align-items: center; }
+@media (max-width: 720px) { .bal-row { grid-template-columns: 1fr; gap: 6px; } }
+.bal-name { font-size: 13.5px; display: flex; align-items: center; gap: 8px; overflow: hidden; }
+.bal-name > span.bal-tag { flex: 0 0 auto; }
+.bal-tag {
+  font-size: 12px; padding: 1px 8px; border-radius: 999px;
+  border: 1px solid transparent; white-space: nowrap;
+}
+.bal-tag.nourish { color: var(--good); border-color: color-mix(in srgb, var(--good) 40%, transparent); background: color-mix(in srgb, var(--good) 10%, transparent); }
+.bal-tag.balanced { color: var(--bal); border-color: color-mix(in srgb, var(--bal) 40%, transparent); background: color-mix(in srgb, var(--bal) 10%, transparent); }
+.bal-tag.drain { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, transparent); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.bal-mid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.bal-half { position: relative; height: 20px; background: var(--panel-2); border-radius: 5px; overflow: hidden; }
+.bal-fill { height: 100%; border-radius: 5px; }
+.bal-fill-out { background: linear-gradient(90deg, color-mix(in srgb, var(--warm) 55%, transparent), var(--warm)); }
+.bal-fill-in { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, transparent), var(--accent)); }
+.bal-val { position: absolute; right: 6px; top: 0; font-size: 12px; line-height: 20px; color: var(--ink); font-variant-numeric: tabular-nums; text-shadow: 0 0 6px var(--panel-2); }
+.bar-meta { font-size: 12px; color: var(--ink-3); text-align: right; font-variant-numeric: tabular-nums; }
+.bal-legend { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); margin-right: 14px; }
+.bal-legend .lg { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.lg.out { background: var(--warm); } .lg.in { background: var(--accent); }
+
+/* ── spark ─────────────────────────────────────────────── */
+.net-spark { width: 100%; height: auto; }
+.net-zero { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
+.net-area { fill: color-mix(in srgb, var(--accent) 10%, transparent); }
+.net-line { stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.net-dot { fill: var(--accent); }
+
+/* ── kind bar ──────────────────────────────────────────── */
+.kind-bar { display: flex; height: 26px; border-radius: 7px; overflow: hidden; gap: 1px; }
+.kind-seg { display: flex; align-items: center; justify-content: center; font-size: 12px; color: #04120f; font-weight: 600; overflow: hidden; white-space: nowrap; }
+
+/* ── insights ──────────────────────────────────────────── */
+.insight {
+  display: flex; gap: 12px; padding: 14px 16px;
+  border: 1px solid var(--line-soft); border-radius: 12px;
+  background: var(--panel); margin-bottom: 10px;
+}
+.insight-dot { width: 7px; border-radius: 4px; flex: 0 0 auto; background: var(--bal); }
+.insight.warn .insight-dot { background: var(--bad); }
+.insight.good .insight-dot { background: var(--good); }
+.insight-body { min-width: 0; }
+.insight-text { font-size: 13.5px; line-height: 1.65; }
+.insight-advice { font-size: 12.5px; color: var(--ink-2); margin-top: 4px; }
+.insight-src { font-size: 12px; letter-spacing: .1em; color: var(--ink-3); margin-top: 6px; font-family: var(--mono); }
+
+/* ── bridge chips ──────────────────────────────────────── */
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip {
+  font-size: 12px; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--ink-3); background: var(--panel);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.chip.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.chip .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .5; }
+.chip.on .dot { opacity: 1; }
+
+/* ── simulator ─────────────────────────────────────────── */
+.sim-row { display: grid; grid-template-columns: 150px 1fr 130px; gap: 14px; align-items: center; }
+@media (max-width: 720px) { .sim-row { grid-template-columns: 1fr; } }
+input[type="range"] { width: 100%; accent-color: var(--accent); height: 22px; }
+.sim-out { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
+.sim-out b { font-size: 17px; font-family: var(--serif); }
+
+/* ── badges ────────────────────────────────────────────── */
+.badges { display: flex; flex-wrap: wrap; gap: 10px; }
+.badge {
+  display: flex; align-items: center; gap: 9px;
+  border: 1px solid var(--line); border-radius: 12px;
+  padding: 9px 13px; background: var(--panel); min-width: 150px;
+}
+.badge.off { opacity: .38; filter: grayscale(1); }
+.badge-ic { font-size: 17px; color: var(--warm); width: 20px; text-align: center; }
+.badge-name { font-size: 13px; font-weight: 600; }
+.badge-desc { font-size: 12px; color: var(--ink-3); }
+
+/* ── table/list ────────────────────────────────────────── */
+.list { display: flex; flex-direction: column; gap: 1px; }
+.list-row {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 12px;
+  align-items: center; padding: 10px 12px; border-radius: 9px;
+  font-size: 13px;
+}
+.list-row:hover { background: var(--panel-2); }
+.list-date { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+.list-num { font-variant-numeric: tabular-nums; font-size: 12.5px; color: var(--ink-2); }
+
+/* ── empty ─────────────────────────────────────────────── */
+.empty { text-align: center; padding: 46px 20px; color: var(--ink-3); font-size: 14px; }
+.empty h3 { font-family: var(--serif); color: var(--ink); font-size: 18px; margin: 0 0 8px; }
+.empty p { margin: 0 0 18px; font-size: 13px; line-height: 1.8; }
+
+/* ── modal ─────────────────────────────────────────────── */
+.overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(3, 4, 8, .72);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  animation: fade .16s ease-out;
+}
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+.modal {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 16px; width: min(560px, 100%);
+  max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .8);
+  padding: 24px;
+}
+.modal h3 { font-family: var(--serif); font-size: 18px; margin: 0 0 18px; }
+.field { margin-bottom: 15px; }
+.field > label { display: block; font-size: 12.5px; color: var(--ink-2); margin-bottom: 6px; }
+.field .hint { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+input[type="text"], input[type="date"], select, textarea {
+  width: 100%; background: var(--bg-2); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 9px;
+  padding: 9px 11px; font-family: inherit; font-size: 14px;
+  min-height: 38px;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+textarea { resize: vertical; min-height: 64px; }
+.field-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.slider-line { display: grid; grid-template-columns: 1fr 48px; gap: 10px; align-items: center; }
+.slider-val {
+  font-family: var(--mono); font-size: 14px; text-align: center;
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: 7px;
+  padding: 4px 0; font-variant-numeric: tabular-nums;
+}
+.mood-row { display: flex; gap: 7px; }
+.mood-btn {
+  flex: 1; padding: 9px 0; border-radius: 9px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg-2); color: var(--ink-2);
+  font-size: 15px; font-family: inherit; transition: .12s;
+  min-height: 40px;
+}
+.mood-btn:hover { border-color: var(--accent); }
+.mood-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 18%, var(--bg-2)); border-color: var(--accent); color: var(--ink); }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; flex-wrap: wrap; }
+.modal-actions .btn { padding: 9px 18px; }
+.form-error { color: var(--bad); font-size: 12.5px; margin-top: -6px; margin-bottom: 10px; }
+
+/* ── drawer ────────────────────────────────────────────── */
+.drawer-wrap { position: fixed; inset: 0; z-index: 90; display: flex; justify-content: flex-end; background: rgba(3, 4, 8, .5); }
+.drawer {
+  width: min(460px, 100%); height: 100%; overflow-y: auto;
+  background: var(--panel); border-left: 1px solid var(--line);
+  padding: 24px; animation: slide .2s ease-out;
+}
+@keyframes slide { from { transform: translateX(24px); opacity: 0 } to { transform: none; opacity: 1 } }
+.drawer-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+.drawer-head h3 { font-family: var(--serif); font-size: 20px; margin: 0; }
+.drawer-head .sub { font-size: 12.5px; color: var(--ink-3); }
+.drawer-close { margin-left: auto; }
+
+/* ── toast ─────────────────────────────────────────────── */
+.toast-root { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+.toast {
+  background: var(--ink); color: var(--bg);
+  padding: 10px 18px; border-radius: 999px; font-size: 13px;
+  box-shadow: 0 12px 32px -10px rgba(0, 0, 0, .6);
+  animation: pop .2s ease-out;
+  max-width: 90vw;
+}
+.toast.err { background: var(--bad); color: #fff; }
+@keyframes pop { from { transform: translateY(8px); opacity: 0 } to { transform: none; opacity: 1 } }
+
+/* ── misc ──────────────────────────────────────────────── */
+.muted { color: var(--ink-3); font-size: 13px; }
+.hr { height: 1px; background: var(--line-soft); border: 0; margin: 18px 0; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.note-box {
+  font-size: 12.5px; color: var(--ink-3); border-left: 2px solid var(--line);
+  padding-left: 12px; margin-top: 14px; line-height: 1.8;
+}
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 12px; top: 12px; z-index: 300; background: var(--accent); color: var(--accent-ink); padding: 8px 14px; border-radius: 8px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media (max-width: 640px) {
+  .app { padding: 0 14px 64px; }
+  .topbar { padding: 14px 0 12px; margin-bottom: 22px; }
+  .brand h1 { font-size: 18px; }
+  .brand h1 small { display: none; }
+  .brand p { display: none; }
+  .panel { padding: 16px; }
+  .modal { padding: 18px; }
+  .stat-v { font-size: 23px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<div class="app">
+  <div class="topbar" id="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div>
+        <h1>HALO<small>光环</small></h1>
+        <p>个人影响力场审计仪</p>
+      </div>
+    </div>
+    <div class="topbar-actions" id="tb-actions">
+      <button class="btn btn-primary" id="btn-add">＋ 记一次交互</button>
+      <button class="btn" id="btn-person">人物</button>
+      <button class="btn" id="btn-import">导入</button>
+      <button class="btn" id="btn-export">导出</button>
+      <button class="btn btn-ghost" id="btn-theme" title="切换主题">◐</button>
+    </div>
+  </div>
+
+  <main id="main">
+    <div class="grid-hero">
+      <section class="panel halo-figure" id="haloPanel">
+        <div class="halo-figure" id="haloFigure" tabindex="0" role="region" aria-label="人际光环图">…</div>
+      </section>
+
+      <section class="panel">
+        <div class="sec-head">
+          <h2>光环仪表</h2>
+          <span class="sub">近 28 天 · 按时间衰减加权</span>
+        </div>
+        <div class="stats" id="statsBox"></div>
+
+        <hr class="hr">
+
+        <div class="sec-head">
+          <h2>情绪账户</h2>
+        </div>
+        <div class="muted" id="moodNote"></div>
+
+        <hr class="hr">
+
+        <div class="sec-head">
+          <h2>跨源视野</h2>
+          <span class="sub">只读 · 零写入</span>
+        </div>
+        <div class="chips" id="bridgeChips"></div>
+        <div class="note-box" id="bridgeHint"></div>
+      </section>
+    </div>
+
+    <section class="sec panel">
+      <div class="sec-head">
+        <h2>洞察</h2>
+        <span class="sub">你的场 + 其他应用的数据，跨源做对照</span>
+      </div>
+      <div id="insightsBox"></div>
+    </section>
+
+    <section class="sec panel">
+      <div class="sec-head">
+        <h2>近 28 天净收支</h2>
+        <span class="sub">收到 − 给出，日汇总</span>
+      </div>
+      <div id="sparkBox"></div>
+    </section>
+
+    <section class="sec panel">
+      <div class="sec-head">
+        <h2>关系收支</h2>
+        <span class="sub">按光环强度排序</span>
+      </div>
+      <div id="balanceBox"></div>
+    </section>
+
+    <section class="sec panel">
+      <div class="sec-head">
+        <h2>模拟器</h2>
+        <span class="sub">如果改变付出，光环会怎样</span>
+      </div>
+      <div class="sim-row" id="simRow">…</div>
+      <div class="sim-out" id="simOut"></div>
+      <p class="note-box">反事实试算：只改这一位在账本里的付出量，其它一切保持不变。决定是否值得，不替你决定。</p>
+    </section>
+
+    <section class="sec panel">
+      <div class="sec-head">
+        <h2>徽章</h2>
+      </div>
+      <div class="badges" id="badgesBox"></div>
+      <div class="row" id="dataRow" style="margin-top:16px">
+        <button class="btn btn-sm" id="btn-demo">载入示例数据</button>
+        <button class="btn btn-sm btn-danger" id="btn-clear">清空账本</button>
+        <span class="muted" id="footnote"></span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast-root" id="toastRoot" aria-live="polite"></div>
+
+<script>
+// HALO · 光环 — Personal Influence Field Auditor
+// Built: 2026-11-09T18:45:48.509Z
+
+// === engine ===
+const Engine = (() => {
+// HALO · 光环 — Engine: influence-field math
+//
+// All numerics here are pure functions of plain data so the unit tests can
+// pin them exactly. localStorage never appears in this module.
+
+const DAY = 86400000;
+
+/** Number that is always finite and in [lo,hi]. Non-finite input → fallback. */
+function clamp(v, lo, hi, fallback = 0) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(hi, Math.max(lo, n));
+}
+
+/** today in YYYY-MM-DD (local time, matching the rest of the suite). */
+function todayStr(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function daysAgoStr(n, d = new Date()) {
+  return todayStr(new Date(d.getTime() - n * DAY));
+}
+
+/** Parse YYYY-MM-DD robustly; bad input (incl. rolled-over dates) → NaN. */
+function parseDate(s) {
+  if (typeof s !== 'string') return NaN;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s.trim());
+  if (!m) return NaN;
+  const y = +m[1], mo = +m[2], da = +m[3];
+  const dt = new Date(y, mo - 1, da);
+  // 2026-13-99 silently rolls over to a valid date — reject non-round-trips
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== da) return NaN;
+  return dt.getTime();
+}
+
+/** ISO weekday label, Monday-first like the rest of the suite. */
+function weekdayLabel(dateStr) {
+  const t = parseDate(dateStr);
+  if (!Number.isFinite(t)) return '';
+  return ['周一', '周二', '周三', '周四', '周五', '周六', '周日'][new Date(t).getDay() === 0 ? 6 : new Date(t).getDay() - 1];
+}
+
+// ── recency weights ────────────────────────────────────────
+
+/** Half-life decay weight: w = 0.5^((today - entryDate)/halfLifeDays). */
+function decayWeight(dateStr, today, halfLifeDays = 28) {
+  const t = parseDate(dateStr);
+  if (!Number.isFinite(t)) return 0;
+  const gap = (parseDate(today) - t) / DAY;
+  if (!Number.isFinite(gap)) return 0;
+  const d = gap < 0 ? 0 : gap; // future-dated entries count fully, don't blow up
+  return Math.pow(0.5, d / halfLifeDays);
+}
+
+// ── per-relationship stats ─────────────────────────────────
+
+/**
+ * charge(give/take): weighted energy in each direction.
+ * credit(give): #0 for take-only… alias used by the docs; returns the
+ * weighted give magnitude, i.e. what the ledger "charges" you.
+ */
+function aggregate(entries, today, halfLifeDays = 28) {
+  let charged = 0, received = 0, wSum = 0;
+  let n = 0;
+  const byDate = new Map();
+  for (const e of entries) {
+    const g = clamp(e.give, 0, 10), t = clamp(e.take, 0, 10);
+    if (g === 0 && t === 0) continue;
+    const w = decayWeight(e.date, today, halfLifeDays);
+    charged += w * g;
+    received += w * t;
+    wSum += w;
+    n++;
+    const k = e.date;
+    const cur = byDate.get(k);
+    if (cur) { cur.g += g; cur.t += t; cur.n++; }
+    else byDate.set(k, { g, t, n: 1 });
+  }
+  return { charged, received, wSum, n, byDate };
+}
+
+/** ratio in [0, 2]: mean take / mean give. 1 = balanced. */
+function balanceRatio(entries) {
+  let g = 0, t = 0, n = 0;
+  for (const e of entries) {
+    const gv = clamp(e.give, 0, 10), tv = clamp(e.take, 0, 10);
+    g += gv; t += tv; n++;
+  }
+  if (n === 0) return 1;
+  if (g === 0) return t > 0 ? 2 : 1; // receiving with zero giving → max
+  return clamp(t / g, 0, 2);
+}
+
+function balanceLabel(ratio) {
+  if (ratio >= 1.15) return '滋养';
+  if (ratio <= 0.85) return '透支';
+  return '平衡';
+}
+
+/** per-relationship halo: euclidean radius + inclination angle. */
+function haloOf(entries, today, halfLifeDays = 28) {
+  const a = aggregate(entries, today, halfLifeDays);
+  const radius = Math.sqrt(a.charged * a.charged + a.received * a.received);
+  const angle = (Math.atan2(a.received, a.charged) * 180) / Math.PI;
+  return { radius, angle, ...a };
+}
+
+// ── mood coupling ──────────────────────────────────────────
+
+function mean(xs) {
+  const f = xs.map(x => Number(x)).filter(Number.isFinite);
+  return f.length ? f.reduce((a, b) => a + b, 0) / f.length : NaN;
+}
+
+/** Pearson r on two aligned series. NaN when n < minN or either variance is 0. */
+function pearson(xs, ys, minN = 5) {
+  const n = Math.min(xs.length, ys.length);
+  if (n < (minN || 1)) return NaN;
+  let num = 0, dx = 0, dy = 0, mx = 0, my = 0;
+  for (let i = 0; i < n; i++) { mx += Number(xs[i]); my += Number(ys[i]); }
+  mx /= n; my /= n;
+  for (let i = 0; i < n; i++) {
+    const a = Number(xs[i]) - mx, b = Number(ys[i]) - my;
+    num += a * b; dx += a * a; dy += b * b;
+  }
+  if (dx <= 0 || dy <= 0) return NaN;
+  const r = num / Math.sqrt(dx * dy);
+  return Number.isFinite(r) ? Math.max(-1, Math.min(1, r)) : NaN;
+}
+
+/**
+ * Pair this person's entries with a daily emotion series (from AURA/CHRONO).
+ * Matching is on YYYY-MM-DD; gaps in the emotion series are skipped, so the
+ * returned arrays are strictly aligned.
+ */
+function pairMoodSeries(entries, emotionByDate) {
+  const xs = [], ys = [];
+  const seen = new Set();
+  for (const e of entries) {
+    const m = Number(e.moodAfter);
+    if (!Number.isFinite(m)) continue;
+    if (seen.has(e.date)) continue; // first entry of the day wins
+    seen.add(e.date);
+    if (!emotionByDate) continue;
+    const em = emotionByDate[e.date];
+    if (em === undefined || em === null || !Number.isFinite(Number(em))) continue;
+    xs.push(m);
+    ys.push(Number(em));
+  }
+  return { xs, ys };
+}
+
+// ── field diversity (normalised Simpson) ───────────────────
+
+/**
+ * Normalised Simpson diversity of the per-person halo magnitudes.
+ *   D = 1/Σpᵢ²   →   score = (D-1)/(n-1)·100
+ * n <= 1 → 0. Singular magnitudes are skipped (a 0-radius person carries no
+ * energy at all).
+ */
+function diversity(perPerson) {
+  const mags = (perPerson || [])
+    .map(p => Number(p.radius))
+    .filter(v => Number.isFinite(v) && v > 0);
+  const n = mags.length;
+  if (n <= 1) return 0;
+  const sum = mags.reduce((a, b) => a + b, 0);
+  if (sum <= 0) return 0;
+  const d = 1 / mags.reduce((a, v) => a + (v / sum) * (v / sum), 0);
+  return clamp(((d - 1) / (n - 1)) * 100, 0, 100);
+}
+
+// ── emotional account ──────────────────────────────────────
+
+function accountSummary(entries) {
+  let spent = 0, earned = 0, oneWayOut = 0, oneWayIn = 0, n = 0;
+  let moodSum = 0, moodN = 0;
+  const kindTotals = {};
+  for (const e of entries) {
+    const g = clamp(e.give, 0, 10), t = clamp(e.take, 0, 10);
+    spent += g; earned += t; n++;
+    if (t <= 1) oneWayOut += g;
+    if (g <= 1) oneWayIn += t;
+    kindTotals[e.kind] = (kindTotals[e.kind] || 0) + 1;
+    const m = Number(e.moodAfter);
+    if (Number.isFinite(m)) { moodSum += m; moodN++; }
+  }
+  return {
+    spent: Math.round(spent * 10) / 10,
+    earned: Math.round(earned * 10) / 10,
+    net: Math.round((earned - spent) * 10) / 10,
+    oneWayOut: Math.round(oneWayOut * 10) / 10,
+    oneWayIn: Math.round(oneWayIn * 10) / 10,
+    count: n,
+    meanMood: moodN ? Math.round((moodSum / moodN) * 10) / 10 : NaN,
+    kindTotals,
+  };
+}
+
+// ── net daily series (give − take) ─────────────────────────
+
+function netSeries(entries, days = 28, today = null) {
+  const t0 = today ? parseDate(today) : Date.now();
+  const out = [];
+  const byDate = new Map();
+  for (const e of entries) {
+    const g = clamp(e.give, 0, 10), tk = clamp(e.take, 0, 10);
+    if (!Number.isFinite(parseDate(e.date))) continue;
+    let key = e.date;
+    if (parseDate(key) > t0) key = todayStr(new Date(t0)); // future → today's bucket
+    byDate.set(key, (byDate.get(key) || 0) + (g - tk));
+  }
+  for (let i = days - 1; i >= 0; i--) {
+    const ds = todayStr(new Date(t0 - i * DAY));
+    out.push({ date: ds, net: Math.round((byDate.get(ds) || 0) * 10) / 10 });
+  }
+  return out;
+}
+
+/**
+ * Lag-1 autocorrelation of the per-day net series. Empty days are 0, so a
+ * habit of "give a lot then collapse" shows up as negative autocorrelation.
+ */
+function lag1Autocorr(series) {
+  const vals = series.map(s => Number(s.net)).filter(Number.isFinite);
+  if (vals.length < 4) return NaN;
+  const m = mean(vals);
+  let num = 0, dx = 0;
+  for (let i = 0; i < vals.length; i++) {
+    const a = vals[i] - m;
+    dx += a * a;
+    if (i > 0) num += (vals[i - 1] - m) * a;
+  }
+  if (dx <= 0) return NaN;
+  return clamp(num / dx, -1, 1);
+}
+
+// ── burnout warning (effort-reward imbalance, Siegrist) ────
+
+/**
+ * ERI proxy: effort = mean give, reward = mean take × mood multiplier.
+ * Mood < 3 means even a nominally "balanced" exchange drains you.
+ */
+function eriScore(entries) {
+  const pairs = entries
+    .map(e => [clamp(e.give, 0, 10), clamp(e.take, 0, 10), clamp(e.moodAfter, 1, 5, 3)])
+    .filter(([g, t]) => g > 0 || t > 0);
+  if (!pairs.length) return 0;
+  const effort = mean(pairs.map(p => p[0]));
+  const raw = pairs.map(p => p[1] * (0.5 + p[2] / 5)); // mood 1→0.7 … 5→1.5
+  const reward = mean(raw);
+  if (reward <= 0) return effort > 0 ? 100 : 0;
+  return clamp((effort / reward) * 50, 0, 100);
+}
+
+// ── simulation: step a person's give down ──────────────────
+
+/**
+ * Deterministic counterfactual: recompute this person's halo with all their
+ * entries' `give` scaled by factor (and net shifted to 0 below).
+ * Everything else in the field is untouched, so the UI can show a diff.
+ */
+function simulateGiveScale(personEntries, factor, today) {
+  const scaled = personEntries.map(e => ({
+    ...e,
+    give: clamp(Math.round(clamp(e.give, 0, 10) * factor * 10) / 10, 0, 10),
+  }));
+  return haloOf(scaled, today);
+}
+
+// ── achievement badges ─────────────────────────────────────
+
+function badges(entries, perPerson, streak) {
+  const out = [];
+  const n = entries.length;
+  if (n >= 1) out.push({ key: 'first', icon: '✦', name: '第一道光', desc: '记下第一次交互' });
+  if (streak >= 7) out.push({ key: 'streak7', icon: '◍', name: '七日不灭', desc: '连续记录 7 天' });
+  if (streak >= 30) out.push({ key: 'streak30', icon: '◉', name: '光环常亮', desc: '连续记录 30 天' });
+  if (perPerson.some(p => balanceRatio(p.entries) >= 1.15 && p.entries.length >= 3)) {
+    out.push({ key: 'nourish', icon: '♥', name: '被滋养', desc: '拥有一段收支比 ≥1.15 的关系' });
+  }
+  if (n >= 10 && diversity(perPerson) >= 50) {
+    out.push({ key: 'spread', icon: '✺', name: '光弥散', desc: '10 次交互且场多样性 ≥50' });
+  }
+  if (perPerson.some(p => p.entries.length >= 5 && balanceRatio(p.entries) <= 0.85)) {
+    out.push({ key: 'see-through', icon: '◇', name: '看穿', desc: '直面一段透支关系' });
+  }
+  return out;
+}
+
+/** Consecutive recording days ending today (or the most recent entry). */
+function currentStreak(entries, today) {
+  if (!entries.length) return 0;
+  const days = new Set(entries.map(e => e.date).filter(d => Number.isFinite(parseDate(d))));
+  let streak = 0;
+  let cursor = parseDate(today);
+  // allow the streak to end yesterday without penalising "not yet logged today"
+  if (!days.has(todayStr(new Date(cursor)))) cursor -= DAY;
+  while (days.has(todayStr(new Date(cursor)))) {
+    streak++;
+    cursor -= DAY;
+  }
+  return streak;
+}
+return { clamp, todayStr, daysAgoStr, parseDate, weekdayLabel, decayWeight, aggregate, balanceRatio, balanceLabel, haloOf, mean, pearson, pairMoodSeries, diversity, accountSummary, netSeries, lag1Autocorr, eriScore, simulateGiveScale, badges, currentStreak };
+})();
+
+// === store ===
+const Store = (() => {
+// HALO · 光环 — Store: local-first persistence
+//
+// Trust boundary: the ONLY external input is localStorage JSON (possibly hand-
+// edited or corrupted) and imported files. Both are untrusted — everything is
+// validated on read. Silent data loss is the worst failure mode here.
+
+const KEY = 'halo.store.v1';
+const DEMO_KEY = 'halo.demo.v1';
+const SCHEMA = 1;
+const MAX_ENTRIES = 5000;
+
+const KINDS = ['对话', '协作', '照顾', '冲突', '陪伴', '其他'];
+
+const clamp = (v, lo, hi, fb = 0) => {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fb;
+  return Math.min(hi, Math.max(lo, n));
+};
+
+/** A person. Archived people stay in the ledger but exit the live halo. */
+function makePerson(name, tag = '') {
+  return {
+    id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    name: String(name || '').trim().slice(0, 30),
+    tag: String(tag || '').trim().slice(0, 20),
+    archived: false,
+    createdAt: new Date().toISOString(),
+  };
+}
+
+/** One interaction. Everything numeric is clamped on write. */
+function makeEntry(personId, date, give, take, moodAfter, kind, note = '') {
+  return {
+    id: 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    personId,
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String(date)) ? String(date) : todayStr(),
+    give: clamp(give, 0, 10),
+    take: clamp(take, 0, 10),
+    moodAfter: clamp(moodAfter, 1, 5, 3),
+    kind: KINDS.includes(kind) ? kind : '其他',
+    note: String(note || '').slice(0, 200),
+  };
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function sanitizePerson(p, knownIds) {
+  if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !p.id) return null;
+  if (knownIds?.has(p.id)) return null; // duplicate id: first one wins
+  if (typeof p.name !== 'string' || !p.name.trim()) return null;
+  knownIds?.add(p.id);
+  return {
+    id: p.id,
+    name: p.name.trim().slice(0, 30),
+    tag: typeof p.tag === 'string' ? p.tag.trim().slice(0, 20) : '',
+    archived: !!p.archived,
+    createdAt: typeof p.createdAt === 'string' ? p.createdAt : new Date().toISOString(),
+  };
+}
+
+function sanitizeEntry(e, personIds) {
+  if (!e || typeof e !== 'object' || typeof e.id !== 'string' || !e.id) return null;
+  if (typeof e.personId !== 'string' || !personIds.has(e.personId)) return null;
+  return {
+    id: e.id,
+    personId: e.personId,
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String(e.date)) ? String(e.date) : todayStr(),
+    give: clamp(e.give, 0, 10),
+    take: clamp(e.take, 0, 10),
+    moodAfter: clamp(e.moodAfter, 1, 5, 3),
+    kind: KINDS.includes(e.kind) ? e.kind : '其他',
+    note: typeof e.note === 'string' ? e.note.slice(0, 200) : '',
+  };
+}
+
+/** Parse + validate. Garbage in → null, never a half-broken state. */
+function validateState(raw) {
+  try {
+    const s = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!s || typeof s !== 'object') return null;
+    if (s.schema !== SCHEMA) return null;
+    if (!Array.isArray(s.persons) || !Array.isArray(s.entries)) return null;
+
+    const seen = new Set();
+    const persons = s.persons
+      .map(p => sanitizePerson(p, seen))
+      .filter(Boolean);
+
+    const ids = new Set(persons.map(p => p.id));
+    const entries = s.entries
+      .map(e => sanitizeEntry(e, ids))
+      .filter(Boolean)
+      .slice(0, MAX_ENTRIES);
+
+    return {
+      schema: SCHEMA,
+      persons,
+      entries,
+      theme: s.theme === 'light' ? 'light' : 'dark',
+      updatedAt: s.updatedAt || new Date().toISOString(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const st = validateState(raw);
+    return st || null;
+  } catch {
+    return null;
+  }
+}
+
+function saveState(state) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...state, schema: SCHEMA, updatedAt: new Date().toISOString() }));
+    return { ok: true };
+  } catch (e) {
+    const quota = e && (e.name === 'QuotaExceededError' || e.code === 22);
+    return {
+      ok: false,
+      error: quota ? '浏览器存储空间已满，本次修改未能保存。请导出备份后清理。'
+                   : '保存失败：' + (e && e.message ? e.message : '未知错误'),
+    };
+  }
+}
+
+/** Sample data lives under a SEPARATE key — it must never pollute the real
+ *  ledger (learned the hard way on RESONANCE). */
+function seedDemo() {
+  const t = new Date();
+  const dayMs = 86400000;
+  const pad = (v) => String(v).padStart(2, '0');
+  const d = (n) => {
+    const x = new Date(t.getTime() - n * dayMs);
+    return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
+  };
+  const persons = ['搭档阿林', '老朋友小舟', '母亲', '同事老周', '自己'].map(n => makePerson(n));
+  const P = i => persons[i].id;
+  const raw = {
+    schema: SCHEMA,
+    theme: 'dark',
+    persons,
+    entries: [
+      { personId: P(0), date: d(1), give: 7, take: 6, moodAfter: 4, kind: '协作', note: '一起改方案' },
+      { personId: P(0), date: d(4), give: 6, take: 7, moodAfter: 5, kind: '对话' },
+      { personId: P(0), date: d(9), give: 8, take: 5, moodAfter: 3, kind: '协作' },
+      { personId: P(0), date: d(15), give: 5, take: 6, moodAfter: 4, kind: '陪伴' },
+      { personId: P(1), date: d(2), give: 3, take: 8, moodAfter: 5, kind: '对话', note: '难得聊通了' },
+      { personId: P(1), date: d(8), give: 2, take: 7, moodAfter: 4, kind: '陪伴' },
+      { personId: P(1), date: d(16), give: 4, take: 6, moodAfter: 4, kind: '对话' },
+      { personId: P(2), date: d(3), give: 6, take: 4, moodAfter: 4, kind: '照顾' },
+      { personId: P(2), date: d(10), give: 7, take: 3, moodAfter: 3, kind: '照顾', note: '她又说起旧事' },
+      { personId: P(2), date: d(20), give: 5, take: 5, moodAfter: 4, kind: '对话' },
+      { personId: P(3), date: d(5), give: 6, take: 2, moodAfter: 2, kind: '协作', note: '又是他甩锅' },
+      { personId: P(3), date: d(12), give: 7, take: 1, moodAfter: 2, kind: '冲突' },
+      { personId: P(3), date: d(19), give: 6, take: 2, moodAfter: 3, kind: '协作' },
+      { personId: P(4), date: d(6), give: 5, take: 5, moodAfter: 4, kind: '对话', note: '独处也算一种交互' },
+      { personId: P(4), date: d(14), give: 4, take: 6, moodAfter: 5, kind: '照顾' },
+    ].map(e => makeEntry(e.personId, e.date, e.give, e.take, e.moodAfter, e.kind, e.note)),
+    updatedAt: new Date().toISOString(),
+  };
+  return raw;
+}
+
+function loadDemo() {
+  try {
+    const raw = localStorage.getItem(DEMO_KEY);
+    return raw ? validateState(raw) : null;
+  } catch { return null; }
+}
+
+function saveDemo(state) {
+  try { localStorage.setItem(DEMO_KEY, JSON.stringify(state)); return { ok: true }; }
+  catch (e) { return { ok: false, error: e.message || '保存失败' }; }
+}
+
+function clearDemo() {
+  try { localStorage.removeItem(DEMO_KEY); return true; } catch { return false; }
+}
+
+// ── portable export/import ─────────────────────────────────
+
+function exportJSON(state) {
+  return JSON.stringify({
+    format: 'halo.influence-field',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    persons: state.persons,
+    entries: state.entries,
+  }, null, 2);
+}
+
+function importJSON(text) {
+  let doc;
+  try { doc = JSON.parse(text); }
+  catch (e) { return { ok: false, errors: ['不是合法的 JSON：' + (e.message || '解析失败')], state: null }; }
+
+  const errors = [];
+  if (!doc || typeof doc !== 'object') return { ok: false, errors: ['内容不是对象'], state: null };
+  if (doc.format && doc.format !== 'halo.influence-field') {
+    errors.push(`格式标识为「${doc.format}」，不是 HALO 光环文件（可忽略继续导入）`);
+  }
+  if (!Array.isArray(doc.persons)) return { ok: false, errors: ['缺少 persons 数组'], state: null };
+  if (!Array.isArray(doc.entries)) return { ok: false, errors: ['缺少 entries 数组'], state: null };
+
+  const ids = new Set();
+  const persons = doc.persons.map(p => sanitizePerson(p, ids)).filter(Boolean);
+  if (!persons.length) return { ok: false, errors: ['没有可用的人物'], state: null };
+
+  const idSet = new Set(persons.map(p => p.id));
+  const entries = doc.entries.map(e => sanitizeEntry(e, idSet)).filter(Boolean);
+  const dropped = doc.entries.length - entries.length;
+
+  return {
+    ok: true,
+    errors,
+    state: { schema: SCHEMA, persons, entries, theme: 'dark', updatedAt: new Date().toISOString() },
+    note: dropped ? `忽略了 ${dropped} 条指向不存在人物的无效记录` : '',
+  };
+}
+return { SCHEMA, KINDS, makePerson, makeEntry, validateState, loadState, saveState, seedDemo, loadDemo, saveDemo, clearDemo, exportJSON, importJSON };
+})();
+
+// === bridge ===
+const Bridge = (() => {
+// HALO · 光环 — Cross-app bridge (READ-ONLY)
+//
+// Every field name below was verified by reading each app's own src/store.js
+// or src/data.js. Getting a field wrong yields a silent "no data" instead of
+// an error, so tests/halo-bridge.test.js feeds REAL storage shapes.
+//
+// HALO NEVER writes to another app's key. Cross-app means cross-READ here.
+
+const APPS = {
+  chrono: 'chrono.store.v1',
+  aura: 'aura.store.v1',
+  plumb: 'plumb.v1',
+  tempo: 'tempo-v1',
+  stakes: 'stakes.v1',
+  attention: 'attention.v1',
+  shed: 'shed.store.v1',
+};
+
+function readApp(name) {
+  const key = APPS[name];
+  if (!key) return null;
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
+function availableApps() {
+  return Object.keys(APPS).filter(n => readApp(n) !== null);
+}
+
+/**
+ * chrono: `chrono.store.v1` → { rows: [{date, bed, wake, energy[4], focus}] }
+ * Map sleep debt + 4-slot mean energy to a 0–10 daily index so pairing with
+ * mood (1–5) is unit-free.
+ */
+function getChronoSignal() {
+  const s = readApp('chrono');
+  if (!s || !Array.isArray(s.rows) || !s.rows.length) return null;
+  const byDate = {};
+  for (const r of s.rows) {
+    if (!r || typeof r.date !== 'string') continue;
+    const e = Array.isArray(r.energy) ? r.energy.map(Number).filter(Number.isFinite) : [];
+    if (!e.length) continue;
+    byDate[r.date] = e.reduce((a, b) => a + b, 0) / e.length;
+  }
+  const recent = s.rows.slice(-30);
+  const means = recent.map(r => Array.isArray(r.energy) ? r.energy.map(Number).filter(Number.isFinite) : []).filter(a => a.length);
+  if (!means.length) return null;
+  const baseline = means.reduce((a, m) => a + m.reduce((x, y) => x + y, 0) / m.length, 0) / means.length;
+  return { rows: s.rows.length, byDate, baseline: Math.round(baseline * 10) / 10 };
+}
+
+/**
+ * aura: `aura.store.v1` → { energyFlow: { daily: [{...}] }, energySnapshots: [...] }
+ * energyFlow.daily entries carry a computed `leakage` (0..1); snapshots carry
+ * mood/vitals-state scores 0..100. We prefer daily leakage for the emotion
+ * series coupling, mapped to 0..10.
+ */
+function getAuraSignal() {
+  const s = readApp('aura');
+  if (!s) return null;
+  const daily = s.energyFlow?.daily;
+  let leakage = null, byDate = {};
+  if (Array.isArray(daily) && daily.length) {
+    const recent = daily.slice(-30);
+    const leak = recent.map(d => Number(d?.leakage)).filter(Number.isFinite);
+    if (leak.length) leakage = Math.round((leak.reduce((a, b) => a + b, 0) / leak.length) * 100);
+    for (const d of daily) {
+      if (!d || typeof d.date !== 'string') continue;
+      const l = Number(d.leakage);
+      if (Number.isFinite(l)) byDate[d.date] = Math.round((1 - l) * 100) / 10; // invert: more leak = lower index
+    }
+  }
+  const snaps = Array.isArray(s.energySnapshots) ? s.energySnapshots : [];
+  const mood = snaps.map(x => Number(x?.moodScore ?? x?.mood)).filter(Number.isFinite);
+  const meanMood = mood.length ? Math.round((mood.reduce((a, b) => a + b, 0) / mood.length) * 10) / 10 : null;
+  if (leakage === null && !Object.keys(byDate).length && meanMood === null) return null;
+  return { leakage, byDate, meanMood, snapshots: snaps.length };
+}
+
+/** plumb: `plumb.v1` → { realms:[{id,label,weight}], actuals:[{id,time,money,attention}] }
+ *  声明分布只读 realms.weight（plumb 的声明侧没有 time/money/attention）；
+ *  实际分布按 plumb 自己的 actualDistribution 契约：只平均总和>0 的资源维度。 */
+function getPlumbSignal() {
+  const s = readApp('plumb');
+  if (!s?.realms?.length || !s?.actuals?.length) return null;
+  const byId = new Map(s.actuals.map(a => [a.id, a]));
+  const ids = s.realms.map(r => r.id).filter(id => byId.has(id));
+  if (!ids.length) return null;
+  const wSum = ids.reduce((x, id) => x + (Number(s.realms.find(r => r.id === id).weight) || 0), 0);
+  // 声明分布：weight 归一；wSum<=0 时退化为均匀（与 plumb 的 normalize 一致）
+  const declaredOf = id => wSum > 0
+    ? (Number(s.realms.find(r => r.id === id).weight) || 0) / wSum
+    : 1 / ids.length;
+  // 实际分布：三个资源各自归一成份额，再对「总和>0」的维度等权平均（对齐 actualDistribution）
+  const dims = ['time', 'money', 'attention'];
+  const active = dims.filter(d => ids.some(id => Number(byId.get(id)[d]) > 0));
+  if (!active.length) return null;
+  const actualOf = id => {
+    let acc = 0;
+    for (const d of active) {
+      const sum = ids.reduce((x, id2) => x + (Number(byId.get(id2)[d]) || 0), 0);
+      acc += sum > 0 ? (Number(byId.get(id)[d]) || 0) / sum : 1 / ids.length;
+    }
+    return acc / active.length;
+  };
+  // TV 距离：L1 差的一半，值域 [0,1]；对齐分 = (1-TV)×100
+  const tv = ids.reduce((x, id) => x + Math.abs(declaredOf(id) - actualOf(id)), 0) / 2;
+  const alignment = Math.max(0, Math.min(100, Math.round((1 - tv) * 100)));
+  const top = [...ids].sort((a, b) => actualOf(b) - actualOf(a))[0];
+  return {
+    alignment,
+    realms: ids.length,
+    topLabel: s.realms.find(r => r.id === top)?.label ?? null,
+  };
+}
+
+/** tempo: `tempo-v1` → { accounts:[{id,name}], entries:[{accountId,date,hours}] } */
+function getTempoSignal() {
+  const s = readApp('tempo');
+  if (!s?.accounts?.length) return null;
+  const entries = Array.isArray(s.entries) ? s.entries : [];
+  const byAccount = {};
+  for (const e of entries) {
+    if (!e?.accountId) continue;
+    byAccount[e.accountId] = (byAccount[e.accountId] || 0) + (Number(e.hours) || 0);
+  }
+  const top = Object.entries(byAccount).sort((a, b) => b[1] - a[1])[0];
+  const topName = top ? (s.accounts.find(a => a.id === top[0])?.name || top[0]) : null;
+  const total = entries.reduce((a, e) => a + (Number(e.hours) || 0), 0);
+  return {
+    accounts: s.accounts.length,
+    entries: entries.length,
+    recordedHours: Math.round(total * 10) / 10,
+    topAccount: topName,
+    topHours: top ? Math.round(top[1] * 10) / 10 : 0,
+    topShare: total > 0 && top ? Math.round((top[1] / total) * 100) : 0,
+  };
+}
+
+/** stakes: `stakes.v1` → { risks:[{name,p,i}] } with p,i on 0–100. */
+function getStakesSignal() {
+  const s = readApp('stakes');
+  if (!s?.risks?.length) return null;
+  let sum = 0, worst = null;
+  for (const r of s.risks) {
+    const p = Number(r.p ?? r.probability ?? 0);
+    const i = Number(r.i ?? r.impact ?? 0);
+    const score = (p * i) / 100;
+    sum += score;
+    if (!worst || score > worst.score) worst = { name: r.name || '未命名', score };
+  }
+  return {
+    count: s.risks.length,
+    exposure: Math.round(Math.min(100, sum)),
+    worstName: worst?.name || null,
+    worstScore: worst ? Math.round(worst.score) : 0,
+  };
+}
+
+/**
+ * attention: `attention.v1` → { sources:[{id,cat}], days:[{date,intakes:[{sid,min,out}]}] }
+ * social + anxiety minutes dominate as "carry-over" intake — the information
+ * you consume about/with other people.
+ */
+function getAttentionSignal() {
+  const s = readApp('attention');
+  if (!s?.sources?.length || !s?.days?.length) return null;
+  const catOf = {};
+  for (const src of s.sources) catOf[src.id] = src.cat;
+  let soc = 0, anx = 0, total = 0, days = 0;
+  for (const d of s.days.slice(-14)) {
+    if (!d?.intakes?.length) continue;
+    days++;
+    for (const i of d.intakes) {
+      const min = Number(i.min) || 0;
+      total += min;
+      if (catOf[i.sid] === 'social') soc += min;
+      if (catOf[i.sid] === 'anxiety') anx += min;
+    }
+  }
+  if (!days) return null;
+  const carry = soc + anx;
+  return {
+    days,
+    socialMin: Math.round(soc),
+    anxietyMin: Math.round(anx),
+    carryShare: total > 0 ? Math.round((carry / total) * 100) : 0,
+  };
+}
+
+/** shed: `shed.store.v1` → { holdings:[{name,kind,emotionCost,...}] } */
+function getShedSignal() {
+  const s = readApp('shed');
+  if (!s?.holdings?.length) return null;
+  let rel = 0, relBurden = 0, totalBurden = 0;
+  for (const h of s.holdings) {
+    const emo = Math.max(0, Number(h.emotionCost) || 0);
+    const burden = Number(h.burden) || 0;
+    totalBurden += burden;
+    if (h.kind === 'relation') { rel++; relBurden += emo + (burden || 0) / 3; }
+  }
+  return {
+    holdings: s.holdings.length,
+    relations: rel,
+    relationEmotion: Math.round(relBurden),
+    totalBurden: Math.round(totalBurden),
+  };
+}
+
+// ── fusion: HALO's own summary + every cross-source signal ──
+
+function collectSignals() {
+  return {
+    chrono: getChronoSignal(),
+    aura: getAuraSignal(),
+    plumb: getPlumbSignal(),
+    tempo: getTempoSignal(),
+    stakes: getStakesSignal(),
+    attention: getAttentionSignal(),
+    shed: getShedSignal(),
+  };
+}
+
+/** Which daily emotion series should mood coupling use? AURA first (it is the
+ *  emotion app), CHRONO's energy mean as fallback. */
+function emotionSeries() {
+  const a = getAuraSignal();
+  if (a && Object.keys(a.byDate).length >= 3) return { src: 'AURA', byDate: a.byDate };
+  const c = getChronoSignal();
+  if (c && Object.keys(c.byDate).length >= 3) return { src: 'CHRONO', byDate: c.byDate };
+  return null;
+}
+
+/**
+ * Cross-source insights. Each fires ONLY when both halves meet their
+ * threshold, so an empty app never manufactures a dramatic warning.
+ */
+function crossInsights(summary) {
+  const out = [];
+  const aura = getAuraSignal();
+  const plumb = getPlumbSignal();
+  const tempo = getTempoSignal();
+  const attention = getAttentionSignal();
+  const shed = getShedSignal();
+
+  const persons = Array.isArray(summary?.persons) ? summary.persons : [];
+  const drain = persons.find(p => p?.ratio <= 0.85 && (p?.entries?.length ?? 0) >= 3);
+
+  if (aura?.leakage != null && aura.leakage > 30 && drain) {
+    out.push({
+      source: 'AURA', severity: 'warn',
+      text: `近 ${aura.snapshots || 7} 天能量泄漏 ${aura.leakage}%，同时你在「${drain.name}」这段关系上持续输出（收支比 ${drain.ratio}）`,
+      advice: '先为自己充一次电——戴着氧气面罩再帮别人',
+    });
+  }
+
+  if (plumb && plumb.alignment < 60 && drain) {
+    out.push({
+      source: 'PLUMB', severity: 'warn',
+      text: `价值观对齐度 ${plumb.alignment}%${plumb.topLabel ? `（首位是「${plumb.topLabel}」）` : ''}，但你把心力最重地押在了「${drain.name}」身上`,
+      advice: '查一下这段关系在你价值观排序里到底排第几',
+    });
+  }
+
+  if (tempo && tempo.topShare > 50 && summary.topPerson && tempo.topAccount === summary.topPerson) {
+    out.push({
+      source: 'TEMPO', severity: 'info',
+      text: `TEMPO 记录里 「${tempo.topAccount}」 占了你 ${tempo.topShare}% 的时间，同时它也是你光环最亮的那段关系`,
+      advice: '时间与心力流向同一个人——确认这是有意的',
+    });
+  }
+
+  if (attention && attention.carryShare > 40) {
+    out.push({
+      source: 'ATTENTION', severity: 'info',
+      text: `近 ${attention.days} 天信息摄入里社交+焦虑类占 ${attention.carryShare}%（社交 ${attention.socialMin} 分钟、焦虑 ${attention.anxietyMin} 分钟）`,
+      advice: '关于别人的信息也在消耗你的情绪预算',
+    });
+  }
+
+  if (shed && shed.relations >= 1 && shed.totalBurden > 100) {
+    out.push({
+      source: 'SHED', severity: 'warn',
+      text: `SHED 里登记了 ${shed.relations} 段「关系」类持有物，总负担指数 ${shed.totalBurden}`,
+      advice: '有些关系已经被你标成了负担——结合光环看看该卸哪一段',
+    });
+  }
+
+  return out;
+}
+
+function bridgeStatus() {
+  const labels = { chrono: '节律', aura: '能量', plumb: '价值', tempo: '时间', stakes: '风险', attention: '注意力', shed: '负担' };
+  return Object.keys(APPS).map(k => ({ key: k, label: labels[k], ok: readApp(k) !== null }));
+}
+return { readApp, availableApps, getChronoSignal, getAuraSignal, getPlumbSignal, getTempoSignal, getStakesSignal, getAttentionSignal, getShedSignal, collectSignals, emotionSeries, crossInsights, bridgeStatus };
+})();
+
+// === viz ===
+const Viz = (() => {
+// HALO · 光环 — SVG renderers (all pure string builders, no DOM state)
+
+/** Polar → cartesian, angle in degrees measured clockwise from the top. */
+function pt(cx, cy, r, deg) {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+}
+
+/**
+ * The halo itself: each person is a sector of an annulus.
+ *   radius  = halo radius (energy magnitude)
+ *   arc     = proportional to that person's share of total energy
+ *   colour  = balance class (nourishing green / balanced blue / draining amber)
+ */
+function renderHalo(perPerson, opts = {}) {
+  const size = opts.size || 360;
+  const cx = size / 2, cy = size / 2;
+  const maxR = size / 2 - 8;
+  const inner = opts.inner ?? 34;
+
+  const live = perPerson.filter(p => p.radius > 0.01);
+  if (!live.length) {
+    return `<div class="halo-empty">还没有足够的记录画出光环<br><span class="halo-empty-sub">记几次双向交互，光环就会亮起来</span></div>`;
+  }
+  const max = Math.max(...live.map(p => p.radius), 0.001);
+  const total = live.reduce((a, p) => a + p.radius, 0);
+
+  const rings = [0.25, 0.5, 0.75, 1].map(f => {
+    const r = inner + (maxR - inner) * f;
+    return `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="none" stroke="var(--halo-ring)" stroke-width="1" stroke-dasharray="2 4"/>`;
+  }).join('');
+
+  let cursor = 0; // degrees, clockwise from top
+  const parts = live.map(p => {
+    const share = p.radius / total;
+    const sweep = Math.max(6, share * 360);
+    const r = inner + (maxR - inner) * (p.radius / max);
+    const a0 = cursor + 1.2, a1 = cursor + sweep - 1.2;
+    cursor += sweep;
+    const [x0, y0] = pt(cx, cy, r, a0);
+    const [x1, y1] = pt(cx, cy, r, a1);
+    const large = a1 - a0 > 180 ? 1 : 0;
+    const [xi0, yi0] = pt(cx, cy, inner, a0);
+    const [xi1, yi1] = pt(cx, cy, inner, a1);
+    const [lx, ly] = pt(cx, cy, (inner + r) / 2, (a0 + a1) / 2);
+    const path = `M ${xi0.toFixed(1)} ${yi0.toFixed(1)} L ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} L ${xi1.toFixed(1)} ${yi1.toFixed(1)} A ${inner} ${inner} 0 ${large} 0 ${xi0.toFixed(1)} ${yi0.toFixed(1)} Z`;
+    return {
+      path,
+      label: p.name,
+      cls: p.cls,
+      lx: lx.toFixed(1), ly: ly.toFixed(1),
+      deg: (a0 + a1) / 2,
+    };
+  });
+
+  const sectorSvg = parts.map(s =>
+    `<path d="${s.path}" class="halo-sec halo-sec-${s.cls}" data-person="${escapeAttr(s.label)}"><title>${escapeAttr(s.label)}</title></path>`).join('');
+  const labels = parts.map(s => {
+    const [tx, ty] = pt(cx, cy, maxR + 2, s.deg);
+    const anchor = tx > cx + 4 ? 'start' : tx < cx - 4 ? 'end' : 'middle';
+    return `<text class="halo-lbl" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle">${escapeText(s.label)}</text>`;
+  }).join('');
+
+  return `<svg viewBox="0 0 ${size} ${size}" class="halo-svg" role="img" aria-label="人际光环图：${live.length} 段关系的能量分布">
+    <circle cx="${cx}" cy="${cy}" r="${inner - 6}" fill="var(--halo-core)" />
+    <text class="halo-center-num" x="${cx}" y="${cy - 4}" text-anchor="middle">${live.length}</text>
+    <text class="halo-center-lbl" x="${cx}" y="${cy + 13}" text-anchor="middle">段关系</text>
+    ${rings}
+    ${sectorSvg}
+    ${labels}
+  </svg>`;
+}
+
+/** 28-day net (take − give) sparkline with a zero baseline. */
+function renderNetSpark(series) {
+  const w = 560, h = 92, pad = 6;
+  const vals = series.map(s => Number.isFinite(s.net) ? s.net : 0);
+  const vmax = Math.max(2, ...vals.map(Math.abs));
+  const n = vals.length;
+  const step = (w - pad * 2) / Math.max(1, n - 1);
+  const mid = h / 2;
+  const x = i => pad + i * step;
+  const y = v => mid - (v / vmax) * (mid - pad);
+  const line = vals.map((v, i) => `${i ? 'L' : 'M'} ${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+  const area = `${line} L ${x(n - 1).toFixed(1)} ${mid} L ${x(0).toFixed(1)} ${mid} Z`;
+  const dots = vals.map((v, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.2" class="net-dot"><title>${series[i].date} ${v > 0 ? '+' : ''}${v}</title></circle>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" class="net-spark" role="img" aria-label="近 28 天净收支折线">
+    <line x1="${pad}" y1="${mid}" x2="${w - pad}" y2="${mid}" class="net-zero"/>
+    <path d="${area}" class="net-area"/>
+    <path d="${line}" class="net-line" fill="none"/>
+    ${dots}
+  </svg>`;
+}
+
+/** Per-person balance bars: give vs take, weighted by recency. */
+function renderBalanceBars(perPerson, top = 6) {
+  const rows = perPerson.slice(0, top);
+  if (!rows.length) return '<p class="muted">还没有关系数据</p>';
+  const maxSide = Math.max(1, ...rows.flatMap(p => [p.charged, p.received]));
+  return `<div class="bal-wrap">${rows.map(p => `
+    <div class="bal-row">
+      <div class="bal-name">${escapeText(p.name)} <span class="bal-tag ${p.cls}">${p.label}</span></div>
+      <div class="bal-mid">
+        <div class="bal-half bal-out"><div class="bal-fill bal-fill-out" style="width:${(p.charged / maxSide) * 100}%"></div><span class="bal-val">${p.charged.toFixed(1)}</span></div>
+        <div class="bal-half bal-in"><div class="bal-fill bal-fill-in" style="width:${(p.received / maxSide) * 100}%"></div><span class="bal-val">${p.received.toFixed(1)}</span></div>
+      </div>
+      <div class="bar-meta">${p.entries.length} 次 · ${p.radius.toFixed(1)}</div>
+    </div>`).join('')}
+    <div class="bal-legend"><span class="lg out"></span>给出 give</div>
+    <div class="bal-legend"><span class="lg in"></span>收到 take</div>
+  </div>`;
+}
+
+/** Kind distribution as a stacked inline bar. */
+function renderKindBar(kindTotals) {
+  const entries = Object.entries(kindTotals || {}).filter(([, v]) => v > 0);
+  if (!entries.length) return '';
+  const total = entries.reduce((a, [, v]) => a + v, 0);
+  const colours = { '对话': '#38bdf8', '协作': '#a78bfa', '照顾': '#34d399', '冲突': '#fb7185', '陪伴': '#fbbf24', '其他': '#94a3b8' };
+  const segs = entries.map(([k, v]) => `<div class="kind-seg" style="width:${(v / total) * 100}%;background:${colours[k] || '#94a3b8'}" title="${escapeAttr(k)} ${v} 次">${v >= 3 ? escapeText(k) : ''}</div>`).join('');
+  return `<div class="kind-bar" role="img" aria-label="交互类型分布">${segs}</div>`;
+}
+
+function escapeText(s) {
+  return String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+}
+function escapeAttr(s) {
+  return escapeText(s).replace(/"/g, '&quot;');
+}
+return { renderHalo, renderNetSpark, renderBalanceBars, renderKindBar };
+})();
+
+// === ui ===
+const UI = (() => {
+// HALO · 光环 — DOM helper
+//
+// Boolean attributes must be ABSENT to mean false: setAttribute('checked',
+// false) yields checked="false" which still counts as checked, so every
+// toggle renders permanently on (learned on WEAVE v1.0.0).
+function h(tag, attrs = {}, children = '') {
+  const el = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === 'class') el.className = value;
+    else if (key === 'style') el.style.cssText = value;
+    else if (key === 'dataset') Object.assign(el.dataset, value);
+    else if (key.startsWith('on')) el.addEventListener(key.slice(2), value);
+    else if (value === false || value === undefined || value === null) continue;
+    else if (value === true) el.setAttribute(key, '');
+    else el.setAttribute(key, value);
+  }
+  if (children) {
+    const append = (child) => {
+      if (child === null || child === undefined || child === false || child === '') return;
+      el.appendChild(child instanceof Node ? child : document.createTextNode(String(child)));
+    };
+    if (typeof children === 'string') el.innerHTML = children;
+    else if (Array.isArray(children)) children.forEach(append);
+    else append(children);
+  }
+  return el;
+}
+
+/** `:this`-safe event delegation root helper. */
+function on(root, type, selector, handler) {
+  root.addEventListener(type, (ev) => {
+    const target = ev.target.closest(selector);
+    if (target && root.contains(target)) handler(ev, target);
+  });
+}
+return { h, on };
+})();
+
+// === app (entry) ===
+(() => {
+// HALO · 光环 — App shell
+//
+// State held in memory; persisted on every mutation. Cross-app access is
+// strictly read-only (see bridge.js).
+/* Engine: module namespace already in scope */
+/* Store: module namespace already in scope */
+/* Bridge: module namespace already in scope */
+const { renderHalo, renderNetSpark, renderBalanceBars, renderKindBar } = Viz;
+const { h, on } = UI;
+const { clamp, todayStr, daysAgoStr, haloOf, balanceRatio, balanceLabel, diversity,
+  accountSummary, netSeries, lag1Autocorr, pearson, pairMoodSeries, eriScore,
+  simulateGiveScale, badges, currentStreak, weekdayLabel } = Engine;
+
+let state = null;      // the live ledger
+let viewMode = 'live'; // 'live' | 'demo'
+let demoState = null;
+let simFactor = 1;
+let simPersonId = null;
+let editingEntryId = null;
+
+// ── boot ──────────────────────────────────────────────────
+
+function boot() {
+  const saved = Store.loadState();
+  state = saved || { schema: 1, persons: [], entries: [], theme: 'dark', updatedAt: new Date().toISOString() };
+  document.documentElement.dataset.theme = state.theme === 'light' ? 'light' : 'dark';
+  demoState = Store.loadDemo();
+  bindChrome();
+  render();
+}
+
+function persist() {
+  if (viewMode === 'demo') return; // demo never merges into the real ledger
+  const r = Store.saveState(state);
+  if (!r.ok) toast(r.error, true);
+}
+
+function bindChrome() {
+  const root = document.body;
+  on(root, 'click', '#btn-add', () => openEntryModal());
+  on(root, 'click', '#btn-person', () => openPersonModal());
+  on(root, 'click', '#btn-theme', () => {
+    state.theme = state.theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = state.theme;
+    persist(); render();
+  });
+  on(root, 'click', '#btn-export', () => doExport());
+  on(root, 'click', '#btn-import', () => openImportModal());
+  on(root, 'click', '#btn-demo', () => toggleDemo());
+  on(root, 'click', '#btn-clear', () => confirmClear());
+  on(root, 'click', '.halo-sec', (ev, el) => {
+    const name = el.dataset.person;
+    const p = currentPersons().find(x => x.name === name);
+    if (p) openPersonDrawer(p.id);
+  });
+  on(root, 'input', '#simRange', (ev, el) => {
+    simFactor = Number(el.value) / 100;
+    refreshSim();
+  });
+  on(root, 'change', '#simPerson', (ev, el) => {
+    simPersonId = el.value;
+    refreshSim();
+  });
+  // Escape closes whatever overlay is open
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeTopmost();
+  });
+}
+
+// ── derived data ──────────────────────────────────────────
+
+function activeState() { return viewMode === 'demo' && demoState ? demoState : state; }
+
+function currentPersons() {
+  const s = activeState();
+  const today = todayStr();
+  return s.persons
+    .filter(p => !p.archived)
+    .map(p => {
+      const entries = s.entries.filter(e => e.personId === p.id);
+      const halo = haloOf(entries, today);
+      const ratio = balanceRatio(entries);
+      const cls = ratio >= 1.15 ? 'nourish' : ratio <= 0.85 ? 'drain' : 'balanced';
+      return { ...p, entries, ...halo, ratio, label: balanceLabel(ratio), cls };
+    })
+    .filter(p => p.entries.length > 0)
+    .sort((a, b) => b.radius - a.radius);
+}
+
+function summary() {
+  const s = activeState();
+  const persons = currentPersons();
+  const today = todayStr();
+  const totalEntries = s.entries.filter(e => persons.some(p => p.id === e.personId));
+
+  // per-person mood coupling against the cross-app emotion series
+  const emo = Bridge.emotionSeries();
+  const couplings = {};
+  for (const p of persons) {
+    if (!emo) { couplings[p.id] = null; continue; }
+    const { xs, ys } = pairMoodSeries(p.entries, emo.byDate);
+    const r = pearson(xs, ys);
+    couplings[p.id] = Number.isFinite(r) ? Math.round(r * 100) / 100 : null;
+  }
+
+  const acct = accountSummary(totalEntries);
+  const series = netSeries(totalEntries, 28, today);
+  const lag = lag1Autocorr(series);
+  const div = diversity(persons);
+  const streak = currentStreak(totalEntries, today);
+  const top = persons[0] || null;
+  const drain = persons.find(p => p.ratio <= 0.85 && p.entries.length >= 3) || null;
+  const eri = eriScore(totalEntries);
+
+  // brightness vs the chrono baseline (how lit your field is at rest)
+  const chrono = Bridge.getChronoSignal();
+  let brightness = null;
+  if (chrono && persons.length) {
+    const totalRadius = persons.reduce((a, p) => a + p.radius, 0);
+    brightness = Math.round((totalRadius / Math.max(1, persons.length)) * 10) / 10;
+  }
+
+  return {
+    persons, couplings, acct, series, lag, div, streak, top, drain, eri, brightness,
+    count: totalEntries.length, archived: s.persons.filter(p => p.archived).length,
+  };
+}
+
+// ── render ────────────────────────────────────────────────
+
+function render() {
+  const sum = summary();
+  renderHaloFig(sum);
+  renderStats(sum);
+  renderBridge();
+  renderInsights(sum);
+  renderSpark(sum);
+  renderBalance(sum.persons);
+  renderSim(sum);
+  renderBadges(sum);
+  document.getElementById('footnote').textContent =
+    `${state.persons.length} 位人物 · ${sum.count} 条交互 · 本地存储，无服务器` +
+    (viewMode === 'demo' ? ' · 正在查看示例数据' : '');
+  document.getElementById('btn-demo').textContent =
+    viewMode === 'demo' ? '退出示例数据' : (demoState ? '查看示例数据' : '载入示例数据');
+}
+
+function renderHaloFig(sum) {
+  const box = document.getElementById('haloFigure');
+  box.innerHTML = renderHalo(sum.persons.map(p => ({
+    name: p.name, radius: p.radius, cls: p.cls,
+  })));
+}
+
+function renderStats(sum) {
+  const a = sum.acct;
+  const cls = a.net >= 0 ? 'stat-good' : 'stat-bad';
+  const moodTxt = Number.isFinite(a.meanMood) ? `${a.meanMood} / 5` : '—';
+  const lagTxt = Number.isFinite(sum.lag) ? (sum.lag >= 0 ? `+${Math.round(sum.lag * 100)}%` : `${Math.round(sum.lag * 100)}%`) : '—';
+  const couplings = Object.values(sum.couplings).filter(v => v !== null);
+  const meanCoupling = couplings.length ? Math.round((couplings.reduce((x, y) => x + Math.abs(y), 0) / couplings.length) * 100) : null;
+
+  document.getElementById('statsBox').innerHTML = [
+    ['情绪账户', `${a.net >= 0 ? '+' : ''}${a.net}`, '心力点', `收到 ${a.earned} / 给出 ${a.spent}`, cls],
+    ['场多样性', Math.round(sum.div), '/ 100', sum.div < 30 ? '影响力高度集中' : sum.div > 70 ? '能量弥散' : '分布较均衡',
+      sum.div < 30 ? 'stat-bad' : ''],
+    ['光环半径均值', sum.brightness ?? '—', '', sum.persons.length ? `最亮：${sum.top.name}` : '暂无记录', ''],
+    ['交互后情绪', moodTxt, '', `记录 ${sum.count} 次 · 连续 ${sum.streak} 天`, ''],
+    ['反馈环惯性', lagTxt, '', Number.isFinite(sum.lag)
+      ? (sum.lag > 0.2 ? '净付出有惯性：惯于付出' : sum.lag < -0.2 ? '来回摆动：给了就想收' : '无明显惯性')
+      : '数据不足', ''],
+    ['耗竭风险 ERI', Math.round(sum.eri), '/ 100',
+      sum.eri > 60 ? '付出-回报失衡偏高' : sum.eri > 35 ? '中等' : '目前不高',
+      sum.eri > 60 ? 'stat-bad' : ''],
+  ].map(([k, v, unit, d, c]) => `
+    <div class="stat">
+      <div class="stat-k">${k}</div>
+      <div class="stat-v ${c}">${v}${unit ? `<small>${unit}</small>` : ''}</div>
+      <div class="stat-d">${d}</div>
+    </div>`).join('');
+
+  document.getElementById('moodNote').innerHTML =
+    `单向输出 <b>${a.oneWayOut}</b> 心力点 · 单向接收 <b>${a.oneWayIn}</b><br>` +
+    (meanCoupling !== null
+      ? `情绪同步性均值 |r| = ${(meanCoupling / 100).toFixed(2)}（${couplings.length} 段关系有足够数据）。`
+        + `相关只说明共动，<b>不等于对方影响了你</b>。`
+      : '情绪同步性需要 ≥5 个配对点，目前数据不足。');
+}
+
+function renderBridge() {
+  const status = Bridge.bridgeStatus();
+  const n = status.filter(s => s.ok).length;
+  document.getElementById('bridgeChips').innerHTML = status.map(s =>
+    `<span class="chip ${s.ok ? 'on' : ''}"><span class="dot"></span>${s.label} ${s.ok ? '' : '· 无'}</span>`).join('');
+  document.getElementById('bridgeHint').textContent =
+    `同源只读 ${n} / ${status.length} 个应用（CHRONO 节律 / AURA 能量 / PLUMB 价值 / TEMPO 时间 / STAKES 风险 / ATTENTION 注意力 / SHED 负担）。HALO 只读不写。`;
+}
+
+function renderInsights(sum) {
+  const cross = Bridge.crossInsights(sum);
+  const own = ownInsights(sum);
+  const all = [...own, ...cross];
+  const box = document.getElementById('insightsBox');
+  if (!all.length) {
+    box.innerHTML = `<div class="empty" role="status"><h3>还没有洞察</h3><p>多记几次双向交互，并让其它应用存上数据，跨源对照就会出现。</p></div>`;
+    return;
+  }
+  box.innerHTML = all.map(ins => `
+    <div class="insight ${ins.severity === 'warn' ? 'warn' : ins.severity === 'good' ? 'good' : ''}">
+      <div class="insight-dot"></div>
+      <div class="insight-body">
+        <div class="insight-text">${ins.text}</div>
+        ${ins.advice ? `<div class="insight-advice">${ins.advice}</div>` : ''}
+        <div class="insight-src">${ins.source}</div>
+      </div>
+    </div>`).join('');
+}
+
+function ownInsights(sum) {
+  const out = [];
+  if (sum.drain) {
+    out.push({
+      source: 'HALO', severity: 'warn',
+      text: `「${sum.drain.name}」收支比 ${sum.drain.ratio.toFixed(2)}（透支），${sum.drain.entries.length} 次交互里你持续在输出`,
+      advice: '下一次交互前，先把「我需要什么」写下来再赴约',
+    });
+  }
+  const nourish = sum.persons.filter(p => p.ratio >= 1.15 && p.entries.length >= 3);
+  if (nourish.length) {
+    out.push({
+      source: 'HALO', severity: 'good',
+      text: `${nourish.length} 段关系在滋养你（${nourish.map(p => `「${p.name}」`).join('、')}）`,
+      advice: '这些是你的充电站，别让它们断电',
+    });
+  }
+  if (sum.div < 30 && sum.persons.length >= 3) {
+    out.push({
+      source: 'HALO', severity: 'warn',
+      text: `场多样性仅 ${Math.round(sum.div)}——影响力集中在少数人身上`,
+      advice: '如果最亮的那段关系撤出，你的能源系统会停摆；主动维护 1–2 段次要连接',
+    });
+  }
+  if (Number.isFinite(sum.lag) && sum.lag > 0.25) {
+    out.push({
+      source: 'HALO', severity: 'info',
+      text: `净付出惯性 +${Math.round(sum.lag * 100)}%：给出之后你倾向于继续给出`,
+      advice: '这是你自己的节奏，不是对方的索取——试着在给出后主动停一天',
+    });
+  }
+  return out;
+}
+
+function renderSpark(sum) {
+  document.getElementById('sparkBox').innerHTML =
+    renderNetSpark(sum.series) + renderKindBar(sum.acct.kindTotals);
+}
+
+function renderBalance(persons) {
+  document.getElementById('balanceBox').innerHTML = renderBalanceBars(persons, 7);
+}
+
+function renderSim(sum) {
+  const row = document.getElementById('simRow');
+  const persons = sum.persons.filter(p => p.entries.length >= 2);
+  if (!persons.length) {
+    row.innerHTML = `<p class="muted">至少需要一段关系有 2 次交互才能做反事实试算。</p>`;
+    document.getElementById('simOut').innerHTML = '';
+    return;
+  }
+  if (!simPersonId || !persons.some(p => p.id === simPersonId)) simPersonId = persons[0].id;
+  row.innerHTML = `
+    <label class="muted" for="simPerson">选择关系</label>
+    <select id="simPerson" aria-label="选择要模拟的关系">
+      ${persons.map(p => `<option value="${p.id}" ${p.id === simPersonId ? 'selected' : ''}>${escapeText(p.name)}（${p.entries.length} 次）</option>`).join('')}
+    </select>
+    <div class="row">
+      <input type="range" id="simRange" min="0" max="150" value="${Math.round(simFactor * 100)}" step="5"
+             aria-label="付出调整幅度，百分比">
+      <span class="slider-val" id="simVal">${Math.round(simFactor * 100)}%</span>
+    </div>`;
+  renderSimOut(sum);
+}
+
+// Called from the slider/select handlers: update the readouts in place WITHOUT
+// rebuilding the control markup, otherwise the slider loses focus mid-drag.
+// (This used to be a second `function renderSim()` — declared later, it
+// shadowed the row builder above, so the simulator row never rendered at all.)
+function refreshSim() {
+  const sum = summary();
+  renderSimOut(sum);
+  const v = document.getElementById('simVal');
+  const r = document.getElementById('simRange');
+  if (v) v.textContent = `${Math.round(simFactor * 100)}%`;
+  if (r) r.value = String(Math.round(simFactor * 100));
+}
+
+function renderSimOut(sum) {
+  const persons = sum.persons;
+  const p = persons.find(x => x.id === simPersonId) || persons[0];
+  if (!p) { document.getElementById('simOut').innerHTML = ''; return; }
+  const today = todayStr();
+  const before = haloOf(p.entries, today);
+  const after = simulateGiveScale(p.entries, simFactor, today);
+  const fieldRadius = persons.reduce((a, x) => a + x.radius, 0);
+  const newField = fieldRadius - before.radius + after.radius;
+  const delta = newField - fieldRadius;
+  document.getElementById('simOut').innerHTML = `
+    <div>光环半径<b>${before.radius.toFixed(1)} → ${after.radius.toFixed(1)}</b></div>
+    <div>收支比<b>${p.ratio.toFixed(2)} → ${(balanceRatio(p.entries.map(e => ({ ...e, give: Math.round(e.give * simFactor * 10) / 10 })))).toFixed(2)}</b></div>
+    <div>全场景能量<b>${fieldRadius.toFixed(1)} → ${newField.toFixed(1)}（${delta >= 0 ? '+' : ''}${delta.toFixed(1)}）</b></div>
+    <div>耗竭风险<b>${Math.round(eriScore(p.entries))} → ${Math.round(eriScore(p.entries.map(e => ({ ...e, give: clamp(e.give * simFactor, 0, 10) }))))}</b></div>`;
+}
+
+function renderBadges(sum) {
+  const sum2 = summary();
+  const earned = badges(activeState().entries.filter(e => sum.persons.some(p => p.id === e.personId)), sum.persons, sum.streak);
+  const ALL = [
+    { key: 'first', icon: '✦', name: '第一道光', desc: '记下第一次交互' },
+    { key: 'streak7', icon: '◍', name: '七日不灭', desc: '连续记录 7 天' },
+    { key: 'streak30', icon: '◉', name: '光环常亮', desc: '连续记录 30 天' },
+    { key: 'nourish', icon: '♥', name: '被滋养', desc: '拥有一段收支比 ≥1.15 的关系' },
+    { key: 'spread', icon: '✺', name: '光弥散', desc: '10 次交互且场多样性 ≥50' },
+    { key: 'see-through', icon: '◇', name: '看穿', desc: '直面一段透支关系' },
+  ];
+  const got = new Set(earned.map(b => b.key));
+  document.getElementById('badgesBox').innerHTML = ALL.map(b =>
+    `<div class="badge ${got.has(b.key) ? '' : 'off'}">
+      <div class="badge-ic" aria-hidden="true">${b.icon}</div>
+      <div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc}</div></div>
+    </div>`).join('');
+}
+
+// ── entry modal ───────────────────────────────────────────
+
+function openEntryModal(entry) {
+  editingEntryId = entry?.id || null;
+  const s = activeState();
+  const persons = s.persons.filter(p => !p.archived);
+  if (!persons.length) { toast('先在「人物」里添加一位', true); openPersonModal(); return; }
+
+  const overlay = h('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'entry-title' });
+  const modal = h('div', { class: 'modal' });
+  modal.innerHTML = `
+    <h3 id="entry-title">${entry ? '编辑交互' : '记一次交互'}</h3>
+    <div class="field">
+      <label for="f-person">谁</label>
+      <input type="text" id="f-person" list="f-person-list" value="${entry ? escapeAttr(personName(entry.personId)) : ''}" placeholder="人名（可自动补全）" autocomplete="off">
+      <datalist id="f-person-list">
+        ${persons.map(p => `<option value="${escapeAttr(p.name)}">`).join('')}
+      </datalist>
+    </div>
+    <div class="field-2">
+      <div class="field">
+        <label for="f-date">日期</label>
+        <input type="date" id="f-date" value="${entry ? entry.date : todayStr()}">
+      </div>
+      <div class="field">
+        <label for="f-kind">类型</label>
+        <select id="f-kind">
+          ${Store.KINDS.map(k => `<option ${entry && entry.kind === k ? 'selected' : ''}>${k}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-give">我给出的支持/关注/精力 <span class="hint">0–10</span></label>
+      <div class="slider-line">
+        <input type="range" id="f-give" min="0" max="10" step="1" value="${entry ? entry.give : 5}">
+        <span class="slider-val" id="v-give">${entry ? entry.give : 5}</span>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-take">我收到的 <span class="hint">0–10</span></label>
+      <div class="slider-line">
+        <input type="range" id="f-take" min="0" max="10" step="1" value="${entry ? entry.take : 5}">
+        <span class="slider-val" id="v-take">${entry ? entry.take : 5}</span>
+      </div>
+    </div>
+    <div class="field">
+      <label id="mood-lbl">交互后我的情绪</label>
+      <div class="mood-row" role="group" aria-labelledby="mood-lbl">
+        ${[1, 2, 3, 4, 5].map(n =>
+          `<button type="button" class="mood-btn" data-mood="${n}" aria-pressed="${entry ? entry.moodAfter === n : n === 3}" aria-label="情绪 ${n} 分">${['😞', '😟', '😐', '🙂', '😄'][n - 1]}</button>`).join('')}
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-note">备注 <span class="hint">可选 · ≤200 字</span></label>
+      <textarea id="f-note" maxlength="200">${entry ? escapeText(entry.note) : ''}</textarea>
+    </div>
+    ${entry ? `<button class="btn btn-danger btn-sm" id="f-del">删除这条</button>` : ''}
+    <div class="form-error" id="f-err"></div>
+    <div class="modal-actions">
+      <button class="btn" id="f-cancel">取消</button>
+      <button class="btn btn-primary" id="f-ok">${entry ? '保存' : '记下'}</button>
+    </div>`;
+  overlay.appendChild(modal);
+  document.body.appendChild(overlay);
+  trapFocus(modal);
+
+  let mood = entry ? entry.moodAfter : 3;
+  modal.querySelectorAll('.mood-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      mood = Number(b.dataset.mood);
+      modal.querySelectorAll('.mood-btn').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    });
+  });
+  const sync = (id, vid) => {
+    const el = modal.querySelector(id), v = modal.querySelector(vid);
+    el.addEventListener('input', () => v.textContent = el.value);
+  };
+  sync('#f-give', '#v-give'); sync('#f-take', '#v-take');
+
+  modal.querySelector('#f-cancel').addEventListener('click', () => overlay.remove());
+  if (entry) modal.querySelector('#f-del').addEventListener('click', () => {
+    deleteEntry(entry.id); overlay.remove();
+  });
+  modal.querySelector('#f-ok').addEventListener('click', () => {
+    const name = modal.querySelector('#f-person').value.trim();
+    const date = modal.querySelector('#f-date').value;
+    if (!name) { modal.querySelector('#f-err').textContent = '请写下对方是谁'; return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { modal.querySelector('#f-err').textContent = '日期不合法'; return; }
+
+    let person = s.persons.find(p => p.name === name && !p.archived);
+    if (!person) {
+      if (viewMode === 'demo') { toast('示例数据里不能新增人物', true); return; }
+      person = Store.makePerson(name);
+      state.persons.push(person);
+    }
+    const give = Number(modal.querySelector('#f-give').value);
+    const take = Number(modal.querySelector('#f-take').value);
+    const kind = modal.querySelector('#f-kind').value;
+    const note = modal.querySelector('#f-note').value;
+
+    if (entry) {
+      const i = state.entries.findIndex(e => e.id === entry.id);
+      if (i >= 0) state.entries[i] = { ...state.entries[i], personId: person.id, date, give, take, moodAfter: mood, kind, note };
+    } else {
+      state.entries.push(Store.makeEntry(person.id, date, give, take, mood, kind, note));
+    }
+    persist();
+    overlay.remove();
+    render();
+    toast(entry ? '已更新' : '记下了');
+  });
+}
+
+// ── person modal ──────────────────────────────────────────
+
+function openPersonModal() {
+  const s = activeState();
+  const overlay = h('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'p-title' });
+  const modal = h('div', { class: 'modal' });
+  modal.innerHTML = `
+    <h3 id="p-title">人物</h3>
+    <div class="field-2">
+      <div class="field"><label for="np-name">新人物</label><input type="text" id="np-name" placeholder="名字或标签" maxlength="30"></div>
+      <div class="field"><label for="np-tag">关系标签</label><input type="text" id="np-tag" placeholder="如：同事 / 家人" maxlength="20"></div>
+    </div>
+    <div class="modal-actions" style="justify-content:flex-start;margin-top:0">
+      <button class="btn btn-primary" id="np-add">添加</button>
+    </div>
+    <hr class="hr">
+    <div class="list" id="p-list">
+      ${s.persons.length ? s.persons.map(p => `
+        <div class="list-row">
+          <div><b>${escapeText(p.name)}</b> ${p.tag ? `<span class="muted">· ${escapeText(p.tag)}</span>` : ''}
+            ${p.archived ? '<span class="bal-tag">已归档</span>' : ''}</div>
+          <div class="list-num">${s.entries.filter(e => e.personId === p.id).length} 次</div>
+          <div class="row">
+            <button class="btn btn-sm" data-archive="${p.id}">${p.archived ? '恢复' : '归档'}</button>
+            <button class="btn btn-sm btn-danger" data-pdel="${p.id}">删除</button>
+          </div>
+        </div>`).join('') : '<p class="muted">还没有人物。先添加一位，或直接记一次交互。</p>'}
+    </div>
+    <div class="modal-actions"><button class="btn" id="p-close">关闭</button></div>`;
+  overlay.appendChild(modal);
+  document.body.appendChild(overlay);
+  trapFocus(modal);
+  modal.querySelector('#p-close').addEventListener('click', () => overlay.remove());
+  modal.querySelector('#np-add').addEventListener('click', () => {
+    const name = modal.querySelector('#np-name').value.trim();
+    if (!name) { toast('请输入名字', true); return; }
+    if (viewMode === 'demo') { toast('示例数据只读', true); return; }
+    state.persons.push(Store.makePerson(name, modal.querySelector('#np-tag').value.trim()));
+    persist(); overlay.remove(); render(); toast(`已添加「${name}」`);
+  });
+  modal.querySelector('#p-list').addEventListener('click', (ev) => {
+    const a = ev.target.closest('[data-archive]'), d = ev.target.closest('[data-pdel]');
+    if (a) {
+      const p = state.persons.find(x => x.id === a.dataset.archive);
+      if (p) { p.archived = !p.archived; persist(); overlay.remove(); render(); }
+    }
+    if (d) {
+      if (!confirm(`删除「${personName(d.dataset.pdel)}」及其全部交互记录？`)) return;
+      state.persons = state.persons.filter(x => x.id !== d.dataset.pdel);
+      state.entries = state.entries.filter(e => e.personId !== d.dataset.pdel);
+      persist(); overlay.remove(); render(); toast('已删除');
+    }
+  });
+}
+
+// ── person drawer ─────────────────────────────────────────
+
+function openPersonDrawer(personId) {
+  const s = activeState();
+  const p = s.persons.find(x => x.id === personId);
+  if (!p) return;
+  const entries = s.entries.filter(e => e.personId === personId).slice().reverse();
+  const halo = haloOf(entries, todayStr());
+  const ratio = balanceRatio(entries);
+  const emo = Bridge.emotionSeries();
+  let coupling = '数据不足';
+  if (emo) {
+    const { xs, ys } = pairMoodSeries(entries, emo.byDate);
+    const r = pearson(xs, ys);
+    coupling = Number.isFinite(r)
+      ? `r = ${r.toFixed(2)}（对 ${emo.src} 的每日情绪序列，${xs.length} 个配对点）· 相关 ≠ 因果`
+      : `数据不足（需 ≥5 个配对点，现有 ${xs.length}）`;
+  }
+  const wrap = h('div', { class: 'drawer-wrap' });
+  // The drawer is height:100% + overflow-y:auto, so on a phone its record list
+  // scrolls. A scrollable dialog without a tabindex is unreachable by keyboard
+  // (axe `scrollable-region-focusable`, mobile-only); tabindex=0 lets Tab land
+  // on it and arrow/page keys scroll.
+  const drawer = h('aside', { class: 'drawer', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'd-title', tabindex: '0' });
+  drawer.innerHTML = `
+    <div class="drawer-head">
+      <div><h3 id="d-title">${escapeText(p.name)}</h3>
+      <div class="sub">${escapeText(p.tag || '未设标签')} · ${entries.length} 次交互</div></div>
+      <button class="btn btn-sm drawer-close" id="d-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-k">光环半径</div><div class="stat-v">${halo.radius.toFixed(1)}</div></div>
+      <div class="stat"><div class="stat-k">收支比</div><div class="stat-v ${ratio <= 0.85 ? 'stat-bad' : ratio >= 1.15 ? 'stat-good' : ''}">${ratio.toFixed(2)}</div><div class="stat-d">${balanceLabel(ratio)}</div></div>
+      <div class="stat"><div class="stat-k">给出（加权）</div><div class="stat-v">${halo.charged.toFixed(1)}</div></div>
+      <div class="stat"><div class="stat-k">收到（加权）</div><div class="stat-v">${halo.received.toFixed(1)}</div></div>
+    </div>
+    <p class="note-box">情绪同步性：${coupling}</p>
+    <h4 class="sec-head" style="margin-top:6px"><h2 style="font-size:15px">交互记录</h2></h4>
+    <div class="list">
+      ${entries.length ? entries.map(e => `
+        <div class="list-row">
+          <div><span class="list-date">${e.date}</span> <b>${escapeText(e.kind)}</b>
+            <div class="muted" style="font-size:12px">给 ${e.give} · 收 ${e.take} · 情绪 ${e.moodAfter}/5${e.note ? ' · ' + escapeText(e.note) : ''}</div></div>
+          <div></div>
+          <div class="row"><button class="btn btn-sm" data-eid="${e.id}">改</button></div>
+        </div>`).join('') : '<p class="muted">暂无记录</p>'}
+    </div>`;
+  wrap.appendChild(drawer);
+  document.body.appendChild(wrap);
+  trapFocus(drawer);
+  wrap.addEventListener('click', (ev) => { if (ev.target === wrap) wrap.remove(); });
+  drawer.querySelector('#d-close').addEventListener('click', () => wrap.remove());
+  drawer.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-eid]');
+    if (!b) return;
+    const e = s.entries.find(x => x.id === b.dataset.eid);
+    if (!e) return;
+    wrap.remove();
+    openEntryModal(e);
+  });
+}
+
+// ── import / export / demo / clear ────────────────────────
+
+function doExport() {
+  const blob = new Blob([Store.exportJSON(activeState())], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `halo-${todayStr()}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('已导出 JSON');
+}
+
+function openImportModal() {
+  const overlay = h('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'i-title' });
+  const modal = h('div', { class: 'modal' });
+  modal.innerHTML = `
+    <h3 id="i-title">导入 JSON</h3>
+    <div class="field"><label for="i-file">选择 HALO 导出的备份文件</label>
+      <input type="file" id="i-file" accept="application/json,.json"></div>
+    <div class="form-error" id="i-err"></div>
+    <div class="modal-actions"><button class="btn" id="i-cancel">取消</button>
+    <button class="btn btn-primary" id="i-ok" disabled>导入并替换</button></div>`;
+  overlay.appendChild(modal);
+  document.body.appendChild(overlay);
+  trapFocus(modal);
+  let text = '';
+  modal.querySelector('#i-file').addEventListener('change', (ev) => {
+    const f = ev.target.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { text = String(rd.result); modal.querySelector('#i-ok').disabled = false; };
+    rd.readAsText(f);
+  });
+  modal.querySelector('#i-cancel').addEventListener('click', () => overlay.remove());
+  modal.querySelector('#i-ok').addEventListener('click', () => {
+    const r = Store.importJSON(text);
+    if (!r.ok) { modal.querySelector('#i-err').textContent = r.errors.join('；'); return; }
+    state = r.state;
+    persist(); overlay.remove(); render();
+    toast(r.note || '导入完成');
+  });
+}
+
+function toggleDemo() {
+  if (viewMode === 'demo') { viewMode = 'live'; render(); toast('回到真实账本'); return; }
+  if (!demoState) {
+    demoState = Store.seedDemo();
+    Store.saveDemo(demoState);
+  }
+  viewMode = 'demo';
+  render();
+  toast('示例数据 · 只读视图，真实账本不受影响');
+}
+
+function confirmClear() {
+  if (viewMode === 'demo') { Store.clearDemo(); demoState = null; viewMode = 'live'; render(); toast('示例数据已删除'); return; }
+  if (!confirm('清空全部人物与交互记录？（建议先导出备份）')) return;
+  state = { schema: 1, persons: [], entries: [], theme: state.theme, updatedAt: new Date().toISOString() };
+  persist(); render(); toast('账本已清空');
+}
+
+function deleteEntry(id) {
+  state.entries = state.entries.filter(e => e.id !== id);
+  persist(); render(); toast('已删除');
+}
+
+// ── small helpers ─────────────────────────────────────────
+
+function personName(id) {
+  const p = activeState().persons.find(x => x.id === id);
+  return p ? p.name : '?';
+}
+
+function closeTopmost() {
+  const ov = document.querySelector('.drawer-wrap') || document.querySelector('.overlay');
+  if (ov) ov.remove();
+}
+
+function trapFocus(container) {
+  const sel = 'button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
+  const focusables = () => [...container.querySelectorAll(sel)].filter(el => !el.disabled && el.offsetParent !== null);
+  const first = focusables()[0];
+  if (first) setTimeout(() => first.focus(), 30);
+  container.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const f = focusables();
+    if (!f.length) return;
+    const a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  });
+}
+
+function toast(msg, isErr) {
+  const root = document.getElementById('toastRoot');
+  const t = h('div', { class: 'toast' + (isErr ? ' err' : ''), role: isErr ? 'alert' : 'status' }, msg);
+  root.appendChild(t);
+  setTimeout(() => t.remove(), 2400);
+}
+
+function escapeText(s) {
+  return String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+}
+function escapeAttr(s) { return escapeText(s).replace(/"/g, '&quot;'); }
+
+boot();
+})();
+
+</script>
+</body>
+</html>

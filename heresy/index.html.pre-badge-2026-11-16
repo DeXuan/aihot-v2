@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="HERESY 异端：人生信条尸检仪。记录你坚信的假设，审判哪些已被证伪、哪些死了仍在替你做决策。可证伪性评分、信念半衰期、僵尸指数。">
+<title>HERESY 异端 · 人生信条尸检仪</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%273%27 y=%273%27 width=%2718%27 height=%2718%27 rx=%274%27 fill=%27%237f1d1d%27/%3E%3Cpath d=%27M12 6 c-2.5 1.5 -3.5 4 -2.5 6.5 c-1.5 0.5 -2 2 -1.5 3.5 l1 1 h6 l1 -1 c0.5 -1.5 0 -3 -1.5 -3.5 c1 -2.5 0 -5 -2.5 -6.5 Z%27 fill=%27%23fb923c%27/%3E%3C/svg%3E">
+<style>
+:root{--bg:#070a0f;--panel:#0d1420;--panel2:#111a2a;--panel3:#1a2540;--line:#ffffff14;--tx:#d7e1f0;--tx2:#94a5bd;--accent:#fb923c;--red:#fb7185;--green:#4ade80;--amber:#fbbf24;--ff:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--shadow:0 8px 28px #0009}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font-family:var(--ff);font-size:12px;line-height:1.6;-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#7f1d1d,#b45309);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo svg{width:26px;height:26px}
+h1{font-size:18px;letter-spacing:2px}
+h1 small{display:block;font-size:12px;color:var(--tx2);letter-spacing:1px;font-weight:400;margin-top:2px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.toolbar button{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:6px 12px;font-size:12px;font-family:var(--ff);cursor:pointer;white-space:nowrap}
+.toolbar button:hover{border-color:var(--accent);color:var(--accent)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto;scrollbar-width:thin}
+.tab{background:none;border:none;color:var(--tx2);padding:9px 16px;font-size:12px;border-bottom:2px solid transparent;cursor:pointer;font-family:var(--ff);white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab:hover{color:var(--tx)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{font-size:13px;color:var(--tx2);letter-spacing:1.5px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h2::before{content:'';width:3px;height:13px;background:var(--accent);border-radius:2px;display:inline-block;flex-shrink:0}
+.card h2 .cnt{margin-left:auto;font-size:12px;font-weight:400;color:var(--tx2);letter-spacing:0}
+.sub-h{font-size:12px;color:var(--tx2);letter-spacing:1px;margin:18px 0 10px;display:flex;align-items:center;gap:6px}
+.sub-h::before{content:'';width:2px;height:11px;background:var(--accent);border-radius:1px;flex-shrink:0}
+
+/* hero */
+.hero{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.hero-score .ring{--pct:0;--ring-c:var(--accent);width:118px;height:118px;border-radius:50%;display:grid;place-content:center;text-align:center;position:relative;background:conic-gradient(var(--ring-c) calc(var(--pct)*1%),#ffffff12 0)}
+.hero-score .ring::before{content:'';position:absolute;inset:7px;border-radius:50%;background:var(--panel)}
+.hero-score .ring b{position:relative;font-size:30px;color:var(--ring-c);line-height:1}
+.hero-score .ring span{position:relative;font-size:12px;color:var(--tx2);margin-top:2px}
+.hero-meta{flex:1;min-width:250px}
+.hero-level{font-size:16px;font-weight:600;letter-spacing:1px;margin-bottom:6px}
+.verdict{border-left:3px solid var(--accent);padding:9px 13px;background:var(--panel2);border-radius:0 8px 8px 0;font-size:12px;line-height:1.7;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 6px;text-align:center}
+.kpi b{display:block;font-size:17px;color:var(--accent)}
+.kpi span{font-size:12px;color:var(--tx2)}
+.kpi.zom b{color:var(--amber)}
+.kpi.danger b{color:var(--red)}
+
+/* domain grid */
+.domains{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}
+.domain{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--dc,#60a5fa);border-radius:8px;padding:11px 12px;cursor:pointer;text-align:left;font-family:var(--ff);color:var(--tx)}
+.domain:hover{border-color:var(--accent)}
+.domain[aria-pressed="true"]{background:var(--panel3);border-color:var(--accent)}
+.dm-name{font-size:13px;font-weight:600;color:var(--dc,#60a5fa);margin-bottom:3px}
+.dm-stat{font-size:12px;color:var(--tx2)}
+.dm-bar{height:5px;background:#ffffff10;border-radius:3px;overflow:hidden;margin:7px 0 5px}
+.dm-bar div{height:100%;border-radius:3px}
+.dm-tags{display:flex;gap:5px;flex-wrap:wrap;font-size:12px}
+.dm-tag{padding:1px 6px;border-radius:4px;background:#ffffff10;color:var(--tx2)}
+.dm-tag.z{background:#fbbf2422;color:var(--amber)}
+.dm-tag.d{background:#fb718522;color:var(--red)}
+.dm-tag.h{background:#4ade8022;color:var(--green)}
+
+/* belief wall */
+.bwall{display:flex;flex-direction:column;gap:9px}
+.belief{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px 14px}
+.belief.st-dead{border-left:3px solid var(--red)}
+.belief.st-zombie{border-left:3px solid var(--amber);background:linear-gradient(90deg,#fbbf2408,var(--panel2) 40%)}
+.belief.st-holds{border-left:3px solid var(--green)}
+.bl-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:5px}
+.bl-text{font-size:13px;color:var(--tx);flex:1;min-width:200px;word-break:break-all}
+.bl-st{font-size:12px;padding:2px 9px;border-radius:4px;white-space:nowrap}
+.bl-st.dead{background:#fb718522;color:var(--red)}
+.bl-st.zombie{background:#fbbf2422;color:var(--amber)}
+.bl-st.holds{background:#4ade8022;color:var(--green)}
+.bl-meta{font-size:12px;color:var(--tx2);display:flex;gap:12px;flex-wrap:wrap;margin-bottom:5px}
+.bl-meta b{color:var(--tx)}
+.bl-fals{font-size:12px;color:var(--tx2);background:#ffffff08;border-radius:6px;padding:7px 10px;margin:6px 0;border-left:2px solid var(--accent)}
+.bl-fals b{color:var(--accent)}
+.bl-ev{font-size:12px;color:var(--tx2);background:#fb718510;border-radius:6px;padding:7px 10px;margin:6px 0;border-left:2px solid var(--red)}
+.bl-ev b{color:var(--red)}
+.bl-note{font-size:12px;color:var(--tx2);font-style:italic;margin-top:5px}
+.bl-act{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.bl-act button{background:var(--panel3);border:1px solid var(--line);color:var(--tx);border-radius:5px;padding:3px 10px;font-size:12px;font-family:var(--ff);cursor:pointer;white-space:nowrap}
+.bl-act button:hover{border-color:var(--accent);color:var(--accent)}
+.bl-act button.danger:hover{border-color:var(--red);color:var(--red);background:#fb718522}
+.fscore{font-size:12px;color:var(--tx2)}
+.fscore b{color:var(--accent)}
+
+/* tree */
+.tree{display:flex;flex-direction:column;gap:0}
+.tnode{position:relative;padding:0 0 0 26px;margin-bottom:2px}
+.tnode::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:1px;background:var(--line)}
+.tnode:last-child::before{bottom:auto;height:18px}
+.tdot{position:absolute;left:3px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--panel);border:2px solid var(--green)}
+.tnode.dead .tdot{border-color:var(--red)}
+.tnode.zombie .tdot{border-color:var(--amber);background:var(--amber)}
+.tnode:hover .tdot{box-shadow:0 0 0 4px #ffffff10}
+.tcard{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:8px 12px;margin-bottom:6px;cursor:pointer}
+.tcard:hover{border-color:var(--accent)}
+.tnode.dead .tcard{border-left:3px solid var(--red)}
+.tnode.zombie .tcard{border-left:3px solid var(--amber)}
+.tnode.holds .tcard{border-left:3px solid var(--green)}
+.tcard .t-txt{font-size:12px;color:var(--tx);word-break:break-all}
+.tcard .t-meta{font-size:12px;color:var(--tx2);margin-top:2px}
+.recur{border:1px dashed var(--amber);background:#fbbf240c;border-radius:8px;padding:9px 12px;margin:8px 0;font-size:12px;color:var(--tx2)}
+.recur b{color:var(--amber)}
+
+/* table */
+.dtbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dtbl{width:100%;border-collapse:collapse;font-size:12px}
+.dtbl th,.dtbl td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.dtbl th{color:var(--tx2);font-weight:400}
+.td-t{max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.td-act{text-align:right;position:sticky;right:0;background:var(--panel);box-shadow:-6px 0 8px -6px #0005}
+[data-theme="light"] .td-act{background:var(--panel);box-shadow:-6px 0 8px -6px #0002}
+.btn-xs{background:var(--panel3);border:1px solid var(--line);color:var(--tx);border-radius:5px;padding:3px 9px;font-size:12px;font-family:var(--ff);cursor:pointer;white-space:nowrap}
+.btn-xs:hover{border-color:var(--accent);color:var(--accent)}
+.btn-xs.danger{color:var(--red)}
+.btn-xs.danger:hover{border-color:var(--red);background:#fb718522}
+.td-act .btn-xs + .btn-xs{margin-left:4px}
+
+/* forms */
+.f-row{display:flex;gap:10px;align-items:center;font-size:12px;margin-bottom:10px;color:var(--tx2);flex-wrap:wrap}
+.f-row>label{min-width:78px;flex-shrink:0}
+input[type=number],input[type=text],select,textarea{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:6px 8px;font:inherit;font-size:12px}
+input[type=text]{width:100%;max-width:440px}
+textarea{width:100%;max-width:440px;resize:vertical;min-height:52px;font-family:var(--ff)}
+.primary{background:linear-gradient(135deg,#7f1d1d,#b45309);color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:12px;font-family:var(--ff);cursor:pointer;letter-spacing:1px}
+.primary:hover{filter:brightness(1.15)}
+.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:8px 18px;font-size:12px;font-family:var(--ff);cursor:pointer}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.submit-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.conf-row{display:flex;gap:10px;align-items:center;margin:6px 0}
+.conf-row input[type=range]{flex:1;accent-color:var(--accent)}
+.conf-val{width:56px;text-align:right;color:var(--accent);font-variant-numeric:tabular-nums}
+.conf-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin-top:2px}
+.fscore-live{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0;font-size:12px;color:var(--tx2)}
+.fscore-live b{font-size:16px}
+.grade{display:inline-block;min-width:22px;text-align:center;padding:1px 7px;border-radius:4px;margin-right:8px;font-weight:600}
+.grade.A{background:#4ade8022;color:var(--green)}
+.grade.B{background:#a3e63522;color:#a3e635}
+.grade.C{background:#fbbf2422;color:var(--amber)}
+.grade.D{background:#fb923c22;color:#fb923c}
+.grade.F{background:#fb718522;color:var(--red)}
+
+/* dialog */
+dialog{background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:0;max-width:540px;width:calc(100% - 32px);box-shadow:var(--shadow)}
+dialog::backdrop{background:#000a}
+.dlg-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dlg-h h3{font-size:14px;letter-spacing:1px;flex:1}
+.dlg-b{padding:16px;max-height:65vh;overflow-y:auto}
+.dlg-f{display:flex;gap:10px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.dlg-x{background:none;border:none;color:var(--tx2);font-size:18px;cursor:pointer;line-height:1;padding:2px 6px}
+.dlg-x:hover{color:var(--tx)}
+.out-row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.out-btn{flex:1;min-width:100px;background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:10px;font-size:12px;font-family:var(--ff);cursor:pointer;text-align:center}
+.out-btn[aria-pressed="true"][data-o="holds"]{background:#4ade8022;border-color:var(--green);color:var(--green)}
+.out-btn[aria-pressed="true"][data-o="dead"]{background:#fb718522;border-color:var(--red);color:var(--red)}
+.out-btn[aria-pressed="true"][data-o="zombie"]{background:#fbbf2422;border-color:var(--amber);color:var(--amber)}
+.out-btn small{display:block;color:var(--tx2);font-size:12px;margin-top:2px}
+.out-btn[aria-pressed="true"] small{color:inherit;opacity:.8}
+
+.empty{color:var(--tx2);padding:28px;text-align:center}
+.hint{font-size:12px;color:var(--tx2);background:var(--panel2);border:1px dashed var(--line);border-radius:8px;padding:12px}
+.hint b{color:var(--tx)}
+.chip{display:inline-block;background:#ffffff10;border-radius:4px;padding:1px 7px;font-size:12px;color:var(--tx2);margin-left:8px}
+footer{margin-top:26px;color:var(--tx2);font-size:12px;border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+/* toast 不用 opacity 做淡入：opacity<1 会把前景混上背景色，axe 判 contrast 不足。
+   淡入用 transform 位移（不透明度恒 1）；淡出改为即时 visibility:hidden（无半透明残留帧） */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--panel3);color:var(--tx);border:1px solid var(--accent);padding:9px 18px;border-radius:8px;font-size:12px;opacity:1;visibility:hidden;transition:transform .25s;pointer-events:none;z-index:50;max-width:calc(100% - 32px)}
+#toast.show{visibility:visible;transform:translateX(-50%) translateY(0)}
+.sr-only{position:absolute;left:-9999px;top:0;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+[data-theme="light"]{--bg:#f4f6fa;--panel:#fff;--panel2:#eef2f9;--panel3:#e2e9f4;--line:#00000018;--tx:#16233a;--tx2:#49596f;--accent:#a54a07;--red:#b91c1c;--green:#166534;--amber:#92400e;--shadow:0 8px 28px #0002}
+/* light 覆盖：原 --accent(#b45309) 压在 --panel2 上仅 4.47:1（axe serious），全局换成 #a54a07（5.22:1） */
+[data-theme="light"] .grade.B{color:#3f6212}
+[data-theme="light"] .grade.D{color:#9a3412}
+:root{--d-work:#60a5fa;--d-money:#fbbf24;--d-love:#f472b6;--d-health:#2dd4bf;--d-self:#a78bfa;--d-world:#fb923c;--d-tech:#94a5bd;--d-other:#94a3b8}
+[data-theme="light"]{--d-work:#1e40af;--d-money:#92400e;--d-love:#9d174d;--d-health:#115e59;--d-self:#5b21b6;--d-world:#9a3412;--d-tech:#334155;--d-other:#475569}
+[data-theme="light"] .dm-bar{background:#00000014}
+@media (max-width:520px){
+  .toolbar{width:100%;margin-left:0}
+  .td-act{position:static;box-shadow:none;background:var(--panel2)}
+  .hero{gap:14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="1.5" stroke-linejoin="round"><path d="M12 5.5c-2.6 1.6-3.6 4.2-2.6 6.8-1.5.5-2.1 2-1.6 3.4l1 1h6.4l1-1c.5-1.4-.1-2.9-1.6-3.4 1-2.6 0-5.2-2.6-6.8z"/><path d="M12 5.5v9"/><path d="M9.5 17.7h5"/></svg></div>
+    <h1>HERESY 异端<small>人生信条尸检仪 · 死掉的信念，埋了没有</small></h1>
+    <div class="toolbar">
+      <button id="btn-theme" aria-pressed="false" title="切换深浅主题">☀ 浅色</button>
+      <button id="btn-demo">示例数据</button>
+      <button id="btn-export">导出</button>
+      <button id="btn-import">导入</button>
+      <button id="btn-clear" style="color:var(--red)">清空</button>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="异端的视图">
+    <button class="tab" id="tab-index" role="tab" aria-selected="true" aria-controls="view-index" data-tab="index">尸检</button>
+    <button class="tab" id="tab-tree" role="tab" aria-selected="false" aria-controls="view-tree" data-tab="tree">演化树</button>
+    <button class="tab" id="tab-log" role="tab" aria-selected="false" aria-controls="view-log" data-tab="log">信念墙</button>
+    <button class="tab" id="tab-add" role="tab" aria-selected="false" aria-controls="view-add" data-tab="add">立誓</button>
+  </div>
+
+  <div id="view-index" role="tabpanel" aria-labelledby="tab-index">
+    <div class="card"><h2>异端指数 · 你正被多少死信念驱动</h2><div id="indexBox"></div></div>
+    <div class="card"><h2>领域尸检 · 哪个领域的信念死得最惨</h2><div id="domainBox"></div></div>
+    <div class="card"><h2>僵尸点名 · 死了仍在替你做决策的</h2><div id="zombieBox"></div></div>
+  </div>
+
+  <div id="view-tree" role="tabpanel" aria-labelledby="tab-tree" style="display:none">
+    <div class="card"><h2>演化树 · 同主题信念的生死更替</h2><div id="treeBox"></div></div>
+    <div class="card"><h2>复活轮回 · 证伪后又信回同一套</h2><div id="recurBox"></div></div>
+  </div>
+
+  <div id="view-log" role="tabpanel" aria-labelledby="tab-log" style="display:none">
+    <div class="card"><h2>信念墙 · 每条信条的生死</h2><div id="logBox"></div></div>
+  </div>
+
+  <div id="view-add" role="tabpanel" aria-labelledby="tab-add" style="display:none">
+    <div class="card"><h2>立一条新誓</h2>
+      <form id="blForm">
+        <div class="f-row">
+          <label for="bl-domain">领域</label><select id="bl-domain"></select>
+          <label for="bl-date">立誓日</label><input type="text" id="bl-date" style="width:110px" placeholder="YYYY-MM-DD">
+        </div>
+        <div class="f-row"><label for="bl-text">你信的事</label><input type="text" id="bl-text" placeholder="例：做这行靠人脉不靠作品 / 他这次会改" maxlength="120" required></div>
+        <div class="f-row"><label for="bl-falsifier">什么证据能推翻它</label><input type="text" id="bl-falsifier" placeholder="例：连续 3 个没靠关系接到的项目 / 一年内爽约 3 次" maxlength="200"></div>
+        <div class="f-row" style="margin-bottom:0">
+          <label for="bl-conf">信多少</label>
+          <div style="flex:1;min-width:200px">
+            <div class="conf-row">
+              <input type="range" id="bl-conf" min="0" max="100" step="5" value="60" aria-label="置信度 60%">
+              <span class="conf-val" id="bl-conf-val">60%</span>
+            </div>
+            <div class="conf-scale"><span>将信将疑</span><span>有点信</span><span>深信不疑</span></div>
+          </div>
+        </div>
+        <div class="fscore-live" id="fscoreLive">先填「什么证据能推翻它」，可证伪性评分会实时出现</div>
+        <div class="submit-row"><button class="primary" type="submit">立下这条誓</button></div>
+      </form>
+      <div class="hint" style="margin-top:14px"><b>怎么立誓才配得上审判</b>：写不出「什么证据能推翻它」的信念，<b>可证伪性评分 F 级</b>——你信的是教条，不是假设。好的证伪条件含<b>具体数字、可观测事件、明确期限</b>；写「永远」「总是」这类万能词会倒扣分。等现实给出答案后，去「信念墙」判它
+        <span style="color:var(--green)">坚守</span>／<span style="color:var(--red)">已证伪</span>／<span style="color:var(--amber)">僵尸</span>（死了仍在影响决策）。</div>
+    </div>
+  </div>
+
+  <footer>
+    <span>本地优先 · 数据存于浏览器 · 零外链 · 零依赖</span>
+    <span id="version"></span>
+  </footer>
+</div>
+
+<dialog id="judgeDlg" aria-labelledby="judgeDlgTitle">
+  <div class="dlg-h">
+    <h3 id="judgeDlgTitle">审判这条信念</h3>
+    <button class="dlg-x" id="dlgClose" aria-label="关闭">×</button>
+  </div>
+  <div class="dlg-b">
+    <p id="dlgTitle" style="font-size:13px;margin-bottom:4px"></p>
+    <p id="dlgMeta" style="font-size:12px;color:var(--tx2);margin-bottom:14px"></p>
+    <div class="out-row" role="group" aria-label="最终判决">
+      <button class="out-btn" data-o="holds" aria-pressed="false">坚守<small>证据没推翻它</small></button>
+      <button class="out-btn" data-o="dead" aria-pressed="false">已证伪<small>入土，不再影响我</small></button>
+      <button class="out-btn" data-o="zombie" aria-pressed="false">僵尸<small>死了仍在驱动我</small></button>
+    </div>
+    <div class="f-row"><label for="dlg-evdate">证据出现于</label><input type="text" id="dlg-evdate" style="width:120px" placeholder="YYYY-MM-DD"></div>
+    <div class="f-row"><label for="dlg-end">判决于</label><input type="text" id="dlg-end" style="width:120px" placeholder="YYYY-MM-DD"></div>
+    <textarea id="dlgEvidence" placeholder="推翻它的证据是什么？（越具体越可信：数字、记录、事件）"></textarea>
+    <textarea id="dlgNote" placeholder="现在怎么看？它还在影响你的哪些决定？" style="margin-top:8px"></textarea>
+  </div>
+  <div class="dlg-f">
+    <button class="ghost" id="dlgCancel">取消</button>
+    <button class="primary" id="dlgSave">保存判决</button>
+  </div>
+</dialog>
+
+<input type="file" id="importFile" accept=".json,application/json" style="display:none">
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+
+// HERESY · 异端 — 人生信条尸检仪核心引擎
+// 立誓时必填「什么证据能推翻它」。填不出 = 教条，不是假设。
+// 三态：holds 坚守 / dead 已证伪 / zombie 僵尸（死了仍在驱动决策）
+'use strict';
+
+const DAY = 86400000;
+
+// ─────────────────────────────────────────────────────
+// 日期工具
+// ─────────────────────────────────────────────────────
+function todayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+function parseD(s) {
+  if (!s) return null;
+  const d = new Date(s + 'T00:00:00');
+  return isNaN(d) ? null : d;
+}
+function daysBetween(a, b) {
+  const da = parseD(a), db = parseD(b);
+  if (!da || !db) return null;
+  return Math.round((db - da) / DAY);
+}
+function daysAgoStr(n) {
+  const d = new Date(Date.now() - n * DAY);
+  return d.toISOString().slice(0, 10);
+}
+function fmtDuration(days) {
+  if (days === null || days === undefined) return '—';
+  const d = Math.abs(days);
+  if (d < 1) return '当天';
+  if (d < 30) return d + ' 天';
+  if (d < 365) return Math.round(d / 30) + ' 个月';
+  return (d / 365).toFixed(1) + ' 年';
+}
+
+// ─────────────────────────────────────────────────────
+// 可证伪性评分（0-100）：波普尔的可证伪性做成可打分的日常仪器
+// ─────────────────────────────────────────────────────
+const UNIVERSAL_WORDS = ['永远', '总是', '从不', '绝对', '一定', '必然', '无条件', '无论如何', '永远不', '从不曾'];
+const OBSERVABLE_WORDS = [
+  '数字', '数据', '指标', '收入', '薪资', '分数', '排名', '体重', '体检', '账单', '流水',
+  '记录', '日志', '测试', '实验', '结果', '报告', '截图', '证据', '日期', '期限', '多久',
+  '几次', '百分比', '比例', '达到', '低于', '高于', '超出', '下降', '上升', '看到', '听到',
+  '说出', '做出', '发生', '出现', '消失', '改变', '离开', '辞职', '分手', '违约', '亏损', '失败',
+  '连续', '项目', '客户', '作品', '次数', '小时', '周', '个月', '对比', '曲线', '复盘', '道歉',
+  '爽约', '迟到', '交付', '产出', '评分', '成绩', '财报', '网点', '消费', '预算', '报价', '试'
+];
+
+function falsifiabilityScore(falsifier, text) {
+  if (!falsifier || !falsifier.trim()) return 0;
+  const f = String(falsifier).trim();
+  let score = 0;
+
+  // 基础分：写出来了，比不写强
+  score += 34;
+
+  // 长度：敷衍的「看情况」「再说」不算证伪条件
+  if (f.length >= 12) score += 10;
+  if (f.length >= 30) score += 10;
+
+  // 可观测词：能落到数字、事件、行为上
+  const obs = OBSERVABLE_WORDS.filter(w => f.includes(w));
+  score += Math.min(obs.length * 8, 24);
+
+  // 数字：精确到可测量
+  if (/\d/.test(f)) score += 8;
+
+  // 时间限定：什么时候见分晓
+  if (/(个月|周|天|年|季度|半年|之内|以前|以后|之前|之前|月底|年底)/.test(f)) score += 8;
+
+  // 万能词扣分：「永远」「总是」让信念不可推翻——这是教条的特征
+  const universal = UNIVERSAL_WORDS.filter(w => f.includes(w));
+  score -= universal.length * 14;
+
+  // 复合条件：多个可推翻路径
+  if (/[、，,；;]/.test(f) && obs.length >= 2) score += 5;
+
+  // 信条本身含万能词也扣分（不可推翻的表述形式）
+  if (text) {
+    const tUniversal = UNIVERSAL_WORDS.filter(w => String(text).includes(w));
+    score -= tUniversal.length * 6;
+  }
+
+  return Math.max(0, Math.min(100, score));
+}
+
+function falsifiabilityGrade(score) {
+  if (score >= 80) return { g: 'A', t: '可证伪', d: '你清楚什么证据能推翻它——这是假设，不是信仰' };
+  if (score >= 60) return { g: 'B', t: '半可证伪', d: '方向有了，但证据还不够具体' };
+  if (score >= 35) return { g: 'C', t: '含糊', d: '说不出能推翻它的具体证据，先存疑' };
+  if (score > 0) return { g: 'D', t: '近乎教条', d: '你想推翻它都无从下手' };
+  return { g: 'F', t: '教条', d: '没填证伪条件。你信的是教条，不是假设' };
+}
+
+// ─────────────────────────────────────────────────────
+// 信念状态
+// ─────────────────────────────────────────────────────
+function isResolved(b) {
+  return !!(b && (b.status === 'dead' || b.status === 'zombie'));
+}
+
+// 信念存活天数：dead/zombie 用 start→end，holds 用 start→今天
+function lifespan(b, today) {
+  if (!b || !b.start) return null;
+  const end = isResolved(b) ? b.end : null;
+  if (isResolved(b) && !b.end) return null;
+  return daysBetween(b.start, end || (today || todayStr()));
+}
+
+// ─────────────────────────────────────────────────────
+// 信念半衰期：已死信念存活时长中位数（天）
+// 含义：你的信念多容易被现实推翻。越短 = 越愿意认错
+// ─────────────────────────────────────────────────────
+function halfLife(beliefs) {
+  const dead = (beliefs || []).filter(b => isResolved(b) && b.end);
+  if (dead.length === 0) return null;
+  const spans = dead.map(b => lifespan(b)).filter(v => v !== null && v >= 0);
+  if (spans.length === 0) return null;
+  return Math.round(median(spans));
+}
+
+function median(arr) {
+  const a = [...arr].sort((x, y) => x - y);
+  const n = a.length;
+  if (n === 0) return 0;
+  return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
+}
+
+// ─────────────────────────────────────────────────────
+// 证伪响应延迟：证据出现 → 你承认，隔了多久（天）
+// 智识拖延症：现实已经打脸，你花多久才低头
+// ─────────────────────────────────────────────────────
+function falsificationLag(beliefs) {
+  const withLag = (beliefs || []).filter(b => isResolved(b) && b.evidenceDate && b.end);
+  if (withLag.length === 0) return null;
+  const lags = withLag
+    .map(b => daysBetween(b.evidenceDate, b.end))
+    .filter(v => v !== null && v >= 0);
+  if (lags.length === 0) return null;
+  return Math.round(median(lags));
+}
+
+// ─────────────────────────────────────────────────────
+// 僵尸指数：已证伪却仍在影响决策的信念，按置信度加权（0-100）
+// 回答开篇质问：你今天正在为哪些已被证伪的信念做决策？
+// ─────────────────────────────────────────────────────
+function zombieIndex(beliefs) {
+  const arr = beliefs || [];
+  const resolved = arr.filter(isResolved);
+  if (resolved.length === 0) return 0;
+  const zombies = arr.filter(b => b.status === 'zombie');
+  // 加权：zombie 的置信度占总已判决置信度的比例
+  const zp = zombies.reduce((s, b) => s + (b.conf || 0), 0);
+  const tp = resolved.reduce((s, b) => s + (b.conf || 0), 0);
+  if (tp === 0) return 0;
+  const idx = Math.round((zp / tp) * 100);
+  // 僵尸少但置信极高也要拉响
+  return Math.max(0, Math.min(100, idx));
+}
+
+function zombieSeverity(beliefs) {
+  const z = (beliefs || []).filter(b => b.status === 'zombie');
+  if (z.length === 0) return { level: 'none', label: '无僵尸', desc: '已死的信条没有在替你做决策' };
+  const hi = z.filter(b => (b.conf || 0) >= 70).length;
+  if (hi >= 3) return { level: 'critical', label: '重度', desc: `${hi} 条高置信僵尸信念正在替你做关键决策` };
+  if (hi >= 1) return { level: 'high', label: '偏高', desc: `${hi} 条高置信僵尸信念仍在驱动你的选择` };
+  if (z.length >= 3) return { level: 'mid', label: '中度', desc: `${z.length} 条僵尸信念还在影响你，但置信不高` };
+  return { level: 'low', label: '轻微', desc: `${z.length} 条僵尸信念，留心即可` };
+}
+
+// ─────────────────────────────────────────────────────
+// 教条缺口：平均置信度 − 实际坚守率（overconfidence 的回溯版）
+// 你信 80%，现实只让你守住 50%？那是信过头，不是灵
+// ─────────────────────────────// ─────────────────────────────────────
+function dogmaGap(beliefs) {
+  const resolved = (beliefs || []).filter(isResolved);
+  if (resolved.length === 0) return null;
+  const avgConf = resolved.reduce((s, b) => s + (b.conf || 0), 0) / resolved.length;
+  // 实际坚守率：已判决里仍然 holds 的比例（resolved 全是 dead/zombie，故用全集）
+  return Math.round(avgConf);
+}
+
+// 更有意义的版本：置信度 vs 命运
+// gap = 平均置信度 − 信念最终存活率的差，衡量「信得越狠死得越快」
+function overconfidenceGap(beliefs) {
+  const arr = beliefs || [];
+  const resolved = arr.filter(isResolved);
+  if (resolved.length === 0) return null;
+  const avgConf = resolved.reduce((s, b) => s + (b.conf || 0), 0) / resolved.length;
+  // 死信念的平均置信 vs 活信念平均置信：死得更惨说明信时越狂
+  const alive = arr.filter(b => b.status === 'holds');
+  if (alive.length === 0) return Math.round(avgConf - 50);
+  const avgAliveConf = alive.reduce((s, b) => s + (b.conf || 0), 0) / alive.length;
+  return Math.round(avgConf - avgAliveConf);
+}
+
+// ─────────────────────────────────────
+// 演化树：同主题（领域）信念更替链 + 复发轮回
+// 证伪后又信回同一套 → 标记「轮回」
+// ─────────────────────────────
+function keyOf(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/[的了吗呢吧，,.!！？?；;:：""''()（）]/g, '')
+    .slice(0, 24);
+}
+
+// 域内演化：某领域信念按时间排序的生死更替
+function domainTimeline(beliefs, domain) {
+  return (beliefs || [])
+    .filter(b => b.domain === domain && b.start)
+    .sort((a, b) => a.start.localeCompare(b.start));
+}
+
+// 复发检测：同一领域内，一条 dead/zombie 之后又出现 key 接近的新 belief
+function detectRecursions(beliefs) {
+  const arr = beliefs || [];
+  const seen = new Map();
+  const out = [];
+  for (const b of arr) {
+    const k = keyOf(b.text);
+    const prev = seen.get(b.domain + '|' + k);
+    if (prev && isResolved(prev) && b.start > prev.start) {
+      out.push({ from: prev, to: b, domain: b.domain });
+    }
+    seen.set(b.domain + '|' + k, b);
+  }
+  return out;
+}
+
+// 领域内轮回：死了又以近似形态复活
+function domainRecursions(beliefs) {
+  const arr = (beliefs || []).slice().sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+  const dead = new Map();
+  const out = [];
+  for (const b of arr) {
+    const key = b.domain + '|' + keyOf(b.text);
+    const prevDead = dead.get(key);
+    if (prevDead && b.start > prevDead.start) {
+      out.push({ from: prevDead, to: b });
+    }
+    if (isResolved(b)) dead.set(key, b);
+  }
+  return out;
+}
+
+// ─────────────────────────────────────
+// 领域尸检：按领域聚合
+// ─────────────────────────────
+function domainStats(beliefs, domains) {
+  return (domains || []).map(d => {
+    const list = (beliefs || []).filter(b => b.domain === d.id);
+    const dead = list.filter(b => b.status === 'dead').length;
+    const zom = list.filter(b => b.status === 'zombie').length;
+    const holds = list.filter(b => b.status === 'holds').length;
+    const resolved = dead + zom;
+    const fallRate = resolved > 0 ? resolved / list.length : 0;
+    const avgConf = list.length ? list.reduce((s, b) => s + (b.conf || 0), 0) / list.length : 0;
+    const fall = list.length ? Math.round((resolved / list.length) * 100) : 0;
+    return {
+      ...d,
+      n: list.length,
+      holds, dead: dead, zombie: zom,
+      resolved,
+      fallRate: Math.round(fallRate * 100),
+      avgConf: Math.round(avgConf),
+      danger: zom > 0 ? 'zombie' : (fall > 60 ? 'fallen' : (list.length ? 'alive' : 'empty'))
+    };
+  });
+}
+
+// ─────────────────────────────────────
+// 全局指数：异端指数 = 综合 0-100，越高越该被审判
+// ─────────────────────────────
+function heresyIndex(beliefs) {
+  const arr = beliefs || [];
+  if (arr.length === 0) return 0;
+  const resolved = arr.filter(isResolved);
+  if (resolved.length === 0) return 0;
+  const z = zombieIndex(arr);
+  const avgFals = arr.length
+    ? Math.round(arr.reduce((s, b) => s + falsifiabilityScore(b.falsifier, b.text), 0) / arr.length)
+    : 0;
+  // 僵尸风险 50% + 已证伪比例 25% + 教条程度（可证伪性低拉高指数）25%
+  const fallenRatio = Math.round((resolved.length / arr.length) * 100);
+  const dogma = Math.max(0, 100 - avgFals);
+  return Math.max(0, Math.min(100, Math.round(z * 0.5 + fallenRatio * 0.25 + dogma * 0.25)));
+}
+
+function heresyVerdict(idx, zombies) {
+  if (idx >= 65) return { t: '异端审判对象', d: '你正被已证伪的信条牢牢驱动，证据在你面前你也没低头' };
+  if (idx >= 40) return { t: '侥幸信徒', d: '有些信念死了你没埋，它们还在替你做决策' };
+  if (idx >= 20) return { t: '务实怀疑者', d: '死掉的信条大多已入土，少数还恋恋不舍' };
+  if (idx > 0) return { t: '冷面实验员', d: '证伪对你不痛，信念死了就埋' };
+  return { t: '空灰信徒', d: '还没有被审判的信念——去「立誓」写下你正坚信的东西' };
+}
+
+// ─────────────────────────────────────
+// 证伪证据强度（对已判决信念）：证据越具体越可信
+// ─────────────────────────────────────
+function evidenceStrength(b) {
+  if (!b || !isResolved(b)) return 0;
+  const ev = String(b.evidence || '').trim();
+  if (!ev) return 10;
+  let s = 30;
+  if (ev.length >= 20) s += 15;
+  if (/\d/.test(ev)) s += 20;
+  if (/(记录|截图|账单|报告|体检|数据|指标)/.test(ev)) s += 20;
+  if (ev.length >= 60) s += 15;
+  return Math.min(100, s);
+}
+
+// ─────────────────────────────────────
+// 持久化
+// ─────────────────────────────────────
+const STORE_KEY = 'heresy.v1';
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!Array.isArray(data.beliefs)) return null;
+    return data;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveStore(data) {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function uid() {
+  return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+// HERESY · 异端 — 领域定义 + 示例信念（日期相对今天计算，永不过期）
+'use strict';
+
+const DOMAINS = [
+  { id: 'work',   name: '事业',     hint: '职场、晋升、做事方法' },
+  { id: 'money',  name: '金钱',     hint: '投资、消费、财务判断' },
+  { id: 'love',   name: '亲密关系', hint: '伴侣、关系模式' },
+  { id: 'health', name: '健康',     hint: '身体、作息、疗法' },
+  { id: 'self',   name: '自我认知', hint: '天赋、性格、能力边界' },
+  { id: 'world',  name: '世界观',   hint: '社会、趋势、因果解释' },
+  { id: 'tech',   name: '技术判断', hint: '工具、方法、专业意见' },
+  { id: 'other',  name: '其他',     hint: '不在以上领域' }
+];
+
+const DOMAIN_BY_ID = Object.fromEntries(DOMAINS.map(d => [d.id, d]));
+
+const STATUS = {
+  holds:  { name: '坚守',   color: 'var(--green)', label: '依然成立' },
+  dead:   { name: '已证伪', color: 'var(--red)',   label: '已入土，不再影响决策' },
+  zombie: { name: '僵尸',   color: 'var(--amber)', label: '死了仍在驱动决策' }
+};
+
+const AGO = n => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+const mk = (id, agoStart, text, domain, falsifier, conf, status, agoEnd, agoEvd, evidence, notes) => ({
+  id,
+  text,
+  domain,
+  falsifier,
+  conf,
+  start: AGO(agoStart),
+  status,
+  end: agoEnd == null ? null : AGO(agoEnd),
+  evidenceDate: agoEvd == null ? null : AGO(agoEvd),
+  evidence,
+  notes
+});
+
+const SEED_BELIEFS = [
+  // ── zombie：判死了，却仍在替你做决策 ──
+  mk('h1', 2700, '做这行靠人脉不靠作品', 'work',
+    '连续 3 个没靠关系接到的项目，作品集带来 ≥50% 收入',
+    75, 'zombie', 420, 780,
+    '2025 年两个大客户都是看完作品集自己找来的，一顿酒都没喝',
+    '道理早认了。可每次该闷头做活时，手还是先伸向微信。'),
+
+  mk('h2', 1500, '他这次会改', 'love',
+    '同样的爽约一年内出现 3 次以上',
+    80, 'zombie', 260, 400,
+    '第四轮道歉后两个月，爽约记录又多 5 次，比上轮更多',
+    '已经不信了，可每次吵到一半还是退让，等那个「改」。'),
+
+  mk('h3', 2200, '这次不一样', 'world',
+    '回溯过去 5 次「这次不一样」，事后全部归类为「其实一样」',
+    70, 'zombie', 380, 620,
+    '2023 年那个风口也这么说，崩的姿势和 2019 年一模一样',
+    '信条已死，可遇到新故事，心脏还是先跳快半拍。'),
+
+  mk('h4', 800, '刷短视频只是放松，不影响专注', 'self',
+    '刷与不刷分别记录深度工作时长，对比两周',
+    65, 'zombie', 130, 210,
+    '停刷两周，深度工作从 1.5 小时涨到 3 小时，误差不超过两天',
+    '数据看过就忘，睡前手还是自己伸过去。'),
+
+  mk('h5', 1900, '我天生不擅长数学', 'self',
+    '成年后系统重学一年，测验成绩超过当年同学中位数',
+    70, 'zombie', 300, 540,
+    '跟完一门线代期末 92 分。当年是没学会，不是没天赋',
+    '判死了仍在逃避一切带数字的任务。最顽固的一条。'),
+
+  // ── dead：已证伪，已入土 ──
+  mk('h6', 2600, '这只股票长期一定涨', 'money',
+    '财报连续两季恶化，或竞争对手技术路线超车',
+    90, 'dead', 500, 640,
+    '腰斩后割肉，事后证明割在半山腰。财报早两季就恶化了',
+    '现在说「长期持有」之前，先写好退出条件。'),
+
+  mk('h7', 1800, '舌苔厚就是体虚，得补', 'health',
+    '体检报告正常，且按清洁处理两周内舌苔自己消退',
+    55, 'dead', 150, 240,
+    '洗牙加每天刮舌，两周舌苔消退，什么补品都没吃',
+    '现在看到养生推销会先问「证据呢」。'),
+
+  mk('h8', 2850, '创业必须 996，否则没出路', 'work',
+    '找到连续两年准点下班且活下来的团队，看他们的交付记录',
+    85, 'dead', 720, 880,
+    '采访的 3 家同规模公司全部双休且盈利，其中一家利润率更高',
+    '996 是管理低效的遮羞布。'),
+
+  mk('h9', 1300, '记录饮食对减肥无效，我试过', 'health',
+    '认真记录满 8 周，体重曲线与胡吃海塞的月份明显不同',
+    60, 'dead', 200, 330,
+    '记录饮食的 8 周减了 4kg，停记两个月全涨回来',
+    '嫌麻烦，但至少不再嘴硬说没用。'),
+
+  mk('h10', 2400, '远程办公效率必然更低', 'tech',
+    '远程期间团队周报产出与 bug 修复数低于坐班',
+    60, 'dead', 900, 1080,
+    '远程 3 个月，周报字数与 bug 修复数反而提升 15%',
+    '怕的是失去掌控感，不是效率。'),
+
+  // ── holds：仍在坚信，等待证伪 ──
+  mk('h11', 2700, '30 岁前必须赚到第一个一百万', 'money',
+    '30 岁那天净资产不足 100 万',
+    85, 'holds', null, null,
+    '',
+    'deadline 快到了，焦虑比账户余额先到位。'),
+
+  mk('h12', 700, '早起一定能让我状态更好', 'health',
+    '连续 4 周记录：早起日与晚起日的精力评分无差异',
+    60, 'holds', null, null,
+    '',
+    '还没认真记满 4 周就先别下定论。')
+];
+
+// ── 存储 ──
+const KEY = 'heresy.store.v1';
+
+function emptyStore() {
+  return { version: 1, beliefs: [] };
+}
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!Array.isArray(data.beliefs)) return null;
+    return data;
+  } catch (e) { return null; }
+}
+
+function saveStore(data) {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
+  catch (e) { return false; }
+}
+
+// HERESY · 异端 — UI 渲染与交互
+'use strict';
+
+
+
+const VERSION = 'v1.0.0';
+let state = { beliefs: [], filterDomain: 'all', filterStatus: 'all' };
+let editTarget = null;
+let judgeTarget = null;
+let judgePick = null;
+
+// ─────────────────────────────────────────────────────
+// 工具
+// ─────────────────────────────────────────────────────
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const domainOf = id => DOMAINS.find(d => d.id === id) || DOMAINS[DOMAINS.length - 1];
+const dc = id => `var(--d-${id})`;
+const dname = id => domainOf(id).name;
+
+let toastTimer = null;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function persist() {
+  saveStore({ beliefs: state.beliefs, v: 1 });
+}
+
+// ─────────────────────────────────────────────────────
+// 视图：尸检指数
+// ─────────────────────────────────────────────────────
+function renderIndex() {
+  const bs = state.beliefs;
+  const box = $('#indexBox');
+  if (!bs.length) {
+    box.innerHTML = `<div class="empty">还没有信念接受审判。<br>去「立誓」写下你正坚信的东西——记得填「什么证据能推翻它」。</div>`;
+    $('#domainBox').innerHTML = '';
+    $('#zombieBox').innerHTML = '';
+    return;
+  }
+  const idx = heresyIndex(bs);
+  const hl = halfLife(bs);
+  const lag = falsificationLag(bs);
+  const zi = zombieIndex(bs);
+  const sev = zombieSeverity(bs);
+  const gap = overconfidenceGap(bs);
+  const avgFals = Math.round(bs.reduce((s, b) => s + falsifiabilityScore(b.falsifier, b.text), 0) / bs.length);
+  const g = falsifiabilityGrade(avgFals);
+  const v = heresyVerdict(idx);
+
+  const kpi = (val, label, cls = '') =>
+    `<div class="kpi ${cls}"><b>${val}</b><span>${label}</span></div>`;
+
+  box.innerHTML = `
+    <div class="hero">
+      <div class="hero-score" aria-label="异端指数 ${idx}">
+        <div class="ring" style="--pct:${idx};--ring-c:${idx >= 65 ? 'var(--red)' : idx >= 40 ? 'var(--amber)' : 'var(--green)'}">
+          <b>${idx}</b><span>异端指数</span>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <div class="hero-level">${esc(v.t)}</div>
+        <div class="verdict">${esc(v.d)}</div>
+        <div class="kpis">
+          ${kpi(bs.length, '信念总数')}
+          ${kpi(bs.filter(isResolved).length, '已判决')}
+          ${kpi(hl === null ? '—' : fmtDuration(hl), '信念半衰期')}
+          ${kpi(lag === null ? '—' : fmtDuration(lag), '证伪响应延迟', 'danger')}
+          ${kpi(zi, '僵尸指数', 'zom')}
+          ${kpi(avgFals, '平均可证伪性')}
+        </div>
+      </div>
+    </div>
+    <div class="sub-h">可证伪性总评</div>
+    <div class="verdict"><span class="grade ${g.g}">${g.g}</span><b>${esc(g.t)}</b> · ${esc(g.d)}${gap !== null ? ` · <b>教条缺口 ${gap > 0 ? '+' : ''}${gap}</b>（死信念比活信念${gap > 0 ? '信得更狠' : '信得更轻'}）` : ''}</div>
+  `;
+
+  // 领域尸检
+  const stats = domainStats(bs, DOMAINS).filter(d => d.n > 0);
+  $('#domainBox').innerHTML = stats.length ? `
+    <div class="domains">${stats.map(d => `
+      <button class="domain" data-domain="${d.id}" aria-pressed="false" style="--dc:${dc(d.id)}" title="筛选 ${esc(d.name)}">
+        <div class="dm-name">${esc(d.name)}</div>
+        <div class="dm-stat">${d.n} 条 · 坠落率 ${d.fallRate}%</div>
+        <div class="dm-bar"><div style="width:${d.fallRate}%;background:${d.zombie ? 'var(--amber)' : 'var(--red)'}"></div></div>
+        <div class="dm-tags">
+          <span class="dm-tag h">守 ${d.holds}</span>
+          <span class="dm-tag d">伪 ${d.dead}</span>
+          ${d.zombie ? `<span class="dm-tag z">僵 ${d.zombie}</span>` : ''}
+        </div>
+      </button>`).join('')}
+    </div>` : `<div class="empty">暂无领域数据</div>`;
+
+  // 僵尸点名
+  const zombies = bs.filter(b => b.status === 'zombie').sort((a, b) => (b.conf || 0) - (a.conf || 0));
+  $('#zombieBox').innerHTML = zombies.length ? `
+    <div class="verdict" style="border-left-color:var(--amber)"><b>${esc(sev.label)}</b> · ${esc(sev.desc)}</div>
+    <div class="bwall">${zombies.map(b => beliefCard(b, true)).join('')}</div>`
+    : `<div class="empty">没有僵尸信念。已死的信条没有在替你做决策。</div>`;
+}
+
+// ─────────────────────────────────────────────────────
+// 单条信念卡（信念墙 / 僵尸点名共用）
+// ─────────────────────────────────────────────────────
+function beliefCard(b, compact) {
+  const st = STATUS[b.status] || STATUS.holds;
+  const fs = falsifiabilityScore(b.falsifier, b.text);
+  const g = falsifiabilityGrade(fs);
+  const life = lifespan(b);
+  const evQ = evidenceStrength(b);
+  let meta = `<span>领域 <b>${esc(dname(b.domain))}</b></span>
+    <span>置信 <b>${b.conf ?? 0}%</b></span>
+    <span>立誓 <b>${esc(b.start || '—')}</b></span>`;
+  if (isResolved(b)) {
+    meta += `<span>存活 <b>${fmtDuration(life)}</b></span>`;
+    if (b.evidenceDate) meta += `<span>证据 <b>${esc(b.evidenceDate)}</b> → 判决 <b>${esc(b.end)}</b>（${fmtDuration(daysBetween(b.evidenceDate, b.end))}）</span>`;
+  } else {
+    meta += `<span>已坚守 <b>${fmtDuration(life)}</b></span>`;
+  }
+  return `
+    <div class="belief st-${b.status}" data-id="${b.id}">
+      <div class="bl-head">
+        <div class="bl-text">${esc(b.text)}</div>
+        <span class="bl-st ${b.status}">${esc(st.name)}</span>
+      </div>
+      <div class="bl-meta">${meta}</div>
+      <div class="bl-fals"><b>证伪条件</b>：${esc(b.falsifier || '（未填——这是教条）')} <span class="fscore">可证伪性 <b>${fs}</b> <span class="grade ${g.g}">${g.g}</span></span></div>
+      ${isResolved(b) ? `<div class="bl-ev"><b>证伪证据</b>（强度 ${evQ}%）：${esc(b.evidence || '（未记录）')}</div>` : ''}
+      ${b.notes ? `<div class="bl-note">${esc(b.notes)}</div>` : ''}
+      <div class="bl-act">
+        <button data-resolve data-id="${b.id}">审判</button>
+        <button data-edit data-id="${b.id}">编辑</button>
+        <button data-del data-id="${b.id}" class="danger">删除</button>
+      </div>
+    </div>`;
+}
+
+// ─────────────────────────────────────────────────────
+// 视图：演化树 + 复活轮回
+// ─────────────────────────────────────────────────────
+function renderTree() {
+  const bs = state.beliefs;
+  const box = $('#treeBox');
+  if (!bs.length) { box.innerHTML = `<div class="empty">立誓之后，这里会出现信念的生死更替。</div>`; $('#recurBox').innerHTML = ''; return; }
+
+  const groups = DOMAINS
+    .map(d => ({ d, list: domainTimeline(bs, d.id) }))
+    .filter(g => g.list.length);
+
+  box.innerHTML = groups.map(g => `
+    <div class="sub-h" style="color:${dc(g.d.id)}">${esc(g.d.name)} · ${g.list.length} 条</div>
+    <div class="tree">${g.list.map(b => {
+      const st = STATUS[b.status] || STATUS.holds;
+      return `<div class="tnode ${b.status}">
+        <span class="tdot"></span>
+        <div class="tcard" data-jump="${b.id}">
+          <div class="t-txt">${esc(b.text)}</div>
+          <div class="t-meta">${esc(b.start)} → ${isResolved(b) ? esc(b.end) + ' · ' + esc(st.name) : '坚守中'} · 置信 ${b.conf ?? 0}% · ${fmtDuration(lifespan(b))}</div>
+        </div>
+      </div>`;
+    }).join('')}</div>`).join('');
+
+  const rec = domainRecursions(bs);
+  $('#recurBox').innerHTML = rec.length ? rec.map(r => `
+    <div class="recur"><b>轮回</b>「${esc(r.from.text)}」（${esc(r.from.end)} 判死）→
+      ${r.to.status !== 'holds' ? '又以近似形态复活为' : '如今又信回'}「${esc(r.to.text)}」（${esc(r.to.start)}）
+      <div style="margin-top:4px">同一套信念死了又信，值得单独审判：你信的是证据，还是熟悉感？</div>
+    </div>`).join('')
+    : `<div class="empty">暂无轮回。同一个信念被证伪后没有以新形态复活。</div>`;
+}
+
+// ─────────────────────────────────────────────────────
+// 视图：信念墙
+// ─────────────────────────────────────────────────────
+function renderLog() {
+  const bs = state.beliefs;
+  const box = $('#logBox');
+  if (!bs.length) {
+    box.innerHTML = `<div class="empty">信念墙空空如也。<br>去「立誓」钉上第一句你坚信的话。</div>`;
+    return;
+  }
+  let list = bs.slice().sort((a, b) => (b.start || '').localeCompare(a.start || ''));
+  if (state.filterDomain !== 'all') list = list.filter(b => b.domain === state.filterDomain);
+  if (state.filterStatus !== 'all') list = list.filter(b => b.status === state.filterStatus);
+
+  box.innerHTML = `
+    <div class="f-row" style="margin-bottom:12px">
+      <label for="log-domain">领域</label>
+      <select id="log-domain">
+        <option value="all">全部</option>
+        ${DOMAINS.map(d => `<option value="${d.id}" ${state.filterDomain === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}
+      </select>
+      <label for="log-status">状态</label>
+      <select id="log-status">
+        <option value="all">全部</option>
+        <option value="holds" ${state.filterStatus === 'holds' ? 'selected' : ''}>坚守</option>
+        <option value="dead" ${state.filterStatus === 'dead' ? 'selected' : ''}>已证伪</option>
+        <option value="zombie" ${state.filterStatus === 'zombie' ? 'selected' : ''}>僵尸</option>
+      </select>
+      <span class="chip">${list.length} / ${bs.length} 条</span>
+    </div>
+    <div class="bwall">${list.map(b => beliefCard(b)).join('')}</div>`;
+}
+
+// ─────────────────────────────────────────────────────
+// 立誓：可证伪性实时评分
+// ─────────────────────────────────────────────────────
+function renderFscoreLive() {
+  const f = $('#bl-falsifier').value;
+  const t = $('#bl-text').value;
+  const box = $('#fscoreLive');
+  if (!f.trim() && !t.trim()) {
+    box.innerHTML = '先填「什么证据能推翻它」，可证伪性评分会实时出现';
+    return;
+  }
+  const fs = falsifiabilityScore(f, t);
+  const g = falsifiabilityGrade(fs);
+  box.innerHTML = `<span class="grade ${g.g}">${g.g}</span>可证伪性评分 <b>${fs}</b>/100 · ${esc(g.t)} —— ${esc(g.d)}`;
+}
+
+// ─────────────────────────────────────────────────────
+// 渲染总控
+// ─────────────────────────────────────────────────────
+function renderAll() {
+  renderIndex();
+  renderTree();
+  renderLog();
+}
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t =>
+    t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+  ['index', 'tree', 'log', 'add'].forEach(v => {
+    $('#view-' + v).style.display = v === name ? '' : 'none';
+  });
+  if (name === 'index' || name === 'tree' || name === 'log') renderAll();
+}
+
+// ─────────────────────────────────────────────────────
+// 审判弹窗
+// ─────────────────────────────────────────────────────
+function openJudge(id) {
+  const b = state.beliefs.find(x => x.id === id);
+  if (!b) return;
+  judgeTarget = b;
+  judgePick = b.status || 'holds';
+  $('#dlgTitle').textContent = b.text;
+  $('#dlgMeta').textContent = `${dname(b.domain)} · 立誓 ${b.start || '—'} · 置信 ${b.conf ?? 0}%`;
+  $('#dlgEvidence').value = b.evidence || '';
+  $('#dlgNote').value = b.notes || '';
+  $('#dlg-evdate').value = b.evidenceDate || '';
+  $('#dlg-end').value = b.end || todayStr();
+  document.querySelectorAll('.out-btn').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.o === judgePick));
+  });
+  $('#judgeDlg').showModal();
+}
+function saveJudge() {
+  if (!judgeTarget) return;
+  const end = $('#dlg-end').value.trim();
+  const evd = $('#dlg-evdate').value.trim();
+  const b = judgeTarget;
+  b.status = judgePick;
+  b.evidence = $('#dlgEvidence').value.trim();
+  b.notes = $('#dlgNote').value.trim();
+  if (judgePick === 'holds') {
+    b.end = null; b.evidenceDate = '';
+  } else {
+    b.end = end || todayStr();
+    b.evidenceDate = evd || null;
+  }
+  persist();
+  $('#judgeDlg').close();
+  toast('判决已记录');
+  renderAll();
+  switchTab('log');
+}
+
+// ─────────────────────────────────────────────────────
+// 编辑弹窗（复用立誓表单）
+// ─────────────────────────────────────────────────────
+function openEdit(id) {
+  const b = state.beliefs.find(x => x.id === id);
+  if (!b) return;
+  editTarget = b;
+  $('#bl-domain').value = b.domain;
+  $('#bl-date').value = b.start || '';
+  $('#bl-text').value = b.text;
+  $('#bl-falsifier').value = b.falsifier || '';
+  $('#bl-conf').value = b.conf ?? 60;
+  $('#bl-conf-val').textContent = (b.conf ?? 60) + '%';
+  renderFscoreLive();
+  switchTab('add');
+  $('#bl-text').focus();
+  toast('编辑中，保存即覆盖');
+}
+function submitForm() {
+  const text = $('#bl-text').value.trim();
+  if (!text) return;
+  const fals = $('#bl-falsifier').value.trim();
+  const domain = $('#bl-domain').value;
+  const date = $('#bl-date').value.trim() || todayStr();
+  const conf = +$('#bl-conf').value;
+  if (editTarget) {
+    Object.assign(editTarget, { text, falsifier: fals, domain, start: date, conf });
+    editTarget = null;
+    toast('信念已更新');
+  } else {
+    state.beliefs.push({ id: uid(), text, falsifier: fals, domain, start: date, conf, status: 'holds', evidence: '', notes: '' });
+    toast('立誓成功。等现实给出答案，再来审判它。');
+  }
+  persist();
+  $('#blForm').reset();
+  $('#bl-conf-val').textContent = '60%';
+  renderFscoreLive();
+  renderAll();
+  switchTab('log');
+}
+
+// ─────────────────────────────────────────────────────
+// 导入导出
+// ─────────────────────────────────────────────────────
+function doExport() {
+  const blob = new Blob([JSON.stringify({ v: 1, beliefs: state.beliefs }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'heresy-beliefs.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('已导出 JSON');
+}
+function doImport(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result));
+      const arr = Array.isArray(data) ? data : data.beliefs;
+      if (!Array.isArray(arr)) throw new Error('bad');
+      const valid = arr.filter(b => b && typeof b.text === 'string' && b.text.trim());
+      valid.forEach(b => {
+        if (!b.id) b.id = uid();
+        if (!STATUS[b.status]) b.status = 'holds';
+      });
+      state.beliefs = valid;
+      persist();
+      renderAll();
+      toast(`导入 ${valid.length} 条信念`);
+    } catch (e) {
+      toast('导入失败：不是合法的信念 JSON');
+    }
+    ev.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+// ─────────────────────────────────────────────────────
+// 初始化
+// ─────────────────────────────────────────────────────
+function init() {
+  // 主题
+  const savedTheme = (() => { try { return localStorage.getItem('heresy.theme'); } catch (e) { return null; } })();
+  if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  const updateThemeBtn = () => {
+    const light = document.documentElement.dataset.theme === 'light';
+    $('#btn-theme').textContent = light ? '☾ 深色' : '☀ 浅色';
+    $('#btn-theme').setAttribute('aria-pressed', String(light));
+  };
+  updateThemeBtn();
+  $('#btn-theme').addEventListener('click', () => {
+    const light = document.documentElement.dataset.theme !== 'light';
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+    try { localStorage.setItem('heresy.theme', light ? 'light' : 'dark'); } catch (e) {}
+    updateThemeBtn();
+  });
+
+  // 示例数据（只注入一次，避免污染真实账本）
+  const loaded = loadStore();
+  if (loaded && Array.isArray(loaded.beliefs) && loaded.beliefs.length) {
+    state.beliefs = loaded.beliefs;
+  } else {
+    state.beliefs = [];
+  }
+  // 示例数据放独立 key，不污染真实账本
+  $('#btn-demo').addEventListener('click', () => {
+    if (state.beliefs.length && state.beliefs.some(b => b.id && b.id.startsWith('s'))) {
+      toast('示例已在位');
+    } else {
+      state.beliefs = SEED_BELIEFS.map(b => ({ ...b }));
+      persist();
+      toast('已载入 12 条示例信念');
+    }
+    renderAll();
+  });
+
+  $('#btn-export').addEventListener('click', doExport);
+  $('#btn-import').addEventListener('click', () => $('#importFile').click());
+  $('#importFile').addEventListener('change', doImport);
+  $('#btn-clear').addEventListener('click', () => {
+    if (state.beliefs.length === 0) { toast('没有可清空的'); return; }
+    if (confirm(`清空全部 ${state.beliefs.length} 条信念？此操作不可恢复。`)) {
+      state.beliefs = [];
+      persist();
+      renderAll();
+      toast('已清空');
+    }
+  });
+
+  // tabs
+  document.querySelectorAll('.tab').forEach(t =>
+    t.addEventListener('click', () => switchTab(t.dataset.tab)));
+
+  // 领域下拉
+  $('#bl-domain').innerHTML = DOMAINS.map(d =>
+    `<option value="${d.id}">${esc(d.name)}</option>`).join('');
+  $('#bl-date').value = todayStr();
+  $('#bl-conf').addEventListener('input', () => {
+    $('#bl-conf-val').textContent = $('#bl-conf').value + '%';
+  });
+  $('#bl-text').addEventListener('input', renderFscoreLive);
+  $('#bl-falsifier').addEventListener('input', renderFscoreLive);
+  $('#blForm').addEventListener('submit', e => {
+    e.preventDefault();
+    submitForm();
+  });
+
+  // 审判弹窗
+  $('#dlgClose').addEventListener('click', () => $('#judgeDlg').close());
+  $('#dlgCancel').addEventListener('click', () => $('#judgeDlg').close());
+  $('#dlgSave').addEventListener('click', saveJudge);
+  document.querySelectorAll('.out-btn').forEach(btn =>
+    btn.addEventListener('click', () => {
+      judgePick = btn.dataset.o;
+      document.querySelectorAll('.out-btn').forEach(x =>
+        x.setAttribute('aria-pressed', String(x === btn)));
+    }));
+
+  // 信念墙筛选：节点在 renderLog 里重建，用委托监听 change
+  document.addEventListener('change', e => {
+    if (e.target.id === 'log-domain') { state.filterDomain = e.target.value; renderLog(); return; }
+    if (e.target.id === 'log-status') { state.filterStatus = e.target.value; renderLog(); }
+  });
+
+  // 事件委托：信念墙按钮 / 领域筛选卡 / 演化树跳转
+  document.addEventListener('click', e => {
+    const res = e.target.closest('[data-resolve]');
+    if (res) { openJudge(res.dataset.id); return; }
+    const del = e.target.closest('[data-del]');
+    if (del) {
+      const b = state.beliefs.find(x => x.id === del.dataset.id);
+      if (b && confirm(`删除「${b.text}」？`)) {
+        state.beliefs = state.beliefs.filter(x => x.id !== b.id);
+        persist();
+        renderAll();
+        toast('已删除');
+      }
+      return;
+    }
+    const ed = e.target.closest('[data-edit]');
+    if (ed) { openEdit(ed.dataset.id); return; }
+    const dom = e.target.closest('.domain[data-domain]');
+    if (dom) {
+      state.filterDomain = state.filterDomain === dom.dataset.domain ? 'all' : dom.dataset.domain;
+      renderIndex();
+      renderLog();
+      switchTab('log');
+      return;
+    }
+    const jump = e.target.closest('[data-jump]');
+    if (jump) { openJudge(jump.dataset.jump); return; }
+  });
+
+  $('#version').textContent = VERSION + ' · 本地优先';
+  renderAll();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

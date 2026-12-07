@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CHRONO 节律 · 人生生物钟审计仪</title>
+<style>
+:root{
+  --bg:#070a0f; --panel:#0d1420; --panel2:#111a2a; --line:#ffffff14;
+  --tx:#d7e1f0; --tx2:#8b9bb4; --accent:#fbbf24; --red:#fb7185; --green:#4ade80;
+  --ff:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font-family:var(--ff);font-size:12px;line-height:1.6;}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 60px;position:relative}
+header{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#78350f,#92400e);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo svg{width:26px;height:26px}
+h1{font-size:18px;letter-spacing:2px}
+h1 small{display:block;font-size:12px;color:var(--tx2);letter-spacing:1px;font-weight:400;margin-top:2px}
+.subtitle{color:var(--tx2);font-size:12px;flex:1;min-width:200px}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:20px;color:var(--tx2)}
+
+.grid{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+@media (max-width:840px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative;overflow:hidden}
+.card h2{font-size:12px;color:var(--tx2);letter-spacing:1.5px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h2::before{content:'';width:3px;height:12px;background:var(--accent);border-radius:2px;display:inline-block}
+.card.full{grid-column:1/-1}
+
+.veredict-card{border-left:3px solid var(--accent);padding:12px 14px;background:var(--panel2);border-radius:0 8px 8px 0}
+.v-title{font-size:15px;color:var(--accent);margin-bottom:6px}
+.v-text{color:var(--tx2);font-size:12px;line-height:1.8}
+.v-text b,.v-text .v-bold{color:var(--tx)}
+.v-text .v-bold{font-weight:700}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.lg-item{font-size:12px;color:var(--tx2);display:flex;align-items:center;gap:4px}
+.lg-item i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.empty{color:var(--tx2);padding:24px;text-align:center}
+.hint{color:var(--tx2);font-size:12px;margin-top:8px}
+.t-btn{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:5px 10px;font-size:12px;line-height:1}
+.tgt{font-size:12px;color:var(--tx2);font-weight:400;margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.tgt label{cursor:pointer}
+.tgt input{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:3px 6px;font:inherit;width:52px}
+label{color:var(--tx2)}
+
+/* 圆环 */
+#clockBox svg{display:block;max-width:280px;margin:0 auto}
+
+/* 黄金时段 */
+.golden-wrap{display:flex;flex-direction:column;gap:8px}
+.golden-item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px}
+.golden-time{font-size:14px;color:var(--accent)}
+.golden-peak{font-size:12px;color:var(--green)}
+.golden-span{font-size:12px;color:var(--tx2)}
+
+/* Chronotype */
+.chrono-card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px}
+.chrono-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.chrono-name{font-size:14px}
+.chrono-name small{color:var(--tx2);font-size:12px;font-weight:400}
+.chrono-score{font-size:12px;color:var(--tx2)}
+.chrono-dot{width:10px;height:10px;border-radius:50%;position:absolute;top:16px;left:14px}
+.chrono-card .chrono-head{margin-left:0}
+.chrono-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}
+.kv{background:#ffffff08;border:1px solid var(--line);border-radius:6px;padding:5px 7px;display:flex;flex-direction:column;gap:1px}
+.kv span{color:var(--tx2);font-size:12px}
+.kv b{font-size:12px}
+.chrono-scale{margin-top:6px}
+.chrono-scale-bar{height:8px;border-radius:4px;background:linear-gradient(90deg,#fbbf24,#22d3ee,#a78bfa);position:relative}
+.chrono-scale-bar i{position:absolute;top:-3px;width:2px;height:14px;background:#fff;box-shadow:0 0 4px #000}
+.chrono-scale-bar b{position:absolute;top:-4px;width:10px;height:10px;border-radius:50%;background:#fff;transform:translateX(-50%);box-shadow:0 0 4px #000}
+.chrono-scale-lbl{display:flex;justify-content:space-between;margin-top:4px}
+.chrono-scale-lbl span{font-size:12px;color:var(--tx2)}
+
+.reg-score{font-size:12px;margin-bottom:8px}
+.reg-score b{font-size:22px}
+.reg-score span{color:var(--tx2);margin-left:4px}
+
+.jet-main{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.jet-num b{font-size:22px}
+.jet-num span{color:var(--tx2);font-size:12px;margin-left:4px}
+.jet-desc{font-size:12px;color:var(--tx2)}
+
+/* 表单 */
+.f-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 16px}
+@media (max-width:840px){.f-grid{grid-template-columns:1fr}}
+.f-item{display:grid;grid-template-columns:60px 1fr 32px;align-items:center;gap:6px}
+.f-item label{font-size:12px;color:var(--tx2)}
+.range-val{font-size:12px;text-align:right;color:var(--tx)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;background:#ffffff1a;border-radius:2px;outline:none;width:100%}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--accent);cursor:pointer}
+input[type=date],input[type=time]{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:4px 8px;font:inherit}
+button{font-family:var(--ff);cursor:pointer}
+.primary{background:linear-gradient(135deg,#92400e,#b45309);color:#fff;border:none;border-radius:8px;padding:10px 18px;font-size:12px;margin-top:12px;width:100%;letter-spacing:1px}
+.primary:hover{filter:brightness(1.2)}
+.mini{background:none;border:1px solid var(--line);color:var(--red);border-radius:4px;width:22px;height:22px;font-size:12px;line-height:1}
+.mini:hover{background:#fb718522}
+.toolbar{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.toolbar button{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:5px 12px;font-size:12px}
+.toolbar button:hover{border-color:var(--accent);color:var(--accent)}
+.toolbar button:disabled{opacity:.4;cursor:not-allowed}
+.toolbar button:disabled:hover{border-color:var(--line);color:var(--tx)}
+.toolbar button.quick{background:linear-gradient(135deg,#92400e,#b45309);color:#fff;border-color:transparent}
+.toolbar button.quick:hover{color:#fff;filter:brightness(1.15)}
+.search{margin-left:auto;font-size:12px}
+.search input{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:3px 8px;font:inherit;width:150px}
+.search input::placeholder{color:var(--tx2)}
+
+/* 成就徽章 */
+.ach-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.ach-item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;filter:grayscale(1);transition:.2s}
+.ach-item.got{filter:none;border-color:#fbbf2466}
+.ach-item.got:hover{transform:translateY(-2px);box-shadow:0 2px 8px #0004}
+.ach-icon{font-size:18px;line-height:1}
+.ach-name{font-size:12px;color:var(--tx2)}
+
+/* 入场动画 + 卡片 hover（可观赏性） */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{animation:rise .35s ease both}
+.grid>.card:nth-child(1){animation-delay:.02s}.grid>.card:nth-child(2){animation-delay:.05s}
+.grid>.card:nth-child(3){animation-delay:.08s}.grid>.card:nth-child(4){animation-delay:.11s}
+.grid>.card:nth-child(5){animation-delay:.14s}.grid>.card:nth-child(6){animation-delay:.17s}
+.grid>.card:nth-child(7){animation-delay:.20s}.grid>.card:nth-child(8){animation-delay:.23s}
+.grid>.card:nth-child(9){animation-delay:.26s}.grid>.card:nth-child(10){animation-delay:.29s}
+.grid>.card:nth-child(11){animation-delay:.32s}.grid>.card:nth-child(12){animation-delay:.35s}
+.grid>.card:nth-child(13){animation-delay:.38s}
+.grid>.card:nth-child(14){animation-delay:.41s}
+.grid>.card:nth-child(15){animation-delay:.44s}
+.grid>.card:nth-child(16){animation-delay:.47s}
+.grid>.card:nth-child(17){animation-delay:.50s}
+.card:hover{border-color:#ffffff2e}
+
+/* 行动建议 */
+.advice-wrap{display:flex;flex-direction:column;gap:8px}
+.advice-item{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;transition:.2s}
+.advice-item:hover{border-color:var(--accent)}
+.advice-icon{font-size:16px;line-height:1.4}
+.advice-title{font-size:12px;color:var(--accent);font-weight:700}
+.advice-text{font-size:12px;color:var(--tx2)}
+/* 建议可勾选：把「看」变「做」——完成后划线 */
+.advice-item.done{opacity:.55}
+.advice-item.done .advice-title,.advice-item.done .advice-text{text-decoration:line-through;color:var(--tx2)}
+.advice-done{margin-left:auto;align-self:center;flex-shrink:0;background:none;border:1px solid var(--line);color:var(--tx2);border-radius:6px;padding:4px 8px;font-size:12px;white-space:nowrap}
+.advice-done:hover{border-color:var(--accent);color:var(--accent)}
+.advice-item.done .advice-done{border-color:var(--green);color:var(--green)}
+
+/* 本周进度：7 格打卡 */
+.week-wrap{display:flex;flex-direction:column;gap:6px}
+.week-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.week-day{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;background:var(--panel2);border:1px solid var(--line);border-radius:6px}
+.week-day.filled{border-color:var(--green);background:#4ade8011}
+.week-day.today{box-shadow:0 0 0 1px var(--accent)}
+.week-dot{font-size:14px;line-height:1}
+.week-day.filled .week-dot{color:var(--green)}
+.week-lbl{font-size:12px;color:var(--tx2)}
+.week-day.today .week-lbl{color:var(--accent)}
+
+/* 睡眠热力图 */
+.heat-wrap{display:flex;flex-direction:column;gap:3px}
+.heat-head{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.heat-head span{text-align:center;font-size:12px;color:var(--tx2)}
+.heat-row{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.heat-cell{aspect-ratio:1;border-radius:3px;background:#ffffff0a;min-height:16px}
+.heat-cell.none{background:#ffffff06;opacity:.4}
+.heat-cell.s80{background:var(--green)}
+.heat-cell.s60{background:#a3e635}
+.heat-cell.s40{background:var(--accent)}
+.heat-cell.s20{background:var(--red)}
+.heat-avg{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.heat-avg span{font-weight:700}
+.eg{font-variant-numeric:tabular-nums}
+.eg-null{color:var(--tx2)}
+/* 亮色主题下仅覆盖「无数据/未分级」格，绝不动 s80/s60/s40/s20 的着色
+   （否则 [data-theme=light] .heat-cell 与 .heat-cell.s80 同特异性且靠后，会覆盖绿色） */
+[data-theme="light"] .heat-cell:not(.s80):not(.s60):not(.s40):not(.s20){background:#00000008}
+[data-theme="light"] .heat-cell.none:not(.s80):not(.s60):not(.s40):not(.s20){background:#00000005}
+
+/* 表格 */
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:5px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--tx2);font-weight:400;font-size:12px}
+td:first-child{color:var(--tx2);text-align:left}
+tr:hover td{background:#ffffff06}
+.act{width:36px}
+
+footer{margin-top:26px;color:var(--tx2);font-size:12px;border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#b45309;color:#fff;padding:8px 18px;border-radius:8px;font-size:12px;opacity:0;transition:.3s;pointer-events:none;z-index:50}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+[data-theme="light"]{--bg:#f4f6fa;--panel:#fff;--panel2:#f0f4fa;--line:#00000014;--tx:#16233a;--tx2:#5c6b82;--accent:#b45309;--green:#15803d;--red:#dc2626}
+[data-theme="light"] .golden-peak{color:#15803d}
+/* 状态色：暗/亮主题各自可达对比度（暗色用亮系，亮色用深系） */
+.st-good{color:#4ade80}.st-ok{color:#22d3ee}.st-warn{color:#fbbf24}.st-bad{color:#fb7185}.st-mute{color:#8b9bb4}
+[data-theme="light"] .st-good{color:#15803d}
+[data-theme="light"] .st-ok{color:#0e7490}
+[data-theme="light"] .st-warn{color:#a16207}
+[data-theme="light"] .st-bad{color:#dc2626}
+[data-theme="light"] .st-mute{color:#5c6b82}
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/chrono/"><meta name="description" content="CHRONO 节律 · 人生生物钟审计仪"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="CHRONO 节律 · 人生生物钟审计仪"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/chrono/"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="CHRONO 节律 · 人生生物钟审计仪"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "CHRONO 节律 · 人生生物钟审计仪", "description": "CHRONO 节律 · 人生生物钟审计仪", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/chrono/", "url": "https://恭喜发财888.cn:9006/web/chrono/", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script>
+
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+</head>
+<body><main style="display:contents">
+<div class="wrap">
+  <header>
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fde68a" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M12 3v1M21 12h-1M12 21v-1M4 12h-1" stroke-width="1.2"/></svg></div>
+    <h1>CHRONO 节律<small>人生生物钟审计仪 · Chronotype &amp; Circadian Audit</small></h1>
+    <div class="badges">
+      <span class="badge">作息型</span><span class="badge">24h 曲线</span><span class="badge">黄金时段</span><span class="badge">社交时差</span><span class="badge">睡眠债</span><span class="badge">专注质量</span><span class="badge">连续记录</span>
+    </div>
+    <div class="toolbar">
+      <button id="btnQuick" class="quick" title="跳到记录表单">✏️ 快速记录</button>
+      <button id="loadDemo">示例（夜型）</button>
+      <button id="loadDemoLark">示例（日型）</button>
+      <button id="btnUndo" title="无可撤销操作" disabled>↩ 撤销</button>
+      <button id="export">导出</button>
+      <button id="import">导入</button>
+      <button id="clearAll">清空</button>
+      <button id="themeToggle" class="t-btn" title="切换主题">🌙</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card full" id="summaryCard"><h2>节律判读</h2><div id="summaryBox"></div></div>
+    <div class="card full" id="formCard"><h2><span id="formTitleText">＋ 记录今天</span> <span class="tgt"><label for="tgtSleep">睡眠目标</label><input type="number" id="tgtSleep" min="4" max="12" step="0.5">h</span></h2>
+      <form id="form" onsubmit="return false">
+        <div class="f-grid">
+          <div class="f-item"><label for="inDate">日期</label><input type="date" id="inDate" style="grid-column:span 2"></div>
+          <div class="f-item"><label for="inBed">入睡</label><input type="time" id="inBed"></div>
+          <div class="f-item"><label for="inWake">起床</label><input type="time" id="inWake"></div>
+          <div class="f-item" style="grid-column:span 2"><label for="noEnergy">无精力数据</label><input type="checkbox" id="noEnergy"><span class="hint">勾选后保存为「无精力数据」（作息型仅靠睡眠中点推断）</span></div>
+          <div class="f-item"><label for="inMorning">早段</label><input type="range" id="inMorning" min="0" max="100" value="70"><span class="range-val">70</span></div>
+          <div class="f-item"><label for="inMidday">午段</label><input type="range" id="inMidday" min="0" max="100" value="60"><span class="range-val">60</span></div>
+          <div class="f-item"><label for="inAfternoon">下午</label><input type="range" id="inAfternoon" min="0" max="100" value="50"><span class="range-val">50</span></div>
+          <div class="f-item"><label for="inEvening">晚间</label><input type="range" id="inEvening" min="0" max="100" value="45"><span class="range-val">45</span></div>
+          <div class="f-item"><label for="inFocus">专注</label><input type="range" id="inFocus" min="0" max="100" value="60"><span class="range-val">60</span></div>
+        </div>
+        <button type="submit" class="primary" id="btnSave">保存</button>
+        <button type="button" class="mini" style="width:100%;color:var(--tx2);margin-top:8px" id="btnNew">＋ 新建</button>
+      </form>
+    </div>
+    <div class="card"><h2>24h 精力环</h2><div id="clockBox"></div></div>
+    <div class="card"><h2>精力曲线</h2><div id="curveBox"></div></div>
+    <div class="card"><h2>黄金时段</h2><div id="goldenBox"></div></div>
+    <div class="card"><h2>作息型</h2><div id="chronoBox"></div></div>
+    <div class="card"><h2>节律稳定性</h2><div id="regBox"></div></div>
+    <div class="card"><h2>社交时差</h2><div id="jetBox"></div></div>
+    <div class="card"><h2>睡眠债</h2><div id="debtBox"></div></div>
+    <div class="card"><h2>相位漂移</h2><div id="driftBox"></div></div>
+    <div class="card"><h2>相位错配</h2><div id="misBox"></div></div>
+    <div class="card"><h2>专注质量</h2><div id="focusBox"></div></div>
+    <div class="card"><h2>连续记录</h2><div id="streakBox"></div></div>
+    <div class="card"><h2>本周进度</h2><div id="weekBox"></div></div>
+    <div class="card"><h2>成就徽章</h2><div id="achBox"></div></div>
+    <div class="card"><h2>睡眠热力图</h2><div id="heatBox"></div></div>
+    <div class="card full"><h2>行动建议</h2><div id="adviceBox"></div></div>
+    <div class="card full"><h2>24h 精力环对照（你 vs 百灵鸟示例）</h2><div id="compareBox"></div></div>
+    <div class="card full"><h2>历史记录 · <span id="count">0</span> 天 <span class="search"><input id="search" type="search" placeholder="搜索日期/时刻…" aria-label="搜索历史记录"></span></h2>
+      <div class="tbl-scroll" tabindex="0" role="region" aria-label="历史记录表（可横向滚动）">
+        <table>
+          <thead><tr><th>日期</th><th>入睡</th><th>起床</th><th>时长</th><th>早</th><th>午</th><th>下午</th><th>晚</th><th>专注</th><th></th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>本地优先 · 数据存于浏览器 · 零外链 · 零依赖</span>
+    <span id="footer-meta"></span>
+  </footer>
+</div>
+<div id="toast"></div>
+<script>
+"use strict";
+
+// CHRONO 节律 · 人生生物钟审计仪
+// src/engine.js — 纯函数分析内核（无 DOM，可测试）
+// 输入: 日记录 [{date, bed:入睡分钟(跨午夜>1440), wake:起床分钟, energy:[4段精力 0-100], focus:0-100}]
+// 输出: chronotype / 24h 精力曲线 / 节律稳定性 / 社交时差 / 黄金时段 / 睡眠债 / 节律漂移
+
+const SEG = ['morning', 'midday', 'afternoon', 'evening'];
+const SEG_LABEL = { morning: '早', midday: '午', afternoon: '下午', evening: '晚' };
+const SEG_ICON = { morning: '🌅', midday: '☀️', afternoon: '🌤', evening: '🌙' };
+// 四段代表时刻（小时，一天 0-24 连续坐标）
+const SEG_HOUR = { morning: 8.5, midday: 12.5, afternoon: 16.5, evening: 21 };
+// 平滑节点：四段均值映射到节点坐标（非整点，避免把「上午」推成零点）
+const CURVE_NODES = [6.5, 8.5, 12.5, 16.5, 21, 23.5];
+const DEFAULT_TARGET = 8 * 60; // 默认睡眠目标 8h（可被调用方覆盖）
+
+const CHRONO = {
+  lark:    { key: 'lark',    name: '百灵鸟型', sub: '早睡早起，上午最锋利', color: '#fbbf24' },
+  bear:    { key: 'bear',    name: '熊型',     sub: '跟随日出日落，中间型', color: '#22d3ee' },
+  wolf:    { key: 'wolf',    name: '猫头鹰型', sub: '夜越深越清醒',         color: '#a78bfa' },
+  dolphin: { key: 'dolphin', name: '海豚型',   sub: '睡眠浅、晨间迟钝',     color: '#60a5fa' },
+};
+
+const clamp = (v, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
+const mid = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0;
+const std = a => {
+  if (a.length < 2) return 0;
+  const m = mid(a);
+  return Math.sqrt(a.reduce((s, v) => s + (v - m) * (v - m), 0) / (a.length - 1));
+};
+const round1 = v => Math.round(v * 10) / 10;
+// 本地日期串（避免 toISOString 的 UTC 偏移在 +8 时区错位一天）
+function localISO(d = new Date()) {
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+// ---- 时间工具 ----
+// "23:30" → 1410；"00:15" → 15（当日钟点）
+function hhmm(s) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || ''));
+  if (!m) return null;
+  const h = +m[1], mi = +m[2];
+  if (h > 23 || mi > 59) return null;
+  return h * 60 + mi;
+}
+const fmtHM = min => {
+  const t = ((Math.round(min) % 1440) + 1440) % 1440;
+  return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+};
+// 分钟 → "7h30m" / "9h"（整时省略零分）；用于目标/时长展示，避免 Math.round 丢半小数
+const fmtDur = min => {
+  const m = Math.round(min);
+  const h = Math.floor(m / 60), mm = m % 60;
+  return h + 'h' + (mm ? mm + 'm' : '');
+};
+// 入睡时刻规范到「相对当日 noon 的连续坐标」：>=18:00 视为当日，<18:00 视为次日 → 加 1440
+// 这样 23:30(1410) 与 01:00(60→1500) 在线上连续，可直接求中位数与标准差
+function bedCoord(bedMin) {
+  if (bedMin == null || !isFinite(bedMin)) return null;
+  return bedMin >= 18 * 60 ? bedMin : bedMin + 1440;
+}
+// 睡眠中点连续坐标 → 展示为 HH:MM（以入睡那段为基准日）
+function sleepMidCoord(bedMin, wakeMin) {
+  const b = bedCoord(bedMin), w = bedCoord(wakeMin);
+  if (b == null || w == null) return null;
+  return (b + (w > b ? w : w + 1440)) / 2;
+}
+// 睡眠时长（分钟）
+function sleepDur(bedMin, wakeMin) {
+  const b = bedCoord(bedMin), w = bedCoord(wakeMin);
+  if (b == null || w == null) return null;
+  // 醒来必须晚于入睡（连续坐标），否则跨 24h 补一整天；再超 16h 视为录入错误
+  let d = w - b;
+  if (d < 0) d += 1440;
+  if (d < 60 || d > 16 * 60) return null;
+  return d;
+}
+// 醒着的段相对「醒来时刻」的偏移（小时）→ 用于相位对齐
+// 醒来时刻坐标下：早 8.5h，午 12.5，下午 16.5，晚 21
+function segClock(h) { return h; }
+// 与 0-24 圆形距离（小时）
+function circDist(a, b) {
+  let d = Math.abs(a - b) % 24;
+  return d > 12 ? 24 - d : d;
+}
+
+// ---- 数据规整 ----
+// 校验日期是真实存在的日历日（防 2026-02-30 / 2026-09-39 这类"格式合法但不存在"的日期）
+// 此前只查正则，坏日期会一路流到 streak() 的 toISOString 抛 Invalid time value，整页崩
+function isRealDate(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(s + 'T00:00:00');
+  if (isNaN(d.getTime())) return false;
+  return localISO(d) === s;
+}
+function sanitize(rows) {
+  return (rows || [])
+    .filter(r => r && typeof r.date === 'string' && isRealDate(r.date))
+    .map(r => {
+      // bed/wake 接受数字分钟或 "HH:MM" 字符串
+      let bed = Number(r.bed);
+      if (!isFinite(bed)) { const h = hhmm(r.bed); bed = h == null ? NaN : h; }
+      let wake = Number(r.wake);
+      if (!isFinite(wake)) { const h = hhmm(r.wake); wake = h == null ? NaN : h; }
+      // Number(null)→0 会把缺失值误当 0，必须先判空（fix: 导入部分字段的数据不再被污染）
+      const energy = Array.isArray(r.energy) ? SEG.map((_, i) => {
+        const v = r.energy[i] == null || r.energy[i] === '' ? NaN : Number(r.energy[i]);
+        return isFinite(v) ? clamp(v) : null;
+      }) : SEG.map(() => null);
+      const focus = r.focus == null || r.focus === '' ? NaN : Number(r.focus);
+      return {
+        date: r.date,
+        bed: isFinite(bed) && bed >= 0 && bed < 1440 ? bed : null,
+        wake: isFinite(wake) && wake >= 0 && wake < 1440 ? wake : null,
+        energy,
+        focus: isFinite(focus) ? clamp(focus) : null,
+      };
+    })
+    .filter(r => r.bed != null && r.wake != null)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+    .filter((r, i, all) => i === 0 || all[i - 1].date !== r.date);
+}
+
+function weekday(dateStr) {
+  return new Date(dateStr + 'T00:00:00').getDay(); // 0=周日
+}
+
+// ---- 1. Chronotype：睡眠中点 + 精力峰 双信号 ----
+// 返回 {key,name,sub,color,score,midSleep,peakSeg,peakHour,bucket,evidence}
+// score: -3(极端百灵鸟) … +3(极端猫头鹰)，由睡眠中点与精力峰值共同决定
+function chronotype(rows) {
+  const rs = sanitize(rows);
+  if (!rs.length) return null;
+  const mids = rs.map(r => sleepMidCoord(r.bed, r.wake));
+  const midSleep = mid(mids) % 1440;
+  // 精力峰值段：各段均值最大者（全无精力数据则不虚构峰值）
+  const segAvg = SEG.map((_, i) => {
+    const vs = rs.map(r => r.energy[i]).filter(v => v != null);
+    return vs.length ? mid(vs) : null;
+  });
+  const hasEnergy = segAvg.some(v => v != null);
+  let peak = 0, bestV = -1;
+  segAvg.forEach((v, i) => { if (v != null && v > bestV) { bestV = v; peak = i; } });
+  const peakHour = hasEnergy ? SEG_HOUR[SEG[peak]] : null;
+  // 相位评分：睡眠中点（reference 03:30）与峰值时刻（reference 15:00）归一后取均值
+  // 中点越晚越偏猫头鹰；峰值越晚越偏猫头鹰
+  // 无精力数据时不虚构峰值：峰值项归零、权重全给中点（否则 peakHour=null → peakNorm 虚增 +1.5 偏猫头鹰）
+  const midNorm = circularSigned(midSleep / 60, 3.5) / 3;      // ±1 ≈ ±3h
+  const peakNorm = hasEnergy ? circularSigned(peakHour, 15) / 6 : 0;  // ±1 ≈ ±6h
+  const score = clamp((midNorm * 0.6 + peakNorm * 0.4) * 2, -3, 3);
+  // 海豚型：睡眠短且睡眠规律性差（碎片化），即使中点居中
+  const durs = rs.map(r => sleepDur(r.bed, r.wake));
+  const midStd = std(mids.map(m => circDist(m % 1440, midSleep)));
+  const shortSleep = mid(durs) < 6.5 * 60;
+  const fragmented = midStd > 45;
+  let key;
+  if (shortSleep && fragmented && Math.abs(score) < 1.2) key = 'dolphin';
+  else if (score <= -0.9) key = 'lark';
+  else if (score >= 0.9) key = 'wolf';
+  else key = 'bear';
+  return {
+    ...CHRONO[key],
+    score: round1(score),
+    midSleep: Math.round(midSleep),
+    hasEnergy,
+    peakSeg: hasEnergy ? SEG[peak] : null,
+    peakSegLabel: hasEnergy ? SEG_LABEL[SEG[peak]] : null,
+    peakHour,
+    segAvg: segAvg.map(v => v == null ? null : Math.round(v)),
+    midStd: Math.round(midStd),
+    avgDur: Math.round(mid(durs)),
+    evidence: {
+      n: rs.length,
+      midSleepText: fmtHM(midSleep),
+      peakText: hasEnergy ? SEG_LABEL[SEG[peak]] + '（≈' + fmtHM(peakHour * 60) + '）' : '无精力数据',
+      shortSleep, fragmented,
+    },
+  };
+}
+// 相对参考点的有符号圆距离（小时），右（晚）为正
+function circularSigned(h, ref) {
+  let d = (h - ref) % 24;
+  if (d > 12) d -= 24;
+  if (d < -12) d += 24;
+  return d;
+}
+
+// ---- 2. 24h 精力曲线：5 节点均值 → 余弦插值 + 夜间衰减 ----
+function energyCurve(rows) {
+  const rs = sanitize(rows);
+  if (!rs.length) return null;
+  const vals = new Array(CURVE_NODES.length).fill(null).map((_, ni) => {
+    const vs = [];
+    rs.forEach(r => {
+      if (ni === 0) { // 6:30 节点 = 醒来后的清醒度，用早段精力向上抬
+        const e = r.energy[0] != null ? r.energy[0] : null;
+        if (e != null) vs.push(e * 0.85);
+      } else if (ni === CURVE_NODES.length - 1) { // 23:30 节点 = 睡前倦意
+        const e = r.energy[3] != null ? r.energy[3] : null;
+        if (e != null) vs.push(e * 0.7);
+      } else {
+        const e = r.energy[ni - 1];
+        if (e != null) vs.push(e);
+      }
+    });
+    return vs.length ? mid(vs) : null;
+  });
+  // 缺节点：用相邻插值；全缺返回 null
+  const known = vals.filter(v => v != null);
+  if (!known.length) return null;
+  for (let i = 0; i < vals.length; i++) if (vals[i] == null) vals[i] = nearestValue(vals, i);
+  // 采样 96 点（每 15 分钟）
+  const samples = [];
+  for (let m = 0; m < 96; m++) {
+    const h = m / 4;
+    samples.push({ h, v: round1(interpNodes(vals, h)) });
+  }
+  // 形态：双峰（午后低谷后回升）/ 单峰上午 / 单峰傍晚 / 平缓
+  const morning = vals[1], midday = vals[2], afternoon = vals[3], evening = vals[4];
+  const dip = Math.min(morning, afternoon) - midday;
+  const spread = Math.max(...vals) - Math.min(...vals);
+  let shape;
+  if (spread < 12) shape = { key: 'flat', name: '平缓型', sub: '一天精力波动小，靠节奏而非峰值' };
+  else if (dip >= 6 && evening >= morning - 8) shape = { key: 'bimodal', name: '双峰型', sub: '上午与傍晚两个高点，午后有明显低谷' };
+  else if (morning >= afternoon && morning >= evening) shape = { key: 'morning', name: '晨峰型', sub: '精力在上午达到顶点，其后递减' };
+  else shape = { key: 'evening', name: '晚峰型', sub: '精力随时间走高，傍晚/晚间达到顶点' };
+  return {
+    nodes: CURVE_NODES.map((h, i) => ({ h, v: round1(vals[i]) })),
+    samples, shape,
+    peakH: round1(samples.reduce((a, b) => (b.v > a.v ? b : a)).h),
+    troughH: round1(samples.reduce((a, b) => (b.v < a.v ? b : a)).h),
+    spread: round1(spread),
+    dip: round1(dip),
+  };
+}
+function nearestValue(vals, i) {
+  for (let d = 1; d < vals.length; d++) {
+    if (vals[i - d] != null) return vals[i - d];
+    if (vals[i + d] != null) return vals[i + d];
+  }
+  return 50;
+}
+// 余弦插值：在相邻节点间平滑过渡（避免折线锐角），端点外平推
+function interpNodes(vals, h) {
+  if (h <= CURVE_NODES[0]) return vals[0];
+  if (h >= CURVE_NODES[CURVE_NODES.length - 1]) return vals[vals.length - 1];
+  for (let i = 0; i < CURVE_NODES.length - 1; i++) {
+    const a = CURVE_NODES[i], b = CURVE_NODES[i + 1];
+    if (h >= a && h <= b) {
+      const t = (h - a) / (b - a);
+      const s = (1 - Math.cos(Math.PI * t)) / 2;
+      return vals[i] * (1 - s) + vals[i + 1] * s;
+    }
+  }
+  return vals[vals.length - 1];
+}
+
+// ---- 3. 黄金时段：连续 ≥90 分钟高精力（≥全曲线 70 分位且 ≥65） ----
+function goldenWindows(curve, minMin = 90) {
+  if (!curve) return [];
+  const vs = curve.samples.map(s => s.v).sort((a, b) => a - b);
+  const p70 = vs[Math.floor(vs.length * 0.7)];
+  const thr = Math.max(65, p70);
+  const need = minMin / 15;
+  const out = [];
+  let run = [];
+  const flush = () => {
+    if (run.length >= need) {
+      const start = run[0].h, end = run[run.length - 1].h + 0.25;
+      const peak = run.reduce((a, b) => (b.v > a.v ? b : a));
+      out.push({ start, end, thr: round1(thr), peak: round1(peak.v), peakH: peak.h, span: Math.round((end - start) * 60) });
+    }
+    run = [];
+  };
+  for (const s of curve.samples) {
+    if (s.v >= thr) run.push(s); else flush();
+  }
+  flush();
+  // 跨午夜环形合并（首尾都在窗口内）
+  if (out.length >= 2) {
+    const first = out[0], last = out[out.length - 1];
+    if (curve.samples[0].v >= thr && curve.samples[curve.samples.length - 1].v >= thr) {
+      first.start += 24; first.span += (last.end % 24) * 60;
+      out.pop();
+      out.sort((a, b) => b.peak - a.peak);
+      return out.map(w => ({ ...w, label: fmtHM(w.start * 60) + '–' + fmtHM(w.end * 60) }));
+    }
+  }
+  out.sort((a, b) => b.peak - a.peak);
+  return out.map(w => ({ ...w, label: fmtHM(w.start * 60) + '–' + fmtHM(w.end * 60) }));
+}
+
+// ---- 4. 节律稳定性（0-100）：入睡/起床时刻波动 + 时长波动 ----
+function regularity(rows) {
+  const rs = sanitize(rows);
+  if (rs.length < 2) return null;
+  const mids = rs.map(r => sleepMidCoord(r.bed, r.wake));
+  const m0 = mid(mids) % 1440;
+  // 有符号偏差（小时）的标准差：对称摆动也能测出波动，而非恒为 0
+  const devs = mids.map(m => circularSigned(m / 60, m0 / 60));
+  const midSd = std(devs) * 60; // 分钟
+  const wakeSd = std(rs.map(r => r.wake)) ;
+  const durSd = std(rs.map(r => sleepDur(r.bed, r.wake)).filter(d => d != null));
+  // 睡眠中点 SD 是核心：30 分钟以内满分，2 小时以上归零
+  const sMid = clamp(100 - Math.max(0, midSd - 20) / 2, 0, 100); // 20min→100, 220min→0
+  const sDur = clamp(100 - Math.max(0, durSd - 15) / 1.5, 0, 100);
+  const score = Math.round(sMid * 0.65 + sDur * 0.35);
+  let level = score >= 80 ? { key: 'good', name: '稳定' } : score >= 60 ? { key: 'ok', name: '尚可' } : score >= 40 ? { key: 'warn', name: '波动' } : { key: 'bad', name: '紊乱' };
+  return { score, level, midSd: Math.round(midSd), wakeSd: Math.round(wakeSd), durSd: Math.round(durSd), midMean: Math.round(m0) };
+}
+
+// ---- 5. 社交时差：休息日中睡眠中点 - 工作日睡眠中点（小时） ----
+function socialJetlag(rows) {
+  const rs = sanitize(rows);
+  const wd = [], we = [];
+  rs.forEach(r => { const d = weekday(r.date); (d === 0 || d === 6 ? we : wd).push(r); });
+  if (wd.length < 2 || we.length < 2) {
+    return { value: null, reason: '需要至少 2 个工作日 + 2 个休息日的记录', workMid: null, restMid: null };
+  }
+  const wm = mid(wd.map(r => sleepMidCoord(r.bed, r.wake))) % 1440;
+  const rm = mid(we.map(r => sleepMidCoord(r.bed, r.wake))) % 1440;
+  const value = round1(circularSigned(rm / 60, wm / 60));
+  let level;
+  if (Math.abs(value) < 0.5) level = { key: 'good', name: '几乎无时差' };
+  else if (Math.abs(value) < 1) level = { key: 'ok', name: '轻度' };
+  else if (Math.abs(value) < 2) level = { key: 'warn', name: '明显（≈1 个时区）' };
+  else level = { key: 'bad', name: '严重（≈每周飞一次长途）' };
+  return {
+    value, level,
+    workMid: Math.round(wm), restMid: Math.round(rm),
+    workDur: Math.round(mid(wd.map(r => sleepDur(r.bed, r.wake)))),
+    restDur: Math.round(mid(we.map(r => sleepDur(r.bed, r.wake)))),
+    nWork: wd.length, nRest: we.length,
+  };
+}
+
+// ---- 6. 睡眠债：近 N 天睡眠 vs 个人目标 ----
+function sleepDebt(rows, targetMin = 8 * 60, days = 7) {
+  const rs = sanitize(rows);
+  if (!rs.length) return null;
+  const slice = rs.slice(-days);
+  // 无效时长（bed==wake/超 16h/负值）返回 null —— 不参与均值与欠账天数统计（否则会静默当 0 低估睡眠债）
+  const durs = slice.map(r => sleepDur(r.bed, r.wake));
+  const valid = durs.filter(d => d != null);
+  const avg = valid.length ? mid(valid) : 0;
+  const debt = Math.round(targetMin - avg); // 正=欠，负=盈余
+  const deficitDays = durs.filter(d => d != null && d < targetMin - 30).length;
+  return {
+    avg: Math.round(avg), target: targetMin, days: slice.length,
+    balance: debt, // 正=每晚平均欠
+    level: debt > 90 ? { key: 'bad', name: '重度缺口' } : debt > 30 ? { key: 'warn', name: '轻度缺口' } : { key: 'good', name: '基本充足' },
+    deficitDays,
+    series: slice.map(r => ({ date: r.date, dur: sleepDur(r.bed, r.wake) })),
+  };
+}
+
+// ---- 7. 节律漂移：逐 7 天滚动睡眠中点，线性趋势（分钟/周） ----
+function rhythmDrift(rows, win = 7) {
+  const rs = sanitize(rows);
+  if (rs.length < win * 2) return { value: null, reason: `需要至少 ${win * 2} 天记录`, series: [] };
+  const mids = rs.map(r => ({ date: r.date, m: sleepMidCoord(r.bed, r.wake) }));
+  const pts = [];
+  for (let i = win - 1; i < mids.length; i++) {
+    const seg = mids.slice(i - win + 1, i + 1);
+    const base = seg[seg.length - 1].m;
+    const v = mid(seg.map(s => base + circularSigned(s.m / 60, base / 60) * 60));
+    pts.push({ date: seg[seg.length - 1].date, m: v % 1440 });
+  }
+  // 把滚动中点也做成连续坐标（相对首个点）再回归
+  const ref = pts[0].m;
+  const x = pts.map((_, i) => i);
+  const y = pts.map(p => ref + circularSigned(p.m / 60, ref / 60) * 60);
+  const slope = linSlope(x, y); // 分钟/天
+  return {
+    value: round1(slope * 7), // 分钟/周（正=越来越晚）
+    series: pts,
+    level: Math.abs(slope * 7) < 10 ? { key: 'good', name: '相位稳定' } : Math.abs(slope * 7) < 25 ? { key: 'warn', name: '缓慢漂移' } : { key: 'bad', name: '持续偏移' },
+  };
+}
+function linSlope(x, y) {
+  const n = x.length; if (n < 2) return 0;
+  const mx = mid(x), my = mid(y);
+  let num = 0, den = 0;
+  for (let i = 0; i < n; i++) { num += (x[i] - mx) * (y[i] - my); den += (x[i] - mx) ** 2; }
+  return den ? num / den : 0;
+}
+
+// ---- 8. 相位错配：起床是否晚于个人 «起床锚点» + 黄金时段是否落在工作窗口 ----
+function misalignment(rows, wakeAnchorMin = 7 * 60, workStart = 9, workEnd = 18) {
+  const rs = sanitize(rows);
+  if (!rs.length) return null;
+  const lateWakes = rs.filter(r => {
+    // 起床坐标：<12:00 当日，>=12:00 视为异常；> wakeAnchor+60 视为晚起
+    return r.wake > wakeAnchorMin + 60 && r.wake < 12 * 60;
+  }).length;
+  const wakeLateRate = lateWakes / rs.length;
+  const curve = energyCurve(rs);
+  const gws = goldenWindows(curve);
+  // 黄金时段有多少落在工作窗口内
+  let inWork = 0, total = 0;
+  for (const w of gws) {
+    let s = w.start, e = w.end;
+    if (s >= 24) { s -= 24; e -= 24; }
+    total += (e - s);
+    const os = Math.max(s, workStart), oe = Math.min(e, workEnd);
+    if (oe > os) inWork += oe - os;
+  }
+  const fitRate = total ? inWork / total : null;
+  return {
+    wakeLateRate: Math.round(wakeLateRate * 100),
+    fitRate: fitRate == null ? null : Math.round(fitRate * 100),
+    gws, workStart, workEnd,
+  };
+}
+
+// ---- 8b. 专注质量：focus 字段（此前收集未分析）——按黄金时段内外拆分 ----
+// 返回 {avg, peakSeg, gwsFocus, offFocus, delta, bestTime, corr, n}
+function focusQuality(rows) {
+  const rs = sanitize(rows);
+  const foc = rs.map(r => r.focus).filter(v => v != null);
+  if (!foc.length) return null;
+  const segAvg = SEG.map((_, i) => {
+    const vs = rs.map(r => r.energy[i]).filter(v => v != null);
+    return vs.length ? mid(vs) : null;
+  });
+  let peak = 0, bestV = -1;
+  segAvg.forEach((v, i) => { if (v != null && v > bestV) { bestV = v; peak = i; } });
+  const curve = energyCurve(rs);
+  const gws = curve ? goldenWindows(curve) : [];
+  // 逐日：取当日精力峰段，判断该段时刻是否落在任一黄金时段（per-day，而非统一用聚合峰段）
+  const inGws = s => gws.some(w => {
+    const a = w.start % 24, b = w.end % 24;
+    return b > a ? (s >= a && s < b) : (s >= a || s < b);
+  });
+  const inFocus = [], outFocus = [];
+  rs.forEach(r => {
+    if (r.focus == null) return;
+    let di = -1, dv = -1;
+    r.energy.forEach((v, i) => { if (v != null && v > dv) { dv = v; di = i; } });
+    const hit = di >= 0 && inGws(SEG_HOUR[SEG[di]]);
+    (hit ? inFocus : outFocus).push(r.focus);
+  });
+  // 逐日专注 vs 逐日平均精力的相关性（-1..1）：验证「高精力=高产出」
+  const pairs = rs.map(r => {
+    const es = r.energy.filter(v => v != null);
+    return r.focus != null && es.length ? [r.focus, mid(es)] : null;
+  }).filter(Boolean);
+  const corr = pearson(pairs.map(p => p[0]), pairs.map(p => p[1]));
+  const bestTime = gws.length ? gws.reduce((a, b) => (b.peak > a.peak ? b : a)).label : null;
+  return {
+    avg: Math.round(mid(foc)),
+    n: foc.length,
+    peakSeg: SEG[peak],
+    peakSegLabel: SEG_LABEL[SEG[peak]],
+    gwsFocus: inFocus.length ? Math.round(mid(inFocus)) : null,
+    offFocus: outFocus.length ? Math.round(mid(outFocus)) : null,
+    delta: inFocus.length && outFocus.length ? Math.round(mid(inFocus) - mid(outFocus)) : null,
+    corr: corr == null ? null : round1(corr),
+    bestTime,
+    nGolden: inFocus.length,
+  };
+}
+function pearson(x, y) {
+  const n = x.length;
+  if (n < 3) return null;
+  const mx = mid(x), my = mid(y);
+  let num = 0, dx = 0, dy = 0;
+  for (let i = 0; i < n; i++) { const a = x[i] - mx, b = y[i] - my; num += a * b; dx += a * a; dy += b * b; }
+  return dx && dy ? num / Math.sqrt(dx * dy) : null;
+}
+
+// ---- 8c. 连续记录（打卡）与今日状态 ----
+// 返回 {streak, longest, todayLogged, lastDate, gapDays}
+function streak(rows, today = isoToday()) {
+  const rs = sanitize(rows);
+  if (!rs.length) return null;
+  const set = new Set(rs.map(r => r.date));
+  // 用本地日期运算而非 toISOString（+8 时区下 toISOString 会回退一天，导致连续链错位）
+  const prev = d => { const x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() - 1); return localISO(x); };
+  let run = 0;
+  let cur = set.has(today) ? today : prev(today);
+  while (set.has(cur)) { run++; cur = prev(cur); }
+  const sorted = [...set].sort();
+  let longest = 1, curRun = 1;
+  for (let i = 1; i < sorted.length; i++) {
+    if (prev(sorted[i]) === sorted[i - 1]) { curRun++; longest = Math.max(longest, curRun); }
+    else curRun = 1;
+  }
+  const todayLogged = set.has(today);
+  const lastDate = sorted[sorted.length - 1];
+  // gapDays 钳到 ≥0：未来日期（时钟回拨/用户填错）会让 lastDate>today 得负值
+  return { streak: run, longest, todayLogged, lastDate, gapDays: todayLogged ? 0 : Math.max(0, diffDays(lastDate, today)) };
+}
+function diffDays(a, b) {
+  return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+}
+function isoToday() {
+  const d = new Date(); const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+// ---- 8d. 成就徽章：记录/连击/识别里程碑（激励连续记录，可玩性） ----
+// 返回 [{icon,name,desc,got}]，got 为是否已达成（14 枚：8 记录类 + 6 洞察类）
+function achievements(rows, opts = {}) {
+  const rs = sanitize(rows);
+  const today = opts.today || isoToday();
+  const stk = rs.length ? streak(rs, today) : null;
+  const longest = stk ? stk.longest : 0;
+  const ct = rs.length ? chronotype(rs) : null;
+  const reg = rs.length ? regularity(rs) : null;
+  const jet = rs.length ? socialJetlag(rs) : null;
+  const debt = rs.length ? sleepDebt(rs, opts.targetMin || DEFAULT_TARGET) : null;
+  const curve = rs.length ? energyCurve(rs) : null;
+  const out = [];
+  const add = (icon, name, desc, got) => out.push({ icon, name, desc, got });
+  add('🌱', '初次记录', '录入第一条数据', rs.length >= 1);
+  add('📆', '七日之约', '累计记录满 7 天', rs.length >= 7);
+  add('🗓️', '月度坚持', '累计记录满 30 天', rs.length >= 30);
+  add('🔥', '三日连击', '连续记录 3 天', longest >= 3);
+  add('🌋', '七日连击', '连续记录 7 天', longest >= 7);
+  add('🧬', '作息识别', '推断出你的 chronotype', rs.length >= 3);
+  add('⏰', '黄金时段', '找到高效工作窗口', rs.length >= 7);
+  add('🎯', '专注校准', '专注质量可分析', rs.some(r => r.focus != null));
+  add('🌅', '百灵鸟', '作息型识别为百灵鸟型', !!(ct && ct.key === 'lark'));
+  add('🦉', '夜猫子', '作息型识别为猫头鹰型', !!(ct && ct.key === 'wolf'));
+  add('📐', '规律作', '节律稳定性 ≥ 80 分', !!(reg && reg.score >= 80));
+  add('🛌', '睡眠达标', '近 7 天平均睡眠达标', !!(debt && debt.balance <= 30));
+  add('🪶', '时差可控', '社交时差 < 1 小时', !!(jet && jet.value != null && Math.abs(jet.value) < 1));
+  add('⚡', '精力峰谷', '24h 曲线振幅 ≥ 35', !!(curve && curve.spread >= 35));
+  return out;
+}
+
+// ---- 8e2. 本周记录进度：周一~周日 7 格，格=当日是否已记录 ----
+// 返回 {weekStart, days:[{date, filled, isToday}], filled, total:7, done}
+function weekProgress(rows, opts = {}) {
+  const rs = sanitize(rows);
+  const today = opts.today || localISO();
+  const t = new Date(today + 'T00:00:00');
+  const monday = new Date(t); monday.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+  const set = new Set(rs.map(r => r.date));
+  const days = [];
+  for (let d = 0; d < 7; d++) {
+    const day = new Date(monday); day.setDate(monday.getDate() + d);
+    const ds = localISO(day);
+    days.push({ date: ds, filled: set.has(ds), isToday: ds === today });
+  }
+  const filled = days.filter(d => d.filled).length;
+  return { weekStart: localISO(monday), days, filled, total: 7, done: filled === 7 };
+}
+
+// ---- 8e. 行动建议：所有卡都在诊断，这一张给出可执行动作（可玩性核心） ----
+// 输入 analyze() 结果，返回 [{icon,title,body}]，按可执行性/严重度排序
+function advice(a) {
+  if (!a || !a.chrono) return [];
+  const out = [];
+  const add = (icon, title, body) => out.push({ icon, title, body });
+  if (a.streak && !a.streak.todayLogged) {
+    add('✍️', '今天还没记录', a.streak.streak > 0 ? `花 20 秒补上今晚的入睡/起床，接回连续 ${a.streak.streak} 天的序列。` : '花 20 秒记下今晚的入睡/起床，从今天重开连续记录。');
+  }
+  if (a.gws && a.gws.length) {
+    const top = a.gws[0];
+    add('⏰', '把深度工作排进黄金时段', `你的最佳窗口约 ${top.label}（峰值 ${Math.round(top.peak)}），把最难的任务放这里。`);
+  }
+  if (a.debt && a.debt.balance > 30) {
+    const mins = Math.round(a.debt.balance);
+    add('🛌', '补回睡眠债', `近 ${a.debt.days} 天平均每晚欠 ${mins} 分钟。今晚比平时早 ${mins >= 60 ? Math.round(mins / 60) + ' 小时' : mins + ' 分钟'} 上床，或明早不设闹钟。`);
+  }
+  if (a.jet && a.jet.value != null && Math.abs(a.jet.value) >= 1) {
+    add('🪶', '稳住周末起床', `周末比工作日晚睡 ${Math.abs(a.jet.value)} 小时。周末也保持相近起床时间，避免周一「时差困」。`);
+  }
+  if (a.drift && a.drift.value != null && Math.abs(a.drift.value) >= 10) {
+    const dir = a.drift.value > 0 ? '推迟' : '提前';
+    add('📉', '锚定睡眠相位', `相位正以每周 ${Math.abs(a.drift.value)} 分钟${dir}。连续 7 天固定起床闹钟，把中点拉回来。`);
+  }
+  if (a.regularity && a.regularity.score < 60) {
+    add('📐', '固定作息窗口', `中点波动达 ${a.regularity.midSd} 分钟。把入睡与起床误差控制在 ±30 分钟内。`);
+  }
+  if (a.mis && a.mis.fitRate != null && a.mis.fitRate < 50) {
+    add('🎯', '重新校准工作安排', `只有 ${a.mis.fitRate}% 的黄金时段落在 ${a.mis.workStart}:00–${a.mis.workEnd}:00 工作窗。要么把重要任务挪到你的窗口，要么主动调整作息。`);
+  }
+  if (a.focus && a.focus.corr != null && a.focus.corr < 0.3) {
+    add('🔬', '专注与精力脱节', `专注与精力相关系数仅 ${a.focus.corr}。记录你真正全神贯注的时段，再对齐到曲线。`);
+  }
+  if (a.chrono && !a.chrono.hasEnergy) {
+    add('📊', '补上精力评分', `还没有精力数据，画不出 24h 曲线。每天为早/午/下午/晚四段各评 0-100 分。`);
+  } else if (a.chrono && a.chrono.hasEnergy && a.n < 14) {
+    add('📊', '积累更多样本', `已有 ${a.n} 天，≥14 天后曲线与作息型会更稳。`);
+  }
+  return out;
+}
+
+// ---- 8f. 睡眠热力图：近 N 周 × 7 天网格，格色=睡眠时长接近目标程度 ----
+// 返回 {cells:[[{date,dur,mid,score}]], weeks, targetMin, weekdayDur:[7均值], weekdayN}
+function sleepHeatmap(rows, opts = {}) {
+  const rs = sanitize(rows);
+  if (!rs.length) return null;
+  const target = opts.targetMin || DEFAULT_TARGET;
+  const weeks = opts.weeks || 14;
+  const today = opts.today || localISO();
+  const t = new Date(today + 'T00:00:00');
+  const monday = new Date(t); monday.setDate(t.getDate() - ((t.getDay() + 6) % 7)); // 本周一
+  const map = new Map(rs.map(r => [r.date, r]));
+  const cells = [];
+  const weekdayDurs = Array.from({ length: 7 }, () => []);
+  for (let w = 0; w < weeks; w++) {
+    const wk = [];
+    for (let d = 0; d < 7; d++) {
+      const day = new Date(monday); day.setDate(monday.getDate() - (weeks - 1 - w) * 7 + d);
+      const ds = localISO(day);
+      const r = map.get(ds);
+      if (r) {
+        const dur = sleepDur(r.bed, r.wake);
+        const midc = sleepMidCoord(r.bed, r.wake);
+        const score = dur == null ? null : clamp(1 - Math.abs(dur - target) / target, 0, 1);
+        wk.push({ date: ds, dur: dur == null ? null : Math.round(dur), mid: midc == null ? null : Math.round(midc % 1440), score });
+        if (dur != null) weekdayDurs[d].push(dur);
+      } else wk.push({ date: ds, dur: null, mid: null, score: null });
+    }
+    cells.push(wk);
+  }
+  return {
+    cells, weeks, targetMin: target,
+    weekdayDur: weekdayDurs.map(arr => arr.length ? Math.round(mid(arr)) : null),
+    weekdayN: weekdayDurs.map(arr => arr.length),
+  };
+}
+
+// ---- 9. 一句话结论 ----
+// parts 为 {t: 文本, b?: 是否加粗}，UI 侧据此渲染 <b>（不再用字符串替换，修复未闭合标签）
+function verdict(ct, reg, jet, debt, drift, mis, foc, stk) {
+  if (!ct) return null;
+  const parts = [];
+  parts.push({ t: `你是${ct.name}（睡眠中点 ${fmtHM(ct.midSleep)}${ct.hasEnergy ? `，精力峰值在${ct.evidence.peakText}` : ''}）`, b: true });
+  if (reg) parts.push({ t: reg.score >= 80 ? `作息${reg.level.name}，中点波动仅 ${reg.midSd} 分钟` : reg.score >= 60 ? `作息${reg.level.name}，中点波动 ${reg.midSd} 分钟` : `作息${reg.level.name}，中点波动达 ${reg.midSd} 分钟` });
+  if (jet && jet.value != null) parts.push({ t: `周末比工作日晚睡 ${Math.abs(jet.value)} 小时（社交时差${jet.level.name === '几乎无时差' ? '可忽略' : jet.level.name}）` });
+  if (debt) parts.push({ t: debt.balance > 30 ? `近 ${debt.days} 天平均每晚比 ${fmtDur(debt.target)} 目标少 ${Math.round(debt.balance)} 分钟` : debt.balance < -30 ? `近 ${debt.days} 天平均每晚比 ${fmtDur(debt.target)} 目标多睡 ${Math.round(-debt.balance)} 分钟` : `近 ${debt.days} 天睡眠基本达标` });
+  if (drift && drift.value != null) parts.push({ t: Math.abs(drift.value) >= 10 ? `睡眠相位正以每周 ${Math.abs(drift.value)} 分钟${drift.value > 0 ? '推迟' : '提前'}（${drift.level.name}）` : `睡眠相位${drift.level.name}` });
+  if (mis && mis.fitRate != null && mis.fitRate < 50) parts.push({ t: `但你的黄金时段只有 ${mis.fitRate}% 落在常见的 ${mis.workStart}:00–${mis.workEnd}:00 工作窗口内` });
+  if (foc && foc.delta != null && foc.delta > 5) parts.push({ t: `黄金时段的专注比时段外平均高 ${foc.delta} 分，印证你的高效窗口` });
+  if (foc && foc.bestTime) parts.push({ t: `最佳专注窗口约 ${foc.bestTime}` });
+  if (stk && !stk.todayLogged) parts.push({ t: stk.streak > 0 ? `今天是记录中断的第 ${stk.gapDays} 天，补录可接回连续 ${stk.streak} 天的序列` : `今天是记录中断的第 ${stk.gapDays} 天，从今天重开连续记录` });
+  return parts;
+}
+
+// ---- 汇总 ----
+function analyze(rows, opts = {}) {
+  const rs = sanitize(rows);
+  const ct = rs.length ? chronotype(rs) : null;
+  const curve = rs.length ? energyCurve(rs) : null;
+  const reg = regularity(rs);
+  const jet = socialJetlag(rs);
+  const debt = sleepDebt(rs, opts.targetMin || DEFAULT_TARGET);
+  const drift = rhythmDrift(rs);
+  const mis = misalignment(rs);
+  const foc = rs.length ? focusQuality(rs) : null;
+  const stk = rs.length ? streak(rs, opts.today) : null;
+  const gws = goldenWindows(curve);
+  const res = {
+    n: rs.length, chrono: ct, curve, regularity: reg, jet, debt, drift, mis, gws,
+    focus: foc, streak: stk,
+    ach: achievements(rs, { today: opts.today, targetMin: opts.targetMin }),
+    week: weekProgress(rs, { today: opts.today }),
+    heatmap: sleepHeatmap(rs, { targetMin: opts.targetMin, today: opts.today }),
+    verdict: verdict(ct, reg, jet, debt, drift, mis, foc, stk),
+    advice: null,
+  };
+  res.advice = advice(res);
+  return res;
+}
+
+// src/data.js — 存储 + 示例数据 + 导入导出 (localStorage, 本地优先)
+const KEY = 'chrono.store.v1';
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) { const j = JSON.parse(raw); if (j && Array.isArray(j.rows)) return j; }
+  } catch (e) {}
+  return { version: 1, rows: [] };
+}
+function saveStore(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+function clearStore() { try { localStorage.removeItem(KEY); } catch (e) {} }
+
+function todayStr() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+// 示例数据: 90 天，一个「白天工作 + 夜间写作」的猫头鹰型故事
+// 工作日 01:00 睡 09:30 起；周末 02:30 睡 12:00 起（社交时差）
+// 精力曲线：清晨低 → 上午缓升 → 午后小坑 → 傍晚/晚间高峰
+function demoRows() {
+  const rows = [];
+  // 覆盖「最近 90 天」：终点为今天，起点 = 今天 - 89 天（demo 永远新鲜，跨月/跨年不失效）
+  const end = new Date(); end.setHours(0, 0, 0, 0);
+  const start = new Date(end); start.setDate(end.getDate() - 89);
+  const p = n => String(n).padStart(2, '0');
+  const fmt = x => `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`;
+  for (let i = 0; i < 90; i++) {
+    const d = new Date(start); d.setDate(d.getDate() + i);
+    const wk = d.getDay() === 0 || d.getDay() === 6;
+    // 入睡/起床: 周末推迟 ~1.5h，工作日稳定
+    const bed = wk ? 2 * 60 + 30 : 1 * 60 + 10;
+    const wake = wk ? 12 * 60 : 9 * 60 + 30;
+    // 精力: 猫头鹰曲线 + 周末更慵懒（整体低一点）
+    const base = wk ? -8 : 0;
+    const energy = [
+      Math.max(0, Math.min(100, Math.round(22 + base))),                                  // 早
+      Math.max(0, Math.min(100, Math.round(42 + base + 3 * Math.sin(i * 0.7)))),           // 午
+      Math.max(0, Math.min(100, Math.round(52 + base - 6 + 3 * Math.cos(i * 0.5)))),       // 下午（午后低谷）
+      Math.max(0, Math.min(100, Math.round(78 + base + 6 * Math.sin(i * 0.6 + 1)))),        // 晚（高峰）
+    ];
+    const focus = Math.max(0, Math.min(100, Math.round(68 + base + 4 * Math.cos(i * 0.4))));
+    rows.push({ date: fmt(d), bed, wake, energy, focus });
+  }
+  return rows;
+}
+
+// 示例数据（百灵鸟对照，用于对照视图）
+function demoRowsLark() {
+  const rows = [];
+  // 同样滚动到「最近 90 天」
+  const end = new Date(); end.setHours(0, 0, 0, 0);
+  const start = new Date(end); start.setDate(end.getDate() - 89);
+  const p = n => String(n).padStart(2, '0');
+  const fmt = x => `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`;
+  for (let i = 0; i < 90; i++) {
+    const d = new Date(start); d.setDate(d.getDate() + i);
+    const wk = d.getDay() === 0 || d.getDay() === 6;
+    const bed = wk ? 0 * 60 + 30 : 22 * 60 + 45;
+    const wake = wk ? 9 * 60 + 30 : 7 * 60 + 0;
+    const energy = [
+      Math.max(0, Math.min(100, Math.round(82 - (wk ? 10 : 0)))),                            // 早（高峰）
+      Math.max(0, Math.min(100, Math.round(70 - (wk ? 10 : 0)))),                            // 午
+      Math.max(0, Math.min(100, Math.round(50 - (wk ? 10 : 0)))),                            // 下午
+      Math.max(0, Math.min(100, Math.round(32 - (wk ? 6 : 0)))),                             // 晚（低谷）
+    ];
+    rows.push({ date: fmt(d), bed, wake, energy, focus: 70 });
+  }
+  return rows;
+}
+
+function exportJSON(s) {
+  const blob = new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `chrono-${todayStr()}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+function importJSON(text) {
+  const j = JSON.parse(text);
+  if (!j || !Array.isArray(j.rows)) throw new Error('格式不符: 缺少 rows 数组');
+  // 逐行净化：缺 bed/wake 的坏行丢弃；缺 energy/focus 补 null（保留「无精力数据」语义，
+  // 否则 renderTable 里 r.energy.forEach 会因 undefined 崩溃整页）
+  const valid = [];
+  for (const r of j.rows) {
+    if (!r || typeof r.date !== 'string') continue;
+    if (r.bed == null || r.wake == null) continue;
+    const energy = Array.isArray(r.energy) ? r.energy.slice(0, 4) : [null, null, null, null];
+    while (energy.length < 4) energy.push(null);
+    valid.push({ date: r.date, bed: r.bed, wake: r.wake, energy, focus: r.focus == null ? null : r.focus });
+  }
+  return { version: 1, rows: valid };
+}
+
+// src/ui.js — 深色驾驶舱渲染 + 交互 (零依赖)
+
+let state = { rows: [], store: loadStore() };
+let ui = { editing: -1, undoStack: [], filter: '', doneAdvice: loadDoneAdvice() };
+// 已完成建议（localStorage 持久）：按 title 记录，渲染时划线并显示 ✓
+function loadDoneAdvice() { try { const v = JSON.parse(localStorage.getItem('chrono.doneAdvice.v1')); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function saveDoneAdvice() { try { localStorage.setItem('chrono.doneAdvice.v1', JSON.stringify(ui.doneAdvice)); } catch (e) {} }
+
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+const ACC = ['#22d3ee', '#a78bfa', '#4ade80', '#fbbf24', '#f472b6', '#60a5fa', '#fb7185', '#2dd4bf'];
+const c = (ci, n) => ACC[ci % n];
+
+function applyRows(rows, label) {
+  // 破坏性操作传 label → 入撤销栈（在重赋值前捕获旧 rows）
+  const prev = label ? state.rows : null;
+  state.rows = rows; state.store.rows = rows; saveStore(state.store); render();
+  if (label) { ui.undoStack.push({ rows: prev, label }); if (ui.undoStack.length > 10) ui.undoStack.shift(); updateUndoBtn(); }
+}
+function undoLast() {
+  const top = ui.undoStack.pop();
+  if (!top) return;
+  state.rows = top.rows; state.store.rows = top.rows; saveStore(state.store); render();
+  updateUndoBtn();
+  toast('已撤销：' + top.label);
+}
+function updateUndoBtn() {
+  const b = $('#btnUndo');
+  if (b) { b.disabled = !ui.undoStack.length; b.title = ui.undoStack.length ? '撤销 ' + ui.undoStack[ui.undoStack.length - 1].label : '无可撤销操作'; }
+}
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), 2200); }
+// 状态色：CSS 类随主题切换，避免内联 hex 在亮色主题下对比度不足（a11y）
+const stCls = k => k === 'good' ? 'st-good' : k === 'ok' ? 'st-ok' : k === 'warn' ? 'st-warn' : 'st-bad';
+
+function svg(tag, attrs) { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+// ---------- 数据表 ----------
+function renderTable() {
+  const tb = $('#tbody'); tb.innerHTML = '';
+  const f = ui.filter.trim();
+  let rows = [...state.rows].sort((a, b) => (a.date < b.date ? 1 : -1));
+  if (f) rows = rows.filter(r => r.date.includes(f) || fmtHM(r.bed).includes(f) || fmtHM(r.wake).includes(f));
+  for (const r of rows) {
+    const tr = el('tr');
+    tr.appendChild(el('td', '', esc(r.date)));
+    tr.appendChild(el('td', '', fmtHM(r.bed)));
+    tr.appendChild(el('td', '', fmtHM(r.wake)));
+    tr.appendChild(el('td', '', String(sleepDur(r.bed, r.wake) ?? '')));
+    // 四段精力各自成格，与表头 早/午/下午/晚 对齐（此前合并成一个格子，与表头错位）
+    r.energy.forEach((v, i) => {
+      const td = el('td', 'eg' + (v == null ? ' eg-null' : ''));
+      td.textContent = v == null ? '·' : Math.round(v);
+      tr.appendChild(td);
+    });
+    tr.appendChild(el('td', '', r.focus == null ? '·' : Math.round(r.focus)));
+    const act = el('td', 'act');
+    const ed = el('button', 'mini', '✎'); ed.title = '编辑';
+    ed.onclick = () => {
+      ui.editing = r.date; fillForm(r); toast('编辑 ' + r.date);
+      // 表单卡已上移到页面上方，编辑后滚过去（此前表单在页尾，点了编辑看不到变化）
+      $('#formCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('#inDate')?.focus({ preventScroll: true });
+    };
+    const del = el('button', 'mini del', '×'); del.title = '删除';
+    del.onclick = () => { if (confirm(`删除 ${r.date} 记录?`)) applyRows(state.rows.filter(x => x.date !== r.date), `删除 ${r.date}`); };
+    act.appendChild(ed); act.appendChild(del);
+    tr.appendChild(act);
+    tb.appendChild(tr);
+  }
+  $('#count').textContent = state.rows.length;
+}
+
+// ---------- 24h 圆环 + 曲线 ----------
+function renderClock(res) {
+  const box = $('#clockBox'); box.innerHTML = '';
+  const curve = res.curve;
+  if (!curve) { box.appendChild(el('div', 'empty', '还没有数据 · 先录入或加载示例')); return; }
+  const R = 108, cx = 130, cy = 130;
+  const sv = svg('svg', { viewBox: `0 0 260 260`, width: '100%', height: '100%' });
+  // 24 小时外环
+  for (let h = 0; h < 24; h++) {
+    const a0 = h / 24 * 2 * Math.PI - Math.PI / 2;
+    const a1 = (h + 1) / 24 * 2 * Math.PI - Math.PI / 2;
+    const v = curve.samples[Math.min(95, h * 4)].v;
+    const hue = 200 - (v - 20) / 80 * 140;
+    const l = 30 + (v - 20) / 80 * 30;
+    const p0 = [cx + R * Math.cos(a0), cy + R * Math.sin(a0)];
+    const p1 = [cx + R * Math.cos(a1), cy + R * Math.sin(a1)];
+    sv.appendChild(svg('path', {
+      d: `M${p0[0]} ${p0[1]} A${R} ${R} 0 0 1 ${p1[0]} ${p1[1]}`,
+      fill: 'none', stroke: `hsl(${hue} 80% ${l}%)`, 'stroke-width': '7', 'stroke-linecap': 'butt',
+    }));
+  }
+  // 曲线
+  const RR = 76;
+  let path = '', area = '';
+  curve.samples.forEach((s, i) => {
+    const a = s.h / 24 * 2 * Math.PI - Math.PI / 2;
+    const r = RR * (0.35 + 0.65 * s.v / 100);
+    const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+    path += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+  });
+  area = path + `L${cx + RR * 0.35 * Math.cos(Math.PI / 2)} ${cy + RR * 0.35 * Math.sin(Math.PI / 2)} Z`;
+  sv.appendChild(svg('path', { d: area, fill: '#22d3ee11', stroke: 'none' }));
+  sv.appendChild(svg('path', { d: path, fill: 'none', stroke: '#22d3ee', 'stroke-width': '2', 'stroke-linejoin': 'round' }));
+  // 峰值 / 谷值点
+  const pk = curve.samples.reduce((a, b) => (b.v > a.v ? b : a));
+  const tg = curve.samples.reduce((a, b) => (b.v < a.v ? b : a));
+  for (const [s, col, lbl] of [[pk, '#4ade80', '峰'], [tg, '#fb7185', '谷']]) {
+    const a = s.h / 24 * 2 * Math.PI - Math.PI / 2;
+    const r = RR * (0.35 + 0.65 * s.v / 100);
+    sv.appendChild(svg('circle', { cx: cx + r * Math.cos(a), cy: cy + r * Math.sin(a), r: '4.5', fill: col, stroke: '#000a', 'stroke-width': '1' }));
+  }
+  // 中心文字
+  const t1 = svg('text', { x: cx, y: cy - 10, 'text-anchor': 'middle', fill: '#d7e1f0', 'font-size': '16', 'font-weight': '700' });
+  t1.textContent = '24h';
+  const t2 = svg('text', { x: cx, y: cy + 12, 'text-anchor': 'middle', fill: '#8b9bb4', 'font-size': '12' });
+  t2.textContent = `峰值 ${fmtHM(pk.h * 60)}`;
+  sv.appendChild(t1); sv.appendChild(t2);
+  box.appendChild(sv);
+  // 图例: 形态
+  const lg = el('div', 'legend');
+  lg.appendChild(el('span', 'lg-item', `<i style="background:${c(0)}"></i>${curve.shape.name} · 峰值 ${fmtHM(pk.h * 60)} · 谷值 ${fmtHM(tg.h * 60)}`));
+  lg.appendChild(el('span', 'lg-item', `<i style="background:${c(4)}"></i>波动幅度 ${curve.spread}`));
+  box.appendChild(lg);
+}
+
+// ---------- 精力曲线条形图（四段 + 全曲线） ----------
+function renderCurve(res) {
+  const box = $('#curveBox'); box.innerHTML = '';
+  const curve = res.curve;
+  if (!curve) { box.appendChild(el('div', 'empty', '暂无数据')); return; }
+  const W = 560, H = 200, P = { l: 34, r: 12, t: 12, b: 26 };
+  const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: '100%' });
+  // 网格
+  for (let g = 0; g <= 4; g++) sv.appendChild(svg('line', { x1: P.l, y1: P.t + g * (H - P.t - P.b) / 4, x2: W - P.r, y2: P.t + g * (H - P.t - P.b) / 4, stroke: '#ffffff12' }));
+  // 四段均值柱
+  const segAvg = curve.nodes.slice(1, 5);
+  const bw = (W - P.l - P.r) / 4 * 0.5;
+  segAvg.forEach((nd, i) => {
+    const x = P.l + (W - P.l - P.r) * (i + 0.25) / 4 - bw / 2;
+    const y = P.t + (1 - nd.v / 100) * (H - P.t - P.b);
+    const hgt = (H - P.t - P.b) * nd.v / 100;
+    sv.appendChild(svg('rect', { x, y, width: bw, height: hgt, rx: '3', fill: c(i + 1, 6), opacity: '0.85' }));
+    const t = svg('text', { x: x + bw / 2, y: y - 4, 'text-anchor': 'middle', fill: '#8b9bb4', 'font-size': '12' });
+    t.textContent = Math.round(nd.v);
+    sv.appendChild(t);
+  });
+  // 全曲线
+  let path = '';
+  curve.samples.forEach((s, i) => {
+    const x = P.l + (W - P.l - P.r) * s.h / 24;
+    const y = P.t + (1 - s.v / 100) * (H - P.t - P.b);
+    path += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+  });
+  sv.appendChild(svg('path', { d: path, fill: 'none', stroke: '#22d3ee', 'stroke-width': '1.8', opacity: '0.9' }));
+  // 峰值/谷值竖线
+  const ph = curve.peakH, th = curve.troughH;
+  sv.appendChild(svg('line', { x1: P.l + (W - P.l - P.r) * ph / 24, y1: P.t, x2: P.l + (W - P.l - P.r) * ph / 24, y2: H - P.b, stroke: '#4ade80', 'stroke-dasharray': '3 3', 'stroke-width': '1' }));
+  sv.appendChild(svg('line', { x1: P.l + (W - P.l - P.r) * th / 24, y1: P.t, x2: P.l + (W - P.l - P.r) * th / 24, y2: H - P.b, stroke: '#fb7185', 'stroke-dasharray': '3 3', 'stroke-width': '1' }));
+  // X 轴标签
+  for (const h of [0, 6, 12, 18, 24]) {
+    const t = svg('text', { x: P.l + (W - P.l - P.r) * h / 24, y: H - 8, 'text-anchor': 'middle', fill: '#8b9bb4', 'font-size': '12' });
+    t.textContent = h + ':00';
+    sv.appendChild(t);
+  }
+  box.appendChild(sv);
+  const lg = el('div', 'legend');
+  lg.appendChild(el('span', 'lg-item', `<i style="background:${c(0)}"></i>全曲线 · 峰 ${fmtHM(ph * 60)}`));
+  lg.appendChild(el('span', 'lg-item', `<i style="background:${c(4)}"></i>谷 ${fmtHM(th * 60)}`));
+  lg.appendChild(el('span', 'lg-item', `<i style="background:${c(2)}"></i>四段均值`));
+  box.appendChild(lg);
+}
+
+// ---------- 黄金时段 ----------
+function renderGolden(res) {
+  const box = $('#goldenBox'); box.innerHTML = '';
+  if (!res.gws || !res.gws.length) { box.appendChild(el('div', 'empty', '数据不足以判定黄金时段')); return; }
+  const wrap = el('div', 'golden-wrap');
+  for (const w of res.gws) {
+    const it = el('div', 'golden-item');
+    it.appendChild(el('span', 'golden-time', w.label));
+    it.appendChild(el('span', 'golden-peak', `峰值 ${Math.round(w.peak)}@${fmtHM(w.peakH * 60)}`));
+    it.appendChild(el('span', 'golden-span', `${w.span} 分钟`));
+    wrap.appendChild(it);
+  }
+  box.appendChild(wrap);
+  box.appendChild(el('div', 'hint', '黄金时段 = 连续 ≥90 分钟、精力 ≥ 全曲线 70 分位（且 ≥65）。优先安排深度工作。'));
+}
+
+// ---------- Chronotype 卡 ----------
+function renderChrono(res) {
+  const box = $('#chronoBox'); box.innerHTML = '';
+  const ct = res.chrono;
+  if (!ct) { box.appendChild(el('div', 'empty', '暂无数据')); return; }
+  const d = el('div', 'chrono-card');
+  const dot = el('div', 'chrono-dot'); dot.style.background = ct.color;
+  const hd = el('div', 'chrono-head');
+  hd.appendChild(el('div', 'chrono-name', `${ct.name} <small>${ct.sub}</small>`));
+  hd.appendChild(el('div', 'chrono-score', `相位 ${ct.score > 0 ? '+' : ''}${ct.score}`));
+  d.appendChild(dot); d.appendChild(hd);
+  const meta = el('div', 'chrono-meta');
+  const kv = (k, v) => el('div', 'kv', `<span>${k}</span><b>${v}</b>`);
+  meta.appendChild(kv('睡眠中点', fmtHM(ct.midSleep)));
+  meta.appendChild(kv('平均时长', fmtDur(ct.avgDur)));
+  meta.appendChild(kv('精力峰值', ct.hasEnergy ? `${ct.evidence.peakText}` : '—'));
+  d.appendChild(meta);
+  box.appendChild(d);
+  const scale = el('div', 'chrono-scale');
+  const seg = el('div', 'chrono-scale-bar');
+  const pos = (ct.score + 3) / 6 * 100;
+  seg.appendChild(el('i', '', `<b style="left:${pos}%"></b>`));
+  scale.appendChild(seg);
+  const lbl = el('div', 'chrono-scale-lbl', `<span>百灵鸟</span><span>熊型</span><span>猫头鹰</span>`);
+  scale.appendChild(lbl);
+  box.appendChild(scale);
+}
+
+// ---------- 规律性 ----------
+function renderReg(res) {
+  const box = $('#regBox'); box.innerHTML = '';
+  const reg = res.regularity;
+  if (!reg) { box.appendChild(el('div', 'empty', '需要至少 2 天记录')); return; }
+  const lv = reg.level;
+  box.appendChild(el('div', 'reg-score', `<b class="${stCls(lv.key)}">${reg.score}</b><span>/100 稳定</span>`));
+  const kv = (k, v) => el('div', 'kv', `<span>${k}</span><b>${v}</b>`);
+  const m = el('div', 'chrono-meta');
+  m.appendChild(kv('中点波动', `${reg.midSd} 分钟`));
+  m.appendChild(kv('时长波动', `${reg.durSd} 分钟`));
+  m.appendChild(kv('起床波动', `${reg.wakeSd} 分钟`));
+  box.appendChild(m);
+}
+
+// ---------- 社交时差 ----------
+function renderJet(res) {
+  const box = $('#jetBox'); box.innerHTML = '';
+  const jet = res.jet;
+  if (!jet || jet.value == null) { box.appendChild(el('div', 'empty', jet ? jet.reason : '暂无数据')); return; }
+  const d = el('div', 'jet-main');
+  d.appendChild(el('div', 'jet-num', `<b class="${stCls(jet.level.key)}">${Math.abs(jet.value).toFixed(1)}h</b><span>${jet.value >= 0 ? '更晚' : '更早'}</span>`));
+  d.appendChild(el('div', 'jet-desc', jet.level.name));
+  box.appendChild(d);
+  const m = el('div', 'chrono-meta');
+  m.appendChild(el('div', 'kv', `<span>工作日中点</span><b>${fmtHM(jet.workMid)}</b>`));
+  m.appendChild(el('div', 'kv', `<span>休息日中点</span><b>${fmtHM(jet.restMid)}</b>`));
+  m.appendChild(el('div', 'kv', `<span>样本</span><b>${jet.nWork} 工 / ${jet.nRest} 休</b>`));
+  box.appendChild(m);
+}
+
+// ---------- 睡眠债 ----------
+function renderDebt(res) {
+  const box = $('#debtBox'); box.innerHTML = '';
+  const debt = res.debt;
+  if (!debt) { box.appendChild(el('div', 'empty', '暂无数据')); return; }
+  const col = debt.level.key === 'good' ? 'good' : debt.level.key === 'warn' ? 'warn' : 'bad';
+  box.appendChild(el('div', 'reg-score', `<b class="${stCls(col)}">${debt.balance > 0 ? '-' : '+'}${Math.abs(debt.balance)}m</b><span>/晚 vs ${fmtDur(debt.target)} 目标`));
+  box.appendChild(el('div', 'hint', `近 ${debt.days} 天平均 ${fmtDur(debt.avg)}，${debt.deficitDays} 天欠账${debt.level.name === '基本充足' ? '' : '，' + debt.level.name}`));
+  const W = 560, H = 70, P = 6;
+  const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: '100%' });
+  debt.series.forEach((s, i) => {
+    const x = P + i * (W - 2 * P) / debt.series.length;
+    const w = (W - 2 * P) / debt.series.length * 0.7;
+    const hgt = (H - 2 * P) * Math.min(1, s.dur / (10 * 60));
+    const y = H - P - hgt;
+    const below = s.dur < debt.target - 30;
+    sv.appendChild(svg('rect', { x, y, width: w, height: Math.max(2, hgt), rx: '2', fill: below ? '#fb7185aa' : '#4ade80aa' }));
+    if (i % Math.max(1, Math.floor(debt.series.length / 6)) === 0) {
+      const t = svg('text', { x: x + w / 2, y: H - 1, 'text-anchor': 'middle', fill: '#8b9bb4', 'font-size': '12' });
+      t.textContent = s.date.slice(5);
+      sv.appendChild(t);
+    }
+  });
+  // 目标线（随目标值移动，不再写死 8h）
+  const ty = H - P - (H - 2 * P) * Math.min(1, debt.target / (10 * 60));
+  sv.appendChild(svg('line', { x1: P, y1: ty, x2: W - P, y2: ty, stroke: '#fbbf24', 'stroke-dasharray': '4 3', 'stroke-width': '1' }));
+  box.appendChild(sv);
+}
+
+// ---------- 漂移 ----------
+function renderDrift(res) {
+  const box = $('#driftBox'); box.innerHTML = '';
+  const drift = res.drift;
+  if (!drift || drift.value == null) { box.appendChild(el('div', 'empty', drift ? drift.reason : '暂无数据')); return; }
+  const d = el('div', 'jet-main');
+  d.appendChild(el('div', 'jet-num', `<b class="${stCls(drift.level.key)}">${drift.value > 0 ? '+' : ''}${drift.value}m</b><span>/周 ${drift.value > 0 ? '推迟' : '提前'}`));
+  d.appendChild(el('div', 'jet-desc', drift.level.name));
+  box.appendChild(d);
+}
+
+// ---------- 错配 ----------
+function renderMis(res) {
+  const box = $('#misBox'); box.innerHTML = '';
+  const mis = res.mis;
+  if (!mis) { box.appendChild(el('div', 'empty', '暂无数据')); return; }
+  const kv = (k, v) => el('div', 'kv', `<span>${k}</span><b>${v}</b>`);
+  const m = el('div', 'chrono-meta');
+  m.appendChild(kv('晚起率', `${mis.wakeLateRate}%`));
+  if (mis.fitRate != null) m.appendChild(kv('黄金时段在工作窗', `${mis.fitRate}%`));
+  box.appendChild(m);
+  if (mis.fitRate != null && mis.fitRate < 50) box.appendChild(el('div', 'hint', '你的黄金时段大部落在工作窗口之外，考虑把高难任务挪到个人高效时段。'));
+}
+
+// ---------- 专注质量（此前收集未分析的数据现已纳入） ----------
+function renderFocus(res) {
+  const box = $('#focusBox'); box.innerHTML = '';
+  const foc = res.focus;
+  if (!foc) { box.appendChild(el('div', 'empty', '暂无专注记录')); return; }
+  const kv = (k, v) => el('div', 'kv', `<span>${k}</span><b>${v}</b>`);
+  const col = foc.delta == null ? 'mute' : foc.delta > 5 ? 'good' : foc.delta < -5 ? 'bad' : 'ok';
+  const cls = col === 'mute' ? 'st-mute' : stCls(col);
+  box.appendChild(el('div', 'jet-main', `<div class="jet-num"><b class="${cls}">${foc.avg}</b><span>/100 平均专注</span></div><div class="jet-desc">共 ${foc.n} 天</div>`));
+  const m = el('div', 'chrono-meta');
+  m.appendChild(kv('黄金时段内专注', foc.gwsFocus == null ? '—' : `${foc.gwsFocus}（${foc.nGolden} 天）`));
+  m.appendChild(kv('时段外专注', foc.offFocus == null ? '—' : `${foc.offFocus}`));
+  m.appendChild(kv('专注↔精力相关', foc.corr == null ? '—' : `${foc.corr > 0 ? '+' : ''}${foc.corr}`));
+  m.appendChild(kv('最佳窗口', foc.bestTime || '—'));
+  box.appendChild(m);
+  const hint = [];
+  if (foc.delta != null) hint.push(foc.delta > 5
+    ? `黄金时段的专注平均比时段外高 ${foc.delta} 分——把硬任务压进 ${foc.bestTime}。`
+    : `黄金时段的专注并不比时段外更高（差 ${foc.delta} 分），高精力≠高产出，试换环境或任务类型。`);
+  if (foc.corr != null) hint.push(foc.corr > 0.3
+    ? `专注与精力正相关（r=${foc.corr}），精力越高产出越好。`
+    : foc.corr < 0.1
+      ? `专注与精力几乎无关（r=${foc.corr}），你靠意志力而非生物钟。`
+      : `专注与精力弱相关（r=${foc.corr}）。`);
+  if (hint.length) box.appendChild(el('div', 'hint', hint.join(' ')));
+}
+
+// ---------- 连续记录（打卡） ----------
+function renderStreak(res) {
+  const box = $('#streakBox'); box.innerHTML = '';
+  const stk = res.streak;
+  if (!stk) { box.appendChild(el('div', 'empty', '暂无记录')); return; }
+  const kv = (k, v) => el('div', 'kv', `<span>${k}</span><b>${v}</b>`);
+  const col = stk.todayLogged ? 'good' : stk.gapDays <= 1 ? 'warn' : 'bad';
+  box.appendChild(el('div', 'jet-main', `<div class="jet-num"><b class="${stCls(col)}">${stk.streak}</b><span>天连续</span></div><div class="jet-desc">${stk.todayLogged ? '今天已记录 ✓' : `今天未记录（中断 ${stk.gapDays} 天）`}</div>`));
+  const m = el('div', 'chrono-meta');
+  m.appendChild(kv('最长连续', `${stk.longest} 天`));
+  m.appendChild(kv('最近记录', stk.lastDate));
+  box.appendChild(m);
+  if (!stk.todayLogged) box.appendChild(el('div', 'hint', '每天 20 秒：填入今天的入睡/起床与四段精力，让曲线保持新鲜。'));
+}
+
+// ---------- 本周记录进度（可玩性：一周 7 格打卡 + 本周完成激励） ----------
+function renderWeek(res) {
+  const box = $('#weekBox'); box.innerHTML = '';
+  const wk = res.week;
+  if (!wk) { box.appendChild(el('div', 'empty', '暂无数据')); return; }
+  const wrap = el('div', 'week-wrap');
+  const days = el('div', 'week-days');
+  for (const d of wk.days) {
+    const cell = el('div', 'week-day' + (d.filled ? ' filled' : '') + (d.isToday ? ' today' : ''));
+    cell.title = `${d.date} · ${d.filled ? '已记录' : '未记录'}`;
+    cell.appendChild(el('div', 'week-dot', d.filled ? '●' : '○'));
+    cell.appendChild(el('div', 'week-lbl', ['一','二','三','四','五','六','日'][d.date && (new Date(d.date+'T00:00:00').getDay()+6)%7]));
+    days.appendChild(cell);
+  }
+  wrap.appendChild(days);
+  box.appendChild(wrap);
+  const done = wk.done ? ' · 本周全勤 🏅' : '';
+  box.appendChild(el('div', 'hint', `本周 ${wk.filled}/${wk.total} 天已记录${done}`));
+}
+
+// ---------- 成就徽章（可玩性：激励连续记录） ----------
+function renderAch(res) {
+  const box = $('#achBox'); box.innerHTML = '';
+  if (!res.ach || !res.ach.length) { box.appendChild(el('div', 'empty', '录入后逐步点亮徽章')); return; }
+  const wrap = el('div', 'ach-wrap');
+  let got = 0;
+  for (const a of res.ach) {
+    if (a.got) got++;
+    const it = el('div', 'ach-item' + (a.got ? ' got' : ''));
+    it.title = a.desc;
+    it.appendChild(el('div', 'ach-icon', a.icon));
+    it.appendChild(el('div', 'ach-name', a.name));
+    wrap.appendChild(it);
+  }
+  box.appendChild(wrap);
+  box.appendChild(el('div', 'hint', `已点亮 ${got}/${res.ach.length} · 连击与坚持是曲线可信度的根基`));
+}
+
+// ---------- 行动建议（所有卡都诊断，这张卡给出可执行动作） ----------
+function renderAdvice(res) {
+  const box = $('#adviceBox'); box.innerHTML = '';
+  if (!res.advice || !res.advice.length) { box.appendChild(el('div', 'empty', '暂无建议 · 录入后按你的节律生成')); return; }
+  const wrap = el('div', 'advice-wrap');
+  for (const a of res.advice) {
+    const done = ui.doneAdvice.includes(a.title);
+    const it = el('div', 'advice-item' + (done ? ' done' : ''));
+    it.appendChild(el('div', 'advice-icon', a.icon));
+    const body = el('div', 'advice-body');
+    body.appendChild(el('div', 'advice-title', a.title));
+    body.appendChild(el('div', 'advice-text', a.body));
+    it.appendChild(body);
+    // 勾选「已执行」——把建议变行动清单（可玩性：不只是看，而是做完一件划掉一件）
+    const chk = el('button', 'advice-done', done ? '✓ 已做' : '○ 待办');
+    chk.title = done ? '点击标记为待办' : '点击标记为已完成';
+    chk.onclick = () => {
+      const i = ui.doneAdvice.indexOf(a.title);
+      if (i >= 0) ui.doneAdvice.splice(i, 1); else ui.doneAdvice.push(a.title);
+      saveDoneAdvice();
+      renderAdvice(res);
+      toast(done ? '标记为待办：' + a.title : '已执行：' + a.title);
+    };
+    it.appendChild(chk);
+    wrap.appendChild(it);
+  }
+  box.appendChild(wrap);
+  if (ui.doneAdvice.length) box.appendChild(el('div', 'hint', `已完成 ${ui.doneAdvice.length} 条建议 · 状态存本地`));
+}
+
+// ---------- 睡眠热力图（近 14 周 × 7 天网格，格色=睡眠达标度） ----------
+function renderHeatmap(res) {
+  const box = $('#heatBox'); box.innerHTML = '';
+  const hm = res.heatmap;
+  if (!hm || !hm.cells) { box.appendChild(el('div', 'empty', '暂无数据')); return; }
+  const wrap = el('div', 'heat-wrap');
+  const head = el('div', 'heat-head');
+  for (let d = 0; d < 7; d++) head.appendChild(el('span', '', ['一', '二', '三', '四', '五', '六', '日'][d]));
+  wrap.appendChild(head);
+  for (const wk of hm.cells) {
+    const row = el('div', 'heat-row');
+    for (const cell of wk) {
+      const t = el('div', 'heat-cell');
+      if (cell.dur == null) { t.classList.add('none'); }
+      else {
+        // 格色按达标度：绿(≥80%)→黄→红；tooltip 显示时长与中点
+        const pct = Math.round((cell.score || 0) * 100);
+        const cls = pct >= 80 ? 's80' : pct >= 60 ? 's60' : pct >= 40 ? 's40' : 's20';
+        t.classList.add(cls);
+        t.title = `${cell.date} · ${fmtDur(cell.dur)} · 中点 ${fmtHM(cell.mid)}`;
+      }
+      row.appendChild(t);
+    }
+    wrap.appendChild(row);
+  }
+  box.appendChild(wrap);
+  // 周均值行：周一~周日平均时长
+  if (hm.weekdayDur.some(v => v != null)) {
+    const avg = el('div', 'heat-head heat-avg');
+    for (const v of hm.weekdayDur) avg.appendChild(el('span', '', v == null ? '·' : fmtDur(v)));
+    box.appendChild(avg);
+    box.appendChild(el('div', 'hint', `近 ${hm.weeks} 周 · 格色=睡眠时长接近 ${fmtDur(hm.targetMin)} 目标（绿佳红欠）· 悬停看明细`));
+  } else {
+    box.appendChild(el('div', 'hint', `近 ${hm.weeks} 周睡眠热力图 · 录入后逐格点亮`));
+  }
+}
+
+function renderCompare(res, larkRes) {
+  const box = $('#compareBox'); box.innerHTML = '';
+  if (!res.curve || !larkRes.curve) { box.appendChild(el('div', 'empty', '加载对照示例后可见')); return; }
+  const W = 560, H = 190, P = { l: 34, r: 12, t: 10, b: 26 };
+  const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: '100%' });
+  for (let g = 0; g <= 4; g++) sv.appendChild(svg('line', { x1: P.l, y1: P.t + g * (H - P.t - P.b) / 4, x2: W - P.r, y2: P.t + g * (H - P.t - P.b) / 4, stroke: '#ffffff12' }));
+  const draw = (curve, col, op) => {
+    let path = '';
+    curve.samples.forEach((s, i) => {
+      const x = P.l + (W - P.l - P.r) * s.h / 24;
+      const y = P.t + (1 - s.v / 100) * (H - P.t - P.b);
+      path += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+    });
+    sv.appendChild(svg('path', { d: path, fill: 'none', stroke: col, 'stroke-width': '2', opacity: String(op) }));
+  };
+  draw(larkRes.curve, '#fbbf24', 0.95);
+  draw(res.curve, '#22d3ee', 0.95);
+  for (const h of [0, 6, 12, 18, 24]) {
+    const t = svg('text', { x: P.l + (W - P.l - P.r) * h / 24, y: H - 8, 'text-anchor': 'middle', fill: '#8b9bb4', 'font-size': '12' });
+    t.textContent = h + ':00'; sv.appendChild(t);
+  }
+  box.appendChild(sv);
+  const lg = el('div', 'legend');
+  lg.appendChild(el('span', 'lg-item', '<i style="background:#fbbf24"></i>百灵鸟示例'));
+  lg.appendChild(el('span', 'lg-item', '<i style="background:#22d3ee"></i>你的曲线'));
+  box.appendChild(lg);
+}
+
+// ---------- 汇总 ----------
+function renderSummary(res) {
+  const box = $('#summaryBox'); box.innerHTML = '';
+  if (!res.chrono) { box.appendChild(el('div', 'empty', '还没有数据 · 先录入或加载示例')); return; }
+  const d = el('div', 'veredict-card');
+  d.appendChild(el('div', 'v-title', res.chrono.name + ' · 节律判读'));
+  const v = el('div', 'v-text');
+  // verdict 现为 {t,b}[] 片段（修复未闭合 <b> 的字符串替换缺陷）
+  (res.verdict || []).forEach(p => {
+    const sp = document.createElement('span');
+    if (p.b) sp.className = 'v-bold';
+    sp.textContent = p.t + '；';
+    v.appendChild(sp);
+  });
+  d.appendChild(v);
+  box.appendChild(d);
+}
+
+// ---------- 录入表单 ----------
+function fillForm(r) {
+  if (r) {
+    $('#inDate').value = r.date;
+    $('#inBed').value = fmtHM(r.bed);
+    $('#inWake').value = fmtHM(r.wake);
+    const noEnergy = Array.isArray(r.energy) && r.energy.every(v => v == null) && r.focus == null;
+    SEG.forEach((s, i) => { const v = r.energy[i]; $('#in' + s[0].toUpperCase() + s.slice(1)).value = v == null ? 50 : v; });
+    $('#inFocus').value = r.focus == null ? 60 : r.focus;
+    $('#noEnergy').checked = noEnergy;
+  } else {
+    $('#inDate').value = todayStr();
+    $('#inBed').value = '23:30'; $('#inWake').value = '07:30';
+    SEG.forEach((s, i) => { $('#in' + s[0].toUpperCase() + s.slice(1)).value = [70, 60, 50, 45][i]; });
+    $('#inFocus').value = 60;
+    $('#noEnergy').checked = false;
+  }
+  syncEnergyDisabled();
+  setFormMode();
+}
+// 「无精力数据」勾选时禁用 4 段精力 + 专注滑杆（range 无法表达 null，需显式开关）
+function syncEnergyDisabled() {
+  const off = $('#noEnergy') && $('#noEnergy').checked;
+  SEG.concat(['focus']).forEach(s => {
+    const input = $('#in' + s[0].toUpperCase() + s.slice(1));
+    if (input) input.disabled = !!off;
+  });
+}
+
+function submitForm() {
+  const date = $('#inDate').value;
+  if (!date) { toast('请填日期'); return; }
+  const bed = hhmm($('#inBed').value), wake = hhmm($('#inWake').value);
+  if (bed == null || wake == null) { toast('入睡/起床时刻格式应为 HH:MM'); return; }
+  // 「无精力数据」勾选 → 全 null（作息型仅靠睡眠中点推断）；否则取滑杆值
+  const off = $('#noEnergy') && $('#noEnergy').checked;
+  const energy = off ? SEG.map(() => null) : SEG.map((s, i) => Number($('#in' + s[0].toUpperCase() + s.slice(1)).value));
+  const focus = off ? null : Number($('#inFocus').value);
+  const rec = { date, bed, wake, energy, focus };
+  // 覆盖已有记录（编辑/改今日）→ 可撤销；纯新增 → 不必撤销
+  const existed = state.rows.some(r => r.date === date);
+  applyRows(sanitize([...state.rows.filter(r => r.date !== date), rec]), existed ? `保存 ${date}` : null);
+  ui.editing = -1; setFormMode();
+  toast('已保存 ' + date);
+}
+// 编辑态标识：表单标题 + 保存按钮文案随「新增/编辑」切换（此前 editing 设了但不可见）
+// 注意：不能给 #formTitle 设 textContent——它包着 <span class="tgt">（含 #tgtSleep 输入），
+// 直接覆写会销毁睡眠目标输入框。标题单独放一个 span。
+function setFormMode() {
+  const editing = ui.editing !== -1;
+  const t = $('#formTitleText');
+  if (t) t.textContent = editing ? '✎ 编辑记录' : '＋ 记录今天';
+  const b = $('#btnSave');
+  if (b) b.textContent = editing ? '保存修改' : '保存';
+  const n = $('#btnNew');
+  if (n) n.textContent = editing ? '取消' : '＋ 新建';
+}
+
+// ---------- 主渲染 ----------
+function targetMin() {
+  const t = Number($('#tgtSleep').value);
+  return isFinite(t) && t >= 4 && t <= 12 ? Math.round(t * 60) : DEFAULT_TARGET;
+}
+function render() {
+  const res = analyze(state.rows, { targetMin: targetMin() });  renderSummary(res);
+  renderChrono(res);
+  renderClock(res);
+  renderCurve(res);
+  renderGolden(res);
+  renderReg(res);
+  renderJet(res);
+  renderDebt(res);
+  renderDrift(res);
+  renderMis(res);
+  renderFocus(res);
+  renderStreak(res);
+  renderWeek(res);
+  renderAch(res);
+  renderAdvice(res);
+  renderHeatmap(res);
+  renderTable();
+  // 对照
+  const larkRes = state.rows.length ? analyze(demoRowsLark()) : null;
+  renderCompare(res, larkRes);
+  // 页脚
+  const hasToday = state.rows.some(r => r.date === todayStr());
+  $('#footer-meta').textContent = `${state.rows.length} 天 · ${hasToday ? '今日已记录 ✓' : '今日未记录'} · 本地优先 · 数据存于浏览器`;
+}
+
+function boot() {
+  // 从持久化存储恢复行数据（刷新/重开页面后不丢）；经 sanitize 净化，
+  // 防手工/旧版写入的缺字段坏行让 renderTable 的 r.energy.forEach 崩溃
+  state.rows = sanitize(state.store.rows || []);
+  // range → 实时显示数值
+  SEG.concat(['focus']).forEach(s => {
+    const r = $('#in' + s[0].toUpperCase() + s.slice(1));
+    if (!r) return;
+    const out = r.parentElement.querySelector('.range-val');
+    r.oninput = () => { out.textContent = r.value; };
+  });
+  // 表单绑定：type=submit 的 #btnSave 会触发 form.onsubmit，不能再绑 onclick
+  //（此前双绑导致每次保存 submitForm 跑两次——非撤销时代无感，现在会重复入撤销栈）
+  $('#form').onsubmit = e => { e.preventDefault(); submitForm(); };
+  // 无精力开关：勾选时禁用精力/专注滑杆（range 无法表达 null）
+  const noE = $('#noEnergy');
+  if (noE) noE.onchange = () => { syncEnergyDisabled(); toast(noE.checked ? '将保存为无精力数据' : '将保存精力评分'); };
+  $('#btnNew').onclick = () => { ui.editing = -1; fillForm(null); };
+  // 头部「快速记录」：跳到表单并聚焦日期（表单已上移到判读之后，一键到位）
+  const quick = $('#btnQuick');
+  if (quick) quick.onclick = () => { ui.editing = -1; fillForm(null); $('#formCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#inBed')?.focus({ preventScroll: true }); toast('记录今天的入睡/起床'); };
+  $('#btnUndo').onclick = () => undoLast();
+  // 键盘快捷键：Ctrl/Cmd+Enter 保存；Esc 取消编辑
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); submitForm(); }
+    else if (e.key === 'Escape' && ui.editing !== -1) { ui.editing = -1; fillForm(null); toast('已取消编辑'); }
+  });
+  $('#loadDemo').onclick = () => { if (confirm('载入 90 天示例数据？（覆盖当前记录）')) applyRows(sanitize(demoRows()), '载入夜型示例'); };
+  $('#loadDemoLark').onclick = () => { if (confirm('载入 90 天示例数据？（覆盖当前记录）')) applyRows(sanitize(demoRowsLark()), '载入日型示例'); };
+  $('#search').oninput = e => { ui.filter = e.target.value; renderTable(); };
+  $('#export').onclick = () => exportJSON(state.store);
+  $('#import').onclick = () => {
+    const i = document.createElement('input'); i.type = 'file'; i.accept = '.json';
+    i.onchange = () => { const f = i.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { applyRows(importJSON(r.result).rows); toast('已导入'); } catch (e) { toast('导入失败: ' + e.message); } }; r.readAsText(f); };
+    i.click();
+  };
+  $('#clearAll').onclick = () => { if (confirm('清空全部记录？（可撤销）')) applyRows([], '清空全部'); };
+  updateUndoBtn();
+  // 主题切换（light-theme CSS 早已存在，此前无按钮）
+  const root = document.documentElement;
+  $('#themeToggle').onclick = () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    $('#themeToggle').textContent = next === 'dark' ? '🌙' : '☀️';
+    try { localStorage.setItem('chrono.theme', next); } catch (e) {}
+  };
+  try {
+    const saved = localStorage.getItem('chrono.theme');
+    if (saved === 'light' || saved === 'dark') { root.dataset.theme = saved; $('#themeToggle').textContent = saved === 'dark' ? '🌙' : '☀️'; }
+  } catch (e) {}
+  // 睡眠目标（默认 8h，可配置 4–12h，存浏览器跨会话保留）
+  const tgt = (() => { try { const v = Number(localStorage.getItem('chrono.target')); return isFinite(v) && v >= 4 && v <= 12 ? v : DEFAULT_TARGET / 60; } catch (e) { return DEFAULT_TARGET / 60; } })();
+  $('#tgtSleep').value = tgt;
+  $('#tgtSleep').onchange = () => {
+    const v = Number($('#tgtSleep').value);
+    const ok = isFinite(v) && v >= 4 && v <= 12 ? v : DEFAULT_TARGET / 60;
+    $('#tgtSleep').value = ok;
+    try { localStorage.setItem('chrono.target', String(ok)); } catch (e) {}
+    render(); toast('睡眠目标已更新为 ' + fmtDur(ok * 60));
+  };
+  fillForm(null);   // 首次加载即预填「今天」日期，避免表单空白（此前 reload 后 #inDate 为空）
+  setFormMode();
+  render();
+}
+
+boot();
+</script>
+</main><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>
