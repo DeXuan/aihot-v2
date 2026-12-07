@@ -1,0 +1,3195 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="QuantumSelf 量子自我 —— 多世界人生模拟引擎：你存在的所有可能性叠加在一起，每一次选择不是决定未来，而是坍缩现实。">
+<title>QuantumSelf · 量子自我</title>
+<style>
+/* ===== QuantumSelf 主题 ===== */
+:root {
+  --bg-deep: #0a0e17;
+  --bg-nebula: #161b2e;
+  --quantum-glow: #00d4ff;
+  --bubble-stroke: #67e8f9;
+  --text-main: #e2e8f0;
+  --text-dim: #64748b;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--bg-deep);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--text-main);
+  -webkit-tap-highlight-color: transparent;
+}
+#qs-canvas {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+  cursor: default;
+  z-index: 1;
+}
+#qs-subtitle {
+  position: fixed; left: 50%; top: 14px; transform: translateX(-50%);
+  z-index: 8; pointer-events: none;
+  font-size: 12px; letter-spacing: 2px;
+  color: var(--text-dim);
+  text-align: center;
+  text-shadow: 0 0 12px rgba(0,212,255,0.3);
+}
+@media (max-width: 720px) {
+  #qs-subtitle { font-size:12px; top: 10px; }
+}
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/quantumself.html"><meta property="og:title" content="QuantumSelf · 量子自我"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/quantumself.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="QuantumSelf · 量子自我"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "QuantumSelf · 量子自我", "description": "QuantumSelf · 量子自我", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/quantumself.html", "url": "https://恭喜发财888.cn:9006/web/quantumself.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"></head>
+<body><main style="display:contents">
+<canvas id="qs-canvas"></canvas>
+<div id="qs-subtitle">QUANTUMSELF · 你存在的所有可能性叠加在一起</div>
+
+<!-- __UI_MODULES__ -->
+
+<script>
+/* ===== Core Engine ===== */
+// engine/world.js — QuantumSelf 世界状态与时间推进
+// 纯逻辑，无 DOM 依赖，可被 Node 单测与浏览器共用。
+(function (global) {
+  'use strict';
+
+  const WEEKS_PER_YEAR = 52;
+
+  // 五维状态归一化到 0..100
+  function clampState(v) {
+    if (v < 0) return 0;
+    if (v > 100) return 100;
+    return v;
+  }
+
+  // 初始人生种子：每个叠加态自我有一个略有不同的起点
+  // seed: 32-bit int。mulberry32 确定性 PRNG。
+  function makeRng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // 创建一个「可能自我」叠加态分量
+  function makeSelf(id, seed, variant) {
+    const rng = makeRng(seed + variant * 1013);
+    return {
+      id,
+      label: ['平行·甲', '平行·乙', '平行·丙', '平行·丁', '平行·戊', '平行·己', '平行·庚', '平行·辛'][id % 8],
+      // 五维：健康 / 财富 / 关系 / 学习 / 创造
+      health: 55 + Math.round(rng() * 25),
+      wealth: 40 + Math.round(rng() * 35),
+      relation: 50 + Math.round(rng() * 30),
+      learning: 45 + Math.round(rng() * 35),
+      create: 35 + Math.round(rng() * 45),
+      ageWeeks: 0,           // 已活周数
+      alive: true,
+      pr: Math.round(15 + rng() * 10), // 概率权重 15..25（叠加态质量）
+      x: 0, y: 0, vx: 0, vy: 0, phase: rng() * Math.PI * 2
+    };
+  }
+
+  // 创建世界
+  // opts: { seed, branchCount(默认 5), startWeekIndex }
+  function createWorld(opts) {
+    opts = opts || {};
+    const seed = (opts.seed != null ? opts.seed : (Math.random() * 1e9) | 0) >>> 0;
+    const branchCount = Math.max(2, Math.min(8, opts.branchCount || 5));
+    const selves = [];
+    for (let i = 0; i < branchCount; i++) {
+      selves.push(makeSelf(i, seed, i));
+    }
+    // 主观测的自我（坍缩目标，初始 null）
+    return {
+      version: '1.0',
+      seed,
+      weekIndex: 0,                  // 从出生算起的总周数
+      yearLabel: 0,                  // 显示用「第 N 年」
+      selves,
+      primary: null,                 // 坍缩后选定的 selfId
+      history: [],                   // 决策历史
+      events: [],                    // 已发生事件流（最近 80 条）
+      pendingDecision: null,         // 当前待决策事件
+      narrative: [],                 // AI/规则生成的叙事片段
+      rngState: seed,
+      stats: { collapses: 0, weeksLived: 0 }
+    };
+  }
+
+  // 周推进：每个自我自然演化（衰减/微涨落），返回 selves 的状态变化数。
+  function tickWeek(world) {
+    world.weekIndex++;
+    world.stats.weeksLived++;
+    if (world.weekIndex % WEEKS_PER_YEAR === 0) world.yearLabel++;
+
+    const rng = makeRng(world.seed + world.weekIndex * 7919);
+    let changed = 0;
+    for (const s of world.selves) {
+      if (!s.alive) continue;
+      // 自然衰减
+      s.health = clampState(s.health - (0.15 + rng() * 0.2));
+      s.wealth = clampState(s.wealth + (rng() - 0.5) * 1.2);
+      s.relation = clampState(s.relation + (rng() - 0.45) * 0.8);
+      s.learning = clampState(s.learning - 0.1);
+      s.create = clampState(s.create + (rng() - 0.5) * 1.5);
+      s.ageWeeks++;
+      s.phase += 0.3 + rng() * 0.2;
+      // 死亡判定：健康归零或活过 90 年（4680 周）
+      if (s.health <= 0 || s.ageWeeks > 4680) {
+        s.alive = false;
+        s.pr = 0;
+        changed++;
+      }
+      // 概率权重的轻微漂移
+      s.pr = clampState(s.pr + (rng() - 0.5) * 1.2);
+      changed++;
+    }
+    return changed;
+  }
+
+  // 决策是否应该在本周触发：每月（每 4 周）一次，或健康极低时强制。
+  function shouldTriggerDecision(world) {
+    if (world.pendingDecision) return false;
+    if (world.weekIndex > 0 && world.weekIndex % 4 === 0) return true;
+    const lowHealth = world.selves.some(s => s.alive && s.health < 18);
+    return lowHealth && world.weekIndex % 2 === 0;
+  }
+
+  // 坍缩：选定一个自我为主观测现实，其余进入分支纪元（仍存在但淡出）。
+  function collapse(world, selfId) {
+    const target = world.selves.find(s => s.id === selfId);
+    if (!target || !target.alive) return false;
+    world.primary = selfId;
+    world.stats.collapses++;
+    // 其余存活自我概率衰减（变为「未选择的可能性」）
+    for (const s of world.selves) {
+      if (s.id !== selfId && s.alive) s.pr = Math.round(s.pr * 0.4);
+    }
+    return true;
+  }
+
+  // 应用决策结果到一个自我
+  function applyOutcome(self, outcome) {
+    if (!self || !self.alive) return;
+    for (const k of ['health', 'wealth', 'relation', 'learning', 'create']) {
+      if (typeof outcome[k] === 'number') {
+        self[k] = clampState(self[k] + outcome[k]);
+      }
+    }
+  }
+
+  // 分支合并（converge）：按投影权重 pr 对若干分支快照做加权平均。
+  // branches: [{ health, wealth, relation, learning, create, pr, ... }]
+  // 返回 { health, wealth, relation, learning, create, pr, totalWeight }，不改变入参。
+  // 权重全为 0 时退化为等权平均。
+  const MERGE_KEYS = ['health', 'wealth', 'relation', 'learning', 'create', 'pr'];
+
+  function mergeBranches(branches) {
+    const list = (branches || []).filter(b => b && typeof b === 'object');
+    const out = { health: 0, wealth: 0, relation: 0, learning: 0, create: 0, pr: 0, totalWeight: 0 };
+    if (list.length === 0) return out;
+
+    let totalW = 0;
+    const acc = { health: 0, wealth: 0, relation: 0, learning: 0, create: 0, pr: 0 };
+    for (const b of list) {
+      const w = Math.max(0, typeof b.pr === 'number' ? b.pr : 1);
+      totalW += w;
+      for (const k of MERGE_KEYS) {
+        acc[k] += (typeof b[k] === 'number' ? b[k] : 0) * w;
+      }
+    }
+
+    if (totalW === 0) {
+      // 权重全为 0：等权平均
+      const n = list.length;
+      for (const b of list) {
+        for (const k of MERGE_KEYS) {
+          acc[k] += (typeof b[k] === 'number' ? b[k] : 0);
+        }
+      }
+      for (const k of MERGE_KEYS) out[k] = acc[k] / n;
+    } else {
+      for (const k of MERGE_KEYS) out[k] = acc[k] / totalW;
+    }
+    out.totalWeight = totalW;
+    return out;
+  }
+
+  // 从一个自我派生分支快照（fork）：深拷贝五维状态与投影权重，附带来源元数据。
+  function forkFromSelf(self, weekIndex, id) {
+    if (!self) return null;
+    return {
+      id: id != null ? id : ('br_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8)),
+      label: self.label + '·分支',
+      weekIndex: typeof weekIndex === 'number' ? weekIndex : 0,
+      health: self.health,
+      wealth: self.wealth,
+      relation: self.relation,
+      learning: self.learning,
+      create: self.create,
+      pr: self.pr,
+      sourceSelfId: self.id,
+      sourceLabel: self.label,
+      createdAt: Date.now()
+    };
+  }
+
+  // 派生可观测量（给渲染层用）
+  function observables(self) {
+    if (!self) return null;
+    return {
+      radius: 18 + (self.health / 100) * 42,         // 健康 → 生存半径
+      mass: 6 + (self.wealth / 100) * 30,            // 财富 → 引力质量
+      coherence: 0.3 + (self.learning / 100) * 0.7,  // 学习 → 相干宽度
+      amplitude: 4 + (self.create / 100) * 18,       // 创造 → 波动幅度
+      // 关系由 entanglement 模块处理（需要两个自我）
+      glow: self.health > 60 ? '#67e8f9' : (self.health > 30 ? '#fbbf24' : '#fb7185')
+    };
+  }
+
+  global.QSWORLD = {
+    makeRng, createWorld, tickWeek, shouldTriggerDecision,
+    collapse, applyOutcome, observables, clampState, WEEKS_PER_YEAR,
+    mergeBranches, forkFromSelf
+  };
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : global));
+
+// engine/events.js — 事件库、加权抽取、AI 叙事桥接
+(function (global) {
+  'use strict';
+
+  // 事件模板：基于五维状态的加权触发
+  // 每个事件有：id、标签、前置条件、描述模板、两个选项（A/B）、结果权重
+  // outcome: { health, wealth, relation, learning, create, narrativeHint }
+  const EVENT_TEMPLATES = [
+    // ===== 职业 / 财富类 =====
+    {
+      id: 'promotion_offer',
+      tags: ['career', 'wealth'],
+      requires: { minWealth: 30, maxHealth: 85 },
+      title: '晋升邀约',
+      description: '你的直属主管私下找到你：核心项目急需负责人，薪资 +35%，但需长期高强度投入。',
+      options: {
+        A: { text: '接下挑战', outcome: { wealth: +18, health: -12, learning: +6, create: +3 }, prob: 0.55 },
+        B: { text: '婉拒，维持现状', outcome: { wealth: -3, health: +2, relation: +2 }, prob: 0.45 }
+      }
+    },
+    {
+      id: 'layoff_risk',
+      tags: ['career', 'crisis'],
+      requires: { maxWealth: 60 },
+      title: '裁员传闻',
+      description: '公司传出裁员 15% 的消息，你的部门在名单边缘。简历还没更新。',
+      options: {
+        A: { text: '立刻投递简历', outcome: { wealth: +5, learning: +8, health: -4 }, prob: 0.5 },
+        B: { text: '静观其变，提升技能', outcome: { learning: +10, create: +4, wealth: -2 }, prob: 0.5 }
+      }
+    },
+    {
+      id: 'side_hustle',
+      tags: ['wealth', 'create'],
+      requires: { minCreate: 40, maxWealth: 70 },
+      title: '副业灵感',
+      description: '深夜灵光乍现：一个能把爱好变现的点子。需投入周末时间，前期无收入。',
+      options: {
+        A: { text: '全力尝试', outcome: { wealth: -8, create: +15, learning: +5, health: -5 }, prob: 0.5 },
+        B: { text: '先观望，做个原型', outcome: { create: +5, learning: +3, health: 0 }, prob: 0.5 }
+      }
+    },
+    {
+      id: 'investment_opportunity',
+      tags: ['wealth', 'risk'],
+      requires: { minWealth: 55 },
+      title: '投资机会',
+      description: '老友推荐一个「稳健」理财产品，年化 12%，需锁定 2 年。你的积蓄够格。',
+      options: {
+        A: { text: '投入大部分积蓄', outcome: { wealth: +20, health: -8 }, prob: 0.6 },
+        B: { text: '小额试水 10%', outcome: { wealth: +3, health: -1 }, prob: 0.4 }
+      }
+    },
+
+    // ===== 健康 / 危机类 =====
+    {
+      id: 'health_scare',
+      tags: ['health', 'crisis'],
+      requires: { maxHealth: 45 },
+      title: '体检异常',
+      description: '常规体检查出几项指标偏高，医生建议立刻调整作息、复查。',
+      options: {
+        A: { text: '严格执行医嘱', outcome: { health: +15, wealth: -8, learning: +3 }, prob: 0.6 },
+        B: { text: '先观察，继续原节奏', outcome: { health: -10, wealth: +2 }, prob: 0.4 }
+      }
+    },
+    {
+      id: 'burnout_warning',
+      tags: ['health', 'career'],
+      requires: { minWealth: 50, maxHealth: 55 },
+      title: '职业倦怠预警',
+      description: '连续三个月加班，周末也不想动。同事建议你休年假，项目却正在冲刺。',
+      options: {
+        A: { text: '强行休两周假', outcome: { health: +12, wealth: -10, relation: +3 }, prob: 0.5 },
+        B: { text: '咬牙冲刺完项目', outcome: { wealth: +8, health: -15, create: -3 }, prob: 0.5 }
+      }
+    },
+    {
+      id: 'exercise_habit',
+      tags: ['health', 'routine'],
+      requires: { minHealth: 25, maxHealth: 70 },
+      title: '运动习惯',
+      description: '楼下新开的健身房搞活动，首月 199 元。你的腰椎在抗议。',
+      options: {
+        A: { text: '办卡，制定计划', outcome: { health: +10, wealth: -5, learning: +2 }, prob: 0.55 },
+        B: { text: '自己买瑜伽垫居家练', outcome: { health: +6, wealth: -1, create: +2 }, prob: 0.45 }
+      }
+    },
+
+    // ===== 关系 / 社交类 =====
+    {
+      id: 'old_friend_reconnect',
+      tags: ['relation', 'memory'],
+      requires: { minRelation: 30 },
+      title: '老友重逢',
+      description: '十年未见的死党突然发消息：「在城市吗？出来喝一杯？」',
+      options: {
+        A: { text: '立刻赴约', outcome: { relation: +15, health: +3, wealth: -5 }, prob: 0.6 },
+        B: { text: '约下周，先整理心情', outcome: { relation: +5, learning: +2 }, prob: 0.4 }
+      }
+    },
+    {
+      id: 'relationship_crossroad',
+      tags: ['relation', 'major'],
+      requires: { minRelation: 50, minWealth: 40 },
+      title: '关系十字路口',
+      description: '伴侣谈起未来：买房、结婚、孩子。你的储蓄刚好够首付，但事业上升期。',
+      options: {
+        A: { text: '按部就班，结婚买房', outcome: { relation: +12, wealth: -15, health: -3 }, prob: 0.55 },
+        B: { text: '坦诚沟通，再缓两年', outcome: { relation: -5, wealth: +5, create: +5 }, prob: 0.45 }
+      }
+    },
+    {
+      id: 'family_duty',
+      tags: ['relation', 'health'],
+      requires: { minRelation: 20 },
+      title: '长辈照护',
+      description: '父母一方生病住院，需要轮流陪护。兄弟姐妹在外地，主要落在你身上。',
+      options: {
+        A: { text: '请假全程陪护', outcome: { relation: +10, health: -8, wealth: -10 }, prob: 0.6 },
+        B: { text: '雇护工，周末探望', outcome: { relation: +2, wealth: -15, health: +3 }, prob: 0.4 }
+      }
+    },
+
+    // ===== 学习 / 成长类 =====
+    {
+      id: 'skill_certification',
+      tags: ['learning', 'career'],
+      requires: { minLearning: 45 },
+      title: '证书考试',
+      description: '行业含金量最高的证书报名开启，通过率 28%，备考需 3 个月。',
+      options: {
+        A: { text: '全职备考三个月', outcome: { learning: +20, wealth: -12, health: -5 }, prob: 0.5 },
+        B: { text: '利用碎片时间自学', outcome: { learning: +8, health: -2 }, prob: 0.5 }
+      }
+    },
+    {
+      id: 'mentor_guidance',
+      tags: ['learning', 'relation'],
+      requires: { minLearning: 35, maxLearning: 75 },
+      title: '导师指引',
+      description: '行业大牛在技术社区发帖招募学徒，名额 3 人，需提交作品集。',
+      options: {
+        A: { text: '通宵做作品集申请', outcome: { learning: +15, create: +8, health: -10 }, prob: 0.55 },
+        B: { text: '关注动态，明年再试', outcome: { learning: +3, relation: +2 }, prob: 0.45 }
+      }
+    },
+    {
+      id: 'language_breakthrough',
+      tags: ['learning', 'create'],
+      requires: { minCreate: 40 },
+      title: '语言突破',
+      description: '发现一个沉浸式语言学习法，承诺 3 个月达到会话流利。需每天 1 小时。',
+      options: {
+        A: { text: '立刻开始', outcome: { learning: +12, create: +5, health: +2 }, prob: 0.6 },
+        B: { text: '先试听体验课', outcome: { learning: +3, create: +2 }, prob: 0.4 }
+      }
+    },
+
+    // ===== 创造 / 灵感类 =====
+    {
+      id: 'creative_spark',
+      tags: ['create', 'wealth'],
+      requires: { minCreate: 50 },
+      title: '灵感爆发',
+      description: '一个完整的创意项目雏形在脑海成型：可能是小说、应用、乐曲、装置艺术。',
+      options: {
+        A: { text: '辞职/请假全力创作', outcome: { create: +25, wealth: -20, health: -8, learning: +5 }, prob: 0.5 },
+        B: { text: '业余时间慢慢打磨', outcome: { create: +10, learning: +3, wealth: -2 }, prob: 0.5 }
+      }
+    },
+    {
+      id: 'art_exhibition',
+      tags: ['create', 'relation'],
+      requires: { minCreate: 45, minRelation: 40 },
+      title: '作品展览邀约',
+      description: '策展人看中你的作品，邀请参加群展。需自费装裱运输，但能结识圈内人。',
+      options: {
+        A: { text: '全力配合，投入制作', outcome: { create: +15, relation: +10, wealth: -12 }, prob: 0.55 },
+        B: { text: '提供数字版参展', outcome: { create: +5, relation: +3, wealth: 0 }, prob: 0.45 }
+      }
+    },
+
+    // ===== 稀有 / 人生转折 =====
+    {
+      id: 'inheritance',
+      tags: ['wealth', 'major', 'rare'],
+      requires: { minWealth: 20, maxWealth: 60 },
+      title: '意外继承',
+      description: '远房亲戚过世，留给你一笔不菲遗产：足够付清房贷、甚至提前退休。',
+      options: {
+        A: { text: '全额投资理财', outcome: { wealth: +50, learning: +5 }, prob: 0.6 },
+        B: { text: '设立信托，定期领取', outcome: { wealth: +35, relation: +5, health: +3 }, prob: 0.4 }
+      },
+      rarity: 0.02
+    },
+    {
+      id: 'life_changing_travel',
+      tags: ['create', 'learning', 'relation', 'rare'],
+      requires: {},
+      title: '改变人生的旅行',
+      description: '一个长期向往的目的地突然有超低价机票，为期两周。可能重塑你的世界观。',
+      options: {
+        A: { text: '立刻订票出发', outcome: { create: +15, learning: +12, relation: +8, wealth: -15, health: +5 }, prob: 0.55 },
+        B: { text: '留作明年计划', outcome: { learning: +3, wealth: +5 }, prob: 0.45 }
+      },
+      rarity: 0.03
+    },
+    {
+      id: 'epiphany',
+      tags: ['create', 'learning', 'rare'],
+      requires: { minCreate: 30, minLearning: 30 },
+      title: '顿悟时刻',
+      description: '散步/冥想/洗澡时，一个核心人生困惑突然豁然开朗。这不是技能，是智慧。',
+      options: {
+        A: { text: '记录下来，融入生活', outcome: { create: +10, learning: +10, health: +5, relation: +3 }, prob: 0.6 },
+        B: { text: '分享给亲友', outcome: { relation: +8, create: +5, learning: +3 }, prob: 0.4 }
+      },
+      rarity: 0.04
+    },
+
+    // ===== HEALTH (健康) 新增事件 =====
+    {
+      id: 'chronic_pain_management',
+      tags: ['health', 'routine'],
+      requires: { minHealth: 15, maxHealth: 50 },
+      title: '慢性疼痛管理',
+      description: '腰椎/颈椎旧伤复发，医生建议系统性康复训练，需坚持半年。',
+      options: {
+        A: { text: '报名康复课程', outcome: { health: +12, wealth: -8, learning: +4 }, prob: 0.6 },
+        B: { text: '自行购买器械居家练', outcome: { health: +6, wealth: -2, create: +2 }, prob: 0.4 }
+      }
+    },
+    {
+      id: 'sleep_crisis',
+      tags: ['health', 'crisis'],
+      requires: { maxHealth: 40, maxWealth: 70 },
+      title: '严重失眠危机',
+      description: '连续两周每晚仅睡 3 小时，白天幻觉般疲惫。朋友推荐认知行为疗法（CBT-I）。',
+      options: {
+        A: { text: '预约睡眠诊所 CBT-I', outcome: { health: +15, wealth: -10, learning: +5 }, prob: 0.65 },
+        B: { text: '尝试褪黑素+冥想 App', outcome: { health: +5, wealth: -1, create: +1 }, prob: 0.35 }
+      }
+    },
+    {
+      id: 'dental_emergency',
+      tags: ['health', 'wealth', 'crisis'],
+      requires: { minWealth: 10 },
+      title: '牙科急症',
+      description: '智齿发炎肿胀至无法张口，需立刻拔除。费用 800-3000 元视难度而定。',
+      options: {
+        A: { text: '公立医院口腔科拔牙', outcome: { health: +10, wealth: -8, learning: +2 }, prob: 0.7 },
+        B: { text: '私立诊所无痛拔除', outcome: { health: +14, wealth: -20 }, prob: 0.3 }
+      }
+    },
+    {
+      id: 'nutrition_overhaul',
+      tags: ['health', 'learning', 'routine'],
+      requires: { minHealth: 30, maxHealth: 75, minLearning: 20 },
+      title: '营养重构计划',
+      description: '营养师建议：按基因代谢定制食谱，三个月重塑肠道菌群。需每周备餐 4 小时。',
+      options: {
+        A: { text: '全程定制执行', outcome: { health: +18, wealth: -15, learning: +8, create: +3 }, prob: 0.55 },
+        B: { text: '学核心原则自行调整', outcome: { health: +10, wealth: -3, learning: +5, create: +2 }, prob: 0.45 }
+      }
+    },
+    {
+      id: 'marathon_training',
+      tags: ['health', 'create', 'milestone'],
+      requires: { minHealth: 60, minCreate: 30 },
+      title: '马拉松备战',
+      description: '城市马拉松报名开启，距离比赛 16 周。从 5 公里跑起，目标完赛 4 小时内。',
+      options: {
+        A: { text: '科学训练计划全投入', outcome: { health: +15, create: +10, learning: +5, wealth: -8 }, prob: 0.5 },
+        B: { text: '随缘跑，完不成拉倒', outcome: { health: +5, create: +3, wealth: 0 }, prob: 0.5 }
+      }
+    },
+
+    // ===== WEALTH (财富) 新增事件 =====
+    {
+      id: 'salary_negotiation',
+      tags: ['wealth', 'career', 'learning'],
+      requires: { minWealth: 30, minLearning: 40 },
+      title: '薪资谈判',
+      description: '年度绩效优，行业薪资调查显示你被低估 20%。经理留出谈判窗口。',
+      options: {
+        A: { text: '数据支撑，争取 25% 涨幅', outcome: { wealth: +20, learning: +5, relation: -3 }, prob: 0.55 },
+        B: { text: '接受公司标准调薪 8%', outcome: { wealth: +8, relation: +2 }, prob: 0.45 }
+      }
+    },
+    {
+      id: 'crypto_scam_recovery',
+      tags: ['wealth', 'crisis', 'learning'],
+      requires: { maxWealth: 50, minLearning: 25 },
+      title: '加密货币诈骗追款',
+      description: '早年投入的山寨币项目跑路，金额不大但气人。律师说可尝试集体诉讼。',
+      options: {
+        A: { text: '加入集体诉讼', outcome: { wealth: +5, learning: +10, health: -5 }, prob: 0.4 },
+        B: { text: '认栽，总结教训写文章', outcome: { learning: +8, create: +5, wealth: 0 }, prob: 0.6 }
+      }
+    },
+    {
+      id: 'real_estate_down_payment',
+      tags: ['wealth', 'milestone', 'relation'],
+      requires: { minWealth: 60, minRelation: 40 },
+      title: '首付凑齐',
+      description: '多年储蓄加上父母资助，首付终于够了一套两居室。但月供会吃掉 60% 收入。',
+      options: {
+        A: { text: '果断买入，抗通胀资产', outcome: { wealth: -20, relation: +5, health: -5 }, prob: 0.55 },
+        B: { text: '继续租房，资金投指数基金', outcome: { wealth: +10, learning: +5, create: +3 }, prob: 0.45 }
+      }
+    },
+    {
+      id: 'freelance_big_client',
+      tags: ['wealth', 'create', 'career'],
+      requires: { minCreate: 50, minWealth: 20 },
+      title: '大客户自由职业',
+      description: '前同事介绍一家独角兽公司外包核心模块，报酬是主业月薪 3 倍，交期 6 周。',
+      options: {
+        A: { text: '请假冲刺拿下', outcome: { wealth: +35, create: +10, health: -12, learning: +5 }, prob: 0.5 },
+        B: { text: '推荐给更有空的朋友', outcome: { relation: +8, wealth: +3, create: +2 }, prob: 0.5 }
+      }
+    },
+    {
+      id: 'emergency_fund_complete',
+      tags: ['wealth', 'milestone', 'health'],
+      requires: { minWealth: 40, maxWealth: 80 },
+      title: '应急基金达标',
+      description: '六个月生活费终于存满。这是财务自由的第一块基石，内涌安全感。',
+      options: {
+        A: { text: '设立自动转账锁定', outcome: { wealth: +5, health: +5, learning: +2 }, prob: 0.7 },
+        B: { text: '拿出 20% 犒劳自己', outcome: { wealth: -8, health: +8, create: +3 }, prob: 0.3 }
+      }
+    },
+
+    // ===== RELATIONSHIP (关系) 新增事件 =====
+    {
+      id: 'toxic_friend_boundary',
+      tags: ['relation', 'health', 'learning'],
+      requires: { minRelation: 20, maxRelation: 60 },
+      title: '有毒友谊止损',
+      description: '十年好友总在背后贬低你、索取情绪价值。治疗师建议设立边界或断联。',
+      options: {
+        A: { text: '坦诚沟通设立边界', outcome: { relation: -5, health: +10, learning: +8 }, prob: 0.55 },
+        B: { text: '渐行渐远，不再主动', outcome: { relation: -10, health: +8, create: +3 }, prob: 0.45 }
+      }
+    },
+    {
+      id: 'parent_becoming',
+      tags: ['relation', 'milestone', 'health', 'wealth'],
+      requires: { minRelation: 60, minWealth: 45, minHealth: 40 },
+      title: '成为父母',
+      description: '验孕棒两道杠。生命即将迎来最彻底的重写：睡眠、事业、自我认知全面重组。',
+      options: {
+        A: { text: '全心拥抱，调整一切节奏', outcome: { relation: +20, health: -15, wealth: -20, create: +10, learning: +15 }, prob: 0.6 },
+        B: { text: '焦虑中寻找平衡点', outcome: { relation: +10, health: -8, wealth: -10, learning: +10 }, prob: 0.4 }
+      },
+      rarity: 0.05
+    },
+    {
+      id: 'elder_care_crisis',
+      tags: ['relation', 'health', 'wealth', 'crisis'],
+      requires: { minRelation: 30, minWealth: 20 },
+      title: '长辈突发重疾',
+      description: '父母突发脑卒中，ICU 费用日均 1.5 万。需要快速决策：手术方案、康复安排、费用分摊。',
+      options: {
+        A: { text: '全力配合最佳方案', outcome: { relation: +15, wealth: -30, health: -10, learning: +10 }, prob: 0.65 },
+        B: { text: '按保守方案，控制成本', outcome: { relation: +5, wealth: -10, health: -5, learning: +5 }, prob: 0.35 }
+      }
+    },
+    {
+      id: 'community_building',
+      tags: ['relation', 'create', 'learning'],
+      requires: { minRelation: 40, minCreate: 35 },
+      title: '社群发起人',
+      description: '你发起的兴趣小聚（读书/跑步/编程）火了，从 5 人变 200 人。需建章程、分工、变现。',
+      options: {
+        A: { text: '注册公司运营社群', outcome: { relation: +15, create: +15, wealth: +10, learning: +10, health: -5 }, prob: 0.5 },
+        B: { text: '保持非营利松散联盟', outcome: { relation: +10, create: +8, health: +2 }, prob: 0.5 }
+      }
+    },
+    {
+      id: 'reconciliation',
+      tags: ['relation', 'learning', 'milestone'],
+      requires: { maxRelation: 40, minLearning: 30 },
+      title: '破镜重圆',
+      description: '三年前因原则争吵绝交的挚友，在共同好友婚礼上重逢。对方主动道歉。',
+      options: {
+        A: { text: '敞开心扉，重建信任', outcome: { relation: +20, learning: +8, health: +5 }, prob: 0.6 },
+        B: { text: '礼貌寒暄，保持距离', outcome: { relation: +2, learning: +3 }, prob: 0.4 }
+      }
+    },
+
+    // ===== LEARNING (学习) 新增事件 =====
+    {
+      id: 'masterclass_opportunity',
+      tags: ['learning', 'create', 'wealth'],
+      requires: { minLearning: 50, minCreate: 40 },
+      title: '大师班名额',
+      description: '行业泰斗每年仅收 5 名学员，需提交代表作通过筛选。学费 5 万，但能直通核心圈层。',
+      options: {
+        A: { text: '借钱也要上', outcome: { learning: +25, create: +15, wealth: -25, relation: +8 }, prob: 0.5 },
+        B: { text: '买大师著作自学', outcome: { learning: +8, create: +5, wealth: -1 }, prob: 0.5 }
+      }
+    },
+    {
+      id: 'career_pivot_study',
+      tags: ['learning', 'career', 'wealth'],
+      requires: { minLearning: 30, maxWealth: 60 },
+      title: '转行备考',
+      description: '30 岁决定考公/考证/转码。需全职复习 6-12 个月，零收入期。家人支持但担忧。',
+      options: {
+        A: { text: '裸辞全力备战', outcome: { learning: +20, wealth: -20, health: -10, create: +5 }, prob: 0.5 },
+        B: { text: '在职挤时间复习', outcome: { learning: +10, wealth: -2, health: -3 }, prob: 0.5 }
+      }
+    },
+    {
+      id: 'open_source_contribution',
+      tags: ['learning', 'create', 'relation'],
+      requires: { minLearning: 45, minCreate: 40 },
+      title: '开源核心贡献者',
+      description: '你修复的关键 Bug 被顶级开源项目合并，受邀成为 Maintainer。意味着声望、机会、责任。',
+      options: {
+        A: { text: '接受，深度参与生态', outcome: { learning: +15, create: +15, relation: +12, wealth: +5 }, prob: 0.6 },
+        B: { text: '保持边缘贡献者身份', outcome: { learning: +5, create: +5, health: +2 }, prob: 0.4 }
+      }
+    },
+    {
+      id: 'phd_acceptance',
+      tags: ['learning', 'milestone', 'wealth'],
+      requires: { minLearning: 70, maxWealth: 50 },
+      title: '博士录取',
+      description: '心仪导师发来 Offer，全奖但需全脱产 4-5 年。同龄人已晋升买房，你将回归校园。',
+      options: {
+        A: { text: '入学，做纯粹研究', outcome: { learning: +30, create: +10, wealth: -15, health: -5, relation: -3 }, prob: 0.55 },
+        B: { text: '拒绝，继续业界深造', outcome: { learning: +8, wealth: +10, create: +5 }, prob: 0.45 }
+      },
+      rarity: 0.03
+    },
+    {
+      id: 'skill_atrophy_alert',
+      tags: ['learning', 'career', 'crisis'],
+      requires: { minLearning: 20, maxLearning: 60, minWealth: 40 },
+      title: '技能退化预警',
+      description: '管理岗三年未写代码/设计/翻译，核心硬技能生疏。跳槽面试连续翻车。',
+      options: {
+        A: { text: '每周 10 小时刷题重拾', outcome: { learning: +12, health: -5, wealth: -3 }, prob: 0.6 },
+        B: { text: '转型纯管理，放弃硬技能', outcome: { learning: -5, wealth: +5, relation: +3 }, prob: 0.4 }
+      }
+    },
+
+    // ===== CREATIVITY (创造) 新增事件 =====
+    {
+      id: 'novel_first_draft',
+      tags: ['create', 'learning', 'milestone'],
+      requires: { minCreate: 55, minLearning: 40 },
+      title: '长篇初稿完成',
+      description: '耗时 18 个月，12 万字初稿终于写完「The End」。接下来是漫长的修改、投稿、等待。',
+      options: {
+        A: { text: '寻找文学代理人出版', outcome: { create: +15, learning: +10, wealth: -5, relation: +5 }, prob: 0.5 },
+        B: { text: '自费出版/网络连载', outcome: { create: +10, wealth: +3, learning: +5 }, prob: 0.5 }
+      }
+    },
+    {
+      id: 'indie_game_launch',
+      tags: ['create', 'wealth', 'learning'],
+      requires: { minCreate: 60, minLearning: 50 },
+      title: '独立游戏发布',
+      description: '独自开发 2 年的像素风游戏即将上线 Steam。愿望单 3000，能否回本全看首周。',
+      options: {
+        A: { text: '自发行，全权掌控', outcome: { create: +20, wealth: +10, learning: +10, health: -10 }, prob: 0.45 },
+        B: { text: '找发行商分成 30%', outcome: { create: +10, wealth: +20, learning: +5, health: -3 }, prob: 0.55 }
+      }
+    },
+    {
+      id: 'patent_filed',
+      tags: ['create', 'wealth', 'learning'],
+      requires: { minCreate: 50, minLearning: 55 },
+      title: '专利申请受理',
+      description: '工作/副项目中沉淀的核心算法/结构设计，公司/个人名义提交发明专利，进入实审。',
+      options: {
+        A: { text: '配合代理人答复审查意见', outcome: { create: +10, learning: +10, wealth: +5 }, prob: 0.6 },
+        B: { text: '仅作防御性布局', outcome: { create: +5, wealth: +3, learning: +3 }, prob: 0.4 }
+      }
+    },
+    {
+      id: 'artist_residency',
+      tags: ['create', 'relation', 'learning', 'milestone'],
+      requires: { minCreate: 55, minRelation: 35 },
+      title: '艺术驻留计划',
+      description: '国际知名驻留项目录取，3 个月全脱产创作，提供工作室、津贴、策展人指导。',
+      options: {
+        A: { text: '请假/辞职前往', outcome: { create: +25, learning: +15, relation: +10, wealth: -15, health: -5 }, prob: 0.5 },
+        B: { text: '远程参与在线导师制', outcome: { create: +8, learning: +8, wealth: +2 }, prob: 0.5 }
+      },
+      rarity: 0.04
+    },
+    {
+      id: 'viral_content',
+      tags: ['create', 'wealth', 'relation'],
+      requires: { minCreate: 30, maxCreate: 70 },
+      title: '爆款内容',
+      description: '一个随手拍的短视频/写的长文意外爆火，全网千万播放/阅读。流量、广告、合约蜂拥而至。',
+      options: {
+        A: { text: '接商单变现，组建团队', outcome: { wealth: +25, create: +5, health: -10, learning: +5 }, prob: 0.5 },
+        B: { text: '拒绝商业化，继续纯创作', outcome: { create: +15, health: +5, relation: +3 }, prob: 0.5 }
+      }
+    },
+
+    // ===== LIFE_MILESTONE (人生里程碑) 新增事件 =====
+    {
+      id: 'thirty_crisis',
+      tags: ['milestone', 'learning', 'health', 'crisis'],
+      requires: { minLearning: 30 },
+      title: '三十岁危机',
+      description: '生日那晚对着镜子发呆：买房、结婚、晋升、生娃……社会标准清单上，你一项没勾。',
+      options: {
+        A: { text: '制定「反清单」，按自己节奏', outcome: { learning: +10, create: +8, health: +5, relation: +3 }, prob: 0.6 },
+        B: { text: '焦虑狂补课，追赶进度', outcome: { learning: +12, wealth: -8, health: -10 }, prob: 0.4 }
+      }
+    },
+    {
+      id: 'midlife_reinvention',
+      tags: ['milestone', 'create', 'learning', 'wealth'],
+      requires: { minLearning: 50, minCreate: 40 },
+      title: '中年重塑',
+      description: '45 岁，行业资深但天花板可见。内心有个声音想重新开始：写书、开店、学大提琴。',
+      options: {
+        A: { text: '利用积蓄间隔年试错', outcome: { create: +20, learning: +15, wealth: -20, health: +5 }, prob: 0.5 },
+        B: { text: '业余时间深耕，不破釜沉舟', outcome: { create: +8, learning: +8, wealth: +2 }, prob: 0.5 }
+      }
+    },
+    {
+      id: 'retirement_planning',
+      tags: ['milestone', 'wealth', 'health', 'relation'],
+      requires: { minWealth: 50 },
+      title: '退休规划启动',
+      description: '发现距法定退休仅 15 年。养老金替代率 40%，需自建「第三支柱」。',
+      options: {
+        A: { text: '激进配置权益资产', outcome: { wealth: +15, learning: +8, health: -3 }, prob: 0.55 },
+        B: { text: '稳健年金+定投指数', outcome: { wealth: +8, health: +3, learning: +5 }, prob: 0.45 }
+      }
+    },
+    {
+      id: 'first_home_purchase',
+      tags: ['milestone', 'wealth', 'relation'],
+      requires: { minWealth: 55, minRelation: 35 },
+      title: '人生首套房',
+      description: '签下合同那刻，三十年月供锁定未来。钥匙沉甸甸，装修预算超标 30% 是常态。',
+      options: {
+        A: { text: '精装入住，启动装修', outcome: { wealth: -25, relation: +10, create: +5, health: -5 }, prob: 0.6 },
+        B: { text: '毛坯出租，继续租住', outcome: { wealth: +5, learning: +5, create: +3 }, prob: 0.4 }
+      }
+    },
+    {
+      id: 'career_peak_reflection',
+      tags: ['milestone', 'learning', 'create', 'relation'],
+      requires: { minLearning: 60, minWealth: 70 },
+      title: '职业巅峰反思',
+      description: '晋升总监/合伙人/院士。站在塔尖俯瞰：下一站在哪？是否已失去初心的纯粹？',
+      options: {
+        A: { text: '开设基金会/孵化器回馈', outcome: { relation: +15, create: +15, learning: +10, wealth: -10 }, prob: 0.55 },
+        B: { text: '守成并享受当下', outcome: { wealth: +5, health: +5, relation: +5 }, prob: 0.45 }
+      }
+    },
+
+    // ===== CRISIS (危机) 新增事件 =====
+    {
+      id: 'identity_theft',
+      tags: ['crisis', 'wealth', 'learning'],
+      requires: { minWealth: 20 },
+      title: '身份被盗用',
+      description: '征信报告出现从未申请的贷款、信用卡。有人用你的身份活出了另一种人生。',
+      options: {
+        A: { text: '报警+央行征信异议+冻结卡', outcome: { wealth: -5, learning: +15, health: -8 }, prob: 0.7 },
+        B: { text: '找专业征信修复机构', outcome: { wealth: -15, learning: +5, health: -3 }, prob: 0.3 }
+      }
+    },
+    {
+      id: 'industry_disruption',
+      tags: ['crisis', 'career', 'learning', 'wealth'],
+      requires: { minLearning: 40, minWealth: 30 },
+      title: '行业颠覆降临',
+      description: 'AI/新技术/政策突变，你的核心技能/业务模式一夜贬值。公司裁员 40%，你在名单边缘。',
+      options: {
+        A: { text: '立即转型学习新范式', outcome: { learning: +20, wealth: -10, health: -8, create: +5 }, prob: 0.55 },
+        B: { text: '拿赔偿金缓冲半年再定', outcome: { wealth: +10, health: +5, learning: +3 }, prob: 0.45 }
+      }
+    },
+    {
+      id: 'mental_health_breakdown',
+      tags: ['crisis', 'health', 'relation'],
+      requires: { maxHealth: 30, maxRelation: 50 },
+      title: '心理崩溃边缘',
+      description: '惊恐发作、抑郁情绪持续两周无法工作。精神科医生开具停工建议书。',
+      options: {
+        A: { text: '休病假规范治疗', outcome: { health: +15, wealth: -15, relation: +5, learning: +5 }, prob: 0.7 },
+        B: { text: '硬撑着不想留病历', outcome: { health: -15, wealth: +5, relation: -10 }, prob: 0.3 }
+      }
+    },
+    {
+      id: 'natural_disaster_loss',
+      tags: ['crisis', 'wealth', 'health', 'relation'],
+      requires: {},
+      title: '天灾人祸',
+      description: '洪水/地震/火灾吞噬家园。保险只覆盖 30%，珍贵影像、手稿、传家宝化为灰烬。',
+      options: {
+        A: { text: '申请救灾贷款重建', outcome: { wealth: -10, health: -5, relation: +10, create: +5 }, prob: 0.6 },
+        B: { text: '卖地搬迁，不再回头', outcome: { wealth: +5, health: +3, relation: -5, create: -5 }, prob: 0.4 }
+      },
+      rarity: 0.02
+    },
+    {
+      id: 'legal_dispute',
+      tags: ['crisis', 'wealth', 'learning'],
+      requires: { minWealth: 30 },
+      title: '法律纠纷缠身',
+      description: '合同违约/知识产权/劳动争议，对方起诉索赔 50 万。律师费起步 3 万，周期 1-2 年。',
+      options: {
+        A: { text: '聘请顶级律师团队应诉', outcome: { wealth: -20, learning: +15, health: -8 }, prob: 0.5 },
+        B: { text: '调解和解止损', outcome: { wealth: -10, health: +3, learning: +5 }, prob: 0.5 }
+      }
+    },
+
+    // ===== SERENDIPITY (机缘巧合) 新增事件 =====
+    {
+      id: 'stranger_mentor',
+      tags: ['serendipity', 'learning', 'relation'],
+      requires: { minLearning: 25, maxLearning: 70 },
+      title: '素人导师',
+      description: '火车/咖啡馆/登山途中，一位陌生人说出精准击中你困惑的三句话。随后失联，无法加微信。',
+      options: {
+        A: { text: '记下来，反复咀嚼', outcome: { learning: +10, create: +5, health: +3 }, prob: 0.65 },
+        B: { text: '当作美好巧合释怀', outcome: { relation: +3, health: +2 }, prob: 0.35 }
+      }
+    },
+    {
+      id: 'lost_item_returned',
+      tags: ['serendipity', 'relation', 'wealth'],
+      requires: {},
+      title: '失物归来',
+      description: '十年前丢失的硬盘/日记本/爷爷的表，在二手市场/派出所/快递站被找回。数据/记忆/情感完好。',
+      options: {
+        A: { text: '立刻整理备份、数字化', outcome: { create: +10, learning: +5, relation: +5 }, prob: 0.7 },
+        B: { text: '珍藏原件，偶尔翻阅', outcome: { relation: +8, health: +3 }, prob: 0.3 }
+      },
+      rarity: 0.04
+    },
+    {
+      id: 'unexpected_job_offer',
+      tags: ['serendipity', 'wealth', 'career'],
+      requires: { minWealth: 20, maxWealth: 80 },
+      title: '天降 Offer',
+      description: '猎头发来某独角兽 CTO 岗位，薪资翻 3 倍，股期权 0.5%。你从未投递，他们从开源贡献找到你。',
+      options: {
+        A: { text: '面试通过，跳槽', outcome: { wealth: +35, learning: +10, health: -8, relation: -3 }, prob: 0.5 },
+        B: { text: '婉拒，推荐合适朋友', outcome: { relation: +10, wealth: +3, create: +2 }, prob: 0.5 }
+      }
+    },
+    {
+      id: 'ancestral_discovery',
+      tags: ['serendipity', 'learning', 'relation', 'create'],
+      requires: { minLearning: 30, minRelation: 20 },
+      title: '族谱惊喜',
+      description: '整理老宅发现曾祖父手稿：原来家族曾出过画家/科学家/革命烈士。血脉里藏着未被讲述的史诗。',
+      options: {
+        A: { text: '深度研究撰写家族史', outcome: { create: +15, learning: +12, relation: +10 }, prob: 0.55 },
+        B: { text: '捐赠博物馆/数字化公开', outcome: { relation: +8, learning: +8, create: +5 }, prob: 0.45 }
+      },
+      rarity: 0.03
+    },
+    {
+      id: 'perfect_timing',
+      tags: ['serendipity', 'wealth', 'health'],
+      requires: {},
+      title: '完美时机',
+      description: '刚辞职/分手/生病，旧同事/前任/医生恰好推荐：某项目/某疗法/某机会——仿佛宇宙为你铺路。',
+      options: {
+        A: { text: '顺势而为，全力接住', outcome: { wealth: +15, health: +10, create: +8, learning: +5 }, prob: 0.6 },
+        B: { text: '保持警惕，细查细节', outcome: { learning: +8, wealth: +3, health: +2 }, prob: 0.4 }
+      },
+      rarity: 0.05
+    }
+  ];
+
+  // 根据当前世界状态筛选可用事件并加权随机抽取
+  // world: 世界对象，primary: 当前主观测自我（可为 null，则用健康最高的存活自我）
+  function pickEvent(world, primarySelf) {
+    const self = primarySelf || world.selves.reduce((best, s) => {
+      if (!s.alive) return best;
+      return (!best || s.health > best.health) ? s : best;
+    }, null);
+    if (!self) return null;
+
+    const candidates = [];
+    for (const tpl of EVENT_TEMPLATES) {
+      const req = tpl.requires || {};
+      let ok = true;
+      if (req.minHealth != null && self.health < req.minHealth) ok = false;
+      if (req.maxHealth != null && self.health > req.maxHealth) ok = false;
+      if (req.minWealth != null && self.wealth < req.minWealth) ok = false;
+      if (req.maxWealth != null && self.wealth > req.maxWealth) ok = false;
+      if (req.minRelation != null && self.relation < req.minRelation) ok = false;
+      if (req.minLearning != null && self.learning < req.minLearning) ok = false;
+      if (req.maxLearning != null && self.learning > req.maxLearning) ok = false;
+      if (req.minCreate != null && self.create < req.minCreate) ok = false;
+      if (!ok) continue;
+
+      const weight = (tpl.rarity != null ? tpl.rarity : 1) * (1 + self.pr / 100);
+      candidates.push({ tpl, weight });
+    }
+    if (candidates.length === 0) return null;
+
+    // 加权随机
+    const total = candidates.reduce((sum, c) => sum + c.weight, 0);
+    let r = Math.random() * total;
+    for (const c of candidates) {
+      r -= c.weight;
+      if (r <= 0) return { template: c.tpl, selfId: self.id };
+    }
+    return { template: candidates[candidates.length - 1].tpl, selfId: self.id };
+  }
+
+  // 生成事件的完整描述（含 AI 增强占位）
+  function materializeEvent(picked, world) {
+    const { template, selfId } = picked;
+    const self = world.selves.find(s => s.id === selfId);
+    const base = {
+      id: template.id + '_' + world.weekIndex,
+      weekIndex: world.weekIndex,
+      templateId: template.id,
+      selfId,
+      title: template.title,
+      description: template.description,
+      options: { A: template.options.A, B: template.options.B },
+      aiEnhanced: false,
+      narrative: null
+    };
+    return base;
+  }
+
+  // 叙事增强：调用 AI 或使用规则模板生成一段文学性旁白
+  // 返回 Promise，resolve 为 narrative 字符串
+  function enhanceNarrative(event, world, aiGateway) {
+    const self = world.selves.find(s => s.id === event.selfId);
+    if (!self) return Promise.resolve('');
+
+    const prompt = buildNarrativePrompt(event, self, world);
+    if (aiGateway && typeof aiGateway.request === 'function') {
+      return aiGateway.request(prompt)
+        .then(text => (text || '').trim())
+        .catch(() => fallbackNarrative(event, self));
+    }
+    return Promise.resolve(fallbackNarrative(event, self));
+  }
+
+  function buildNarrativePrompt(event, self, world) {
+    const age = Math.floor(self.ageWeeks / 52);
+    const stateDesc = `健康${self.health} 财富${self.wealth} 关系${self.relation} 学习${self.learning} 创造${self.create}`;
+    return `你是一个量子宇宙的旁白者。当前观测对象：${age}岁，${stateDesc}。
+事件：「${event.title}」—— ${event.description}
+请用 60-100 字，以「在混沌的叠加态中，你的观测使世界坍缩为……」或类似量子隐喻开头，写一段文学性旁白。
+基调：哲思、克制、留白。不要给建议，只描述这一刻的质感。中文。`;
+  }
+
+  function fallbackNarrative(event, self) {
+    const templates = [
+      `在混沌的叠加态中，你的观测使世界坍缩为「${event.title}」这一单一现实。${event.options.A.text}与${event.options.B.text}的概率云在指尖消散，只剩下选择后的回响。`,
+      `波函数在${event.title}的瞬间收缩。原本并存的${event.options.A.text}与${event.options.B.text}两条世界线，此刻只亮起一条。其余可能性化作虚数，沉入未被观测的维度。`,
+      `量子纠缠在${event.title}处被测量打破。你以${self.health>50?'清醒':'疲惫'}的状态，将无限可能折叠为唯一的因果链。未被选择的那条路，依然在某个平行分支里延伸。`,
+      `观测者效应显现：${event.title}不再是叠加的概率分布，而是坍缩后刻入现实的坐标。你的五维状态（健康${self.health}/财富${self.wealth}/关系${self.relation}/学习${self.learning}/创造${self.create}）随之重排。`
+    ];
+    return templates[Math.floor(Math.random() * templates.length)];
+  }
+
+  global.QSEVENTS = {
+    EVENT_TEMPLATES,
+    pickEvent,
+    materializeEvent,
+    enhanceNarrative,
+    buildNarrativePrompt,
+    fallbackNarrative
+  };
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : global));
+// engine/superposition.js — 叠加态物理：气泡漂浮、纠缠连线、坍缩动画
+(function (global) {
+  'use strict';
+
+  // 初始化气泡位置：围绕中心环形分布
+  function layout(selves, cx, cy, spread) {
+    const n = selves.length;
+    for (let i = 0; i < n; i++) {
+      const s = selves[i];
+      if (!s.alive) continue;
+      const ang = (i / n) * Math.PI * 2 + s.phase * 0.1;
+      const r = spread * (0.55 + 0.45 * ((i * 37) % 10) / 10);
+      s.x = cx + Math.cos(ang) * r;
+      s.y = cy + Math.sin(ang) * r;
+      s.vx = 0; s.vy = 0;
+    }
+  }
+
+  // 物理步进：布朗扰动 + 中心约束 + 气泡间排斥
+  function step(selves, cx, cy, dt, opts) {
+    opts = opts || {};
+    const jitter = opts.jitter || 0.5;
+    const pull = opts.pull || 0.004;
+    const damping = opts.damping || 0.94;
+    const minDist = opts.minDist || 90;
+
+    for (const s of selves) {
+      if (!s.alive) continue;
+      // 布朗扰动
+      s.vx += (Math.random() - 0.5) * jitter;
+      s.vy += (Math.random() - 0.5) * jitter;
+      // 向中心弱引力（财富质量决定权重）
+      const mass = 6 + (s.wealth / 100) * 30;
+      s.vx += (cx - s.x) * pull * (0.5 + mass / 36);
+      s.vy += (cy - s.y) * pull * (0.5 + mass / 36);
+      // 阻尼
+      s.vx *= damping; s.vy *= damping;
+      s.x += s.vx * dt; s.y += s.vy * dt;
+    }
+
+    // 两两排斥（O(n²)，n<=8 可接受）
+    for (let i = 0; i < selves.length; i++) {
+      const a = selves[i];
+      if (!a.alive) continue;
+      for (let j = i + 1; j < selves.length; j++) {
+        const b = selves[j];
+        if (!b.alive) continue;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < minDist * minDist && d2 > 0.01) {
+          const d = Math.sqrt(d2);
+          const force = (minDist - d) / minDist * 0.5;
+          const fx = (dx / d) * force, fy = (dy / d) * force;
+          a.vx -= fx; a.vy -= fy;
+          b.vx += fx; b.vy += fy;
+        }
+      }
+    }
+  }
+
+  // 纠缠判定：关系值高的两个自我之间画纠缠线
+  // 返回 [{a, b, strength, dist}]
+  function entanglements(selves) {
+    const out = [];
+    for (let i = 0; i < selves.length; i++) {
+      const a = selves[i];
+      if (!a.alive) continue;
+      for (let j = i + 1; j < selves.length; j++) {
+        const b = selves[j];
+        if (!b.alive) continue;
+        const bond = Math.min(a.relation, b.relation);
+        if (bond > 55) {
+          const dx = b.x - a.x, dy = b.y - a.y;
+          out.push({ a, b, strength: (bond - 55) / 45, dist: Math.sqrt(dx * dx + dy * dy) });
+        }
+      }
+    }
+    return out;
+  }
+
+  // 坍缩动画状态机：记录每个自我从叠加到消散的进度
+  function makeCollapseFx(selfId) {
+    return { selfId, t0: performance.now(), duration: 1200, done: false };
+  }
+
+  function updateCollapseFx(fx, now) {
+    if (!fx || fx.done) return fx;
+    const p = (now - fx.t0) / fx.duration;
+    if (p >= 1) fx.done = true;
+    fx.progress = Math.max(0, Math.min(1, p));
+    return fx;
+  }
+
+  global.QSSUPER = {
+    layout, step, entanglements,
+    makeCollapseFx, updateCollapseFx
+  };
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : global));
+
+// engine/store.js — IndexedDB 持久化 + 导入导出（Base64 JSON + Canvas PNG）
+(function (global) {
+  'use strict';
+
+  const DB_NAME = 'QuantumSelfDB';
+  const STORE_NAME = 'saves';
+  const CURRENT_VERSION = 1;
+
+  // 打开数据库
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') {
+        return reject(new Error('IndexedDB not available'));
+      }
+      const req = indexedDB.open(DB_NAME, CURRENT_VERSION);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  // 保存世界快照
+  function saveWorld(world, slotId) {
+    const payload = {
+      id: slotId || 'autosave_' + Date.now(),
+      timestamp: Date.now(),
+      weekIndex: world.weekIndex,
+      yearLabel: world.yearLabel,
+      seed: world.seed,
+      primary: world.primary,
+      selves: world.selves.map(s => ({
+        id: s.id, label: s.label,
+        health: s.health, wealth: s.wealth, relation: s.relation,
+        learning: s.learning, create: s.create,
+        ageWeeks: s.ageWeeks, alive: s.alive, pr: s.pr,
+        phase: s.phase
+      })),
+      history: world.history.slice(-50),
+      events: world.events.slice(-80),
+      narrative: world.narrative.slice(-30),
+      stats: world.stats,
+      branches: world.branches || []
+    };
+    return openDB().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(payload);
+      tx.oncomplete = () => resolve(payload.id);
+      tx.onerror = () => reject(tx.error);
+    }));
+  }
+
+  // 加载世界快照
+  function loadWorld(slotId) {
+    return openDB().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).get(slotId);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    }));
+  }
+
+  // 列出所有存档
+  function listSaves() {
+    return openDB().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).getAll();
+      req.onsuccess = () => resolve(req.result.sort((a,b) => b.timestamp - a.timestamp));
+      req.onerror = () => reject(req.error);
+    }));
+  }
+
+  // 删除存档
+  function deleteSave(slotId) {
+    return openDB().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(slotId);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    }));
+  }
+
+  // UTF-8 安全的 Base64 编解码（兼容中文，Node 与浏览器）
+  function utf8ToB64(str) {
+    if (typeof btoa === 'function' && typeof TextEncoder === 'function') {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (const b of bytes) bin += String.fromCharCode(b);
+      return btoa(bin);
+    }
+    return Buffer.from(str, 'utf8').toString('base64');
+  }
+
+  function b64ToUtf8(b64) {
+    if (typeof atob === 'function' && typeof TextDecoder === 'function') {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+    return Buffer.from(b64, 'base64').toString('utf8');
+  }
+
+  // 导出为 Base64 JSON（含所有数据）
+  function exportWorld(world) {
+    const data = {
+      v: '1.0',
+      exportedAt: Date.now(),
+      seed: world.seed,
+      weekIndex: world.weekIndex,
+      yearLabel: world.yearLabel,
+      primary: world.primary,
+      selves: world.selves,
+      history: world.history,
+      events: world.events,
+      narrative: world.narrative,
+      stats: world.stats
+    };
+    return utf8ToB64(JSON.stringify(data));
+  }
+
+  // 从 Base64 JSON 导入
+  function importWorld(b64) {
+    try {
+      const json = b64ToUtf8(b64);
+      const data = JSON.parse(json);
+      if (!data || data.v !== '1.0') throw new Error('Invalid format');
+      return data;
+    } catch (e) {
+      throw new Error('导入失败：' + e.message);
+    }
+  }
+
+  // Canvas 导出 PNG Base64（1080x1080，用于分享卡片）
+  function exportCanvasPNG(canvas, opts) {
+    opts = opts || {};
+    const w = opts.width || 1080;
+    const h = opts.height || 1080;
+    const type = opts.type || 'image/png';
+    const quality = opts.quality || 0.92;
+    // 创建离屏 canvas 保证分辨率
+    const off = document.createElement('canvas');
+    off.width = w; off.height = h;
+    const ctx = off.getContext('2d');
+    ctx.drawImage(canvas, 0, 0, w, h);
+    return off.toDataURL(type, quality);
+  }
+
+  // 文件下载辅助
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+  }
+
+  function downloadWorldJSON(world, filename) {
+    const b64 = exportWorld(world);
+    const blob = new Blob([b64], { type: 'application/octet-stream' });
+    downloadBlob(blob, filename || 'quantumself_save_' + Date.now() + '.qsav');
+  }
+
+  function downloadWorldPNG(canvas, filename) {
+    const dataUrl = exportCanvasPNG(canvas);
+    const byteStr = atob(dataUrl.split(',')[1]);
+    const mime = dataUrl.split(',')[0].split(':')[1].split(';')[0];
+    const ab = new ArrayBuffer(byteStr.length);
+    const ia = new Uint8Array(ab);
+    for (let i = 0; i < byteStr.length; i++) ia[i] = byteStr.charCodeAt(i);
+    const blob = new Blob([ab], { type: mime });
+    downloadBlob(blob, filename || 'quantumself_card_' + Date.now() + '.png');
+  }
+
+  global.QSSTORE = {
+    openDB, saveWorld, loadWorld, listSaves, deleteSave,
+    exportWorld, importWorld,
+    exportCanvasPNG, downloadWorldJSON, downloadWorldPNG
+  };
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : global));
+</script>
+<script>
+/* ===== AI Gateway ===== */
+// ai/gateway.js — 9router AI 网关桥接（同源 /ai/v1/，本地 127.0.0.1:20128/v1）
+(function (global) {
+  'use strict';
+
+  // 自动检测环境：file:// → 本地 9router，https:// → 同源 /ai/v1/
+  function detectBase() {
+    if (typeof window === 'undefined') return 'http://127.0.0.1:20128';
+    const loc = window.location;
+    if (loc.protocol === 'file:') return 'http://127.0.0.1:20128';
+    // 同源部署：nginx 将 /ai/v1/ 代理到 9router
+    return loc.origin;
+  }
+
+  const BASE = detectBase();
+  const ENDPOINT = BASE + '/ai/v1/chat/completions';
+
+  // 模型目录（运行时从 /v1/models 刷新）
+  let MODEL_CATALOG = null;
+  let MODEL_PICK = 'auto'; // 'auto' | 具体 model id
+
+  // 刷新模型列表
+  async function refreshModels() {
+    try {
+      const r = await fetch(BASE + '/v1/models', { cache: 'no-store' });
+      if (r.ok) {
+        const data = await r.json();
+        MODEL_CATALOG = data;
+        // 优先选轻量模型
+        if (data.data && Array.isArray(data.data)) {
+          const prefer = ['sensenova-6.8-flash-lite', 'deepseek-v4.1-flash', 'glm-5.3-flash'];
+          for (const p of prefer) {
+            const m = data.data.find(x => x.id && x.id.includes(p));
+            if (m) { MODEL_PICK = m.id; break; }
+          }
+          if (MODEL_PICK === 'auto' && data.data.length) MODEL_PICK = data.data[0].id;
+        }
+      }
+    } catch (_) { /* ignore */ }
+  }
+
+  // 构建叙事请求体
+  function buildPayload(prompt, maxTokens) {
+    return {
+      model: MODEL_PICK,
+      messages: [
+        { role: 'system', content: '你是量子宇宙的旁白者。基调：哲思、克制、留白。60-100字中文。' },
+        { role: 'user', content: prompt }
+      ],
+      temperature: 0.85,
+      top_p: 0.95,
+      max_tokens: maxTokens || 2048,
+      stream: false
+    };
+  }
+
+  // 统一请求：带超时、静默降级
+  async function request(prompt, opts) {
+    opts = opts || {};
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), opts.timeout || 12000);
+    try {
+      const r = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(buildPayload(prompt, opts.maxTokens)),
+        signal: controller.signal
+      });
+      clearTimeout(timeout);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const data = await r.json();
+      const txt = data.choices?.[0]?.message?.content;
+      return txt ? txt.trim() : '';
+    } catch (e) {
+      clearTimeout(timeout);
+      // 静默失败，调用方负责 fallback
+      if (opts.debug) console.warn('[QuantumSelf AI] request failed:', e.message);
+      return null;
+    }
+  }
+
+  // 一次性初始化
+  let inited = false;
+  async function ensureInit() {
+    if (inited) return;
+    await refreshModels();
+    inited = true;
+  }
+
+  global.QSAI = {
+    BASE,
+    ENDPOINT,
+    detectBase,
+    refreshModels,
+    request,
+    ensureInit,
+    get MODEL_PICK() { return MODEL_PICK; }
+  };
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : global));
+</script>
+<script>
+/* ===== Audio ===== */
+// audio/sound.js — QSOUND 量子音效模块：Web Audio API 合成音效
+(function (global) {
+  'use strict';
+
+  // 静音状态（持久化到 localStorage）
+  const MUTE_KEY = 'qs_muted';
+  let muted = localStorage.getItem(MUTE_KEY) === 'true';
+
+  // 主音量（默认 0.3）
+  let masterVolume = 0.3;
+
+  // 共享 AudioContext（懒加载，用户交互后创建以符合浏览器自动播放策略）
+  let audioCtx = null;
+
+  function getCtx() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    return audioCtx;
+  }
+
+  function ensureActive() {
+    const ctx = getCtx();
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function isMuted() {
+    return muted || !ensureActive();
+  }
+
+  function toggleMute(force) {
+    if (force !== undefined) {
+      muted = force;
+    } else {
+      muted = !muted;
+    }
+    localStorage.setItem(MUTE_KEY, muted);
+    return muted;
+  }
+
+  function setVolume(vol) {
+    masterVolume = Math.max(0, Math.min(1, vol));
+  }
+
+  // 创建振荡器并连接到master增益
+  function playTone(freq, duration, type = 'sine', gainVal = 1, followMute = true) {
+    if (followMute && isMuted()) return;
+    const ctx = ensureActive();
+    if (!ctx) return;
+
+    const t0 = ctx.currentTime;
+    const masterGain = (ctx.masterGain || (ctx.masterGain = ctx.createGain())).connect(ctx.destination);
+    masterGain.gain.value = masterVolume;
+
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+
+    // ADSR envelope
+    env.gain.setValueAtTime(0, t0);
+    env.gain.linearRampToValueAtTime(gainVal, t0 + 0.02);
+    env.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+
+    osc.connect(env);
+    env.connect(masterGain);
+
+    osc.start(t0);
+    osc.stop(t0 + duration);
+  }
+
+  // 涟漪点击音效：柔和正弦波扩散
+  function ripple(freq = 440, duration = 0.4) {
+    playTone(freq, duration, 'sine', 0.4, true);
+  }
+
+  // 观测悬停音效：双音轻铃
+  function observe(freq1 = 523, freq2 = 659, duration = 0.25) {
+    if (isMuted()) return;
+    const ctx = ensureActive();
+    if (!ctx) return;
+
+    const t0 = ctx.currentTime;
+    const masterGain = (ctx.masterGain || (ctx.masterGain = ctx.createGain())).connect(ctx.destination);
+    masterGain.gain.value = masterVolume;
+
+    const createOsc = (freq) => {
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      env.gain.setValueAtTime(0, t0);
+      env.gain.linearRampToValueAtTime(0.25, t0 + 0.02);
+      env.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+      osc.connect(env);
+      env.connect(masterGain);
+      osc.start(t0);
+      osc.stop(t0 + duration);
+    };
+
+    createOsc(freq1);
+    createOsc(freq2);
+  }
+
+  // 坍缩音效：戏剧性下降音阶
+  function collapse(startFreq = 800, endFreq = 200, duration = 0.6) {
+    if (isMuted()) return;
+    const ctx = ensureActive();
+    if (!ctx) return;
+
+    const t0 = ctx.currentTime;
+    const masterGain = (ctx.masterGain || (ctx.masterGain = ctx.createGain())).connect(ctx.destination);
+    masterGain.gain.value = masterVolume;
+
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(startFreq, t0);
+    osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + duration);
+
+    env.gain.setValueAtTime(0, t0);
+    env.gain.linearRampToValueAtTime(0.5, t0 + 0.02);
+    env.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+
+    osc.connect(env);
+    env.connect(masterGain);
+
+    osc.start(t0);
+    osc.stop(t0 + duration);
+  }
+
+  // 纠缠音效：和谐五度音程
+  function entangle(freq1 = 440, freq2 = 660, duration = 0.5) {
+    if (isMuted()) return;
+    const ctx = ensureActive();
+    if (!ctx) return;
+
+    const t0 = ctx.currentTime;
+    const masterGain = (ctx.masterGain || (ctx.masterGain = ctx.createGain())).connect(ctx.destination);
+    masterGain.gain.value = masterVolume;
+
+    const createOsc = (freq) => {
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      env.gain.setValueAtTime(0, t0);
+      env.gain.linearRampToValueAtTime(0.3, t0 + 0.03);
+      env.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+      osc.connect(env);
+      env.connect(masterGain);
+      osc.start(t0);
+      osc.stop(t0 + duration);
+    };
+
+    createOsc(freq1);
+    createOsc(freq2);
+  }
+
+  // 决策提示音效：柔和钟声
+  function decision(freq = 587, duration = 0.4) {
+    if (isMuted()) return;
+    const ctx = ensureActive();
+    if (!ctx) return;
+
+    const t0 = ctx.currentTime;
+    const masterGain = (ctx.masterGain || (ctx.masterGain = ctx.createGain())).connect(ctx.destination);
+    masterGain.gain.value = masterVolume;
+
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, t0);
+    env.gain.setValueAtTime(0, t0);
+    env.gain.linearRampToValueAtTime(0.4, t0 + 0.02);
+    env.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+
+    osc.connect(env);
+    env.connect(masterGain);
+
+    osc.start(t0);
+    osc.stop(t0 + duration);
+  }
+
+  // 时间推进音效：极微弱高频点击
+  function tick(freq = 2000, duration = 0.05) {
+    if (isMuted()) return;
+    const ctx = ensureActive();
+    if (!ctx) return;
+
+    const t0 = ctx.currentTime;
+    const masterGain = (ctx.masterGain || (ctx.masterGain = ctx.createGain())).connect(ctx.destination);
+    masterGain.gain.value = masterVolume;
+
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    env.gain.setValueAtTime(0, t0);
+    env.gain.linearRampToValueAtTime(0.05, t0 + 0.005);
+    env.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+
+    osc.connect(env);
+    env.connect(masterGain);
+
+    osc.start(t0);
+    osc.stop(t0 + duration);
+  }
+
+  global.QSOUND = {
+    ripple, observe, collapse, entangle, decision, tick,
+    toggleMute, setVolume,
+    get isMuted() { return muted; },
+    get volume() { return masterVolume; }
+  };
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : global));
+
+</script>
+<script>
+/* ===== Render Layer ===== */
+// render/render.js — Canvas 主渲染：气泡、波纹、纠缠线、粒子、坍缩光效
+(function (global) {
+  'use strict';
+
+  const C = {
+    canvas: null, ctx: null,
+    width: 0, height: 0,
+    ripples: [],
+    particles: [],
+    stars: [],
+    init(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.resize();
+      // 背景星点（一次性生成）
+      this.stars = [];
+      for (let i = 0; i < 120; i++) {
+        this.stars.push({
+          x: Math.random() * this.width,
+          y: Math.random() * this.height,
+          r: Math.random() * 1.4 + 0.2,
+          a: Math.random() * 0.6 + 0.2,
+          tw: Math.random() * Math.PI * 2
+        });
+      }
+      // 漂浮粒子
+      this.particles = [];
+      for (let i = 0; i < 40; i++) {
+        this.particles.push({
+          x: Math.random() * this.width,
+          y: Math.random() * this.height,
+          vx: (Math.random() - 0.5) * 0.3,
+          vy: (Math.random() - 0.5) * 0.3,
+          r: Math.random() * 2 + 0.5,
+          hue: Math.random() < 0.5 ? 190 : 270
+        });
+      }
+    },
+    resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = this.canvas.clientWidth || window.innerWidth;
+      const h = this.canvas.clientHeight || window.innerHeight;
+      this.canvas.width = w * dpr;
+      this.canvas.height = h * dpr;
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.width = w; this.height = h;
+    },
+    clear(t) {
+      const ctx = this.ctx;
+      // 深空渐变背景
+      const g = ctx.createRadialGradient(this.width / 2, this.height / 2, 50, this.width / 2, this.height / 2, Math.max(this.width, this.height) * 0.7);
+      g.addColorStop(0, '#0d1b3a');
+      g.addColorStop(0.5, '#0a0f24');
+      g.addColorStop(1, '#05060f');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, this.width, this.height);
+
+      // 星点闪烁
+      for (const s of this.stars) {
+        const a = s.a * (0.6 + 0.4 * Math.sin(t * 0.002 + s.tw));
+        ctx.fillStyle = `rgba(200,220,255,${a})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 漂浮粒子
+      for (const p of this.particles) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = this.width; if (p.x > this.width) p.x = 0;
+        if (p.y < 0) p.y = this.height; if (p.y > this.height) p.y = 0;
+        ctx.fillStyle = `hsla(${p.hue}, 80%, 70%, 0.5)`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    },
+    // 涟漪：从点击点扩散
+    addRipple(x, y, color) {
+      this.ripples.push({ x, y, r: 0, max: 80, color: color || '#67e8f9', t0: performance.now() });
+    },
+    drawRipples(now) {
+      const ctx = this.ctx;
+      this.ripples = this.ripples.filter(rp => {
+        const age = (now - rp.t0) / 800;
+        if (age > 1) return false;
+        rp.r = age * rp.max;
+        ctx.strokeStyle = rp.color;
+        ctx.globalAlpha = (1 - age) * 0.6;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        return true;
+      });
+    },
+    // 纠缠线：贝塞尔曲线带流动光点
+    drawEntanglements(ents, now) {
+      const ctx = this.ctx;
+      for (const e of ents) {
+        const { a, b, strength } = e;
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        const off = 20 * strength;
+        ctx.strokeStyle = `rgba(167,139,250,${0.25 + strength * 0.4})`;
+        ctx.lineWidth = 1 + strength * 1.5;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo(mx + off, my - off, b.x, b.y);
+        ctx.stroke();
+        // 流动光点
+        const p = (now / 1500) % 1;
+        const lx = a.x + (b.x - a.x) * p;
+        const ly = a.y + (b.y - a.y) * p;
+        ctx.fillStyle = 'rgba(167,139,250,0.9)';
+        ctx.beginPath();
+        ctx.arc(lx, ly, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    },
+    // 气泡（叠加态自我）
+    drawSelf(s, obs, opts) {
+      opts = opts || {};
+      const ctx = this.ctx;
+      if (!s.alive) {
+        // 消散的虚影
+        ctx.globalAlpha = 0.12;
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, obs.radius * 0.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        return;
+      }
+
+      const r = obs.radius;
+      const isPrimary = opts.isPrimary;
+      const isHovered = opts.isHovered;
+      const isPending = opts.isPending;
+      const wobble = Math.sin(performance.now() * 0.003 + s.phase) * obs.amplitude;
+
+      // 外发光
+      const grad = ctx.createRadialGradient(s.x, s.y, r * 0.2, s.x, s.y, r * 1.6);
+      grad.addColorStop(0, obs.glow + (isPrimary ? '' : ''));
+      const glowAlpha = isHovered || isPrimary ? 0.45 : 0.22;
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.globalAlpha = glowAlpha;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, r * 1.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // 主体气泡：波纹环
+      ctx.lineWidth = isPrimary ? 3 : (isHovered ? 2.5 : 1.5);
+      ctx.strokeStyle = obs.glow;
+      ctx.beginPath();
+      // 微波动的圆
+      const steps = 32;
+      for (let i = 0; i <= steps; i++) {
+        const ang = (i / steps) * Math.PI * 2;
+        const rr = r + Math.sin(ang * 3 + performance.now() * 0.004 + s.phase) * 2;
+        const px = s.x + Math.cos(ang) * rr;
+        const py = s.y + Math.sin(ang) * rr;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // 内核
+      ctx.fillStyle = obs.glow;
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, r * 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // 概率权重环（pr 越大环越粗）
+      if (s.pr > 5) {
+        ctx.strokeStyle = `rgba(255,255,255,${s.pr / 100 * 0.4})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r + 6, 0, Math.PI * 2 * (s.pr / 100));
+        ctx.stroke();
+      }
+
+      // 待决策标识：呼吸外环
+      if (isPending) {
+        const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.006);
+        ctx.strokeStyle = `rgba(251,191,36,${0.5 + pulse * 0.4})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r + 8 + pulse * 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 标签
+      ctx.fillStyle = isHovered || isPrimary ? '#e2e8f0' : '#94a3b8';
+      ctx.font = (isHovered ? '13px' : '11px') + ' -apple-system,system-ui,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(s.label, s.x, s.y + r + 16);
+    },
+    // 坍缩光效：选中的自我向中心汇聚闪光
+    drawCollapse(fx, target) {
+      if (!fx || fx.done || !target) return;
+      const ctx = this.ctx;
+      const p = fx.progress;
+      // 聚光柱
+      ctx.globalAlpha = (1 - p) * 0.6;
+      const grad = ctx.createLinearGradient(target.x, target.y - 200, target.x, target.y);
+      grad.addColorStop(0, 'rgba(103,232,249,0)');
+      grad.addColorStop(1, 'rgba(103,232,249,0.8)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 3 * (1 - p) + 1;
+      ctx.beginPath();
+      ctx.moveTo(target.x, target.y - 200);
+      ctx.lineTo(target.x, target.y);
+      ctx.stroke();
+      // 扩散闪光
+      ctx.fillStyle = `rgba(255,255,255,${(1 - p) * 0.3})`;
+      ctx.beginPath();
+      ctx.arc(target.x, target.y, 20 + p * 120, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  };
+
+  global.QSRENDER = C;
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : global));
+// render/ui.js — HTML 覆盖层：HUD、决策对话框、时间轴、保存/加载面板
+(function (global) {
+  'use strict';
+
+  let root = null;
+  let onDecision = null;
+  let onSave = null;
+  let onLoad = null;
+  let onExport = null;
+  let onFork = null;
+  let onConverge = null;
+  let onConvergePreview = null;
+  // 分支面板本地状态：{ selected: Set<branchId>, lastMerge: object|null }
+  const branchState = { selected: new Set(), lastMerge: null };
+
+  function el(html, parent) {
+    const t = document.createElement('template');
+    t.innerHTML = html.trim();
+    const node = t.content.firstElementChild;
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  // 样式注入
+  function injectStyles() {
+    if (document.getElementById('qs-ui-styles')) return;
+    const css = `
+/* ===== 分支面板样式 ===== */
+#qs-branch-panel {
+  position: fixed; right: 16px; top: 180px; z-index: 30;
+  width: 320px; max-height: 60vh; overflow-y: auto;
+  background: rgba(15,23,42,0.92); border: 1px solid rgba(103,232,249,0.2);
+  border-radius: 12px; padding: 16px;
+  backdrop-filter: blur(8px);
+  font: 12px -apple-system,system-ui,sans-serif;
+  color: #e2e8f0;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  transform: translateX(120%); transition: transform 0.3s ease;
+  pointer-events: none;
+}
+#qs-branch-panel.open { transform: translateX(0); pointer-events: auto; }
+#qs-branch-panel h4 { margin: 0 0 12px; font-size: 14px; color: #67e8f9; display: flex; justify-content: space-between; align-items: center; }
+#qs-branch-panel .close-btn { background: none; border: none; color: #64748b; cursor: pointer; font-size: 16px; padding: 0; line-height: 1; }
+#qs-branch-panel .close-btn:hover { color: #fb7185; }
+
+#qs-branch-panel .branch-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+#qs-branch-panel .branch-item {
+  background: rgba(15,23,42,0.7); border: 1px solid rgba(148,163,184,0.15);
+  border-radius: 8px; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 6px;
+  transition: border-color 0.15s;
+}
+#qs-branch-panel .branch-item:hover { border-color: #67e8f9; }
+#qs-branch-panel .branch-item.selected { border-color: #67e8f9; background: rgba(103,232,249,0.1); }
+#qs-branch-panel .branch-header { display: flex; justify-content: space-between; align-items: center; }
+#qs-branch-panel .branch-label { font-weight: 600; color: #e2e8f0; }
+#qs-branch-panel .branch-week { font-size:12px; color: #64748b; }
+#qs-branch-panel .branch-stats { display: flex; gap: 8px; flex-wrap: wrap; font-size:12px; }
+#qs-branch-panel .stat { display: flex; align-items: center; gap: 3px; color: #94a3b8; }
+#qs-branch-panel .stat.val { color: #67e8f9; font-weight: 500; }
+#qs-branch-panel .branch-actions { display: flex; gap: 6px; margin-top: 4px; }
+#qs-branch-panel .btn-sm { padding: 5px 10px; font-size:12px; border-radius: 6px; border: 1px solid rgba(148,163,184,0.2); background: transparent; color: #94a3b8; cursor: pointer; transition: all 0.15s; }
+#qs-branch-panel .btn-sm:hover { border-color: #67e8f9; color: #67e8f9; }
+#qs-branch-panel .btn-sm.primary { border-color: #67e8f9; background: linear-gradient(135deg, rgba(103,232,249,0.15), rgba(167,139,250,0.1)); color: #67e8f9; }
+#qs-branch-panel .btn-sm.danger:hover { border-color: #fb7185; color: #fb7185; }
+#qs-branch-panel .btn-sm:disabled { opacity: 0.4; cursor: not-allowed; }
+
+#qs-branch-panel .converge-section { border-top: 1px solid rgba(148,163,184,0.15); padding-top: 12px; }
+#qs-branch-panel .converge-section h5 { margin: 0 0 8px; font-size: 12px; color: #a78bfa; }
+#qs-branch-panel .converge-hint { font-size:12px; color: #64748b; margin-bottom: 8px; }
+#qs-branch-panel .converge-btn { width: 100%; padding: 10px; font-size: 12px; font-weight: 600; }
+
+/* HUD 分支按钮 */
+#qs-hud .branch-btn { margin-top: 4px; padding: 6px 10px; font-size:12px; background: linear-gradient(135deg, rgba(167,139,250,0.15), rgba(103,232,249,0.1)); border-color: #a78bfa; color: #a78bfa; }
+#qs-hud .branch-btn:hover { background: linear-gradient(135deg, rgba(167,139,250,0.25), rgba(103,232,249,0.2)); }
+
+/* 复用现有样式 */
+#qs-hud {
+  position: fixed; left: 16px; top: 16px; z-index: 10;
+  display: flex; flex-direction: column; gap: 6px;
+  font: 12px -apple-system,system-ui,sans-serif;
+  color: #e2e8f0; pointer-events: none;
+}
+#qs-hud .row { display: flex; gap: 10px; align-items: center; background: rgba(15,23,42,0.85); padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(103,232,249,0.2); backdrop-filter: blur(4px); }
+#qs-hud .label { color: #64748b; }
+#qs-hud .val { font-weight: 600; color: #67e8f9; }
+#qs-hud .val.warn { color: #fbbf24; }
+#qs-hud .val.danger { color: #fb7185; }
+
+#qs-decision {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(5,6,15,0.92); backdrop-filter: blur(8px);
+  opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+#qs-decision.open { opacity: 1; pointer-events: auto; }
+#qs-decision .card {
+  width: 90%; max-width: 520px;
+  background: linear-gradient(145deg, #111827, #0f172a);
+  border: 1px solid rgba(103,232,249,0.3);
+  border-radius: 16px; padding: 28px;
+  box-shadow: 0 0 60px rgba(103,232,249,0.08), 0 4px 24px rgba(0,0,0,0.5);
+  transform: translateY(20px); transition: transform 0.3s;
+}
+#qs-decision.open .card { transform: translateY(0); }
+#qs-decision h3 { margin: 0 0 8px; font-size: 20px; color: #67e8f9; }
+#qs-decision .desc { color: #94a3b8; line-height: 1.6; margin-bottom: 20px; }
+#qs-decision .options { display: flex; flex-direction: column; gap: 12px; }
+#qs-decision .opt {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 18px;
+  background: rgba(15,23,42,0.7); border: 1px solid rgba(148,163,184,0.15);
+  border-radius: 10px; cursor: pointer;
+  transition: all 0.15s;
+}
+#qs-decision .opt:hover { border-color: #67e8f9; background: rgba(103,232,249,0.08); transform: translateX(4px); }
+#qs-decision .opt-letter { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #67e8f9, #a78bfa); color: #05060f; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+#qs-decision .opt-text { flex: 1; color: #e2e8f0; font-size: 15px; }
+#qs-decision .opt-delta { color: #64748b; font-size: 12px; white-space: nowrap; }
+
+#qs-timeline {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  width: 80%; max-width: 720px; z-index: 20;
+  pointer-events: none;
+}
+#qs-timeline .track {
+  height: 6px; background: rgba(15,23,42,0.8); border-radius: 3px;
+  border: 1px solid rgba(148,163,184,0.15); overflow: hidden; position: relative;
+}
+#qs-timeline .fill {
+  height: 100%; background: linear-gradient(90deg, #67e8f9, #a78bfa);
+  border-radius: 3px; transition: width 0.5s ease-out;
+}
+#qs-timeline .markers { position: absolute; top: -24px; left: 0; right: 0; height: 24px; display: flex; justify-content: space-between; font-size:12px; color: #64748b; pointer-events: auto; }
+#qs-timeline .marker { cursor: pointer; transition: color 0.15s; }
+#qs-timeline .marker:hover { color: #67e8f9; }
+
+#qs-panel {
+  position: fixed; right: 16px; top: 16px; z-index: 30;
+  display: flex; flex-direction: column; gap: 8px;
+}
+#qs-panel .btn {
+  padding: 10px 16px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.2);
+  background: rgba(15,23,42,0.85); color: #e2e8f0;
+  font: 13px -apple-system,system-ui,sans-serif; cursor: pointer;
+  backdrop-filter: blur(4px); transition: all 0.15s;
+}
+#qs-panel .btn:hover { border-color: #67e8f9; background: rgba(103,232,249,0.1); }
+#qs-panel .btn.primary { border-color: #67e8f9; background: linear-gradient(135deg, rgba(103,232,249,0.15), rgba(167,139,250,0.1)); }
+
+#qs-save-load {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(5,6,15,0.95); backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+#qs-save-load.open { opacity: 1; pointer-events: auto; }
+#qs-save-load .card {
+  width: 90%; max-width: 480px; max-height: 80vh; overflow: auto;
+  background: #0f172a; border: 1px solid rgba(148,163,184,0.2);
+  border-radius: 16px; padding: 24px;
+}
+#qs-save-load h3 { margin: 0 0 16px; color: #67e8f9; }
+#qs-save-load .list { display: flex; flex-direction: column; gap: 8px; }
+#qs-save-load .item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 14px; background: rgba(15,23,42,0.7); border-radius: 8px;
+  border: 1px solid rgba(148,163,184,0.1);
+}
+#qs-save-load .item-info { display: flex; flex-direction: column; gap: 2px; }
+#qs-save-load .item-title { color: #e2e8f0; font-weight: 500; }
+#qs-save-load .item-meta { color: #64748b; font-size: 12px; }
+#qs-save-load .item-actions { display: flex; gap: 6px; }
+#qs-save-load .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; border: 1px solid rgba(148,163,184,0.2); background: transparent; color: #94a3b8; cursor: pointer; }
+#qs-save-load .btn-sm:hover { border-color: #67e8f9; color: #67e8f9; }
+#qs-save-load .btn-sm.danger:hover { border-color: #fb7185; color: #fb7185; }
+#qs-save-load .close { margin-top: 16px; width: 100%; }
+`;
+    const style = document.createElement('style');
+    style.id = 'qs-ui-styles';
+    style.textContent = css;
+    document.head.appendChild(style);
+  }
+
+  // 创建 HUD
+  function createHUD() {
+    const html = `
+<div id="qs-hud">
+  <div class="row"><span class="label">周数</span><span class="val" id="qs-week">0</span></div>
+  <div class="row"><span class="label">年龄</span><span class="val" id="qs-age">0岁</span></div>
+  <div class="row"><span class="label">观测态</span><span class="val" id="qs-primary">叠加中</span></div>
+  <div class="row"><span class="label">坍缩次数</span><span class="val" id="qs-collapses">0</span></div>
+  <button class="btn branch-btn" id="qs-btn-branch">🜂 量子分支</button>
+</div>`;
+    root.insertAdjacentHTML('beforeend', html);
+    const btn = document.getElementById('qs-btn-branch');
+    if (btn) btn.onclick = () => toggleBranchPanel();
+  }
+
+  function updateHUD(world) {
+    const week = document.getElementById('qs-week');
+    const age = document.getElementById('qs-age');
+    const primary = document.getElementById('qs-primary');
+    const collapses = document.getElementById('qs-collapses');
+    if (week) week.textContent = `第 ${world.weekIndex} 周`;
+    if (age) age.textContent = `${Math.floor(world.weekIndex / 52)} 岁`;
+    if (primary) {
+      if (world.primary != null) {
+        const s = world.selves.find(x => x.id === world.primary);
+        primary.textContent = s ? s.label : '未知';
+        primary.className = 'val';
+      } else {
+        primary.textContent = '叠加中';
+        primary.className = 'val warn';
+      }
+    }
+    if (collapses) collapses.textContent = world.stats?.collapses || 0;
+  }
+
+  // 创建决策对话框
+  function createDecisionDialog() {
+    const html = `
+<div id="qs-decision" role="dialog" aria-modal="true" aria-labelledby="qs-dec-title">
+  <div class="card">
+    <h3 id="qs-dec-title">量子观测</h3>
+    <p class="desc" id="qs-dec-desc"></p>
+    <div class="options" id="qs-dec-opts"></div>
+  </div>
+</div>`;
+    root.insertAdjacentHTML('beforeend', html);
+  }
+
+  function showDecision(event, self, world) {
+    const dlg = document.getElementById('qs-decision');
+    const title = document.getElementById('qs-dec-title');
+    const desc = document.getElementById('qs-dec-desc');
+    const opts = document.getElementById('qs-dec-opts');
+    if (!dlg) return;
+
+    title.textContent = `观测 · ${event.title} (${self.label})`;
+    desc.textContent = event.description;
+
+    opts.innerHTML = '';
+    for (const [key, opt] of Object.entries(event.options)) {
+      const delta = formatDelta(opt.outcome);
+      const o = el(`<div class="opt" data-key="${key}"><span class="opt-letter">${key}</span><span class="opt-text">${opt.text}</span><span class="opt-delta">${delta}</span></div>`);
+      o.addEventListener('click', () => {
+        hideDecision();
+        if (onDecision) onDecision(event, key, self.id);
+      });
+      opts.appendChild(o);
+    }
+
+    dlg.classList.add('open');
+  }
+
+  function hideDecision() {
+    const dlg = document.getElementById('qs-decision');
+    if (dlg) dlg.classList.remove('open');
+  }
+
+  function formatDelta(outcome) {
+    const parts = [];
+    const map = { health: '❤', wealth: '💰', relation: '🤝', learning: '📚', create: '✨' };
+    for (const [k, v] of Object.entries(outcome || {})) {
+      if (typeof v === 'number' && v !== 0) {
+        parts.push(`${v > 0 ? '+' : ''}${v}${map[k] || k}`);
+      }
+    }
+    return parts.join('  ');
+  }
+
+  // 时间轴
+  function createTimeline() {
+    const html = `
+<div id="qs-timeline">
+  <div class="track"><div class="fill" id="qs-tl-fill" style="width: 0%"></div></div>
+  <div class="markers" id="qs-tl-markers"></div>
+</div>`;
+    root.insertAdjacentHTML('beforeend', html);
+  }
+
+  function updateTimeline(world) {
+    const fill = document.getElementById('qs-tl-fill');
+    const markers = document.getElementById('qs-tl-markers');
+    if (!fill) return;
+    // 假设人生 90 年 = 4680 周，显示进度
+    const pct = Math.min(100, (world.weekIndex / 4680) * 100);
+    fill.style.width = pct + '%';
+    if (markers && markers.children.length === 0) {
+      for (let y = 0; y <= 90; y += 10) {
+        const m = el(`<span class="marker" data-year="${y}">${y}岁</span>`);
+        m.style.left = (y / 90 * 100) + '%';
+        m.addEventListener('click', () => {
+          // 未来可扩展：跳转到该年龄快照
+        });
+        markers.appendChild(m);
+      }
+    }
+  }
+
+  // 面板按钮
+  function createPanel() {
+    const html = `
+<div id="qs-panel">
+  <button class="btn primary" id="qs-btn-save">💾 存档</button>
+  <button class="btn" id="qs-btn-load">📂 读档</button>
+  <button class="btn" id="qs-btn-export">📤 导出卡片</button>
+  <button class="btn" id="qs-btn-import">📥 导入存档</button>
+  <button class="btn" id="qs-btn-mute" title="静音/开启音效">🔊</button>
+</div>`;
+    root.insertAdjacentHTML('beforeend', html);
+
+    document.getElementById('qs-btn-save').onclick = () => { if (onSave) onSave(); };
+    document.getElementById('qs-btn-load').onclick = () => { if (onLoad) onLoad(); };
+    document.getElementById('qs-btn-export').onclick = () => { if (onExport) onExport(); };
+    document.getElementById('qs-btn-import').onclick = () => {
+      const input = document.createElement('input');
+      input.type = 'file'; input.accept = '.qsav,.json,.txt';
+      input.onchange = e => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          if (onLoad) onLoad(ev.target.result);
+        };
+        reader.readAsText(f);
+      };
+      input.click();
+    };
+
+    // 静音切换按钮
+    const muteBtn = document.getElementById('qs-btn-mute');
+    if (muteBtn && typeof QSOUND !== 'undefined') {
+      muteBtn.textContent = QSOUND.isMuted ? '🔇' : '🔊';
+      muteBtn.onclick = () => {
+        const muted = QSOUND.toggleMute();
+        muteBtn.textContent = muted ? '🔇' : '🔊';
+      };
+    }
+  }
+
+  // 存档面板
+  function createSaveLoadPanel() {
+    const html = `
+<div id="qs-save-load" role="dialog" aria-modal="true" aria-labelledby="qs-sl-title">
+  <div class="card">
+    <h3 id="qs-sl-title">量子存档</h3>
+    <div class="list" id="qs-sl-list"></div>
+    <button class="btn primary close" id="qs-sl-close">关闭</button>
+  </div>
+</div>`;
+    root.insertAdjacentHTML('beforeend', html);
+    document.getElementById('qs-sl-close').onclick = () => hideSaveLoad();
+  }
+
+  function showSaveLoad(saves, mode) {
+    const dlg = document.getElementById('qs-save-load');
+    const list = document.getElementById('qs-sl-list');
+    if (!dlg || !list) return;
+    list.innerHTML = '';
+    if (saves.length === 0) {
+      list.innerHTML = '<div style="color:#64748b;text-align:center;padding:20px;">暂无存档</div>';
+    } else {
+      for (const s of saves) {
+        const item = el(`<div class="item">
+          <div class="item-info">
+            <span class="item-title">${s.id.startsWith('autosave') ? '自动存档' : s.id}</span>
+            <span class="item-meta">${new Date(s.timestamp).toLocaleString()} · 第${s.weekIndex}周 · ${Math.floor(s.weekIndex/52)}岁 · ${s.primary!=null?'已坍缩':'叠加态'}</span>
+          </div>
+          <div class="item-actions">
+            <button class="btn-sm" data-action="load" data-id="${s.id}">读取</button>
+            <button class="btn-sm danger" data-action="delete" data-id="${s.id}">删除</button>
+          </div>
+        </div>`);
+        list.appendChild(item);
+      }
+      list.querySelectorAll('[data-action="load"]').forEach(b => b.onclick = () => {
+        hideSaveLoad(); if (onLoad) onLoad(b.dataset.id);
+      });
+      list.querySelectorAll('[data-action="delete"]').forEach(b => b.onclick = async () => {
+        if (confirm('确定删除？')) {
+          if (onLoad) onLoad({ action: 'delete', id: b.dataset.id });
+        }
+      });
+    }
+    dlg.classList.add('open');
+  }
+
+  function hideSaveLoad() {
+    const dlg = document.getElementById('qs-save-load');
+    if (dlg) dlg.classList.remove('open');
+  }
+
+  // ===== 量子分支面板 =====
+
+  // 创建分支面板 DOM（一次创建，后续只刷新内容）
+  function createBranchPanel() {
+    const html = `
+<div id="qs-branch-panel" role="region" aria-label="量子分支">
+  <h4><span>🜂 量子分支</span><button class="close-btn" id="qs-branch-close" title="关闭">×</button></h4>
+  <div class="branch-list" id="qs-branch-list"></div>
+  <div class="converge-section" id="qs-branch-converge">
+    <h5>合并 (Converge)</h5>
+    <div class="converge-hint" id="qs-branch-hint">勾选至少 2 个分支，按投影权重 (pr) 加权平均合并为单一自我。</div>
+    <button class="btn primary converge-btn" id="qs-branch-converge-btn" disabled>合并选中分支</button>
+    <div class="converge-hint" id="qs-branch-merge-preview" style="margin-top:8px;"></div>
+  </div>
+</div>`;
+    root.insertAdjacentHTML('beforeend', html);
+    document.getElementById('qs-branch-close').onclick = () => hideBranchPanel();
+    document.getElementById('qs-branch-converge-btn').onclick = () => doConverge();
+  }
+
+  // 统计快照显示
+  function statBadge(icon, val) {
+    return `<span class="stat">${icon}<span class="stat val">${Math.round(val)}</span></span>`;
+  }
+
+  const STAT_ICONS = { health: '❤', wealth: '💰', relation: '🤝', learning: '📚', create: '✨' };
+
+  // 渲染分支列表
+  function renderBranchList(world) {
+    const list = document.getElementById('qs-branch-list');
+    const convergeBtn = document.getElementById('qs-branch-converge-btn');
+    if (!list) return;
+
+    const branches = (world && world.branches) || [];
+    // 同时把当前世界 selves 中未坍缩/已坍缩的存活自我列为「可 fork 源」
+    const liveSelves = (world && world.selves) ? world.selves.filter(s => s.alive) : [];
+
+    list.innerHTML = '';
+
+    if (branches.length === 0 && liveSelves.length === 0) {
+      list.innerHTML = '<div style="color:#64748b;text-align:center;padding:12px;">暂无分支</div>';
+      if (convergeBtn) convergeBtn.disabled = true;
+      return;
+    }
+
+    // === 分支区：列出已 fork 的分支 ===
+    if (branches.length > 0) {
+      for (const br of branches) {
+        const isSel = branchState.selected.has(br.id);
+        const item = el(`<div class="branch-item${isSel ? ' selected' : ''}" data-branch-id="${br.id}">
+          <div class="branch-header">
+            <span class="branch-label">${br.label || ('分支#' + br.id)}</span>
+            <span class="branch-week">第 ${br.weekIndex != null ? br.weekIndex : '?'} 周</span>
+          </div>
+          <div class="branch-stats">
+            ${statBadge('❤', br.health)}${statBadge('💰', br.wealth)}${statBadge('🤝', br.relation)}${statBadge('📚', br.learning)}${statBadge('✨', br.create)}
+          </div>
+          <div class="branch-stats"><span class="stat">投影 pr=<span class="stat val">${br.pr != null ? br.pr : '?'}</span></span></div>
+          <div class="branch-actions">
+            <button class="btn-sm" data-action="toggle" data-id="${br.id}">${isSel ? '取消选择' : '选择合并'}</button>
+            <button class="btn-sm danger" data-action="remove" data-id="${br.id}">移除</button>
+          </div>
+        </div>`);
+        list.appendChild(item);
+      }
+    }
+
+    // === 源自我区：可 fork 的当前叠加态自我 ===
+    if (liveSelves.length > 0) {
+      const divider = list.querySelector('.branch-divider');
+      if (!divider) {
+        list.insertAdjacentHTML('beforeend', '<div style="color:#64748b;font-size:12px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.1);">可 fork 的叠加态自我：</div>');
+      }
+      for (const s of liveSelves) {
+        const isPrimary = world.primary === s.id;
+        const item = el(`<div class="branch-item" data-self-id="${s.id}">
+          <div class="branch-header">
+            <span class="branch-label">${s.label}${isPrimary ? ' ★' : ''}</span>
+            <span class="branch-week">第 ${world.weekIndex} 周</span>
+          </div>
+          <div class="branch-stats">
+            ${statBadge('❤', s.health)}${statBadge('💰', s.wealth)}${statBadge('🤝', s.relation)}${statBadge('📚', s.learning)}${statBadge('✨', s.create)}
+          </div>
+          <div class="branch-stats"><span class="stat">投影 pr=<span class="stat val">${s.pr}</span></span></div>
+          <div class="branch-actions">
+            <button class="btn-sm primary" data-action="fork" data-id="${s.id}">🜂 Fork 分支</button>
+          </div>
+        </div>`);
+        list.appendChild(item);
+      }
+    }
+
+    // 绑定事件
+    list.querySelectorAll('[data-action="fork"]').forEach(b => b.onclick = () => {
+      const selfId = parseInt(b.dataset.id, 10);
+      if (onFork) onFork(selfId);
+    });
+    list.querySelectorAll('[data-action="toggle"]').forEach(b => b.onclick = () => {
+      const id = b.dataset.id;
+      if (branchState.selected.has(id)) branchState.selected.delete(id);
+      else branchState.selected.add(id);
+      renderBranchList(world);
+      updateConvergeState(world);
+    });
+    list.querySelectorAll('[data-action="remove"]').forEach(b => b.onclick = () => {
+      const id = b.dataset.id;
+      branchState.selected.delete(id);
+      if (onFork) onFork({ action: 'remove', id });
+    });
+
+    updateConvergeState(world);
+  }
+
+  // 更新合并按钮状态与预览
+  function updateConvergeState(world) {
+    const btn = document.getElementById('qs-branch-converge-btn');
+    const hint = document.getElementById('qs-branch-hint');
+    const preview = document.getElementById('qs-branch-merge-preview');
+    if (!btn) return;
+
+    const branches = (world && world.branches) || [];
+    const selectedBranches = branches.filter(b => branchState.selected.has(b.id));
+
+    if (selectedBranches.length < 2) {
+      btn.disabled = true;
+      if (hint) hint.textContent = `已选 ${selectedBranches.length}/2+ 分支。勾选至少 2 个分支以合并。`;
+      if (preview) preview.innerHTML = '';
+      branchState.lastMerge = null;
+      return;
+    }
+
+    btn.disabled = false;
+    if (hint) hint.textContent = `已选 ${selectedBranches.length} 个分支，将按投影权重加权平均。`;
+
+    // 预览合并结果
+    branchState.lastMerge = computeMergePreview(selectedBranches);
+    if (preview && branchState.lastMerge) {
+      const m = branchState.lastMerge;
+      preview.innerHTML = `预览 → ❤${Math.round(m.health)} 💰${Math.round(m.wealth)} 🤝${Math.round(m.relation)} 📚${Math.round(m.learning)} ✨${Math.round(m.create)} (pr=${Math.round(m.pr)})`;
+    }
+  }
+
+  // 计算合并预览（加权平均，权重 = pr）——复用引擎 QSWORLD.mergeBranches
+  function computeMergePreview(branches) {
+    if (typeof QSWORLD !== 'undefined' && typeof QSWORLD.mergeBranches === 'function') {
+      return QSWORLD.mergeBranches(branches);
+    }
+    // 兜底（无引擎时）：简单等权
+    const n = (branches || []).length || 1;
+    const acc = { health: 0, wealth: 0, relation: 0, learning: 0, create: 0, pr: 0, totalWeight: 0 };
+    for (const b of branches || []) {
+      for (const k of ['health', 'wealth', 'relation', 'learning', 'create', 'pr']) {
+        acc[k] += (b[k] || 0);
+      }
+    }
+    for (const k of ['health', 'wealth', 'relation', 'learning', 'create', 'pr']) acc[k] /= n;
+    return acc;
+  }
+
+  // 执行合并
+  function doConverge() {
+    if (!onConverge) return;
+    const ids = Array.from(branchState.selected);
+    if (ids.length < 2) return;
+    onConverge(ids);
+  }
+
+  // 显示分支面板
+  function showBranchPanel(world) {
+    const panel = document.getElementById('qs-branch-panel');
+    if (!panel) return;
+    // 清理无效的选中（分支可能已被移除）
+    const branchIds = new Set(((world && world.branches) || []).map(b => String(b.id)));
+    for (const id of Array.from(branchState.selected)) {
+      if (!branchIds.has(id)) branchState.selected.delete(id);
+    }
+    renderBranchList(world);
+    panel.classList.add('open');
+  }
+
+  // 隐藏分支面板
+  function hideBranchPanel() {
+    const panel = document.getElementById('qs-branch-panel');
+    if (panel) panel.classList.remove('open');
+  }
+
+  // 切换显示
+  function toggleBranchPanel() {
+    const panel = document.getElementById('qs-branch-panel');
+    if (!panel) return;
+    if (panel.classList.contains('open')) hideBranchPanel();
+    else if (onConvergePreview) showBranchPanel(onConvergePreview());
+    else showBranchPanel(null);
+  }
+
+  // 刷新分支面板内容（如果已打开）
+  function refreshBranchPanel(world) {
+    const panel = document.getElementById('qs-branch-panel');
+    if (panel && panel.classList.contains('open')) {
+      renderBranchList(world);
+    }
+  }
+
+  // 初始化所有 UI
+  function init(container, callbacks) {
+    root = container;
+    onDecision = callbacks.onDecision;
+    onSave = callbacks.onSave;
+    onLoad = callbacks.onLoad;
+    onExport = callbacks.onExport;
+    onFork = callbacks.onFork;
+    onConverge = callbacks.onConverge;
+    onConvergePreview = callbacks.onConvergePreview || null;
+    injectStyles();
+    createHUD();
+    createDecisionDialog();
+    createPanel();
+    createBranchPanel();
+    createTimeline();
+    createSaveLoadPanel();
+  }
+
+  global.QSUI = {
+    init,
+    updateHUD,
+    showDecision,
+    hideDecision,
+    updateTimeline,
+    showSaveLoad,
+    hideSaveLoad,
+    // 量子分支
+    createBranchPanel,
+    showBranchPanel,
+    hideBranchPanel,
+    updateBranchPanel: refreshBranchPanel
+  };
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : global));
+</script>
+<script>
+/* ===== App Boot ===== */
+// app.js — QuantumSelf 主应用：游戏循环、交互、AI 叙事、存档（内联到 template.html）
+(function (global) {
+  'use strict';
+
+  const TICK_INTERVAL = 3000;      // 每 3 秒推进一周
+  const AUTOSAVE_EVERY = 4;        // 每 4 周自动存档
+  const NARRATIVE_COOLDOWN = 2;    // 叙事冷却（事件数）
+  const HOVER_SOUND_COOLDOWN = 400; // 悬停音效冷却（毫秒）
+
+  const App = {
+    world: null,
+    canvas: null,
+    hoverSelf: null,
+    collapseFx: null,
+    lastTick: 0,
+    lastNarrativeEvent: 0,
+    running: true,
+    inited: false,
+    // 分支状态
+    branchPanelOpen: false,
+    // 音效追踪
+    _lastEntanglements: [],
+
+    async init() {
+      if (this.inited) return;
+      this.inited = true;
+
+      // 初始化世界（优先从 IndexedDB 恢复最近存档）
+      let world = null;
+      try {
+        const saves = await QSSTORE.listSaves();
+        if (saves.length > 0) {
+          const data = await QSSTORE.loadWorld(saves[0].id);
+          if (data) world = this.fromSaveData(data);
+        }
+      } catch (e) { /* 无存档或 IndexedDB 不可用 */ }
+      if (!world) world = QSWORLD.createWorld({ branchCount: 5 });
+
+      this.world = world;
+
+      // 初始化 AI 网关（非阻塞）
+      QSAI.ensureInit().catch(() => {});
+
+      // 初始化渲染与 UI
+      this.canvas = document.getElementById('qs-canvas');
+      QSRENDER.init(this.canvas);
+      QSSUPER.layout(world.selves, QSRENDER.width / 2, QSRENDER.height / 2, Math.min(QSRENDER.width, QSRENDER.height) * 0.3);
+      QSUI.init(document.body, {
+        onDecision: (event, key, selfId) => this.handleDecision(event, key, selfId),
+        onSave: () => this.save(),
+        onLoad: (arg) => this.load(arg),
+        onExport: () => this.exportCard(),
+        onFork: (arg) => this.handleFork(arg),
+        onConverge: (ids) => this.handleConverge(ids),
+        onConvergePreview: () => this.world
+      });
+
+      // 交互：悬停/点击气泡
+      this.canvas.addEventListener('mousemove', e => this.onHover(e));
+      this.canvas.addEventListener('click', e => this.onClick(e));
+      window.addEventListener('resize', () => {
+        QSRENDER.resize();
+        QSSUPER.layout(world.selves, QSRENDER.width / 2, QSRENDER.height / 2, Math.min(QSRENDER.width, QSRENDER.height) * 0.3);
+      });
+
+      // 键盘：空格暂停/继续
+      window.addEventListener('keydown', e => {
+        if (e.code === 'Space' && !e.target.matches('input,textarea')) {
+          e.preventDefault();
+          this.running = !this.running;
+          this.toast(this.running ? '▶ 时间继续' : '⏸ 时间暂停');
+        }
+      });
+
+      this.lastTick = performance.now();
+      requestAnimationFrame(t => this.loop(t));
+      this.toast('🌌 欢迎来到 QuantumSelf · 点击任一气泡进行观测');
+    },
+
+    // 从存档数据重建世界
+    fromSaveData(data) {
+      const world = QSWORLD.createWorld({ seed: data.seed, branchCount: 0 });
+      world.selves = data.selves;
+      world.weekIndex = data.weekIndex || 0;
+      world.yearLabel = data.yearLabel || 0;
+      world.primary = data.primary;
+      world.history = data.history || [];
+      world.events = data.events || [];
+      world.narrative = data.narrative || [];
+      world.stats = data.stats || { collapses: 0, weeksLived: 0 };
+      world.branches = data.branches || [];
+      return world;
+    },
+
+    // 主循环
+    loop(t) {
+      requestAnimationFrame(tt => this.loop(tt));
+      if (!this.world) return;
+
+      // 物理（每帧）
+      QSSUPER.step(this.world.selves, QSRENDER.width / 2, QSRENDER.height / 2, 1);
+
+      // 渲染
+      QSRENDER.clear(t);
+      QSRENDER.drawRipples(t);
+      const ents = QSSUPER.entanglements(this.world.selves);
+      QSRENDER.drawEntanglements(ents, t);
+
+      // 纠缠音效：新形成的纠缠触发
+      if (this._lastEntanglements.length > 0 && ents.length > this._lastEntanglements.length) {
+        QSOUND.entangle();
+      }
+      this._lastEntanglements = ents;
+
+      const pendingId = this.world.pendingDecision ? this.world.pendingDecision.selfId : null;
+      for (const s of this.world.selves) {
+        QSRENDER.drawSelf(s, QSWORLD.observables(s), {
+          isPrimary: s.id === this.world.primary,
+          isHovered: s.id === (this.hoverSelf && this.hoverSelf.id),
+          isPending: s.id === pendingId
+        });
+      }
+
+      // 坍缩特效
+      if (this.collapseFx) {
+        QSSUPER.updateCollapseFx(this.collapseFx, t);
+        const target = this.world.selves.find(s => s.id === this.collapseFx.selfId);
+        QSRENDER.drawCollapse(this.collapseFx, target);
+        if (this.collapseFx.done) this.collapseFx = null;
+      }
+
+      // 时间推进
+      if (this.running && !this.world.pendingDecision && t - this.lastTick > TICK_INTERVAL) {
+        this.lastTick = t;
+        QSWORLD.tickWeek(this.world);
+        QSOUND.tick();
+
+        // 触发决策
+        if (QSWORLD.shouldTriggerDecision(this.world)) {
+          const picked = QSEVENTS.pickEvent(this.world, this.primarySelf());
+          if (picked) {
+            const event = QSEVENTS.materializeEvent(picked, this.world);
+            this.world.pendingDecision = event;
+            this.world.events.push({ type: 'decision_open', event, weekIndex: this.world.weekIndex });
+            const self = this.world.selves.find(s => s.id === event.selfId);
+            QSUI.showDecision(event, self, this.world);
+            QSOUND.decision();
+          }
+        }
+
+        // 自动存档
+        if (this.world.weekIndex % AUTOSAVE_EVERY === 0) {
+          this.save(true).catch(() => {});
+        }
+      }
+
+      // UI 更新
+      QSUI.updateHUD(this.world);
+      QSUI.updateTimeline(this.world);
+    },
+
+    primarySelf() {
+      if (this.world.primary != null) {
+        return this.world.selves.find(s => s.id === this.world.primary);
+      }
+      return null;
+    },
+
+    // 处理决策
+    async handleDecision(event, key, selfId) {
+      const opt = event.options[key];
+      const self = this.world.selves.find(s => s.id === selfId);
+      if (!self || !opt) return;
+
+      // 按选项概率判定成功/失败
+      const roll = Math.random();
+      const success = roll < opt.prob;
+      let outcome = opt.outcome;
+      if (!success) {
+        // 失败：反转部分收益
+        outcome = {};
+        for (const [k, v] of Object.entries(opt.outcome)) {
+          outcome[k] = typeof v === 'number' ? Math.round(v * 0.4 * 10) / 10 : v;
+        }
+      }
+
+      QSWORLD.applyOutcome(self, outcome);
+      this.world.pendingDecision = null;
+      this.world.events.push({ type: 'decision', event, choice: key, success, outcome, weekIndex: this.world.weekIndex });
+      this.world.history.push({ weekIndex: this.world.weekIndex, title: event.title, choice: key, success });
+
+      // 坍缩：第一次决策时坍缩为该自我
+      if (this.world.primary == null) {
+        QSWORLD.collapse(this.world, selfId);
+        this.collapseFx = QSSUPER.makeCollapseFx(selfId);
+        QSRENDER.addRipple(self.x, self.y, '#67e8f9');
+        QSOUND.collapse();
+      }
+
+      // AI 叙事增强
+      try {
+        const txt = await QSEVENTS.enhanceNarrative(event, this.world, QSAI);
+        if (txt) {
+          event.narrative = txt;
+          event.aiEnhanced = true;
+          this.world.narrative.push({ weekIndex: this.world.weekIndex, text: txt, title: event.title });
+          this.toast('✦ ' + txt);
+        } else {
+          const fb = QSEVENTS.fallbackNarrative(event, self);
+          this.world.narrative.push({ weekIndex: this.world.weekIndex, text: fb, title: event.title });
+          this.toast('✦ ' + fb);
+        }
+      } catch (e) { /* ignore */ }
+
+      // 手动存档点
+      this.save(true).catch(() => {});
+    },
+
+    // 悬停检测（含音效节流）
+    _lastHoverSound: 0,
+    onHover(e) {
+      const rect = this.canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      let best = null, bestD = 1e9;
+      for (const s of this.world.selves) {
+        if (!s.alive) continue;
+        const obs = QSWORLD.observables(s);
+        const dx = mx - s.x, dy = my - s.y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < obs.radius + 8 && d < bestD) { best = s; bestD = d; }
+      }
+      const now = performance.now();
+      if (best && best !== this.hoverSelf && now - this._lastHoverSound > HOVER_SOUND_COOLDOWN) {
+        this._lastHoverSound = now;
+        QSOUND.observe();
+      }
+      this.hoverSelf = best;
+      this.canvas.style.cursor = best ? 'pointer' : 'default';
+    },
+
+    // 点击气泡：推荐当前自我或触发涟漪
+    onClick(e) {
+      const rect = this.canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      let best = null, bestD = 1e9;
+      for (const s of this.world.selves) {
+        if (!s.alive) continue;
+        const obs = QSWORLD.observables(s);
+        const dx = mx - s.x, dy = my - s.y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < obs.radius + 8 && d < bestD) { best = s; bestD = d; }
+      }
+      if (best) {
+        QSRENDER.addRipple(best.x, best.y, '#a78bfa');
+        // 点击 = 观测该自我：若尚未坍缩，提示进入决策；若已坍缩，显示详情
+        if (this.world.primary == null) {
+          this.toast(`👁 正在观测「${best.label}」— 等待下一次决策以坍缩现实`);
+        } else {
+          const obs = QSWORLD.observables(best);
+          this.toast(`「${best.label}」半径=${obs.radius.toFixed(0)} 质量=${obs.mass.toFixed(0)} 相干=${obs.coherence.toFixed(2)} 幅度=${obs.amplitude.toFixed(1)}`);
+        }
+      } else {
+        QSRENDER.addRipple(mx, my, '#67e8f9');
+        QSOUND.ripple();
+      }
+    },
+
+    // 存档
+    async save(silent) {
+      try {
+        const id = await QSSTORE.saveWorld(this.world);
+        if (!silent) this.toast(`💾 已存档 · 第 ${this.world.weekIndex} 周`);
+        return id;
+      } catch (e) {
+        if (!silent) this.toast('⚠ 存档失败：' + (e.message || ''));
+      }
+    },
+
+    // 读档（参数可为 slotId / 文件内容 / {action:'delete', id}）
+    async load(arg) {
+      try {
+        if (arg && typeof arg === 'object' && arg.action === 'delete') {
+          await QSSTORE.deleteSave(arg.id);
+          this.toast('🗑 已删除存档');
+          const saves = await QSSTORE.listSaves();
+          QSUI.showSaveLoad(saves);
+          return;
+        }
+        if (typeof arg === 'string' && arg.startsWith('autosave')) {
+          const data = await QSSTORE.loadWorld(arg);
+          if (data) { this.world = this.fromSaveData(data); this.toast('📂 已读取存档'); return; }
+        }
+        if (typeof arg === 'string' && arg.length > 100) {
+          // 文件内容导入
+          const data = QSSTORE.importWorld(arg);
+          this.world = this.fromSaveData(data);
+          this.toast('📥 已导入存档');
+          return;
+        }
+        // 否则打开存档面板
+        const saves = await QSSTORE.listSaves();
+        QSUI.showSaveLoad(saves);
+      } catch (e) {
+        this.toast('⚠ 读档失败：' + (e.message || ''));
+      }
+    },
+
+    // Fork: 从选定的自我创建新分支
+    handleFork(arg) {
+      // arg 可以是 selfId (number) 或 {action:'remove', id}
+      if (arg && typeof arg === 'object' && arg.action === 'remove') {
+        this.removeBranch(arg.id);
+        return;
+      }
+      const selfId = typeof arg === 'number' ? arg : parseInt(arg, 10);
+      if (isNaN(selfId)) return;
+
+      const self = this.world.selves.find(s => s.id === selfId);
+      if (!self || !self.alive) {
+        this.toast('⚠ 无法 fork：自我已消逝');
+        return;
+      }
+
+      const branch = QSWORLD.forkFromSelf(self, this.world.weekIndex);
+      this.world.branches = (this.world.branches || []);
+      this.world.branches.push(branch);
+
+      this.toast(`🜂 已创建分支「${branch.label}」 (第${branch.weekIndex}周)`);
+      QSUI.updateBranchPanel(this.world);
+    },
+
+    // 移除分支
+    removeBranch(id) {
+      if (!this.world.branches) return;
+      this.world.branches = this.world.branches.filter(b => b.id !== id);
+      this.toast('🗑 已移除分支');
+      QSUI.updateBranchPanel(this.world);
+    },
+
+    // Converge: 合并选中的分支
+    handleConverge(ids) {
+      if (!this.world.branches || ids.length < 2) return;
+
+      const branches = this.world.branches.filter(b => ids.includes(b.id));
+      if (branches.length < 2) return;
+
+      const merged = QSWORLD.mergeBranches(branches);
+
+      // 创建新的合并后自我
+      const newId = this.world.selves.length;
+      const mergedSelf = {
+        id: newId,
+        label: '合并·' + branches.map(b => b.label.split('·').pop()).join('+'),
+        health: Math.round(QSWORLD.clampState(merged.health)),
+        wealth: Math.round(QSWORLD.clampState(merged.wealth)),
+        relation: Math.round(QSWORLD.clampState(merged.relation)),
+        learning: Math.round(QSWORLD.clampState(merged.learning)),
+        create: Math.round(QSWORLD.clampState(merged.create)),
+        ageWeeks: this.world.weekIndex,
+        alive: true,
+        pr: Math.round(QSWORLD.clampState(merged.pr)),
+        x: 0, y: 0, vx: 0, vy: 0, phase: Math.random() * Math.PI * 2
+      };
+
+      // 移除被合并的分支
+      this.world.branches = this.world.branches.filter(b => !ids.includes(b.id));
+
+      // 如果已坍缩：替换 primary 自我
+      if (this.world.primary != null) {
+        const idx = this.world.selves.findIndex(s => s.id === this.world.primary);
+        if (idx >= 0) {
+          this.world.selves[idx] = mergedSelf;
+        }
+      } else {
+        // 叠加态：替换所有存活自我
+        this.world.selves = this.world.selves.map(s => s.alive ? mergedSelf : s);
+        // 重新分配 id
+        this.world.selves.forEach((s, i) => { if (s.alive) s.id = i; });
+      }
+
+      // 清理选择状态
+      this.branchPanelOpen = false;
+      QSUI.hideBranchPanel();
+
+      this.toast(`⚛ 已合并 ${branches.length} 个分支 → 「${mergedSelf.label}」 (pr=${mergedSelf.pr}, totalWeight=${merged.totalWeight})`);
+      QSUI.updateBranchPanel(this.world);
+      QSSUPER.layout(this.world.selves, QSRENDER.width / 2, QSRENDER.height / 2, Math.min(QSRENDER.width, QSRENDER.height) * 0.3);
+    },
+
+    // 导出分享卡片
+    exportCard() {
+      try {
+        QSSTORE.downloadWorldPNG(this.canvas);
+        this.toast('📸 卡片已导出（1080×1080）');
+      } catch (e) {
+        this.toast('⚠ 导出失败：' + (e.message || ''));
+      }
+    },
+
+    // 轻量 toast
+    toast(msg) {
+      let t = document.getElementById('qs-toast');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'qs-toast';
+        const css = `position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:300;background:rgba(15,23,42,0.95);color:#e2e8f0;padding:12px 20px;border-radius:10px;border:1px solid rgba(103,232,249,0.3);font:13px -apple-system,system-ui,sans-serif;max-width:80vw;transition:opacity 0.3s;pointer-events:none;`;
+        t.setAttribute('style', css);
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.style.opacity = '1';
+      clearTimeout(this._toastTimer);
+      this._toastTimer = setTimeout(() => { t.style.opacity = '0'; }, 3500);
+    }
+  };
+
+  global.QSAPP = App;
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : global));
+</script>
+<script>
+/* ===== Auto-init ===== */
+if (typeof QSAPP !== 'undefined') {
+  window.addEventListener('DOMContentLoaded', () => QSAPP.init());
+}
+</script>
+</main>
+<!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-tech.html">科技产业观察</a></p><ul><li><a href="/web/armbian-tv-box-compare.html">30 款 Armbian 电视盒子 · 可排序对比表</a><time></time></li><li><a href="/web/devtop-centos79.html">WorkBuddy-DevTop CentOS 7.9 宿主部署版</a><time></time></li><li><a href="/web/mp-20261022b-ai-lightchip.html">光芯片突围：光电融合如何重塑算力基础设施</a><time></time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a"><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>
