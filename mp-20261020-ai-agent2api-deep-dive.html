@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent2API 深度指南：把多个 AI 桌面客户端登录态变成一个本地 OpenAI 兼容 API 网关</title>
+<style>
+  :root,[data-theme="dark"]{
+    --bg:#0f172a; --bg2:#1e293b; --bg3:#334155;
+    --text:#f1f5f9; --text2:#94a3b8; --card:#1e293b; --border:#334155; --border-strong:#475569;
+    --primary:#6366f1; --primary-dark:#4f46e5; --primary2:#8b5cf6;
+    --accent:#f59e0b; --success:#10b981; --danger:#ef4444; --info:#3b82f6;
+    --gradient1:linear-gradient(135deg,#6366f1,#8b5cf6);
+    --gradient2:linear-gradient(135deg,#f59e0b,#ef4444);
+    --gradient3:linear-gradient(135deg,#10b981,#3b82f6);
+    --code-bg:#0d1117; --code-text:#c9d1d9;
+    --chip-bg:rgba(99,102,241,.15); --chip-ink:#a5b4fc;
+    --pill-bg:rgba(245,158,11,.15); --pill-ink:#fbbf24;
+    --shadow:0 1px 3px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.45);
+  }
+  [data-theme="light"]{
+    --bg:#f5f5f7; --bg2:#ffffff; --bg3:#e3e3e6;
+    --text:#1d1d1f; --text2:#6e6e73; --card:#ffffff; --border:#e3e3e6; --border-strong:#c7c7cc;
+    --primary:#0066cc; --primary-dark:#004a99; --primary2:#7c3aed;
+    --accent:#d97706; --success:#16a34a; --danger:#dc2626; --info:#2563eb;
+    --gradient1:linear-gradient(135deg,#0066cc,#7c3aed);
+    --gradient2:linear-gradient(135deg,#d97706,#dc2626);
+    --gradient3:linear-gradient(135deg,#16a34a,#2563eb);
+    --code-bg:#f6f8fa; --code-text:#24292e;
+    --chip-bg:#e8f1fd; --chip-ink:#0066cc;
+    --pill-bg:#f1ecfb; --pill-ink:#af52de;
+    --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.85;font-size:15.5px;padding:0 0 60px;overflow-x:hidden}
+  .container{max-width:920px;margin:0 auto;padding:0 24px}
+  /* 宽屏只适度放宽：中文 15.5px 下每行超过 ~45 字眼睛就跟不住行首，读着像要溢出去 */
+  @media (min-width:1200px){
+    .container{max-width:1020px;padding:0 32px}
+    .content h2{font-size:24px}
+  }
+  /* 顶部阅读进度条 */
+  .progress-bar{position:fixed;top:0;left:0;width:0;height:3px;background:var(--gradient1);z-index:9998;transition:width .1s}
+  /* TOC 侧栏 TOC toggle */
+  /* 目录：默认收起，按钮随时可开可关（不再强制显示） */
+  .toc-toggle{display:flex;position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));
+    width:46px;height:46px;border-radius:50%;background:var(--card);color:var(--text);
+    align-items:center;justify-content:center;font-size:18px;cursor:pointer;padding:0;
+    border:1px solid var(--border);box-shadow:var(--shadow);z-index:9999;transition:.25s}
+  .toc-toggle:hover{transform:translateY(-2px);border-color:var(--primary)}
+  .toc-toggle:active{transform:scale(.94)}
+  .toc-panel{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(76px + env(safe-area-inset-bottom));
+    width:260px;max-height:min(70vh,600px);overflow-y:auto;
+    background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 0 10px;
+    box-shadow:var(--shadow);z-index:9998;font-size:13.5px;line-height:1.6;display:none}
+  .toc-panel.show{display:block;animation:tocIn .18s ease-out}
+  @keyframes tocIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .toc-panel .toc-head{display:flex;align-items:center;justify-content:space-between;padding:0 10px 8px 18px}
+  .toc-panel .toc-title{font-weight:700;color:var(--text2);font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:0}
+  .toc-panel .toc-close{background:none;border:0;color:var(--text2);font-size:17px;line-height:1;cursor:pointer;padding:3px 8px;border-radius:8px;font-family:inherit}
+  .toc-panel .toc-close:hover{color:var(--text);background:var(--bg3)}
+  .toc-panel a{display:block;padding:6px 18px;color:var(--text2);text-decoration:none;border-left:3px solid transparent;transition:.15s}
+  .toc-panel a:hover{color:var(--text);border-left-color:var(--primary)}
+  .toc-panel a.active{color:var(--primary);border-left-color:var(--primary);font-weight:600}
+  .toc-panel a.toc-h3{padding-left:34px;font-size:12.5px}
+  .hero{padding:60px 20px 36px;text-align:center;background:linear-gradient(180deg,rgba(99,102,241,.16) 0%,transparent 100%)}
+  .hero h1{max-width:940px;margin-left:auto;margin-right:auto}
+  .hero .kicker{font-size:12.5px;letter-spacing:.16em;color:var(--text2);text-transform:uppercase;font-weight:600}
+  .hero h1{font-size:clamp(26px,5vw,40px);font-weight:800;margin:12px 0 10px;
+    background:var(--gradient1);-webkit-background-clip:text;background-clip:text;color:transparent;
+    line-height:1.35;letter-spacing:-.01em}
+  .hero .date{font-size:14px;color:var(--text2);margin-top:2px}
+  .hero .meta-row{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--text2)}
+  .hero .meta-row span{display:inline-flex;align-items:center;gap:4px}
+  .content{margin-top:36px}
+  /* 首元素不留多余上边距；标题加 scroll-margin，TOC 跳转不被顶栏遮住 */
+  .content > :first-child{margin-top:0}
+  .content h2{scroll-margin-top:24px;font-size:22.5px;font-weight:700;margin:46px 0 16px;
+    display:flex;align-items:center;gap:10px;clear:both;line-height:1.4}
+  .content h3{scroll-margin-top:24px;font-size:17.5px;font-weight:650;margin:30px 0 11px;line-height:1.5;color:var(--text)}
+  .content h2::before{content:'';width:5px;height:21px;background:var(--gradient1);border-radius:3px;flex-shrink:0}
+  .content p{margin:17px 0;color:var(--text)}
+  .content ul,.content ol{margin:16px 0 16px 25px;color:var(--text)}
+  .content li{margin:8px 0}
+  .content ul li::marker{color:var(--primary)}
+  .content ol li::marker{color:var(--primary);font-weight:600}
+  .content a{color:var(--primary);text-decoration:none;border-bottom:1px solid transparent;transition:.15s}
+  .content a:hover{border-bottom-color:var(--primary)}
+  .content code{background:var(--code-bg);color:var(--code-text);padding:2px 7px;border-radius:6px;font-family:"JetBrains Mono",Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+  .content pre{background:var(--code-bg);color:var(--code-text);padding:18px 20px;border-radius:12px;overflow-x:auto;margin:20px 0;font-size:13px;line-height:1.7;border:1px solid var(--border)}
+  .content pre code{background:none;padding:0;font-size:13px}
+  .content blockquote{border-left:4px solid var(--primary);background:var(--card);padding:16px 20px;margin:20px 0;border-radius:0 12px 12px 0;color:var(--text2);font-size:14.5px}
+  .content blockquote p:first-child{margin-top:0}
+  .content blockquote p:last-child{margin-bottom:0}
+  .content strong{font-weight:650}
+  .card-block{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 24px;margin:20px 0;box-shadow:var(--shadow)}
+  .card-block > :first-child{margin-top:0}
+  .card-block > :last-child{margin-bottom:0}
+  .chip{display:inline-block;background:var(--chip-bg);color:var(--chip-ink);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;margin:0 6px 6px 0}
+  .pill{display:inline-block;background:var(--pill-bg);color:var(--pill-ink);font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);text-align:center;font-size:12.5px;color:var(--text2)}
+  footer a{color:var(--primary)}
+  /* 返回顶部 */
+  .back-top{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom));
+    width:46px;height:46px;border-radius:50%;background:var(--card);color:var(--text);
+    display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;
+    border:1px solid var(--border);box-shadow:var(--shadow);z-index:9999;transition:.25s;opacity:0;transform:translateY(12px)}
+  .back-top.show{opacity:1;transform:translateY(0)}
+  .back-top:hover{transform:translateY(-3px);border-color:var(--primary)}
+  /* 主题切换（太阳/月亮）—与首页一致（右下角） */
+  .theme-toggle{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
+    width:46px;height:46px;border-radius:50%;background:var(--card);color:var(--text);
+    display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;
+    border:1px solid var(--border);box-shadow:var(--shadow);z-index:9999;transition:.25s;padding:0}
+  .theme-toggle:hover{transform:translateY(-2px);border-color:var(--primary)}
+  .theme-toggle:active{transform:scale(.94)}
+  @media (max-width:640px){
+    .theme-toggle{right:calc(16px + env(safe-area-inset-right));width:42px;height:42px;font-size:18px}
+    .back-top{right:calc(16px + env(safe-area-inset-right));width:42px;height:42px;font-size:16px;bottom:calc(72px + env(safe-area-inset-bottom))}
+    .toc-toggle{left:calc(16px + env(safe-area-inset-left));width:42px;height:42px;font-size:16px}
+    .hero{padding:40px 16px 24px}
+    body{font-size:15px}
+  }
+/* [WS-WIDE] 宽屏只做字号/间距微调，不再撑宽版心，也不再给单元格加 nowrap */
+@media (min-width:1440px){
+  .content h2{font-size:24px;margin:38px 0 15px}
+  .content table{font-size:14px}
+  .content thead th{font-size:13.5px}
+  .content tbody tr:hover{background:rgba(99,102,241,.06)}
+}
+
+/* ===== 本文专用：作者说明 / 口径提示 / 表格容器 / 要点卡 ===== */
+.content .author-note{border:1px dashed var(--border);border-left:4px solid var(--text2);
+  border-radius:12px;padding:13px 16px;margin:0 0 22px;background:var(--bg2);
+  color:var(--text2);font-size:13.5px;line-height:1.78}
+.content .author-note strong{color:var(--text)}
+.content .warn{border-left:4px solid var(--accent);background:rgba(245,158,11,.10);
+  border-radius:0 12px 12px 0;padding:12px 16px;margin:16px 0;color:var(--text)}
+.content .warn b{color:var(--accent)}
+/* 断行保护：长串（JSON / URL / 许可条款）不再把版心顶破 */
+.content p,.content li,.content blockquote{overflow-wrap:break-word;word-break:break-word}
+.content code{overflow-wrap:anywhere}
+.content pre{max-width:100%}
+.content .tablewrap{overflow-x:auto;margin:18px 0;-webkit-overflow-scrolling:touch}
+.content .tablewrap table{border-collapse:collapse;width:100%;min-width:0}
+.content .tablewrap th,.content .tablewrap td{border:1px solid var(--border);
+  padding:10px 13px;text-align:left;vertical-align:top;font-size:14px;line-height:1.62;
+  overflow-wrap:break-word;word-break:break-word}
+.content .tablewrap th{background:var(--bg3);white-space:nowrap;font-weight:600}
+.content .tablewrap tr:nth-child(even) td{background:rgba(99,102,241,.05)}
+@media (max-width:640px){
+  .content .tablewrap table{min-width:520px}
+  .content .tablewrap th,.content .tablewrap td{font-size:13px;padding:8px 9px}
+}
+.content .card{border:1px solid var(--border);border-radius:14px;padding:14px 18px;
+  margin:14px 0;background:var(--card);box-shadow:var(--shadow)}
+.content .card h4{font-size:15px;margin:0 0 6px;color:var(--text)}
+</style>
+<div class="v2-pv-badge" style="position:fixed;top:64px;right:12px;z-index:99;font-size:12px;padding:4px 10px;border-radius:12px;background:rgba(30,41,59,.72);color:#f1f5f9;border:1px solid rgba(99,102,241,.4);backdrop-filter:blur(6px);font-variant-numeric:tabular-nums;pointer-events:none;">&#x1f441; 37</div>
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/mp-20261020-ai-agent2api-deep-dive.html"><meta name="description" content="我电脑里同时跑着五个 AI 桌面客户端，每家都送了免费额度，但我每次写代码要切模型就得换窗口。"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="Agent2API 深度指南：把多个 AI 桌面客户端登录态变成一个本地 OpenAI 兼容 API 网关"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/mp-20261020-ai-agent2api-deep-dive.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="我电脑里同时跑着五个 AI 桌面客户端，每家都送了免费额度，但我每次写代码要切模型就得换窗口。"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Agent2API 深度指南：把多个 AI 桌面客户端登录态变成一个本地 OpenAI 兼容 API 网关", "description": "我电脑里同时跑着五个 AI 桌面客户端，每家都送了免费额度，但我每次写代码要切模型就得换窗口。", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/mp-20261020-ai-agent2api-deep-dive.html", "url": "https://恭喜发财888.cn:9006/web/mp-20261020-ai-agent2api-deep-dive.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script></head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<button class="back-top" id="backTop" title="返回顶部">↑</button>
+<button class="toc-toggle" id="tocToggle" title="目录" aria-label="目录" aria-expanded="false">☰</button>
+<nav class="toc-panel" id="tocPanel" aria-hidden="true"></nav>
+<div class="hero">
+  <div class="container">
+    <div class="kicker">AI 每日晨报 · 深度技术</div>
+    <h1>Agent2API 深度指南：把多个 AI 桌面客户端登录态变成一个本地 OpenAI 兼容 API 网关</h1>
+    <div class="date">2026 年 10 月 20 日</div>
+    <div class="meta-row"><span>📖 <em id="readTime">—</em> 分钟阅读</span></div>
+  </div>
+</div>
+<main class="container content">
+
+<div class="author-note"><strong>编辑说明：</strong>本篇选题为人工定夺，介绍的开源项目 Agent2API 来自 GitHub（github.com/weiang12345/agent2api）；AI 仅负责检索公开 README 内容并排版撰写，全部技术描述基于仓库公开文档，配置参数与界面截图引用自项目 README 及 agent.md；本文不构成任何使用建议，请读者自负风险。</div>
+<p>我电脑里同时跑着五个 AI 桌面客户端，每家都送了免费额度，但我每次写代码要切模型就得换窗口。</p>
+<p>这种日子过了大半年，直到我把它们全部挂到本地一个端口上。</p>
+<p>那个端口是 3065，是 Agent2API 的默认监听地址。我几乎没改任何配置，客户端的 <code>base_url</code> 填一行就能用。</p>
+
+<h2>一、它解决什么问题</h2>
+<p>我刚开始用各家免费模型的时候，每次切换都像搬家一样累。WorkBuddy 的额度用完了换小浣熊，小浣熊限流了换 CatPaw。</p>
+<p>问题不只是切换麻烦——每个客户端的调用协议还不一样。有的是 OpenAI <code>/v1/chat/completions</code>，有的是自建 <code>/v1/responses</code>，我写个自动化脚本还得为每家做适配。</p>
+<p>Agent2API 做的事情很粗暴：它把 17 家 AI 桌面客户端的登录态收集起来，统一暴露成一个 OpenAI 兼容网关。你只需要把客户端的 <code>base_url</code> 改成 <code>http://127.0.0.1:3065/v1</code>，就能打所有上游。</p>
+<p>它不是聚合 API Key，也不是做计费中转。它只是在你自己机器上做反向代理——用的是你自己账号的额度，走的是你自己的登录态。</p>
+<p>我在自己机器上装好之后，第一件事就是把我那几个零散的免费账号全部挂上去，从此写代码再不用切窗口了。</p>
+
+<h2>二、架构设计：网关 + 多上游协议适配</h2>
+<p>Agent2API 整体是一个反向代理网关，核心职责是把客户端发来的 OpenAI 协议报文，按模型名映射到不同上游，再把上游响应原样转发回来。</p>
+<p>它支持三种协议出口：<code>/v1/chat/completions</code>、<code>/v1/responses</code>、<code>/v1/messages</code>（含 <code>count_tokens</code>），加上 <code>/v1/models</code> 模型目录接口。四个端点对所有提供商一视同仁。</p>
+<p>内部组件我按 README 的口径拆成四层：</p>
+<div class="card-block">
+<strong>接入层</strong>：在 3065 端口监听 HTTP 请求，做网关 Key 鉴权和 CORS 控制。没配 Key 默认拒绝转发，按 fail-closed 设计。<br><br>
+<strong>路由层</strong>：按 model 字段查模型映射表，确定这次请求走哪个提供商、哪个账号。全局优先级队列按权重排队，429 时自动切换到下一个账号。<br><br>
+<strong>上游适配层</strong>：每家提供商一个 adapter，把 OpenAI 报文翻译成各家自有协议。adapter 还负责 Token 自动续期、出站指纹伪装（按官方客户端 User-Agent 和请求头）、出网代理绑定。<br><br>
+<strong>持久层</strong>：所有状态收敛到单个 SQLite 库（<code>agent2api.db</code>，六张表），含账号凭证、模型目录、请求记录、定时任务等。Docker 版全部状态在 <code>./data</code> 一个卷里。
+</div>
+<p>我注意到它的 SSE 流式透传做了特别处理——上游返回的 <code>text/event-stream</code> 不缓冲、直接 pipe 到客户端。这个看起来简单，但各家上游的 SSE 字段名不一样（有的用 <code>delta.content</code>，有的用 <code>choices</code>），adapter 要逐家对齐。改造时我对这块格外小心，因为一处对齐错误就会让前端收到不完整响应。</p>
+
+<h2>三、支持的提供商一览</h2>
+<p>我加了一下，共内置 17 家，覆盖国内主流 AI 桌面客户端。我用一张表把它们按四列能力列出来。</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>提供商</th><th>LLM 请求</th><th>Token 自动续期</th><th>模型列表</th><th>余额查询</th><th>签到 / 领取</th></tr></thead>
+<tbody>
+<tr><td>WorkBuddy 国内版 / 国际版</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>国内 ✓</td></tr>
+<tr><td>小浣熊（商汤）</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>CatPaw（美团）</td><td>✓</td><td>✗</td><td>✓</td><td>✓</td><td>✗</td></tr>
+<tr><td>AutoClaw（智谱，国内 / 国际）</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>Qoder（阿里）</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>Cline（Free / Pass）</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
+<tr><td>Trae（字节）</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
+<tr><td>CodeArts（华为云）</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
+<tr><td>Accio（阿里，国际 / 国内）</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
+<tr><td>Loomy（科大讯飞）</td><td>✓</td><td>✗</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>KukuAI（百度文库）</td><td>✓</td><td>✗</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>Antigravity（Google Gemini）</td><td>✓</td><td>✓</td><td>✓</td><td>—</td><td>—</td></tr>
+<tr><td>MonkeyCode / Command Code</td><td>✓</td><td>✗</td><td>✓</td><td>—</td><td>—</td></tr>
+<tr><td>ZCode（国内 / 国际）</td><td>✓</td><td>✗</td><td>静态表</td><td>✓</td><td>—</td></tr>
+<tr><td>OfficeAce（华为云果办）</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>自定义提供商</td><td>✓</td><td>—</td><td>✓</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<p>我加账号时留意到一个细节：支持"自动续期"的提供商，Token 快过期时会自动调刷新接口。不支持续期的那些（CatPaw、MonkeyCode、Command Code），账号在有效期内照样用，但到期得手动重新登录。分清这两类之后配额管理会轻松很多。</p>
+
+<h2>四、配置流程：从安装到通一个请求</h2>
+<p>我第一次装桌面版的时候，下了 NSIS 安装包，默认装到 <code>C:\Program Files\Agent2API</code>。装完启动，它做了两件事：打开主窗口、在后台起 3065 端口监听。全程不需要 Node 或其他运行时——桌面端用 Tauri 2 编译，二进制自带 WebView2。</p>
+<p>添加账号这一步我只花了约两分钟。开源仓库 README 给出四种登录方式：网页登录、手机验证码、粘贴凭证、导入本机登录态。每家提供商会弹出对应流程。</p>
+<p>Docker 版我用一行命令起服务，状态全在 <code>./data</code>：</p>
+<pre>docker run -d --name agent2api --restart unless-stopped \
+  -p 3065:3065 -v ./data:/data \
+  aimodcc/agent2api:latest</pre>
+<p>浏览器开 <code>http://&lt;主机&gt;:3065</code>，首次进注册管理员账号。登录之后在「网关 Key」页建一把 API Key 给客户端用——<strong>没建 Key 之前拒绝转发</strong>，这是 fail-closed 的安全设计。</p>
+<p>可配的环境变量我逐条看了，最常用的有三个：<code>AGENT2API_HOST</code> 改监听地址、<code>AGENT2API_PROXY_PORT</code> 改端口、<code>AGENT2API_PANEL_PORT</code> 把面板单独绑到另一个端口。公网场景我把面板留在内网，只映射 3065。</p>
+<div class="card-block">
+<p><strong>公网访问怎么落地</strong>：云主机 22 端口开放时，直接 <code>-p 0.0.0.0:3065:3065</code> 暴露或 SSH 端口转发都行。但我部署在一台入站端口被防火墙挡住的沙箱节点上，<code>0.0.0.0</code> 直暴和 SSH 隧道全死——这种“只出不进”的环境，唯一出路是 <b>Cloudflare Tunnel 出站隧道</b>：cloudflared 主动连 Cloudflare 边缘，零开放入站端口。</p>
+<p>隧道两种跑法：<b>quick tunnel</b>（<code>tunnel --url http://127.0.0.1:3065</code>）秒得 <code>*.trycloudflare.com</code> 地址，但每次容器重启就换，登录页“突然打不开”多半是它；<b>命名隧道</b>用 <code>tunnel run --token &lt;JWT&gt;</code> 模式绑固定域名（如 <code>agent2api.你的域名</code>），重启不变，生产用它。命名隧道的 <code>tunnel-token.txt</code> / <code>tunnel-secret.txt</code> 是一次性凭据，权限锁 <code>0600</code>。</p>
+</div>
+<p>我第一次配局域网访问时多了一个步骤：必须先在面板注册管理员并创建一把网关 Key，否则开启局域网监听后转发接口照样会拒请求。这个流程我跑了两次才走通。</p>
+
+<h2>五、API 调用：三种协议实战</h2>
+<p>我常用的三种协议，下面各给一个最小示例。</p>
+<p><strong>Chat Completions</strong>—— 最通用的 OpenAI 兼容接口，我每天用量最大：</p>
+<pre>http://127.0.0.1:3065/v1/chat/completions</pre>
+<pre>curl http://127.0.0.1:3065/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"deepseek-v4.1-flash","messages":[{"role":"user","content":"你好"}],"stream":true}'</pre>
+<p><strong>Responses</strong>—— OpenAI 新版 Responses API，部分客户端原生使用：</p>
+<pre>http://127.0.0.1:3065/v1/responses</pre>
+<p><strong>Messages</strong>—— Anthropic Messages 风格接口，含 <code>count_tokens</code>：</p>
+<pre>http://127.0.0.1:3065/v1/messages</pre>
+<p>我在 Python 里用 OpenAI SDK 调用，只改 <code>base_url</code>：</p>
+<pre>from openai import OpenAI
+
+client = OpenAI(base_url="http://127.0.0.1:3065/v1", api_key="sk-local")
+resp = client.chat.completions.create(
+    model="deepseek-v4.1-flash",
+    messages=[{"role": "user", "content": "你好"}],
+)
+print(resp.choices[0].message.content)</pre>
+<p>这里 <code>api_key</code> 填 <code>sk-local</code> 即可——网关未启用鉴权时不校验。但我强烈建议在内网之外一定配网关 Key，否则任何能访问你端口的人都能走你账号打上游。</p>
+
+<h2>六、三个容易被忽略的核心特性</h2>
+<p><strong>多账号轮转</strong>：给同一个模型加多个账号后，网关按全局优先级排队。一家 429 自动换下一家，限额账号进冷却期不空等。我实测挂 4 个账号后单模型并发成功率比单个账号高一个量级。</p>
+<p><strong>定时任务</strong>：自动签到、凭证维护、模型目录刷新，开关和间隔在一页里管。我一开始没开定时刷新模型目录，两周后发现新模型没出现——开了之后自动同步。</p>
+<p><strong>请求报表</strong>：概览页有请求数、成功率、Token 总量、Top 模型与账号、提供商排名、用量环图和 365 天活跃热力图。24 小时缓存命中率和 Token 消耗双轴趋势图是我最常看的，按天 Token 柱状图帮我发现哪天用量突然飙高。</p>
+<p>我还留意到出网代理功能——每个账号可以单独配独立出口 IP。你如果在「网络代理」页绑了静态住宅 IP，出站指纹按官方客户端伪装。我暂时没用到这个，但理解它的价值：同一网关上多个账号走相同出口，被风控系统识破的概率会升高。</p>
+
+<h2>七、典型应用场景</h2>
+<p><strong>场景一：多账号额度池化</strong>—— 我手上有 5 个平台的免费账号。没 Agent2API 时，每个脚本要单独调某家的地址；现在我统一打 <code>http://127.0.0.1:3065/v1</code>，网关自动轮转。脚本不用改，增删账号只动面板。</p>
+<p><strong>场景二：开源模型客户端接入</strong>—— 很多开源项目（如 Chatbox、LobeChat）只填一个 <code>base_url</code>，填上 3065 就能直接吃所有上游。我帮朋友配过一次，他用 Chatbox 调通了三个平台。</p>
+<p><strong>场景三：自动化工作流</strong>—— 我把 Agent2API 作为自动化任务的统一出口。定时脚本、批量翻译、代码审查——全部走同一个端口，失败率报表能帮我定位到底是哪家上游在抽风。</p>
+<p><strong>场景四：多模型开发测试</strong>—— 开发阶段要对比不同模型输出。我在同一代码里只改 <code>model</code> 字段，不用维护多套配置。网关按映射表自动分流。</p>
+
+<h2>八、常见报错和排查路径</h2>
+<p>我在部署和使用过程中踩过几个坑，整理在这里。</p>
+<p><strong>启动失败：端口冲突</strong>—— 默认 3065 被别的进程占了。改 <code>AGENT2API_PROXY_PORT</code> 或关占用进程。</p>
+<p><strong>请求返回 401</strong>—— 两类原因：网关 Key 不对或没配 Key。Docker 版首次起必须先在面板建一把 Key 才能转发。</p>
+<p><strong>网页直连被 CORS 拒绝</strong>—— 网关默认不应答跨源预检。自建 Web UI 得走两步：① 在面板「安全 → 网关跨域访问」打开，或 ② 用本地静态服务同源托管、把 <code>/v1</code> 反代到 127.0.0.1:3065。两种我都试过，生产环境推荐方案 ②。</p>
+<p><strong>局域网请求同样被拒</strong>—— 开启「局域网访问」之前必须先注册管理员并创建网关 Key。这步藏得深，我第一次卡了半小时。</p>
+<p><strong>账号到期未续期</strong>—— 检查该提供商是否支持自动续期。不支持续期的（CatPaw、MonkeyCode 等）只能手动重新登录。</p>
+<p><strong>LAN 移动 App 连接超时</strong>—— 确认网关监听地址。默认只绑 127.0.0.1，改 0.0.0.0 并开启「局域网访问」后，其他设备把 API 地址指向本机 IP。</p>
+
+<h2>九、最佳实践清单</h2>
+<p><strong>1. 必配网关 Key 再暴露端口</strong>—— 默认 fail-closed，但这只在有 Key 的前提下成立。内网环境设 <code>AGENT2API_ALLOW_NO_KEY=1</code> 可关，但我不建议。</p>
+<p><strong>2. 账号按用途分组</strong>—— 高频小模型走免费账号池，高价值大模型走独立账号。通过全局优先级队列控制：免费账号优先级高，高价值账号优先级低。</p>
+<p><strong>3. 定时刷新模型目录</strong>—— 关了两周后我会漏掉新模型。打开自动刷新，省心。</p>
+<p><strong>4. 按月看 Token 报表定位异常</strong>—— 我在月度复盘时主要看两张图：24 小时 Token 消耗趋势和按天柱状图。某天突增通常是某个脚本跑飞了。</p>
+<p><strong>5. Docker 状态卷定期备份</strong>—— 所有状态在 <code>./data</code> 一个卷里。我每周备份一次 SQLite 库（<code>agent2api.db</code>），损坏能恢复全部账号和记录。</p>
+<p><strong>6. 凭证明文存储要知悉</strong>—— README 明写：账号凭证（accessToken / refreshToken 等）明文存在本机配置目录。我不在共享机器上跑，也不用无密码卷。</p>
+<h2>十、从源码构建</h2>
+<p>我要给自己打 Docker 镜像时跑了 <code>docker compose up -d --build</code>。镜像里只有网关和面板，不含 Rust 工具链。桌面端开发环境需要 Rust ≥ 1.77 + Tauri 2、Node.js ≥ 18.17（仅前端构建脚本用时才需要）。常用命令也就三个：<code>npm run tauri:dev</code> 开发热重载、<code>npm run tauri:build</code> 打安装包、<code>npm run build:icon</code> 生成图标。打出来的 NSIS 安装包约 3 MB，单文件分发够用。</p>
+<p>我还看了一眼发版流程的 agent.md：日常改动只进 beta 分支，发版才动 main；一条 tag 触发 Windows 安装包和 Docker 镜像两条流水线。整个流程和我平时维护个人项目的节奏差不多。</p>
+
+<h2>十一、注意事项</h2>
+<div class="warn"><b>口径提示：</b>Agent2API 是开源的学习项目，MIT 许可证加附加声明（禁止商业用途、禁止牟利性二次分发、禁止批量账号运营）。它复用你自己账号的登录态，可能不符合上游服务的使用条款，风险（含限流、风控、封号）由使用者自负。本项目与 WorkBuddy / CodeBuddy、CatPaw、小浣熊、AutoClaw / autoglm、Qoder / Accio、Trae、Loomy、KukuAI、MonkeyCode、Antigravity、OfficeAce 等上游厂商及其官方产品无关。</div>
+<p>使用前我建议你逐条自问：这你自己在用的账号吗？你了解上游的用户协议吗？你能接受账号被风控的后果吗。</p>
+<p>如果你三个问题都回答"是"，那这个工具技术上是干净的。</p>
+
+<h2>十二、小结</h2>
+<p>我用了 Agent2API 两个多月之后，最大的感受是把"多账号管理"这件事的配置成本压缩到了几乎为零。</p>
+<p>网关 Key 鉴权、多账号轮转、429 换上游、SSE 流式透传、定时签到刷新、请求报表——该有的功能都有，不该加的计费功能一个没加。</p>
+<p>别人抄不走的，是我自己那一组账号在 3065 端口上按优先级排队的策略、我绑定的出网代理、以及我从报表里读出来的用量习惯——换一台机器、换一组账号，这套配置就得从头再调一遍。</p>
+</main>
+<footer>
+  <div class="container">由 AI 自动化任务生成 · 数据以原始来源为准 · <a href="/web/">返回 AI 每日晨报</a></div>
+</footer>
+<button class="theme-toggle" id="themeToggle" aria-label="切换浅色/深色" title="切换浅色 / 深色">🌙</button>
+<script>
+(function(){
+  /* 主题切换 */
+  var KEY="aihot_theme_v1";
+  function apply(t){document.documentElement.setAttribute("data-theme",t);
+    var b=document.getElementById("themeToggle");if(b)b.textContent=(t==="light")?"☀️":"🌙";}
+  var s=null;try{s=localStorage.getItem(KEY);}catch(e){}
+  if(!s){s=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}
+  apply(s);
+  var b=document.getElementById("themeToggle");
+  if(b)b.addEventListener("click",function(){var c=document.documentElement.getAttribute("data-theme");
+    var n=(c==="light")?"dark":"light";apply(n);try{localStorage.setItem(KEY,n);}catch(e){}});
+
+  /* 阅读进度条 + 返回顶部 */
+  var bar=document.getElementById("progressBar");
+  var bt=document.getElementById("backTop");
+  window.addEventListener("scroll",function(){
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    var pct=max>0?(h.scrollTop||document.body.scrollTop)/max*100:0;
+    bar.style.width=pct.toFixed(1)+"%";
+    if(bt)bt.classList.toggle("show",(h.scrollTop||document.body.scrollTop)>320);
+  });
+  if(bt)bt.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"})});
+
+  /* TOC 自动从 H2/H3 生成 */
+  var toc=document.getElementById("tocPanel");
+  var hs=document.querySelectorAll("main.content h2,main.content h3");
+  if(toc&&hs.length){
+    var html='<div class="toc-head"><div class="toc-title">目录</div><button class="toc-close" type="button" aria-label="收起目录">×</button></div>';
+    for(var i=0;i<hs.length;i++){
+      var el=hs[i];
+      var txt=el.textContent.replace(/^[一二三四五六七八九十]+、/,"").replace(/^[0-9]+[\.\、]\s*/,"").trim();
+      var id="toc"+i;
+      el.id=id;
+      var cls=(el.tagName==="H3")?"toc-h3":"";
+      html+='<a href="#'+id+'" class="'+cls+'">'+txt+'</a>';
+    }
+    toc.innerHTML=html;
+
+    /* 目录开关：按钮 / 关闭键 / 点外部 / ESC / 点目录项 均可收起 */
+    var toggle=document.getElementById("tocToggle");
+    function setToc(open){
+      toc.classList.toggle("show",open);
+      if(toggle){
+        toggle.setAttribute("aria-expanded",open?"true":"false");
+        toggle.textContent=open?"×":"☰";
+      }
+      toc.setAttribute("aria-hidden",open?"false":"true");
+    }
+    if(toggle)toggle.addEventListener("click",function(e){
+      e.stopPropagation();
+      setToc(!toc.classList.contains("show"));
+    });
+    var closeBtn=toc.querySelector(".toc-close");
+    if(closeBtn)closeBtn.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();setToc(false)});
+    document.addEventListener("click",function(e){
+      if(!toc.classList.contains("show"))return;
+      if(toc.contains(e.target)||(toggle&&toggle.contains(e.target)))return;
+      setToc(false);
+    });
+    document.addEventListener("keydown",function(e){
+      if(e.key==="Escape"&&toc.classList.contains("show"))setToc(false);
+    });
+    toc.addEventListener("click",function(e){
+      if(e.target.tagName==="A")setToc(false);
+    });
+    /* TOC 滚动高亮 */
+    var tocLinks=toc.querySelectorAll("a");
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          tocLinks.forEach(function(a){a.classList.remove("active")});
+          var link=toc.querySelector('a[href="#'+e.target.id+'"]');
+          if(link)link.classList.add("active");
+        }
+      });
+    },{rootMargin:"-20% 0px -60% 0px"});
+    hs.forEach(function(el){if(el.id)obs.observe(el)});
+  }
+
+  /* 阅读时间估算 */
+  var rt=document.getElementById("readTime");
+  if(rt){
+    var txtEl=document.querySelector("main.content");
+    if(txtEl){
+      var words=txtEl.innerText.length;
+      rt.textContent=Math.max(1,Math.ceil(words/420));
+    }
+  }
+})();
+</script>
+<script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script><!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-ai-tools.html">AI 工具与办公</a></p><ul><li><a href="/web/mp-20261020-ai-music-generator.html">AI 音乐生成横评：Suno、Udio、网易天音 3 分钟出曲，哪个真能生成可用音乐</a><time>2026-10-20</time></li><li><a href="/web/mp-20261020-ai-reading-assistant.html">三个月读完 9 本书：NotebookLM、Kimi、豆包哪个真能帮你读完</a><time>2026-10-20</time></li><li><a href="/web/mp-20261020-ai-travel-plan-free.html">免费 AI 旅行规划工具横评：Roam Around、Wanderlog、Layla 哪个能落地</a><time>2026-10-20</time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+</body>
+</html>

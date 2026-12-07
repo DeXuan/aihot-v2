@@ -1,0 +1,24 @@
+[Unit]
+Description=Build aihot-v2 site (AI 每日晨报 重构版) from upstream + PG
+Documentation=file:/opt/aihot-v2/README.md
+After=nginx.service
+# 上游由 Hermes/generate.py 重建，本构建只读取，不写入上游
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/aihot-v2
+# 凭据仅存于 /etc/aihot/pg.env（600, root），不落任何入库文件（S1/C4）
+EnvironmentFile=-/etc/aihot/pg.env
+Environment=AIHOT_UPSTREAM_DIR=/var/www/aihot-daily
+Environment=AIHOT_V2_OUT_DIR=/var/www/aihot-v2
+ExecStart=/usr/bin/python3 /opt/aihot-v2/build_v2.py
+# 构建失败时保留上一版产物（脚本内为原子写 + .prev 备份），页面不白屏（C5）
+TimeoutStartSec=300
+# CI 钩子：构建成功后自动触发全站 QA 审计（34 项判据）
+# 只有 ExecStart 返回 0 时 ExecStartPost 才运行；build 失败自动跳过 QA，避免脏数据误报
+# R3 部署保险（RUNBOOK 7.8）：部署后轻量 smoke（K1/K2/K3+首页/数据端点，无 Chrome，<30s）
+# 失败 -> 自动回滚 ExecStartPre 生成的构建前快照并复检；退出码被前缀 - 吞掉，不影响 build 状态
+# 日志 /var/log/aihot-v2-deploy-guard.log；必须先于 qa-audit 触发，止损不等全量 QA
+ExecStartPost=-/bin/systemctl start aihot-v2-deploy-guard.service
+ExecStartPost=-/bin/systemctl start aihot-v2-qa-audit.service
+RemainAfterExit=no

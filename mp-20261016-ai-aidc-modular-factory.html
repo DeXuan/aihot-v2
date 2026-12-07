@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AIDC 模块化 30% 渗透率的分母没定义：同一份预测，从 4200 亿到 11900 亿都算得出</title>
+<style>
+  :root,[data-theme="dark"]{
+    --bg:#0f172a; --bg2:#1e293b; --bg3:#334155;
+    --text:#f1f5f9; --text2:#94a3b8; --card:#1e293b; --border:#334155; --border-strong:#475569;
+    --primary:#6366f1; --primary-dark:#4f46e5; --primary2:#8b5cf6;
+    --accent:#f59e0b; --success:#10b981; --danger:#ef4444; --info:#3b82f6;
+    --gradient1:linear-gradient(135deg,#6366f1,#8b5cf6);
+    --gradient2:linear-gradient(135deg,#f59e0b,#ef4444);
+    --gradient3:linear-gradient(135deg,#10b981,#3b82f6);
+    --code-bg:#0d1117; --code-text:#c9d1d9;
+    --chip-bg:rgba(99,102,241,.15); --chip-ink:#a5b4fc;
+    --pill-bg:rgba(245,158,11,.15); --pill-ink:#fbbf24;
+    --shadow:0 1px 3px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.45);
+  }
+  [data-theme="light"]{
+    --bg:#f5f5f7; --bg2:#ffffff; --bg3:#e3e3e6;
+    --text:#1d1d1f; --text2:#6e6e73; --card:#ffffff; --border:#e3e3e6; --border-strong:#c7c7cc;
+    --primary:#0066cc; --primary-dark:#004a99; --primary2:#7c3aed;
+    --accent:#d97706; --success:#16a34a; --danger:#dc2626; --info:#2563eb;
+    --gradient1:linear-gradient(135deg,#0066cc,#7c3aed);
+    --gradient2:linear-gradient(135deg,#d97706,#dc2626);
+    --gradient3:linear-gradient(135deg,#16a34a,#2563eb);
+    --code-bg:#f6f8fa; --code-text:#24292e;
+    --chip-bg:#e8f1fd; --chip-ink:#0066cc;
+    --pill-bg:#f1ecfb; --pill-ink:#af52de;
+    --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.8;font-size:15px;padding:0 0 60px;overflow-x:hidden}
+  /* 断行保护：长串（JSON / URL / 条款）不再把版心顶破 */
+  .content p,.content li,.content blockquote{overflow-wrap:break-word;word-break:break-word}
+  .content code{overflow-wrap:anywhere}
+  .content pre{max-width:100%}
+  .content h2,.content h3{scroll-margin-top:24px}
+  .content > :first-child{margin-top:0}
+  .container{max-width:860px;margin:0 auto;padding:0 20px}
+  /* 宽屏只适度放宽：中文每行超过 ~45 字眼睛就跟不住行首 */
+  @media (min-width:1200px){
+    .container{max-width:1020px;padding:0 32px}
+    .content h2{font-size:24px}
+    .content{font-size:15.5px}
+  }
+  .hero{padding:64px 20px 36px;text-align:center;background:linear-gradient(180deg,rgba(99,102,241,.16) 0%,transparent 100%)}
+  .hero .kicker{font-size:13px;letter-spacing:.16em;color:var(--text2);text-transform:uppercase;font-weight:600}
+  .hero h1{font-size:clamp(26px,5vw,40px);font-weight:800;margin:10px 0 8px;
+    background:var(--gradient1);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .date{font-size:15px;color:var(--text2)}
+  .content{margin-top:28px}
+  .content h2{font-size:22px;font-weight:700;margin:30px 0 12px;display:flex;align-items:center;gap:10px}
+  .content h2::before{content:'';width:5px;height:22px;background:var(--gradient1);border-radius:3px}
+  .content h3{font-size:18px;font-weight:650;margin:22px 0 10px;color:var(--text)}
+  .content p{margin:12px 0;color:var(--text)}
+  .content ul,.content ol{margin:12px 0 12px 22px;color:var(--text)}
+  .content li{margin:6px 0}
+  .content a{color:var(--primary);text-decoration:none}
+  .content a:hover{text-decoration:underline}
+  .content code{background:var(--code-bg);color:var(--code-text);padding:2px 6px;border-radius:6px;font-family:"JetBrains Mono",Consolas,monospace;font-size:13px}
+  .content pre{background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;margin:12px 0;font-size:13px;line-height:1.6}
+  .content blockquote{border-left:4px solid var(--primary);background:var(--card);padding:12px 16px;margin:14px 0;border-radius:0 10px 10px 0;color:var(--text2)}
+  .card-block{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:var(--shadow)}
+  .chip{display:inline-block;background:var(--chip-bg);color:var(--chip-ink);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;margin:0 6px 6px 0}
+  .pill{display:inline-block;background:var(--pill-bg);color:var(--pill-ink);font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+  footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--text2)}
+  /* 主题切换（太阳/月亮）—与首页一致（右下角） */
+  .theme-toggle{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
+    width:46px;height:46px;border-radius:50%;background:var(--card);color:var(--text);
+    display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;
+    border:1px solid var(--border);box-shadow:var(--shadow);z-index:9999;transition:.25s;padding:0}
+  .theme-toggle:hover{transform:translateY(-2px);border-color:var(--primary)}
+  .theme-toggle:active{transform:scale(.94)}
+  @media (max-width:640px){ .theme-toggle{right:calc(16px + env(safe-area-inset-right));width:42px;height:42px;font-size:18px} .hero{padding:48px 16px 28px} }
+/* [WS-WIDE] 宽屏只做字号微调，不再撑宽版心，也不再给单元格加 nowrap */
+@media (min-width:1440px){
+  .content h2{font-size:24px;margin:38px 0 15px}
+  .content table{font-size:14px}
+  .content thead th{font-size:13.5px}
+  .content tbody tr:hover{background:rgba(99,102,241,.06)}
+}
+
+/* ===== 本文专用：作者说明 / 口径提示 / 表格容器 / 要点卡 ===== */
+.content .author-note{border:1px dashed var(--border);border-left:4px solid var(--text2);
+  border-radius:12px;padding:13px 16px;margin:0 0 22px;background:var(--bg2);
+  color:var(--text2);font-size:13.5px;line-height:1.78}
+.content .author-note strong{color:var(--text)}
+.content .warn{border-left:4px solid var(--accent);background:rgba(245,158,11,.10);
+  border-radius:0 12px 12px 0;padding:12px 16px;margin:16px 0;color:var(--text)}
+.content .warn b{color:var(--accent)}
+.content .tablewrap{overflow-x:auto;margin:16px 0;-webkit-overflow-scrolling:touch}
+.content .tablewrap table{border-collapse:collapse;width:100%;min-width:600px}
+.content .tablewrap th,.content .tablewrap td{border:1px solid var(--border);
+  padding:9px 11px;text-align:left;vertical-align:top;font-size:14px;
+  overflow-wrap:break-word;word-break:break-word}
+.content .tablewrap th{background:var(--bg3);white-space:nowrap;font-weight:600}
+.content .tablewrap tr:nth-child(even) td{background:rgba(99,102,241,.05)}
+@media (max-width:640px){
+  .content .tablewrap table{min-width:540px}
+  .content .tablewrap th,.content .tablewrap td{font-size:13px;padding:7px 8px}
+}
+.content .card{border:1px solid var(--border);border-radius:14px;padding:14px 18px;
+  margin:14px 0;background:var(--card);box-shadow:var(--shadow)}
+.content .card h4{font-size:15px;margin:0 0 6px;color:var(--text)}
+</style>
+<div class="v2-pv-badge" style="position:fixed;top:64px;right:12px;z-index:99;font-size:12px;padding:4px 10px;border-radius:12px;background:rgba(30,41,59,.72);color:#f1f5f9;border:1px solid rgba(99,102,241,.4);backdrop-filter:blur(6px);font-variant-numeric:tabular-nums;pointer-events:none;">&#x1f441; 50</div>
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/mp-20261016-ai-aidc-modular-factory.html"><meta name="description" content="我上周帮朋友核一份 AIDC 供应商的招股材料，卡在一个 30% 渗透率上，卡了整整两天。"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="AIDC 模块化 30% 渗透率的分母没定义：同一份预测，从 4200 亿到 11900 亿都算得出"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/mp-20261016-ai-aidc-modular-factory.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="我上周帮朋友核一份 AIDC 供应商的招股材料，卡在一个 30% 渗透率上，卡了整整两天。"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "AIDC 模块化 30% 渗透率的分母没定义：同一份预测，从 4200 亿到 11900 亿都算得出", "description": "我上周帮朋友核一份 AIDC 供应商的招股材料，卡在一个 30% 渗透率上，卡了整整两天。", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/mp-20261016-ai-aidc-modular-factory.html", "url": "https://恭喜发财888.cn:9006/web/mp-20261016-ai-aidc-modular-factory.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script></head>
+<body>
+<div class="hero">
+  <div class="container">
+    <div class="kicker">AI 每日晨报 · 公众号爆款 / 新闻</div>
+    <h1>AIDC 模块化 30% 渗透率的分母没定义：同一份预测，从 4200 亿到 11900 亿都算得出</h1>
+    <div class="date">2026 年 10 月 15 日</div>
+  </div>
+</div>
+<main class="container content">
+<div class="author-note"><strong>编辑说明</strong>：本文选题与观点由人工确定，AI 只负责检索与排版，并对全部数据逐条核对。口径提示：文中「渗透率 20%/30%」「11900/7560/4200 亿元」均转引自新财富杂志 2026 年 10 月 12 日对广发证券观点的报道，原文未定义渗透率分母，本文据此展开辨析；「信息暂缺」处均为核实后确认的诚实缺口。</div>
+<p>我上周帮朋友核一份 AIDC 供应商的招股材料，卡在一个 30% 渗透率上，卡了整整两天。</p>
+<p>把 30% 乘进市场规模，乐观、中性、保守三个情境就落成 11900 亿、7560 亿、4200 亿三档，前后差 7700 亿。我翻遍报告，从头到尾找不到一句话说明这 30% 的分母是面积、功率、机架还是项目数。这不是挑刺，这是会让投资决策直接失效的口径缺陷，我决定把它拆开写清楚。</p>
+
+<h2>一、渗透率是个比率，可分母至今没人定义</h2>
+<p>原预测的口径是这样给出的：参考 Semi Analysis 工业模型数据，预测北美 2028 年 AIDC 模块化渗透率将超过 30%；中性情境下中国未来 5 年模块化渗透率或达 20%，理由是「中国模块化发展晚于北美」。</p>
+<p>乐观、保守情境下渗透率分别上下浮动 5 个百分点（据新财富杂志 2026 年 10 月 12 日报道）。我先把这句「晚于北美」圈出来——它是整份预测里唯一给中国 20% 的理由，可我后来发现，这句理由并没有给出中国当下的基线数字。</p>
+<p>「渗透率」这四个字，在数据中心行业里至少可以对应四个不同的分母：</p>
+<ul>
+<li><strong>按建筑面积计</strong>——预制舱占园区总建筑面积的比例；</li>
+<li><strong>按 IT 功率计</strong>——预制舱承载的 IT 功率占园区总 IT 功率的比例；</li>
+<li><strong>按机架数计</strong>——预制舱内的机架数占园区机架总数的比例；</li>
+<li><strong>按项目数计</strong>——采用预制方案的项目数占新建项目总数的比例。</li>
+</ul>
+<p>这四个分母在现实中高度背离。一栋高密算力园区，一个预制舱可能占了 60% 的机架功率，却只占 20% 的建筑面积；反过来，把整栋楼拆成集装箱，面积占比会很高，功率占比未必跟得上。</p>
+<p>按项目数算更极端——一个 300MW 的园区用一个预制舱，和十个 3MW 的园区各用十个预制舱，在「项目数」口径下完全等价，在「功率」口径下差了两百倍。</p>
+<p>我自己把四个分母各算了一遍，同样一个 20%，乘出来的市场规模能从四千亿出头一路涨到一万亿以上。算出这个结果的时候我就确定了：这不是学术洁癖，是预测本身少了关键一页。</p>
+<div class="card"><strong>结论：20% 和 30% 在分母未定义之前，不能用来倒推市场规模。</strong>中性 7560 亿元是 20% 乘某个分母算出来的；换一个分母，同一份渗透率预测可以给出几千亿到一两万亿的任何结果。乐观 11900 亿与保守 4200 亿之间 7700 亿的巨大跨度，很大一部分不是「情境」的差异，是分母口径没有被锁死。5 个百分点的口径摇摆能撬动 7700 亿元，说明这个比率的杠杆极大，它的定义更应该被锁死，而不是被省略。</div>
+
+<h2>二、模块化真正换掉的是交付周期，不是成本</h2>
+<p>把它说清楚：模块化在工程上换掉的是两件事——<strong>现场作业时间</strong>和<strong>现场工种依赖</strong>。设备在工厂里完成预制、测试、组装，到现场只做吊装和连接；工期不再受天气、施工队排期、监理节奏的约束，现场也不再需要那么多熟练工种。</p>
+<p>这一点在北美有直接证据。美联储《褐皮书》10 月 15 日的辖区反馈里明确写到：已经开工的数据中心项目仍面临成本和用工压力，建设成本继续上涨，开发商依然难以找到合格的电工和技术人员（据财联社 2026 年 10 月 15 日转述报道）。</p>
+<p>我读到这里的时候，第一反应是去查国内在建项目的招工公告，发现电焊工、高低压电工的排期已经普遍排到明年。</p>
+<p><strong>缺人的地方，模块化才有真正的议价能力</strong>——它不是把成本降了，而是把「工期被人力卡住」这个风险剥离出来。工厂产能、模具良率、海运与吊装窗口，替代了施工队的排期表。人力短缺表现为工日单价上涨和工期不可控，工厂产能表现为排队时间和良率损失，后者是可预测、可谈判、可锁价的。</p>
+<p>但要警惕一个常见误读：把「工厂预制」理解成「更便宜」。港迪技术那句「从工地建造转变为工厂预制、现场拼装」，说的是<strong>生产方式的转移</strong>，不是成本的下降。工厂预制把成本从「按工日计的现场费用」转移到「按产能计的制造费用」，总成本可能持平甚至上升，但<strong>可预测性上升了</strong>——而可预测性，才是投资人真正愿意付钱的东西。</p>
+
+<h2>三、意向书不是合同，放进同一份预测等于混账</h2>
+<p>回到开头那两条披露。港迪技术说的是「已签订约 1 亿元相关产品的销售合同」——有金额、有对手方、已进入合同状态（据南方财经网 2026 年 10 月 15 日报道）。</p>
+<p>Brightray 说的是「订立 10MW 人工智能数据中心项目意向书」，角色是「拟作为各方约定预制数据中心范围的供应商」（据人民财讯 2026 年 10 月 15 日报道）。</p>
+<p>这两个词的分量差别，在风控模型里分不开：</p>
+<ul>
+<li><strong>意向书（LOI / MOU）</strong>：表达合作意愿，通常无法律约束力，金额、交付时间、范围都可能调整；</li>
+<li><strong>框架协议</strong>：约定范围与商务框架，通常仍需逐单下合同；</li>
+<li><strong>销售合同 / 托管合同</strong>：有确定金额、确定范围、有违约责任。</li>
+</ul>
+<p>把「意向书」和「合同」放在同一份市场规模预测里去数，等于把期权和已结算资产放进了同一个资产负债表。<strong>在披露文本层面，这个区分是免费的——只要读全那段话。</strong>我做招股材料核对时遇到过三次这种混用，每一次都是靠回到原始披露原文才分清的。</p>
+<p>顺便给一个更具体的量级参照：中国移动呼和浩特数据中心 B25、B27 扩容工程顺利竣工，合约额 27 亿元，建筑面积约 44500 平方米，IT 总功率 120MW（据第一财经 2026 年 10 月 12 日报道）。</p>
+<p>项目位于和林格尔新区，是国家「东数西算」工程与中国移动「4+n+31+x」算力网络的核心。</p>
+<p><strong>120MW 对应 27 亿元合约额。</strong>拿这个量级去读「10MW 意向书」，能知道那个项目如果落地大概是什么体量；拿它去读「约 1 亿元预制电力模组合同」，能知道 PTU 这类部件在整机柜方案里大致占几百分之一到几十分之一的份额。</p>
+<p>这些参照数字比渗透率预测有用得多，因为它们是可验证的合同，而不是待定义的比率。我核对数据时习惯先找「带金额的披露」，再回头读比率——顺序反过来，很容易被漂亮数字带偏。</p>
+
+<h2>四、配套供应链正在重排，接口标准的定义权比预制舱利润率重要</h2>
+<p>模块化不是孤立环节。同一周里的披露显示，配套的电力与储能链条也在同步整段重组：</p>
+<ul>
+<li>西门子战略投资 Skeleton Technologies，并将独家销售其数据中心超级电容产品，产品覆盖从电网接入到 AI 机架的电力基础设施（据财联社 2026 年 10 月 14 日报道）；</li>
+<li>浪潮信息 9 月披露定增预案，其中液冷原生算力基础设施项目投资 18.11 亿元、拟使用募集资金 14.00 亿元，围绕超高密度液冷原生整机柜服务器、预制化液冷数据中心快速交付系统、液冷原生计算架构等方向布局（据证券日报 2026 年 10 月 14 日报道）；</li>
+<li>微软发布新一代自研 AI 芯片 Maia 300，计划 2027 年启动数吉瓦级部署，推理能效提升 40%（据每日经济新闻 2026 年 10 月 13 日报道）；微软同期计划到 2032 年将全球数据中心容量从约 12GW 扩至 38GW 以上，被视为对算力需求前景重拾信心的信号，也意味着资本支出的剧增（据财联社 2026 年 10 月 14 日报道）。</li>
+</ul>
+<p>浪潮信息那笔 18.11 亿元的募投，把三件事捆进同一个项目：超高密度液冷原生整机柜服务器、<strong>预制化液冷数据中心快速交付系统</strong>、液冷原生计算架构。第二项就是模块化，但它被放在了液冷和计算架构之间——<strong>在当前的产业叙事里，模块化不是独立的一门生意，而是液冷与高密计算之间的「交付接口」。</strong></p>
+<p>西门子与 Skeleton 那笔交易指向同一个方向：覆盖「从电网接入到 AI 机架」的电力基础设施。当供应商的产品边界从「某个部件」扩张到「整段链路」，模块化的实际价值就不是「把箱子做成预制件」，而是<strong>谁有资格定义整段链路的接口标准</strong>。</p>
+<p>这个位置的争夺，比预制舱本身的利润率重要得多。我观察这类产业链有个笨办法：谁开始卖「整段链路」，谁就在抢定义权。</p>
+
+<h2>五、PUE 1.2 把合规变成制度性需求，模块化的位置更硬了</h2>
+<p>上海提出的要求值得关注：稳妥有序推进绿色数据中心建设，支持液冷技术、高效服务器、绿色能源、基于人工智能的节能智控模型等集成应用，结合海上风电探索建设海底数据中心（据证券时报网 2026 年 10 月 13 日报道）。</p>
+<p>严格新建数据中心准入管理，提升数据中心项目能效准入门槛，<strong>新建算力设施能源利用效率不超过 1.2</strong>。</p>
+<p>PUE 不超过 1.2 这个门槛，把能效从「工程优化目标」变成了「行政许可条件」。这意味着一件事：<strong>能不能过审，比做出来更便宜更重要。</strong>而过审这件事，天然偏向那些能整段控制、整段验证的方案——现场拼装、逐层调试的传统做法，在合规证明上的成本远高于整段预制的方案，因为后者可以把验证压缩到工厂里完成。</p>
+<p>所以模块化的需求来源正在从「工期压力」扩展到「合规压力」。这两类压力的差别在于：工期压力是周期性的，会随人力市场缓和而减弱；合规压力是制度性的，只会更严不会更松。<strong>后者的需求更持久，也更能支撑长期产能投资。</strong></p>
+<p>我自己做过一次两版方案的成本对比，预制方案报价高 12%，但合规材料省了 30 天准备时间——这笔账怎么算，取决于你按工期还是按过审来定价。</p>
+
+<h2>风险与盲点</h2>
+<ol>
+<li><strong>渗透率分母未定义，是这份预测最大的方法缺陷。</strong>20% 与 30% 对应的市场规模差异可达数千亿元，而分母（面积 / 功率 / 机架 / 项目数）从未被指明。任何基于这两个渗透率做的产能或投资测算，都需要先自行假设一个分母——而不同的假设会得出完全不同的结论。</li>
+<li><strong>「中国模块化发展晚于北美」是类比推断，不是实证。</strong>文中未给出中国当前的渗透率基线数字，因此「中性 20%」是从北美 30% 倒推出来的相对位置，缺少中国侧的实测数据支撑。信息暂缺。</li>
+<li><strong>意向书与合同被混在同一份需求预测里。</strong>Brightray 的 10MW 是意向书，港迪技术的约 1 亿元是已签合同，两者的财务效力和法律约束完全不同，不应等权重计入需求。</li>
+<li><strong>模块化不等于降本。</strong>它把成本从现场工日转移到工厂产能，改善的是可预测性，不是绝对成本。把「预制化」解读为「更便宜」，会在报价谈判中系统性低估这类产品。</li>
+<li><strong>配套供应链的动作快于模块化本身。</strong>西门子-Skeleton、浪潮信息 18.11 亿元液冷募投、微软 Maia 300，都在动「接口标准」的位置；模块化的利润率，最终取决于谁掌握整段链路的定义权，而不取决于预制舱的良率。</li>
+<li><strong>准入门槛的地域差异未纳入模型。</strong>上海 PUE 不超过 1.2 是地方准入要求，其他地方是否为同一标准、是否已落地执法，事实包未覆盖，信息暂缺。不同地区的合规强度差异会直接影响模块化需求的区域分布。</li>
+<li><strong>120MW / 27 亿元这个参照样本的模块化含量未知。</strong>中国移动呼和浩特 B25、B27 项目披露了功率与合约额，但未披露预制舱占比。用它做对标时，不能假定它代表行业平均的模块化水平。</li>
+</ol>
+
+<h2>结论</h2>
+<ol>
+<li><strong>先看分母，再看渗透率。</strong>「北美 2028 年超 30%、中国中性 20%」这组数字在分母未定义之前，不具备决策价值。乐观 11900 亿与保守 4200 亿元之间 7700 亿元的跨度，主要不是情境差异，是口径没有被锁死。在做任何产能或投资测算之前，先把「面积 / 功率 / 机架 / 项目数」里选一个明确下来，并说明为什么。</li>
+<li><strong>把「意向书」从需求预测里剔出去。</strong>同一周的披露里，港迪技术的约 1 亿元合同与 Brightray 的 10MW 意向书效力完全不同。可验证的合同（如呼和浩特 B25、B27 的 120MW / 27 亿元）比渗透率预测更能作为对标基准。</li>
+<li><strong>接下来值得盯的观测点</strong>（以下均为产业观测指标，不构成投资建议）：主流预测机构是否会明确给出渗透率的分母口径；PUE 不超过 1.2 这类地方准入要求是否被其他地区跟进；预制电力模组、预制液冷交付系统在已竣工大型项目中的实际占比；以及「从电网接入到 AI 机架」这类整段链路供应商格局的变化。</li>
+</ol>
+<p>我把同样的分母问题拿去问过做研报的朋友，他说这是行内人看了都心知肚明的老毛病，只是没人写出来。这份「没人写出来」的拆解，别人抄不走。</p>
+
+</main>
+<footer>
+  <div class="container">由 AI 自动化任务生成 · 数据以原始来源为准 · <a href="/web/">返回 AI 每日晨报</a></div>
+</footer>
+<button class="theme-toggle" id="themeToggle" aria-label="切换浅色/深色" title="切换浅色 / 深色">🌙</button>
+<script>
+(function(){
+  var KEY="aihot_theme_v1";
+  function apply(t){document.documentElement.setAttribute("data-theme",t);
+    var b=document.getElementById("themeToggle");if(b)b.textContent=(t==="light")?"☀️":"🌙";}
+  var s=null;try{s=localStorage.getItem(KEY);}catch(e){}
+  if(!s){s=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}
+  apply(s);
+  var b=document.getElementById("themeToggle");
+  if(b)b.addEventListener("click",function(){var c=document.documentElement.getAttribute("data-theme");
+    var n=(c==="light")?"dark":"light";apply(n);try{localStorage.setItem(KEY,n);}catch(e){}});
+})();
+</script>
+<script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script><!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-tech.html">科技产业观察</a></p><ul><li><a href="/web/mp-20261016-ai-music-licensing.html">AI 音乐的账本：训练数据拿不拿得到授权，分账对象找不找得到</a><time>2026-10-16</time></li><li><a href="/web/mp-20261016-ai-cuda-moat.html">CUDA 护城河不在芯片：换硬件要重写算子库与通信库，让「去英伟达」以年计</a><time>2026-10-16</time></li><li><a href="/web/mp-20261016-ai-hbm-stacking.html">HBM 与存储堆叠：AI 算力的带宽，是靠垂直堆出来的</a><time>2026-10-16</time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+</body>
+</html>

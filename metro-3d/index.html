@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>地铁 3D 立体深度图 — 上海 9 号线</title>
+<style>
+  /* ---------- 深色驾驶舱，单文件，零外链样式表 ---------- */
+  :root{
+    --bg:#070a0f;
+    --panel:rgba(20,26,36,0.72);
+    --ink:#e8eef5;
+    --muted:#93a3b8;
+    --line:#0066cc;        /* 上海 9 号线：类别色（固定，不随深度换色）*/
+    --line-deep:#004c99;
+    --surface:#0d1624;
+    --accent:#22c3ff;
+    --danger:#ff6b6b;
+    --ring:rgba(34,195,255,0.25);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body,#wrap{height:100%;width:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans SC",sans-serif;overflow:hidden}
+  #wrap{position:relative;display:flex;flex-direction:column}
+
+  /* 3D 画布：铺满，触控友好 */
+  #canvas-container{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none}
+  #canvas-container:active{cursor:grabbing}
+  canvas{display:block;width:100%;height:100%}
+
+  /* ---------- 覆盖层 UI ---------- */
+  #ui{
+    position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;
+    display:flex;flex-direction:column;color:var(--ink);z-index:10;
+    padding:12px;gap:8px;
+  }
+  #ui > *{pointer-events:auto}
+  .bar{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--ring);
+    border-radius:10px;padding:8px 12px;max-width:fit-content;
+    box-shadow:0 8px 32px rgba(0,0,0,0.45);
+  }
+  .bar label{font-size:12px;color:var(--muted);margin-right:6px;white-space:nowrap}
+  select,input[type=range],button{
+    background:#101824;color:var(--ink);border:1px solid var(--ring);border-radius:6px;
+    font-size:13px;padding:4px 8px;cursor:pointer;font-family:inherit
+  }
+  select{padding:3px 6px}
+  input[type=range]{width:150px;accent-color:var(--accent)}
+  .hint{font-size:12px;color:var(--muted);margin-left:8px;white-space:nowrap}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
+    color:var(--line);background:rgba(0,102,204,0.12);border-radius:6px;padding:2px 8px;font-size:12px
+  }
+  .chip .dot{width:8px;height:8px;border-radius:50%;background:var(--line);box-shadow:0 0 8px var(--line)}
+
+  /* 顶部标题 */
+  #header{justify-content:space-between;width:100%}
+  #title{font-size:17px;font-weight:700;letter-spacing:1px}
+  #subtitle{font-size:12px;color:var(--muted);font-weight:400}
+
+  /* 右下角：深度图例 + 操作提示 */
+  #panel-right{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+  .card{
+    background:var(--panel);border:1px solid var(--ring);border-radius:10px;
+    padding:10px 12px;min-width:170px;backdrop-filter:blur(6px);box-shadow:0 8px 32px rgba(0,0,0,0.45)
+  }
+  .card h4{font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
+  .rule{height:1px;background:var(--ring);margin:6px 0}
+  .legend-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink)}
+  .swatch{width:14px;height:14px;border-radius:3px;background:var(--line);box-shadow:0 0 6px var(--line)}
+  .depth-tick{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .ops{font-size:12px;color:var(--muted);line-height:1.5}
+  .ops b{color:var(--ink)}
+
+  /* 站点悬停提示 */
+  #tooltip{
+    position:absolute;pointer-events:none;background:rgba(12,18,28,0.92);
+    border:1px solid var(--ring);border-radius:8px;padding:8px 12px;font-size:13px;
+    color:var(--ink);display:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,0.5);z-index:20;
+  }
+  #tooltip .name{color:var(--accent);font-weight:700}
+  #tooltip .depth{color:var(--line);font-variant-numeric:tabular-nums}
+  #tooltip .transfer{color:#ffd166;margin-left:6px;font-size:12px;border:1px solid #ffd166;border-radius:4px;padding:0 4px}
+
+  /* 手机端收紧 */
+  @media (max-width:640px){
+    #ui{padding:8px;gap:6px}
+    #title{font-size:14px}
+    input[type=range]{width:110px}
+    .card{min-width:150px;padding:8px 10px}
+    .bar{padding:6px 10px}
+  }
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/metro-3d/"><meta name="description" content="地铁 3D 立体深度图 — 上海 9 号线"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="地铁 3D 立体深度图 — 上海 9 号线"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/metro-3d/"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="地铁 3D 立体深度图 — 上海 9 号线"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "地铁 3D 立体深度图 — 上海 9 号线", "description": "地铁 3D 立体深度图 — 上海 9 号线", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/metro-3d/", "url": "https://恭喜发财888.cn:9006/web/metro-3d/", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script>
+
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+</head>
+<body>
+<h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0">地铁 3D 立体深度图 — 上海 9 号线</h1><main style="display:contents">
+<div id="wrap">
+  <div id="canvas-container"></div>
+  <div id="tooltip"></div>
+
+  <div id="ui">
+    <div id="header" class="bar">
+      <div>
+        <div id="title">地下三维立体 · 地铁线路</div>
+        <div id="subtitle">深度编码：站点高低 = 地下埋深</div>
+      </div>
+      <div class="chip"><div class="dot"></div><span id="line-label">上海地铁 9 号线</span></div>
+    </div>
+
+    <div class="bar" style="justify-content:space-between;width:100%;margin-top:6px">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <label for="city">城市</label>
+        <select id="city"></select>
+        <label for="line">线路</label>
+        <select id="line"></select>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <label for="exag">深度放大 <span id="exag-val">20×</span></label>
+        <input type="range" id="exag" min="1" max="60" value="20">
+        <span class="hint">拖动旋转 · 滚轮缩放</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="panel-right">
+    <div class="card">
+      <h4>地下深度图例</h4>
+      <div class="legend-row"><div class="swatch"></div><span>9 号线（类别色）</span></div>
+      <div class="rule"></div>
+      <div class="legend-row"><span style="color:var(--muted)">柱长 / 垂直位置</span></div>
+      <div class="depth-tick" style="text-align:right">0 m · 地面</div>
+      <div class="depth-tick" style="text-align:right">−10 m</div>
+      <div class="depth-tick" style="text-align:right">−20 m</div>
+      <div class="depth-tick" style="text-align:right">−30 m</div>
+    </div>
+    <div class="card">
+      <h4>操作</h4>
+      <div class="ops">
+        <b>左拖</b>旋转 · <b>右拖</b>平移 · <b>滚轮</b>缩放<br>
+        点击站点查看埋深 · 切换城市/线路<br>
+        桌面/移动端自适应
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/addons/"
+  }
+}
+</script>
+
+<script type="module">
+/* ========================================================================
+   地铁 3D 立体深度图 —— v1 (上海 9 号线)
+   设计说明：
+   - 横轴 X = 线路沿线累计里程；纵轴 Y = 地下埋深（向下为负）；Z = 横向偏移（造成立体感）
+   - 线路颜色 = 线路实体（类别色，固定）；埋深 = 位置编码（Y 轴 + 下探柱），不抢线路色
+   - 数据结构预留：cities[city].lines[line].stations[]，可扩展至任意城市/线路
+   - 单文件，内联 CSS/JS，Three.js 经 CDN 引入
+   ======================================================================== */
+
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+// ------------------------------------------------------------------ 数据层（可扩展）
+// 埋深单位：米（m）。示意数据，后续可替换为真实测量/开数据。
+const CITIES = {
+  shanghai: {
+    name: '上海市',
+    lines: {
+      '9': {
+        name: '9 号线',
+        color: '#0066cc',          // 类别色：固定，不随深度/排名变换
+        stations: [
+          {name:'曹路',              dist:0,   depth:8,  transfer:false},
+          {name:'浦明路',            dist:3,   depth:10, transfer:false},
+          {name:'芳甸路',            dist:6,   depth:12, transfer:false},
+          {name:'金海路',            dist:9,   depth:14, transfer:false},
+          {name:'杨思',              dist:12,  depth:16, transfer:false},
+          {name:'中潇路',            dist:15,  depth:20, transfer:false},
+          {name:'年家圩',            dist:18,  depth:18, transfer:false},
+          {name:'临沂新村',          dist:21,  depth:15, transfer:false},
+          {name:'桂林路',            dist:25,  depth:19, transfer:true,  lines:'9/11'},
+          {name:'巨峰路',            dist:28,  depth:16, transfer:false},
+          {name:'陆家嘴',            dist:32,  depth:24, transfer:true,  lines:'2/9',  note:'黄浦江下穿附近'},
+          {name:'世纪大道',          dist:36,  depth:22, transfer:true,  lines:'2/4/6/9'},
+          {name:'南京东路',          dist:40,  depth:20, transfer:true,  lines:'2/9'},
+          {name:'人民广场',          dist:44,  depth:18, transfer:true,  lines:'1/2/8/9'},
+          {name:'新闸路',            dist:47,  depth:16, transfer:false},
+          {name:'打浦路',            dist:50,  depth:14, transfer:false},
+          {name:'一大会址·新天地',   dist:53,  depth:16, transfer:false},
+          {name:'徐家汇',            dist:57,  depth:20, transfer:true,  lines:'1/9/11'},
+          {name:'宜山路',            dist:60,  depth:18, transfer:false},
+          {name:'漕河泾开发区',      dist:64,  depth:16, transfer:false},
+          {name:'虹桥路',            dist:67,  depth:15, transfer:false},
+          {name:'钟乐路',            dist:70,  depth:14, transfer:false},
+          {name:'娄山关路',          dist:73,  depth:18, transfer:true,  lines:'2/15/9'},
+          {name:'中春路',            dist:77,  depth:15, transfer:false},
+          {name:'佘山',              dist:90,  depth:10, transfer:false}  // 西端终点，较浅
+        ]
+      }
+    }
+  }
+};
+
+// ------------------------------------------------------------------ 场景搭建
+const container = document.getElementById('canvas-container');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x070a0f);
+scene.fog = new THREE.Fog(0x070a0f, 60, 520);
+
+const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 2000);
+camera.position.set(330, -110, 300);
+
+const renderer = new THREE.WebGLRenderer({antialian:true, antialias:true, powerPreference:'high-performance'});
+renderer.setSize(container.clientWidth, container.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+container.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.rotateSpeed = 0.6;
+controls.minDistance = 120;
+controls.maxDistance = 900;
+controls.enablePan = true;
+controls.autoRotate = false;
+controls.autoRotateSpeed = 0.8;
+
+const light = new THREE.DirectionalLight(0xffffff, 1.2);
+light.position.set(120, 160, 80);
+light.castShadow = true;
+scene.add(light);
+scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+
+// 地面参考面（y=0）
+const ground = new THREE.GridHelper(560, 28, 0x223044, 0x111824);
+ground.position.y = 0;
+scene.add(ground);
+const groundPlane = new THREE.Mesh(
+  new THREE.PlaneGeometry(560, 560),
+  new THREE.MeshBasicMaterial({color:0x0e1726, transparent:true, opacity:0.35})
+);
+groundPlane.rotation.x = -Math.PI/2;
+groundPlane.position.y = 0.02;
+scene.add(groundPlane);
+
+// 深度参考轴（左侧垂直）：0 / −10 / −20 / −30 m 的视觉刻度
+function buildDepthAxis(){
+  const g = new THREE.Group();
+  const axisMat = new THREE.LineBasicMaterial({color:0x223044});
+  const axis = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-250,0,-40), new THREE.Vector3(-250,-340,-40)
+  ]), axisMat);
+  g.add(axis);
+  // 刻度短线
+  const tickGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-245,0,-40), new THREE.Vector3(-255,0,-40)
+  ]);
+  const ticks = [0,10,20,30].map(d=>{
+    const m = new THREE.Line(tickGeo, axisMat.clone());
+    m.position.set(0,-d*10,0); // 10x 预置，后续随放大更新
+    g.add(m);
+    return m;
+  });
+  scene.add(g);
+  return {group:g, ticks};
+}
+const depthAxis = buildDepthAxis();
+
+// 深度刻度标签（CSS2D，始终朝向摄像机）
+function addDepthLabel(text,y){
+  const el = document.createElement('div');
+  el.style.cssText='color:#5b6b82;font-size:12px;white-space:nowrap;text-shadow:0 0 6px #000';
+  el.textContent = text;
+  const obj = new CSS2DObject(el);
+  obj.position.set(-258, y, -40);
+  scene.add(obj);
+}
+addDepthLabel('地面 0 m', 0);
+addDepthLabel('−10 m', -100);
+addDepthLabel('−20 m', -200);
+addDepthLabel('−30 m', -300);
+
+// ------------------------------------------------------------------ 渲染函数
+let lineMesh, stationsGroup, pillarsGroup, curvePoints = [];
+let currentLine = null;
+let exaggeration = 20;
+
+function stationPosition(s, exag){
+  // X=里程(km*10)，Y=-埋深*放大，Z=横向正弦偏移造成立体蜿蜒
+  const x = s.dist * 10;
+  const y = -s.depth * exag;
+  const z = Math.sin(s.dist / 9) * 42 + Math.cos(s.dist / 13) * 18;
+  return new THREE.Vector3(x, y, z);
+}
+
+function clearLine(){
+  if (lineMesh) { scene.remove(lineMesh); lineMesh.geometry.dispose(); lineMesh.material.dispose(); lineMesh = null; }
+  if (stationsGroup){ scene.remove(stationsGroup); stationsGroup = null; }
+  if (pillarsGroup){ scene.remove(pillarsGroup); pillarsGroup = null; }
+  curvePoints = [];
+}
+
+function buildLine(cityId, lineId){
+  clearLine();
+  const city = CITIES[cityId];
+  const line = city.lines[lineId];
+  currentLine = line;
+  document.getElementById('line-label').textContent = `${city.name}地铁 ${line.name}`;
+
+  const color = new THREE.Color(line.color);
+  const exag = exaggeration;
+
+  // 计算所有站点三维位置
+  const pts = line.stations.map(s => stationPosition(s, exag));
+  curvePoints = pts;
+
+  // ---- 线路管道：Catmull-Rom 样条 + 管状几何（圆管体现立体）----
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const tube = new THREE.TubeGeometry(curve, pts.length * 6, 2.6, 12, false);
+  const mat = new THREE.MeshStandardMaterial({
+    color: color, emissive: color, emissiveIntensity: 0.35,
+    roughness: 0.35, metalness: 0.1, side: THREE.DoubleSide
+  });
+  lineMesh = new THREE.Mesh(tube, mat);
+  lineMesh.castShadow = true; lineMesh.receiveShadow = true;
+  scene.add(lineMesh);
+
+  // 深度下探柱：从地面（y=0）直下到站点，直观表现埋深
+  pillarsGroup = new THREE.Group();
+  stationsGroup = new THREE.Group();
+  const stationMeshes = []; // {mesh, station, el}
+
+  line.stations.forEach((s, i) => {
+    const p = pts[i];
+
+    // 下探柱
+    const pillar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.55, 0.55, Math.abs(p.y), 10),
+      new THREE.MeshStandardMaterial({color: color, transparent:true, opacity:0.35})
+    );
+    pillar.position.set(p.x, p.y/2, p.z);
+    pillar.rotation.x = Math.PI/2;
+    pillar.castShadow = true;
+    pillarsGroup.add(pillar);
+
+    // 站点球体（换乘站稍大）
+    const geo = new THREE.SphereGeometry(s.transfer ? 3.6 : 2.6, 16, 16);
+    const sm = new THREE.MeshStandardMaterial({color: color, emissive: color, emissiveIntensity:0.5});
+    const mesh = new THREE.Mesh(geo, sm);
+    mesh.position.copy(p);
+    mesh.castShadow = true;
+    mesh.userData = {station:s, index:i};
+    stationsGroup.add(mesh);
+    stationMeshes.push({mesh, station:s});
+
+    // 站点标签（CSS2D，始朝向相机）
+    const el = document.createElement('div');
+    el.style.cssText = `
+      color:#e8eef5;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;
+      background:rgba(12,18,28,0.85);border:1px solid rgba(0,102,204,0.45);
+      box-shadow:0 0 10px rgba(0,102,204,0.35);white-space:nowrap;pointer-events:none`;
+    el.textContent = s.name + (s.transfer ? ` (${s.lines})` : '');
+    const label = new CSS2DObject(el);
+    label.position.set(p.x, p.y + 4, p.z);
+    stationsGroup.add(label);
+  });
+
+  scene.add(pillarsGroup);
+  scene.add(stationsGroup);
+
+  // 相机看向全段
+  const box = new THREE.Box3().setFromObject(stationsGroup);
+  const center = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z);
+  const dist = maxDim * 1.6;
+  camera.position.set(center.x + dist*0.75, center.y - dist*0.45, center.z + dist*0.6);
+  camera.lookAt(center);
+  controls.target.copy(center);
+  controls.minDistance = maxDim * 0.5;
+  controls.maxDistance = maxDim * 4;
+  controls.update();
+}
+
+// ------------------------------------------------------------------ CSS2D 渲染器（标签）
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.setSize(container.clientWidth, container.clientHeight);
+labelRenderer.domElement.style.position = 'absolute';
+labelRenderer.domElement.style.top = '0';
+labelRenderer.domElement.style.pointerEvents = 'auto'; // 标签区可交互（但选框靠射线）
+container.appendChild(labelRenderer.domElement);
+
+// ------------------------------------------------------------------ 射线选中 + 悬停提示
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2(-1,-1);
+const tooltip = document.getElementById('tooltip');
+
+function getIntersect(x,y){
+  mouse.set((x/container.clientWidth)*2-1, -(y/container.clientHeight)*2+1);
+  raycaster.setFromCamera(mouse, camera);
+  return raycaster.intersectObjects(stationsGroup ? stationsGroup.children.filter(c=>c.isMesh):[], false);
+}
+
+function showTooltip(station){
+  const transferHtml = station.transfer ? `<span class="transfer">换乘 ${station.lines}</span>` : '';
+  const noteHtml = station.note ? `<div style="font-size:12px;color:#93a3b8;margin-top:3px">${station.note}</div>` : '';
+  tooltip.innerHTML = `<div class="name">${station.name}</div>
+    <div class="depth">地下埋深 ≈ ${station.depth} m</div>${transferHtml}${noteHtml}`;
+  tooltip.style.display = 'block';
+}
+function hideTooltip(){ tooltip.style.display = 'none'; }
+
+container.addEventListener('mousemove', e=>{
+  const rect = container.getBoundingClientRect();
+  const hits = getIntersect(e.clientX - rect.left, e.clientY - rect.top);
+  if (hits.length){
+    const d = hits[0].object.userData.station;
+    showTooltip(d);
+    tooltip.style.left = (e.clientX + 14) + 'px';
+    tooltip.style.top = (e.clientY + 14) + 'px';
+  } else { hideTooltip(); }
+});
+container.addEventListener('mouseleave', hideTooltip);
+container.addEventListener('touchstart', e=>{
+  const rect = container.getBoundingClientRect();
+  const t = e.touches[0];
+  const hits = getIntersect(t.clientX - rect.left, t.clientY - rect.top);
+  if (hits.length){
+    const d = hits[0].object.userData.station;
+    showTooltip(d);
+    tooltip.style.left = (t.clientX + 14) + 'px';
+    tooltip.style.top = (t.clientY + 14) + 'px';
+  }
+}, {passive:true});
+
+// ------------------------------------------------------------------ UI 联动
+const citySel = document.getElementById('city');
+const lineSel = document.getElementById('line');
+const exagIn = document.getElementById('exag');
+const exagVal = document.getElementById('exag-val');
+
+function populateUI(){
+  citySel.innerHTML = '';
+  Object.keys(CITIES).forEach(cid=>{
+    const o = document.createElement('option'); o.value = cid; o.textContent = CITIES[cid].name;
+    citySel.appendChild(o);
+  });
+  refreshLines();
+}
+function refreshLines(){
+  lineSel.innerHTML = '';
+  const lines = CITIES[citySel.value].lines;
+  Object.keys(lines).forEach(lid=>{
+    const o = document.createElement('option'); o.value = lid; o.textContent = lines[lid].name;
+    lineSel.appendChild(o);
+  });
+  buildLine(citySel.value, lineSel.value);
+}
+citySel.addEventListener('change', refreshLines);
+lineSel.addEventListener('change', ()=>buildLine(citySel.value, lineSel.value));
+
+exagIn.addEventListener('input', ()=>{
+  exaggeration = +exagIn.value;
+  exagVal.textContent = exaggeration + '×';
+  // 更新深度轴刻度位置
+  depthAxis.ticks.forEach((m,i)=>{
+    const d = (i+1)*10;
+    m.position.set(0, -d*exag, 0);
+  });
+  // 重建线路（站点位置随放大变化）
+  buildLine(citySel.value, lineSel.value);
+});
+
+// ------------------------------------------------------------------ 动画循环
+const clock = new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  // 轻微浮动呼吸，增强立体感
+  if (lineMesh){
+    lineMesh.material.emissiveIntensity = 0.35 + 0.15*Math.sin(t*1.5);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+}
+
+// ------------------------------------------------------------------ 窗口适配
+window.addEventListener('resize', ()=>{
+  const w = container.clientWidth, h = container.clientHeight;
+  camera.aspect = w/h; camera.updateProjectionMatrix();
+  renderer.setSize(w,h);
+  labelRenderer.setSize(w,h);
+});
+
+// ------------------------------------------------------------------ 启动
+populateUI();
+buildLine('shanghai','9');
+animate();
+
+// ------------------------------------------------------------------ 扩展注释（供后续接入真实数据/其他城市）
+/*
+  新增城市/线路只需在 CITIES 里追加：
+    CITIES.beijing = { name:'北京市', lines:{ '13':{ name:'13 号线', color:'#d62728', stations:[...] } } }
+  color 按类别固定顺序选取（不可循环复用），避免不同线路色碰撞。
+  stations.dist 可换成真实经纬度投影（x=lon,z=lat），depth 填真实埋深米数。
+  buildLine(‘beijing’,‘13’) 即可切换；UI 选择框会自动列出。
+*/
+</script>
+</main><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

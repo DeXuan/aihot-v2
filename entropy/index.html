@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ENTROPY 熵 · 人生熵增审计仪</title>
+<style>
+:root{
+  --bg:#070a0f; --panel:#0d1420; --panel2:#111a2a; --line:#ffffff14;
+  --tx:#d7e1f0; --tx2:#8b9bb4; --accent:#2dd4bf; --red:#fb7185; --green:#4ade80;
+  --ff:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font-family:var(--ff);font-size:12px;line-height:1.6;}
+a{color:var(--accent)}
+.wrap{max-width:1160px;margin:0 auto;padding:20px 16px 60px;position:relative}
+header{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#164e63,#155e75);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo svg{width:26px;height:26px}
+h1{font-size:18px;letter-spacing:2px}
+h1 small{display:block;font-size:12px;color:var(--tx2);letter-spacing:1px;font-weight:400;margin-top:2px}
+.subtitle{color:var(--tx2);font-size:12px;flex:1;min-width:200px}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:20px;color:var(--tx2)}
+
+.grid{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+@media (max-width:840px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative;overflow:hidden}
+.card h2{font-size:12px;color:var(--tx2);letter-spacing:1.5px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h2::before{content:'';width:3px;height:12px;background:var(--accent);border-radius:2px;display:inline-block}
+.card.full{grid-column:1/-1}
+
+.veredict-card{border-left:3px solid var(--accent);padding:12px 14px;background:var(--panel2);border-radius:0 8px 8px 0}
+.v-title{font-size:15px;color:var(--accent);margin-bottom:6px}
+.v-text{color:var(--tx2);font-size:12px;line-height:1.8}
+.v-text b{color:var(--tx)}
+.empty{color:var(--tx2);padding:24px;text-align:center}
+.hint{color:var(--tx2);font-size:12px;margin-top:8px}
+
+/* 象限 */
+#quadBox svg{display:block;max-width:320px;margin:0 auto}
+.quad-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.quad-state{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.qd{font-size:13px;color:var(--tx);display:flex;align-items:center;gap:5px}
+.qd i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.qsub{font-size:12px;color:var(--tx2)}
+
+/* 通用数值 */
+.reg-score{font-size:12px;margin-bottom:8px}
+.reg-score b{font-size:24px}
+.reg-score span{color:var(--tx2);margin-left:4px}
+.kv{background:#ffffff08;border:1px solid var(--line);border-radius:6px;padding:5px 7px;display:flex;flex-direction:column;gap:1px}
+.kv span{color:var(--tx2);font-size:12px}
+.kv b{font-size:12px}
+
+/* 分配/结构条 */
+.alloc-bars{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.alloc-row{display:grid;grid-template-columns:44px 1fr 40px;align-items:center;gap:6px}
+.alloc-lbl{font-size:12px;color:var(--tx2);text-align:right}
+.alloc-track{position:relative;height:10px;background:#ffffff0a;border-radius:5px;overflow:hidden}
+.alloc-bar{height:100%;border-radius:5px}
+.alloc-tgt{position:absolute;top:-2px;width:2px;height:14px;background:#fff;box-shadow:0 0 3px #000}
+.alloc-v{font-size:12px;color:var(--tx2)}
+
+/* 漏损 */
+.leak-flag{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.leak-chip{font-size:12px;padding:3px 8px;border:1px solid #fb718566;border-radius:20px;color:#fb7185;background:#fb718511}
+
+/* 轨迹 */
+#trajBox svg{display:block;width:100%}
+
+/* 逐日象限带 */
+.daily-wrap{display:flex;gap:2px;flex-wrap:wrap}
+.daily-cell{width:13px;height:13px;border-radius:3px;border:1px solid #ffffff22;position:relative;flex:0 0 auto}
+.daily-cell i{position:absolute;inset:3px;background:currentColor;opacity:.35;border-radius:1px}
+
+/* 表格 */
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:5px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--tx2);font-weight:400;font-size:12px}
+td:first-child{color:var(--tx2);text-align:left}
+tr:hover td{background:#ffffff06}
+.act{width:52px}
+.qd-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+
+/* 表单 */
+.f-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 16px}
+@media (max-width:840px){.f-grid{grid-template-columns:1fr}}
+.f-item{display:grid;grid-template-columns:60px 1fr 40px;align-items:center;gap:6px}
+.f-item label{font-size:12px;color:var(--tx2)}
+.f-item .h-val{font-size:12px;color:var(--tx2);text-align:right;grid-column:span 1}
+.range-val{font-size:12px;text-align:right;color:var(--tx)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;background:#ffffff1a;border-radius:2px;outline:none;width:100%}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+input[type=date]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:focus-visible,.toolbar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=date]{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:4px 8px;font:inherit}
+button{font-family:var(--ff);cursor:pointer}
+.primary{background:linear-gradient(135deg,#0e7490,#0891b2);color:#fff;border:none;border-radius:8px;padding:10px 18px;font-size:12px;margin-top:12px;width:100%;letter-spacing:1px}
+.primary:hover{filter:brightness(1.2)}
+.mini{background:none;border:1px solid var(--line);color:var(--red);border-radius:4px;width:22px;height:22px;font-size:12px;line-height:1}
+.mini:hover{background:#fb718522}
+.toolbar{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.toolbar button{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:5px 12px;font-size:12px}
+.toolbar button:hover{border-color:var(--accent);color:var(--accent)}
+
+footer{margin-top:26px;color:var(--tx2);font-size:12px;border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#demoTag{color:var(--accent)}
+
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#0e7490;color:#fff;padding:8px 18px;border-radius:8px;font-size:12px;opacity:0;transition:.3s;pointer-events:none;z-index:50}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+[data-theme="light"]{--bg:#f4f6fa;--panel:#fff;--panel2:#f0f4fa;--line:#00000014;--tx:#16233a;--tx2:#5c6b82;--accent:#0e7490}
+[data-theme="dark"]{--bg:#070a0f;--panel:#0d1420;--panel2:#111a2a;--line:#ffffff14;--tx:#d7e1f0;--tx2:#8b9bb4;--accent:#2dd4bf}
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/entropy/"><meta name="description" content="ENTROPY 熵 · 人生熵增审计仪"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="ENTROPY 熵 · 人生熵增审计仪"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/entropy/"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="ENTROPY 熵 · 人生熵增审计仪"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "ENTROPY 熵 · 人生熵增审计仪", "description": "ENTROPY 熵 · 人生熵增审计仪", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/entropy/", "url": "https://恭喜发财888.cn:9006/web/entropy/", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script>
+
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+</head>
+<body><main style="display:contents">
+<div class="wrap">
+  <header>
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="1.4"><path d="M12 3v6"/><path d="M12 9c-3 3-3 6 0 9s3 6 0 9" stroke-width="1.2"/><circle cx="12" cy="6" r="1.6"/><path d="M4 17c2-1 3-3 3-5s-1-4-3-5" stroke-width="1"/><path d="M20 17c-2-1-3-3-3-5s1-4 3-5" stroke-width="1"/></svg></div>
+    <h1>ENTROPY 熵<small>人生熵增审计仪 · Entropy &amp; Dissipative Structure Audit</small></h1>
+    <div class="badges">
+      <span class="badge">分配熵</span><span class="badge">结构熵</span><span class="badge">热寂预警</span><span class="badge">麦克斯韦妖</span><span class="badge">耗散结构</span>
+    </div>
+    <div class="toolbar">
+      <button id="loadDemo">示例 90 天</button>
+      <button id="export">导出</button>
+      <button id="import">导入</button>
+      <button id="clearAll">清空</button>
+      <button id="themeBtn" aria-label="切换主题">◐</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card full" id="summaryCard"><h2>熵增判读</h2><div id="verdictBox"></div></div>
+    <div class="card"><h2>相空间 · 热寂预警</h2><div id="quadBox"></div></div>
+    <div class="card"><h2>分配熵（碎片度）</h2><div id="allocBox"></div></div>
+    <div class="card"><h2>结构熵（对齐人生目标）</h2><div id="structBox"></div></div>
+    <div class="card"><h2>能量漏损定位</h2><div id="leakBox"></div></div>
+    <div class="card"><h2>麦克斯韦妖（逆熵能力）</h2><div id="mwBox"></div></div>
+    <div class="card"><h2>耗散结构（普里高津）</h2><div id="disBox"></div></div>
+    <div class="card full"><h2>熵增轨迹（秩序度变化）</h2><div id="trajBox"></div></div>
+    <div class="card full"><h2>逐日象限带</h2><div id="dailyBox"></div></div>
+    <div class="card full" id="formCard"><h2>录入今天的投入</h2>
+      <form id="form" onsubmit="return false">
+        <div class="f-item" style="grid-template-columns:60px 1fr;margin-bottom:8px"><label for="inDate">日期</label><input type="date" id="inDate" style="grid-column:span 2;max-width:180px"></div>
+        <div class="f-grid" id="tankForm"></div>
+        <button type="submit" class="primary" id="btnSave">保存今日记录</button>
+        <button type="button" class="toolbar" style="margin:0" id="btnNew">新建（今日）</button>
+      </form>
+    </div>
+    <div class="card full"><h2>历史记录 · <span id="count">0</span> 天</h2>
+      <div class="tbl-scroll" tabindex="0" role="region" aria-label="历史记录表（可横向滚动）">
+        <table>
+          <thead><tr><th>日期</th><th>投入 8 舱 (h)</th><th>价值 8 舱</th><th>碎片</th><th>秩序</th><th>象限</th><th></th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>本地优先 · 数据存于浏览器 · 零外链 · 零依赖 · <span id="demoTag">示例预览中</span></span>
+    <span id="footer-meta"></span>
+  </footer>
+</div>
+<div id="toast"></div>
+<script>
+"use strict";
+
+// ENTROPY 熵 · 人生熵增审计仪
+// src/engine.js — 纯函数分析内核（无 DOM，可测试）
+// 输入: 日记录 [{date, hours:[8舱投入小时 0-16], value:[8舱价值评分 0-100]}]
+// 输出: 分配熵 / 结构熵 / 热寂预警 / 漏损定位 / 麦克斯韦妖指数 / 耗散结构 / 熵增轨迹
+
+const TANKS = [
+  { key: 'work',    name: '工作',   color: '#22d3ee' },
+  { key: 'study',   name: '学习',   color: '#a78bfa' },
+  { key: 'health',  name: '健康',   color: '#4ade80' },
+  { key: 'relation',name: '关系',   color: '#f472b6' },
+  { key: 'family',  name: '家庭',   color: '#fbbf24' },
+  { key: 'finance', name: '财务',   color: '#60a5fa' },
+  { key: 'growth',  name: '成长',   color: '#2dd4bf' },
+  { key: 'rest',    name: '休息',   color: '#fb7185' },
+];
+const TANK_KEYS = TANKS.map(t => t.key);
+const TANK_NAME = Object.fromEntries(TANKS.map(t => [t.key, t.name]));
+const TANK_COLOR = Object.fromEntries(TANKS.map(t => [t.key, t.color]));
+
+// 人生加权目标（8 舱理想投入占比）：热力学中的「最大熵态」并非目标，
+// 人生目标是**偏离纯随机**的「理想有序态」——加权目标即人生第二定律的「吸引子」
+const TARGET_SHARE = {
+  work: 0.24, study: 0.14, health: 0.12, relation: 0.10,
+  family: 0.12, finance: 0.08, growth: 0.12, rest: 0.08,
+};
+
+const clamp = (v, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
+const mid = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0;
+const std = a => {
+  if (a.length < 2) return 0;
+  const m = mid(a);
+  return Math.sqrt(a.reduce((s, v) => s + (v - m) * (v - m), 0) / (a.length - 1));
+};
+const round1 = v => Math.round(v * 10) / 10;
+const round2 = v => Math.round(v * 100) / 100;
+
+// ---- 数据规整 ----
+function sanitize(rows) {
+  return (rows || [])
+    .filter(r => r && typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date))
+    .map(r => {
+      const hours = TANK_KEYS.map((_, i) => {
+        const v = Number(Array.isArray(r.hours) ? r.hours[i] : NaN);
+        return isFinite(v) ? clamp(v, 0, 16) : null;
+      });
+      const value = TANK_KEYS.map((_, i) => {
+        const v = Number(Array.isArray(r.value) ? r.value[i] : NaN);
+        return isFinite(v) ? clamp(v) : null;
+      });
+      return { date: r.date, hours, value };
+    })
+    .filter(r => r.hours.some(v => v != null && v > 0) || r.value.some(v => v != null && v > 0))
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+    .filter((r, i, all) => i === 0 || all[i - 1].date !== r.date);
+}
+
+// ---- 1. 分配熵（香农）：一天时间在 8 舱的「碎片度」0-1 ----
+// 纯随机均匀分配熵=1（最大无序）；集中到单一舱熵=0（最大有序但失衡）
+// 人生目标不是熵=0，而是靠近「理想有序态」——见结构熵
+function allocEntropy(rec) {
+  const h = rec.hours.map(v => (v == null ? 0 : v));
+  const total = h.reduce((s, v) => s + v, 0);
+  if (total <= 0) return null;
+  const p = h.map(v => v / total).filter(x => x > 0);
+  let H = 0;
+  for (const x of p) H -= x * Math.log2(x);
+  return {
+    H: round2(H), // 0..log2(8)=3
+    Hn: round2(H / Math.log2(TANK_KEYS.length)), // 归一化 0-1
+    total: Math.round(total),
+    dist: h.map(v => round1(v)),
+  };
+}
+
+// ---- 2. 结构熵（KL 散度）：实际投入分布 vs 人生加权目标 ----
+// KL = Σ p_i log(p_i/q_i)。KL=0 完美对齐目标；越大偏离越严重
+// 反向定义「秩序度」= exp(-KL)，0-1
+function structEntropy(rec) {
+  const h = rec.hours.map(v => (v == null ? 0 : v));
+  const total = h.reduce((s, v) => s + v, 0);
+  if (total <= 0) return null;
+  const p = h.map(v => v / total);
+  let kl = 0;
+  for (let i = 0; i < p.length; i++) {
+    const q = TARGET_SHARE[TANK_KEYS[i]];
+    if (p[i] > 0) kl += p[i] * Math.log2(p[i] / q);
+  }
+  // 若 p 在某些舱=0 而目标>0，用小量代替避免无穷
+  return {
+    kl: round2(kl),
+    order: round2(Math.exp(-kl)), // 0-1，越近 1 越有序（对齐人生目标）
+    p: p.map(round1),
+    q: TANK_KEYS.map(k => TARGET_SHARE[k]),
+  };
+}
+
+// ---- 3. 热寂预警：相空间 (活跃度, 秩序度) 位置 ----
+// 热寂 = 低活跃 + 低秩序（既不动也不对齐目标，能量散尽）
+// 高活跃 + 高秩序 = 「活水」耗散结构（生命力强）
+// 高活跃 + 低秩序 = 「混沌」（乱动）  低活跃 + 高秩序 = 「休眠」（停滞但有序）
+function heatDeath(rec) {
+  const ae = allocEntropy(rec), se = structEntropy(rec);
+  if (!ae || !se) return null;
+  const active = clamp(ae.total / 14, 0, 1); // 总投入小时 / 理想 14h
+  const order = se.order;
+  const s = active + order; // 生命力代理
+  let quadrant;
+  if (active >= 0.6 && order >= 0.6) quadrant = { key: 'live',  name: '活水',   sub: '高投入 + 高对齐：耗散结构，生命力旺盛', color: '#4ade80' };
+  else if (active >= 0.6 && order < 0.6) quadrant = { key: 'chaos', name: '混沌', sub: '高投入 + 低对齐：忙碌但散乱，能量空耗', color: '#fbbf24' };
+  else if (active < 0.6 && order >= 0.6) quadrant = { key: 'dorm',  name: '休眠', sub: '低投入 + 高对齐：有序但停滞，潜力未发', color: '#60a5fa' };
+  else quadrant = { key: 'dead',  name: '热寂', sub: '低投入 + 低对齐：能量近散尽，预警', color: '#fb7185' };
+  return {
+    active: round2(active), order: round2(order), vitality: round2(s / 2),
+    quadrant,
+    // 预警：当日落入热寂象限（连续 3 天检测在 analyze 中实现）
+    warning: quadrant.key === 'dead',
+  };
+}
+
+// ---- 4. 漏损定位：热机效率比 = 有效产出 / 总投入 ----
+// 每个舱效率 = value/100 产出密度；全局效率 = Σ(value×hours)/Σ(hours)
+// 漏损舱 = 投入占比高但产出密度低（效率 < 全局 × 0.8）
+function leakLocate(rec) {
+  const { hours, value } = rec;
+  let num = 0, den = 0;
+  const detail = [];
+  for (let i = 0; i < TANK_KEYS.length; i++) {
+    const h = hours[i], v = value[i];
+    if (h == null || h <= 0 || v == null) { detail.push(null); continue; }
+    const eff = v / 100; // 产出密度
+    num += eff * h; den += h;
+    detail.push({ tank: TANK_KEYS[i], hours: round1(h), eff: round1(eff), output: round1(eff * h) });
+  }
+  if (!den) return null;
+  const eff = num / den;
+  const leaks = (detail || []).filter(d => d && d.hours / den >= 0.15 && d.eff < eff * 0.8)
+    .map(d => ({ ...d, gap: round2(1 - d.eff / eff) }));
+  return { eff: round2(eff), den: round1(den), leaks, detail };
+}
+
+// ---- 5. 麦克斯韦妖指数：dS/dt 逆熵能力（连续 3 天结构熵变化） ----
+// 人生麦克斯韦妖 = 主动排序能量（把时间重新分配到目标舱）的能力
+// 负 dS/dt = 逆熵（在对抗混乱） 正 = 熵增（在加速混乱）
+function maxwellDemo(rows) {
+  const rs = sanitize(rows);
+  if (rs.length < 2) return null;
+  const sers = rs.map(r => structEntropy(r)).filter(Boolean);
+  if (sers.length < 2) return null;
+  const n = sers.length;
+  const x = [], y = [];
+  for (let i = 0; i < n; i++) { x.push(i); y.push(sers[i].order); }
+  const slope = linSlope(x, y); // 秩序度/天
+  const recent = sers.slice(-3);
+  const recentSlope = recent.length >= 2
+    ? (recent[recent.length - 1].order - recent[0].order) / (recent.length - 1)
+    : slope;
+  const dS = round2(recentSlope * 7); // 每周逆熵量（正=逆熵：秩序度上升）
+  return {
+    dS, // 每周
+    trend: round2(slope * 7),
+    orderNow: sers[n - 1].order,
+    orderStart: sers[0].order,
+    delta: round2(sers[n - 1].order - sers[0].order),
+    level: dS > 0.05 ? { key: 'neg', name: '逆熵体', sub: 'dS > 0：正在主动排序，对抗混乱', color: '#4ade80' }
+      : dS > -0.05 ? { key: 'flat', name: '平衡体', sub: 'dS ≈ 0：维持有序，未进未退', color: '#22d3ee' }
+      : { key: 'pos', name: '熵增体', sub: 'dS < 0：正在加速混乱，需干预', color: '#fb7185' },
+    n,
+  };
+}
+function linSlope(x, y) {
+  const n = x.length; if (n < 2) return 0;
+  const mx = mid(x), my = mid(y);
+  let num = 0, den = 0;
+  for (let i = 0; i < n; i++) { num += (x[i] - mx) * (y[i] - my); den += (x[i] - mx) ** 2; }
+  return den ? num / den : 0;
+}
+
+// ---- 6. 耗散结构：输入-输出流（普里高津） ----
+// 输入 = 总投入小时；输出 = Σ(效率×投入)；耗散 = 输入 - 输出
+// 高输入高输出 = 强耗散结构（活）  高输入低输出 = 热机低效（耗散浪费）
+function dissipate(rec) {
+  const ae = allocEntropy(rec), ll = leakLocate(rec);
+  if (!ae || !ll) return null;
+  const input = ae.total;
+  const output = ll.detail ? ll.detail.reduce((s, d) => s + (d ? d.output : 0), 0) : 0;
+  const waste = input - output;
+  return {
+    input: round1(input), output: round1(output), waste: round1(waste),
+    rate: round2(output / input), // 能量利用率
+  };
+}
+
+// ---- 7. 熵增轨迹：逐日秩序度序列 + 趋势 + 变更点 ----
+function entropyTrajectory(rows, orders) {
+  const rs = sanitize(rows);
+  const pts = [];
+  if (orders && orders.length === rs.length) {
+    // 使用预计算的秩序度
+    rs.forEach((r, i) => {
+      if (orders[i] != null) pts.push({ date: r.date, order: orders[i], kl: 0 });
+    });
+  } else {
+    for (const r of rs) {
+      const se = structEntropy(r);
+      if (se) pts.push({ date: r.date, order: se.order, kl: se.kl });
+    }
+  }
+  if (!pts.length) return { pts: [], trend: null, reason: '暂无数据' };
+  const orderVals = pts.map(p => p.order);
+  const slope = pts.length >= 2 ? linSlope(pts.map((_, i) => i), orderVals) : 0;
+  const m = mid(orderVals), sd = std(orderVals);
+  let regime = m >= 0.7 ? '有序态' : m >= 0.5 ? '过渡态' : '混乱态';
+  // 变异系数：波动大 = 系统不稳定
+  const cv = m ? sd / m : 0;
+  return {
+    pts,
+    trend: round2(slope * 7),
+    mean: round2(m), sd: round2(sd), cv: round2(cv),
+    regime,
+    first: round2(orderVals[0]), last: round2(orderVals[orderVals.length - 1]),
+    delta: round2(orderVals[orderVals.length - 1] - orderVals[0]),
+  };
+}
+
+// ---- 8. 一句话结论 ----
+function verdict(traj, hd, ll, mw, dis, heatDeathWarning) {
+  if (!traj || !traj.pts.length || !hd) return null;
+  const parts = [];
+  const warn = heatDeathWarning ? ' ⚠ 连续 3 天热寂，需紧急干预' : '';
+  parts.push(`当前处于**${hd.quadrant.name}态**（生命力 ${(hd.vitality * 100).toFixed(0)}/100）：${hd.quadrant.sub}${warn}`);
+  if (mw) parts.push(mw.level.key === 'neg' ? `你是**${mw.level.name}**，每周逆熵 ${Math.abs(mw.dS).toFixed(2)}（在主动排序）`
+    : mw.level.key === 'flat' ? `你是**${mw.level.name}**，dS/dt 持平` : `你是**${mw.level.name}**，每周熵增 ${Math.abs(mw.dS).toFixed(2)}`);
+  if (ll && ll.leaks.length) parts.push(`能量漏损在 **${ll.leaks.map(l => TANK_NAME[l.tank]).join('、')}**（投入高但产出低）`);
+  if (dis) parts.push(dis.rate < 0.6 ? `能量利用率仅 ${(dis.rate * 100).toFixed(0)}%，耗散 ${dis.waste.toFixed(1)}h` : `能量利用率 ${(dis.rate * 100).toFixed(0)}%`);
+  parts.push(`系统呈**${traj.regime}**（平均秩序度 ${(traj.mean * 100).toFixed(0)}，波动 CV ${traj.cv.toFixed(2)}）`);
+  return parts.join('；') + '。';
+}
+
+// ---- 汇总 ----
+function analyze(rows) {
+  const rs = sanitize(rows);
+  // 缓存 structEntropy 结果，避免在 entropyTrajectory 和 daily 中重复计算
+  const seCache = rs.map(r => structEntropy(r));
+  const orders = seCache.map(se => se ? se.order : null);
+  const traj = entropyTrajectory(rs, orders);
+  const last = rs[rs.length - 1] || null;
+  const hd = last ? heatDeath(last) : null;
+  const ll = last ? leakLocate(last) : null;
+  const mw = maxwellDemo(rs);
+  const dis = last ? dissipate(last) : null;
+
+  // 连续 3 天热寂预警
+  let heatDeathWarning = false;
+  if (rs.length >= 3) {
+    const last3 = rs.slice(-3);
+    heatDeathWarning = last3.every(r => {
+      const q = heatDeath(r);
+      return q && q.quadrant.key === 'dead';
+    });
+  }
+
+  const daily = rs.map((r, i) => {
+    const se = seCache[i], ae = allocEntropy(r), hd2 = heatDeath(r);
+    return {
+      date: r.date, order: se ? se.order : null, Hn: ae ? ae.Hn : null,
+      vitality: hd2 ? hd2.vitality : null, quadrant: hd2 ? hd2.quadrant.key : null,
+    };
+  });
+  return {
+    n: rs.length, traj, last, hd, leaks: ll, maxwell: mw, dissipate: dis, daily,
+    heatDeathWarning,
+    verdict: traj && traj.pts.length && hd ? verdict(traj, hd, ll, mw, dis, heatDeathWarning) : null,
+  };
+}
+
+// src/data.js — 存储 + 示例数据 + 导入导出 (localStorage, 本地优先)
+const KEY = 'entropy.store.v1';
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) { const j = JSON.parse(raw); if (j && Array.isArray(j.rows)) return j; }
+  } catch (e) {}
+  return { version: 1, rows: [] };
+}
+function saveStore(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+function clearStore() { try { localStorage.removeItem(KEY); } catch (e) {} }
+
+function todayStr() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+// 示例数据: 90 天，一个「白天工作 + 晚间学习 + 周末家庭」的活水型故事
+// 工作日投入：工作 8h 学习 2.5h 健康 1h 关系 0.5h 家庭 1h 财务 0.5h 成长 1h 休息 1.5h
+// 周末投入：工作 2h 学习 1.5h 健康 2h 关系 2.5h 家庭 3h 财务 0.5h 成长 1h 休息 2.5h
+// 价值评分：工作 70 学习 65 健康 80 关系 75 家庭 85 财务 60 成长 70 休息 55
+function demoRows() {
+  const rows = [];
+  const start = new Date('2026-08-04');
+  const p = n => String(n).padStart(2, '0');
+  const fmt = x => `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`;
+  const workH = [8, 2.5, 1, 0.5, 1, 0.5, 1, 1.5];
+  const weekH = [2, 1.5, 2, 2.5, 3, 0.5, 1, 2.5];
+  const workV = [70, 65, 80, 75, 85, 60, 70, 55];
+  const weekV = [55, 60, 85, 80, 90, 55, 72, 60];
+  for (let i = 0; i < 90; i++) {
+    const d = new Date(start); d.setDate(d.getDate() + i);
+    const wk = d.getDay() === 0 || d.getDay() === 6;
+    // 渐强故事：中段有 10 天「混沌期」（工作狂 12h 值低），后段逆熵回升
+    const phase = i < 35 ? 0 : i < 60 ? 1 : 2;
+    let hours, value;
+    if (phase === 0) { hours = wk ? weekH : workH; value = wk ? weekV : workV; }
+    else if (phase === 1) {
+      // 混沌：工作 11h，其他全压，值低
+      hours = wk ? [3, 1, 2, 1.5, 3, 0.5, 0.5, 2] : [11, 1, 0.5, 0.3, 0.8, 0.3, 0.5, 0.8];
+      value = wk ? [50, 55, 75, 70, 82, 50, 55, 50] : [55, 40, 45, 40, 50, 40, 35, 40];
+    } else {
+      // 逆熵：按人生目标重新分配，值高
+      hours = wk ? [2.5, 2, 2, 2.5, 3.5, 0.8, 1.2, 2.5] : [7.5, 3, 1.5, 0.8, 1.5, 0.8, 1.8, 1.5];
+      value = wk ? [60, 75, 88, 85, 92, 65, 78, 62] : [78, 82, 85, 78, 88, 70, 80, 60];
+    }
+    // 轻微噪声
+    hours = hours.map(h => Math.max(0, Math.round((h + (Math.sin(i * 1.7 + h) * 0.3)) * 10) / 10));
+    rows.push({ date: fmt(d), hours, value });
+  }
+  return rows;
+}
+
+function exportJSON(s) {
+  const blob = new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `entropy-${todayStr()}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+function importJSON(text) {
+  const j = JSON.parse(text);
+  if (!j || !Array.isArray(j.rows)) throw new Error('格式不符: 缺少 rows 数组');
+  const valid = j.rows.filter(r => r && r.date);
+  return { version: 1, rows: valid };
+}
+
+// src/ui.js — ENTROPY · UI 层：深色驾驶舱渲染 + 交互（零依赖）
+// 刻意避开 SVG 文字随 viewBox 缩放（字号恒为真实 px，见 STAKES/CHRONO 同款坑）
+
+let state = { store: loadStore(), editing: -1, demo: false };
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const ACC = ['#22d3ee', '#a78bfa', '#4ade80', '#f472b6', '#fbbf24', '#60a5fa', '#2dd4bf', '#fb7185'];
+const c = i => TANK_COLOR[TANK_KEYS[i]];
+
+function applyRows(rows) { state.store.rows = rows; if (!state.demo) saveStore(state.store); render(); }
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), 2200); }
+function svg(tag, attrs) { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+// ────── 一句话结论 ──────
+function renderVerdict(res) {
+  const box = $('#verdictBox'); box.innerHTML = '';
+  if (!res.verdict) { box.appendChild(el('div', 'empty', '还没有数据 · 先录入今天或加载示例')); return; }
+  const d = el('div', 'veredict-card');
+  d.appendChild(el('div', 'v-title', '熵增判读'));
+  const v = el('div', 'v-text');
+  v.innerHTML = res.verdict.replace(/\*\*/g, '<b>').replace(/\*\*/g, '</b>');
+  d.appendChild(v);
+  box.appendChild(d);
+}
+
+// ────── 相空间四象限（热寂预警） ──────
+function renderQuadrant(hd) {
+  const box = $('#quadBox'); box.innerHTML = '';
+  if (!hd) { box.appendChild(el('div', 'empty', '暂无数据')); return; }
+  // 4 象限网格
+  const W = 300, H = 200, P = { l: 34, r: 10, t: 10, b: 24 };
+  const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: '100%' });
+  const x0 = P.l, x1 = W - P.r, y0 = P.t, y1 = H - P.b;
+  const mx = x0 + (x1 - x0) * 0.6, my = y0 + (y1 - y0) * 0.6;
+  // 分区底色
+  const qc = { live: '#4ade8018', chaos: '#fbbf2415', dorm: '#60a5fa15', dead: '#fb71851e' };
+  const rects = [
+    [x0, y0, mx - x0, my - y0, 'live'], [mx, y0, x1 - mx, my - y0, 'chaos'],
+    [x0, my, mx - x0, y1 - my, 'dorm'], [mx, my, x1 - mx, y1 - my, 'dead'],
+  ];
+  for (const [rx, ry, rw, rh, k] of rects) sv.appendChild(svg('rect', { x: rx, y: ry, width: rw, height: rh, fill: qc[k], stroke: '#ffffff10' }));
+  // 分隔线
+  sv.appendChild(svg('line', { x1: mx, y1: y0, x2: mx, y2: y1, stroke: '#ffffff22', 'stroke-dasharray': '3 3' }));
+  sv.appendChild(svg('line', { x1: x0, y1: my, x2: x1, y2: my, stroke: '#ffffff22', 'stroke-dasharray': '3 3' }));
+  // 象限标签
+  const lbl = (x, y, k, nm) => { const t = svg('text', { x, y, 'text-anchor': 'middle', fill: '#8b9bb4', 'font-size': '10' }); t.textContent = nm; sv.appendChild(t); };
+  lbl((x0 + mx) / 2, y0 + 12, 'live', '活水'); lbl((mx + x1) / 2, y0 + 12, 'chaos', '混沌');
+  lbl((x0 + mx) / 2, y1 - 6, 'dorm', '休眠'); lbl((mx + x1) / 2, y1 - 6, 'dead', '热寂');
+  // 当前点
+  const px = x0 + (x1 - x0) * hd.active, py = y1 - (y1 - y0) * hd.order;
+  sv.appendChild(svg('circle', { cx: px, cy: py, r: '6', fill: hd.quadrant.color, stroke: '#fff', 'stroke-width': '1.5' }));
+  // 坐标标签
+  const xl = svg('text', { x: x0, y: H - 6, 'text-anchor': 'start', fill: '#8b9bb4', 'font-size': '10' }); xl.textContent = '活跃度→'; sv.appendChild(xl);
+  const yl = svg('text', { x: 4, y: y0 + 8, 'text-anchor': 'start', fill: '#8b9bb4', 'font-size': '10' }); yl.textContent = '秩序度↑'; sv.appendChild(yl);
+  box.appendChild(sv);
+  // 数字
+  const m = el('div', 'quad-meta');
+  m.appendChild(el('div', 'kv', `<span>生命力</span><b style="color:${hd.quadrant.color}">${Math.round(hd.vitality * 100)}/100</b>`));
+  m.appendChild(el('div', 'kv', `<span>活跃度</span><b>${Math.round(hd.active * 100)}</b>`));
+  m.appendChild(el('div', 'kv', `<span>秩序度</span><b>${Math.round(hd.order * 100)}</b>`));
+  box.appendChild(m);
+  const st = el('div', 'quad-state');
+  st.appendChild(el('span', 'qd', `<i style="background:${hd.quadrant.color}"></i>${hd.quadrant.name}态`));
+  st.appendChild(el('span', 'qsub', hd.quadrant.sub));
+  box.appendChild(st);
+}
+
+// ────── 分配熵（碎片度） ──────
+function renderAlloc(rec) {
+  const box = $('#allocBox'); box.innerHTML = '';
+  const ae = rec ? allocEntropy(rec) : null;
+  if (!ae) { box.appendChild(el('div', 'empty', '暂无数据')); return; }
+  box.appendChild(el('div', 'reg-score', `<b>${(ae.Hn * 100).toFixed(0)}</b><span>/100 碎片度（Hn）</span>`));
+  box.appendChild(el('div', 'hint', `香农熵 ${ae.H.toFixed(2)} bit · 总投入 ${ae.total}h / 8 舱`));
+  // 8 舱条
+  const wrap = el('div', 'alloc-bars');
+  const max = Math.max(...ae.dist, 1);
+  TANK_KEYS.forEach((k, i) => {
+    const v = ae.dist[i];
+    const row = el('div', 'alloc-row');
+    row.appendChild(el('span', 'alloc-lbl', TANK_NAME[k]));
+    const tr = el('div', 'alloc-track');
+    const bar = el('div', 'alloc-bar'); bar.style.width = `${v / max * 100}%`; bar.style.background = TANK_COLOR[k];
+    tr.appendChild(bar); row.appendChild(tr);
+    row.appendChild(el('span', 'alloc-v', `${v}h`));
+    wrap.appendChild(row);
+  });
+  box.appendChild(wrap);
+}
+
+// ────── 结构熵（KL 对齐人生目标） ──────
+function renderStruct(rec) {
+  const box = $('#structBox'); box.innerHTML = '';
+  const se = rec ? structEntropy(rec) : null;
+  if (!se) { box.appendChild(el('div', 'empty', '暂无数据')); return; }
+  const col = se.order >= 0.8 ? '#4ade80' : se.order >= 0.55 ? '#22d3ee' : se.order >= 0.35 ? '#fbbf24' : '#fb7185';
+  box.appendChild(el('div', 'reg-score', `<b style="color:${col}">${(se.order * 100).toFixed(0)}</b><span>/100 秩序度</span>`));
+  box.appendChild(el('div', 'hint', `KL 散度 ${se.kl.toFixed(2)} bit（0=完美对齐人生目标）`));
+  // 实际 vs 目标对照条
+  const wrap = el('div', 'alloc-bars');
+  TANK_KEYS.forEach((k, i) => {
+    const row = el('div', 'alloc-row');
+    row.appendChild(el('span', 'alloc-lbl', TANK_NAME[k]));
+    const tr = el('div', 'alloc-track');
+    const bar = el('div', 'alloc-bar'); bar.style.width = `${se.p[i] * 100}%`; bar.style.background = TANK_COLOR[k]; bar.style.opacity = '0.9';
+    tr.appendChild(bar);
+    const tgt = el('div', 'alloc-tgt'); tgt.style.left = `${se.q[i] * 100}%`;
+    tr.appendChild(tgt);
+    row.appendChild(tr);
+    row.appendChild(el('span', 'alloc-v', `${(se.p[i] * 100).toFixed(0)}%`));
+    wrap.appendChild(row);
+  });
+  box.appendChild(wrap);
+  box.appendChild(el('div', 'hint', '白线 = 人生加权目标占比；彩色条 = 你的实际投入占比'));
+}
+
+// ────── 漏损定位 ──────
+function renderLeak(ll) {
+  const box = $('#leakBox'); box.innerHTML = '';
+  if (!ll) { box.appendChild(el('div', 'empty', '暂无数据')); return; }
+  box.appendChild(el('div', 'reg-score', `<b>${(ll.eff * 100).toFixed(0)}</b><span>/100 全局效率</span>`));
+  box.appendChild(el('div', 'hint', `有效产出 ${ll.den}h · 漏损舱 = 投入占比 ≥15% 且效率 < 全局×0.8`));
+  const wrap = el('div', 'alloc-bars');
+  // 显示投入占比 + 效率值（两条：投入条 + 效率点）
+  const maxH = Math.max(...ll.detail.map(d => d ? d.hours : 0), 1);
+  TANK_KEYS.forEach((k, i) => {
+    const d = ll.detail ? ll.detail[i] : null;
+    const row = el('div', 'alloc-row');
+    row.appendChild(el('span', 'alloc-lbl', TANK_NAME[k]));
+    const tr = el('div', 'alloc-track');
+    if (d) {
+      const bar = el('div', 'alloc-bar'); bar.style.width = `${d.hours / maxH * 100}%`; bar.style.background = TANK_COLOR[k]; bar.style.opacity = '0.7';
+      tr.appendChild(bar);
+      const eff = el('div', 'alloc-tgt'); eff.style.left = `${d.eff * 100}%`; eff.style.background = '#fff';
+      tr.appendChild(eff);
+    }
+    row.appendChild(tr);
+    row.appendChild(el('span', 'alloc-v', d ? `${(d.eff * 100).toFixed(0)}%` : '—'));
+    wrap.appendChild(row);
+  });
+  box.appendChild(wrap);
+  if (ll.leaks && ll.leaks.length) {
+    const lg = el('div', 'leak-flag');
+    ll.leaks.forEach(l => lg.appendChild(el('span', 'leak-chip', `⚠ ${TANK_NAME[l.tank]} 效率低 ${(l.eff * 100).toFixed(0)}%（缺口 ${(l.gap * 100).toFixed(0)}%）`)));
+    box.appendChild(lg);
+  }
+}
+
+// ────── 麦克斯韦妖指数 ──────
+function renderMaxwell(mw) {
+  const box = $('#mwBox'); box.innerHTML = '';
+  if (!mw) { box.appendChild(el('div', 'empty', '需要 ≥2 天记录')); return; }
+  const col = mw.level.color;
+  box.appendChild(el('div', 'reg-score', `<b style="color:${col}">${mw.dS > 0 ? '+' : ''}${mw.dS.toFixed(2)}</b><span>/周 逆熵量 dS</span>`));
+  const st = el('div', 'quad-state');
+  st.appendChild(el('span', 'qd', `<i style="background:${col}"></i>${mw.level.name}`));
+  st.appendChild(el('span', 'qsub', mw.level.sub));
+  box.appendChild(st);
+  const m = el('div', 'quad-meta');
+  m.appendChild(el('div', 'kv', `<span>起始秩序</span><b>${(mw.orderStart * 100).toFixed(0)}</b>`));
+  m.appendChild(el('div', 'kv', `<span>当前秩序</span><b>${(mw.orderNow * 100).toFixed(0)}</b>`));
+  m.appendChild(el('div', 'kv', `<span>净变化</span><b style="color:${col}">${mw.delta > 0 ? '+' : ''}${(mw.delta * 100).toFixed(0)}</b>`));
+  box.appendChild(m);
+}
+
+// ────── 耗散结构（普里高津） ──────
+function renderDis(dis) {
+  const box = $('#disBox'); box.innerHTML = '';
+  if (!dis) { box.appendChild(el('div', 'empty', '暂无数据')); return; }
+  const col = dis.rate >= 0.6 ? '#4ade80' : dis.rate >= 0.4 ? '#fbbf24' : '#fb7185';
+  box.appendChild(el('div', 'reg-score', `<b style="color:${col}">${(dis.rate * 100).toFixed(0)}</b><span>/100 能量利用率</span>`));
+  const m = el('div', 'quad-meta');
+  m.appendChild(el('div', 'kv', `<span>输入</span><b>${dis.input}h</b>`));
+  m.appendChild(el('div', 'kv', `<span>有效产出</span><b>${dis.output}h</b>`));
+  m.appendChild(el('div', 'kv', `<span>耗散浪费</span><b style="color:#fb7185">${dis.waste}h</b>`));
+  box.appendChild(m);
+}
+
+// ────── 熵增轨迹（折线） ──────
+function renderTraj(traj) {
+  const box = $('#trajBox'); box.innerHTML = '';
+  if (!traj || !traj.pts.length) { box.appendChild(el('div', 'empty', '暂无数据')); return; }
+  const col = traj.trend > 0 ? '#4ade80' : traj.trend < -0.02 ? '#fb7185' : '#22d3ee';
+  box.appendChild(el('div', 'reg-score', `<b style="color:${col}">${traj.trend > 0 ? '+' : ''}${traj.trend.toFixed(2)}</b><span>/周 秩序度变化</span>`));
+  box.appendChild(el('div', 'hint', `系统呈${traj.regime} · 均值 ${(traj.mean * 100).toFixed(0)} · 波动 CV ${traj.cv.toFixed(2)} · ${traj.pts.length} 天`));
+  const W = 560, H = 170, P = { l: 30, r: 10, t: 10, b: 24 };
+  const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: '100%' });
+  for (let g = 0; g <= 4; g++) sv.appendChild(svg('line', { x1: P.l, y1: P.t + g * (H - P.t - P.b) / 4, x2: W - P.r, y2: P.t + g * (H - P.t - P.b) / 4, stroke: '#ffffff12' }));
+  const n = traj.pts.length;
+  let path = '';
+  traj.pts.forEach((p, i) => {
+    const x = P.l + (W - P.l - P.r) * i / Math.max(1, n - 1);
+    const y = P.t + (1 - p.order) * (H - P.t - P.b);
+    path += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+  });
+  sv.appendChild(svg('path', { d: path, fill: 'none', stroke: col, 'stroke-width': '1.8' }));
+  // 日期标签
+  for (let i = 0; i < n; i += Math.max(1, Math.floor(n / 5))) {
+    const x = P.l + (W - P.l - P.r) * i / Math.max(1, n - 1);
+    const t = svg('text', { x, y: H - 6, 'text-anchor': 'middle', fill: '#8b9bb4', 'font-size': '10' });
+    t.textContent = traj.pts[i].date.slice(5); sv.appendChild(t);
+  }
+  box.appendChild(sv);
+}
+
+// ────── 逐日象限带 ──────
+function renderDaily(res) {
+  const box = $('#dailyBox'); box.innerHTML = '';
+  if (!res.daily || !res.daily.length) { box.appendChild(el('div', 'empty', '暂无数据')); return; }
+  const wrap = el('div', 'daily-wrap');
+  const n = res.daily.length;
+  res.daily.forEach(d => {
+    const col = d.quadrant === 'live' ? '#4ade80' : d.quadrant === 'chaos' ? '#fbbf24' : d.quadrant === 'dorm' ? '#60a5fa' : '#fb7185';
+    const cell = el('div', 'daily-cell');
+    cell.style.background = d.quadrant === 'live' ? '#4ade8026' : d.quadrant === 'chaos' ? '#fbbf2422' : d.quadrant === 'dorm' ? '#60a5fa22' : '#fb718530';
+    cell.style.borderColor = col;
+    cell.title = `${d.date} · ${d.quadrant} · 秩序 ${d.order != null ? (d.order * 100).toFixed(0) : '—'}`;
+    cell.appendChild(el('i', '', ''));
+    wrap.appendChild(cell);
+  });
+  box.appendChild(wrap);
+  box.appendChild(el('div', 'hint', `近 ${n} 天象限分布（绿=活水 黄=混沌 蓝=休眠 红=热寂）`));
+}
+
+// ────── 数据表 ──────
+function renderTable() {
+  const tb = $('#tbody'); tb.innerHTML = '';
+  const rows = [...state.store.rows].sort((a, b) => (a.date < b.date ? 1 : -1));
+  for (const r of rows) {
+    const tr = el('tr');
+    tr.appendChild(el('td', '', esc(r.date)));
+    const h = el('td', '', r.hours.map(v => v == null ? '·' : v).join('/'));
+    tr.appendChild(h);
+    tr.appendChild(el('td', '', r.value.map(v => v == null ? '·' : Math.round(v)).join('/')));
+    const ae = allocEntropy(r); const se = structEntropy(r); const hd = heatDeath(r);
+    tr.appendChild(el('td', '', ae ? `${(ae.Hn * 100).toFixed(0)}` : '—'));
+    tr.appendChild(el('td', '', se ? `${(se.order * 100).toFixed(0)}` : '—'));
+    const qd = el('td', '', hd ? `<i class="qd-dot" style="background:${hd.quadrant.color}"></i>${hd.quadrant.name}` : '—');
+    tr.appendChild(qd);
+    const act = el('td', 'act');
+    const ed = el('button', 'mini', '✎'); ed.title = '编辑';
+    ed.onclick = () => { state.editing = r.date; fillForm(r); toast('编辑 ' + r.date); };
+    const del = el('button', 'mini del', '×'); del.title = '删除';
+    del.onclick = () => { if (confirm(`删除 ${r.date} 记录?`)) applyRows(state.store.rows.filter(x => x.date !== r.date)); };
+    act.appendChild(ed); act.appendChild(del);
+    tr.appendChild(act);
+    tb.appendChild(tr);
+  }
+  $('#count').textContent = state.store.rows.length;
+}
+
+// ────── 录入表单 ──────
+function fillForm(r) {
+  if (r) {
+    $('#inDate').value = r.date;
+    TANK_KEYS.forEach((k, i) => {
+      const h = $('#inH' + i); const v = $('#inV' + i);
+      h.value = r.hours[i] == null ? 0 : r.hours[i];
+      v.value = r.value[i] == null ? 50 : r.value[i];
+      syncRange(h); syncRange(v);
+    });
+  } else {
+    $('#inDate').value = todayStr();
+    const defH = [8, 2.5, 1, 0.5, 1, 0.5, 1, 1.5];
+    const defV = [70, 65, 80, 75, 85, 60, 70, 55];
+    TANK_KEYS.forEach((k, i) => { $('#inH' + i).value = defH[i]; $('#inV' + i).value = defV[i]; syncRange($('#inH' + i)); syncRange($('#inV' + i)); });
+  }
+}
+function syncRange(r) { const out = r.parentElement.querySelector('.range-val'); if (out) out.textContent = r.value; }
+
+function submitForm() {
+  if (state.demo) { toast('示例模式只读，先退出示例再录入'); return; }
+  const date = $('#inDate').value;
+  if (!date) { toast('请填日期'); return; }
+  const hours = TANK_KEYS.map((_, i) => Number($('#inH' + i).value));
+  const value = TANK_KEYS.map((_, i) => Number($('#inV' + i).value));
+  const rec = { date, hours, value };
+  const others = state.store.rows.filter(r => r.date !== date);
+  applyRows(sanitize([...others, rec]));
+  toast('已保存 ' + date);
+}
+
+// ────── 主渲染 ──────
+function render() {
+  const res = analyze(state.store.rows);
+  renderVerdict(res);
+  renderQuadrant(res.hd);
+  renderAlloc(res.last);
+  renderStruct(res.last);
+  renderLeak(res.leaks);
+  renderMaxwell(res.maxwell);
+  renderDis(res.dissipate);
+  renderTraj(res.traj);
+  renderDaily(res);
+  renderTable();
+  // 示例标记
+  $('#demoTag').style.display = state.demo ? '' : 'none';
+  $('#footer-meta').textContent = `${state.store.rows.length} 天 · 本地优先 · 数据存于浏览器`;
+}
+
+// ────── 启动 ──────
+function boot() {
+  // 动态生成 8 舱表单（投入小时 + 价值评分）
+  const tf = $('#tankForm'); tf.innerHTML = '';
+  TANK_KEYS.forEach((k, i) => {
+    const it = el('div', 'f-item');
+    it.innerHTML = `
+      <label for="inH${i}">${TANK_NAME[k]}<i class="h-val" style="font-style:normal">投入 h</i></label>
+      <input type="range" id="inH${i}" min="0" max="16" step="0.5" value="0">
+      <span class="range-val">0</span>
+      <label for="inV${i}" style="grid-column:1">${TANK_NAME[k]}<i class="h-val" style="font-style:normal">价值 0-100</i></label>
+      <input type="range" id="inV${i}" min="0" max="100" step="1" value="50">
+      <span class="range-val">50</span>`;
+    tf.appendChild(it);
+  });
+  // range 实时数值
+  $$('#tankForm input[type=range]').forEach(r => { r.oninput = () => syncRange(r); });
+  // 表单
+  $('#btnSave').onclick = () => submitForm();
+  $('#btnNew').onclick = () => { state.editing = -1; fillForm(null); };
+  // 示例（示例是只读预览，不写真实 localStorage —— 同 STAKES 机制）
+  $('#loadDemo').onclick = () => {
+    if (state.demo) { state.demo = false; state.store = loadStore(); render(); toast('已退出示例'); return; }
+    state.demo = true;
+    state.store = { version: 1, rows: sanitize(demoRows()) };
+    render(); toast('已载入 90 天示例（只读预览，不会写入本机）');
+  };
+  // 工具
+  $('#export').onclick = () => exportJSON(state.demo ? { version: 1, rows: [] } : state.store);
+  $('#import').onclick = () => {
+    const i = document.createElement('input'); i.type = 'file'; i.accept = '.json';
+    i.onchange = () => { const f = i.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { state.demo = false; applyRows(importJSON(r.result).rows); toast('已导入'); } catch (e) { toast('导入失败: ' + e.message); } }; r.readAsText(f); };
+    i.click();
+  };
+  $('#clearAll').onclick = () => { if (confirm('清空全部记录？')) { state.demo = false; applyRows([]); } };
+  // 主题切换
+  try {
+    const savedTheme = localStorage.getItem('entropy.theme');
+    if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+  } catch(e) {}
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('entropy.theme', next); } catch(e) {}
+  };
+  render();
+}
+
+boot();
+</script>
+</main><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

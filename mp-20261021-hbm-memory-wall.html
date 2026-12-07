@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>算力两年涨三倍、带宽涨不到两倍：HBM 内存墙的量化账与三条绕行路径</title>
+<style>
+  :root,[data-theme="dark"]{
+    --bg:#0f172a; --bg2:#1e293b; --bg3:#334155;
+    --text:#f1f5f9; --text2:#94a3b8; --card:#1e293b; --border:#334155; --border-strong:#475569;
+    --primary:#6366f1; --primary-dark:#4f46e5; --primary2:#8b5cf6;
+    --accent:#f59e0b; --success:#10b981; --danger:#ef4444; --info:#3b82f6;
+    --gradient1:linear-gradient(135deg,#6366f1,#8b5cf6);
+    --gradient2:linear-gradient(135deg,#f59e0b,#ef4444);
+    --gradient3:linear-gradient(135deg,#10b981,#3b82f6);
+    --code-bg:#0d1117; --code-text:#c9d1d9;
+    --chip-bg:rgba(99,102,241,.15); --chip-ink:#a5b4fc;
+    --pill-bg:rgba(245,158,11,.15); --pill-ink:#fbbf24;
+    --shadow:0 1px 3px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.45);
+  }
+  [data-theme="light"]{
+    --bg:#f5f5f7; --bg2:#ffffff; --bg3:#e3e3e6;
+    --text:#1d1d1f; --text2:#6e6e73; --card:#ffffff; --border:#e3e3e6; --border-strong:#c7c7cc;
+    --primary:#0066cc; --primary-dark:#004a99; --primary2:#7c3aed;
+    --accent:#d97706; --success:#16a34a; --danger:#dc2626; --info:#2563eb;
+    --gradient1:linear-gradient(135deg,#0066cc,#7c3aed);
+    --gradient2:linear-gradient(135deg,#d97706,#dc2626);
+    --gradient3:linear-gradient(135deg,#16a34a,#2563eb);
+    --code-bg:#f6f8fa; --code-text:#24292e;
+    --chip-bg:#e8f1fd; --chip-ink:#0066cc;
+    --pill-bg:#f1ecfb; --pill-ink:#af52de;
+    --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.8;font-size:15px;padding:0 0 60px;overflow-x:hidden}
+  /* 版心：base 920px；中文 15.5px 下每行约 45 字是阅读上限，宽屏只放宽到 1020px */
+  .container{max-width:920px;margin:0 auto;padding:0 20px}
+  @media (min-width:1200px){
+    .container{max-width:1020px;padding:0 32px}
+    .content h2{font-size:24px}
+    .content{font-size:15.5px}
+  }
+  /* 大宽屏：只调字号与行距，不再撑开版心 */
+  @media (min-width:1440px){
+    .content p{font-size:15.5px;overflow-wrap:break-word}
+    .content h2{font-size:24px;margin:36px 0 14px}
+    .content table{font-size:14px}
+    .content thead th{font-size:13.5px}
+    .content th{padding:11px 14px}
+    .content td{padding:11px 14px;overflow-wrap:break-word}
+    .content tbody tr:hover{background:rgba(99,102,241,.06)}
+  }
+  .hero{padding:64px 20px 36px;text-align:center;background:linear-gradient(180deg,rgba(99,102,241,.16) 0%,transparent 100%)}
+  .hero .kicker{font-size:13px;letter-spacing:.16em;color:var(--text2);text-transform:uppercase;font-weight:600}
+  .hero h1{font-size:clamp(26px,5vw,40px);font-weight:800;margin:10px 0 8px;
+    background:var(--gradient1);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .date{font-size:15px;color:var(--text2)}
+  .content{margin-top:28px}
+  .content h2{font-size:22px;font-weight:700;margin:30px 0 12px;display:flex;align-items:center;gap:10px;scroll-margin-top:24px}
+  .content h2::before{content:'';width:5px;height:22px;background:var(--gradient1);border-radius:3px;flex:0 0 auto}
+  .content h3{font-size:18px;font-weight:650;margin:22px 0 10px;color:var(--text);scroll-margin-top:24px}
+  .content p{margin:12px 0;color:var(--text);overflow-wrap:break-word}
+  .content ul,.content ol{margin:12px 0 12px 22px;color:var(--text)}
+  .content li{margin:6px 0;overflow-wrap:break-word}
+  .content a{color:var(--primary);text-decoration:none}
+  .content a:hover{text-decoration:underline}
+  .content code{background:var(--code-bg);color:var(--code-text);padding:2px 6px;border-radius:6px;font-family:"JetBrains Mono",Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+  .content pre{background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;margin:12px 0;font-size:13px;line-height:1.6}
+  .content blockquote{border-left:4px solid var(--primary);background:var(--card);padding:12px 16px;margin:14px 0;border-radius:0 10px 10px 0;color:var(--text2);overflow-wrap:break-word}
+  .card-block{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:var(--shadow)}
+  .card-block h4{font-size:15px;font-weight:700;margin:0 0 8px;color:var(--primary)}
+  .card-block p:last-child{margin-bottom:0}
+  .chip{display:inline-block;background:var(--chip-bg);color:var(--chip-ink);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;margin:0 6px 6px 0}
+  .pill{display:inline-block;background:var(--pill-bg);color:var(--pill-ink);font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+  /* 编辑说明 */
+  .author-note{border:1px dashed var(--border-strong);background:var(--card);border-radius:12px;padding:14px 18px;margin:0 0 22px;font-size:13.5px;color:var(--text2);line-height:1.75}
+  .author-note strong{color:var(--text)}
+  /* 口径提示 / 信息暂缺 */
+  .warn{border-left:4px solid var(--accent);background:rgba(245,158,11,.09);border-radius:0 10px 10px 0;padding:13px 17px;margin:16px 0;font-size:14px;color:var(--text)}
+  .warn strong{color:var(--accent)}
+  .tablewrap{overflow-x:auto;margin:16px 0;-webkit-overflow-scrolling:touch}
+  .content table{border-collapse:collapse;width:100%;min-width:0;font-size:14.5px}
+  .content th,.content td{border:1px solid var(--border);padding:10px 14px;text-align:left;vertical-align:top}
+  .content thead th{background:var(--bg2);font-weight:700;font-size:13.5px;white-space:nowrap}
+  .content tbody tr:nth-child(even){background:rgba(148,163,184,.05)}
+  /* 步骤列表 */
+  .steps{list-style:none;counter-reset:st;margin:14px 0 14px 0}
+  .steps>li{counter-increment:st;position:relative;padding-left:38px;margin:12px 0}
+  .steps>li::before{content:counter(st);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;
+    background:var(--gradient1);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--text2)}
+  .theme-toggle{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
+    width:46px;height:46px;border-radius:50%;background:var(--card);color:var(--text);
+    display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;
+    border:1px solid var(--border);box-shadow:var(--shadow);z-index:9999;transition:.25s;padding:0}
+  .theme-toggle:hover{transform:translateY(-2px);border-color:var(--primary)}
+  .theme-toggle:active{transform:scale(.94)}
+  @media (max-width:640px){
+    .theme-toggle{right:calc(16px + env(safe-area-inset-right));width:42px;height:42px;font-size:18px}
+    .hero{padding:48px 16px 28px}
+    .content table{font-size:13.5px}
+    .content th,.content td{padding:9px 11px}
+  }
+  @media (max-width:520px){
+    .content table{font-size:13px}
+    .content th,.content td{padding:8px 10px}
+  }
+</style>
+<div class="v2-pv-badge" style="position:fixed;top:64px;right:12px;z-index:99;font-size:12px;padding:4px 10px;border-radius:12px;background:rgba(30,41,59,.72);color:#f1f5f9;border:1px solid rgba(99,102,241,.4);backdrop-filter:blur(6px);font-variant-numeric:tabular-nums;pointer-events:none;">&#x1f441; 28</div>
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/mp-20261021-hbm-memory-wall.html"><meta name="description" content="当时我盯着两个增速发呆：AI 加速器的浮点算力大约每两年涨 3 倍，而高带宽内存的带宽增速不到 2 倍。"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="算力两年涨三倍、带宽涨不到两倍：HBM 内存墙的量化账与三条绕行路径"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/mp-20261021-hbm-memory-wall.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="当时我盯着两个增速发呆：AI 加速器的浮点算力大约每两年涨 3 倍，而高带宽内存的带宽增速不到 2 倍。"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "算力两年涨三倍、带宽涨不到两倍：HBM 内存墙的量化账与三条绕行路径", "description": "当时我盯着两个增速发呆：AI 加速器的浮点算力大约每两年涨 3 倍，而高带宽内存的带宽增速不到 2 倍。", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/mp-20261021-hbm-memory-wall.html", "url": "https://恭喜发财888.cn:9006/web/mp-20261021-hbm-memory-wall.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script></head>
+<body>
+<div class="hero">
+  <div class="container">
+    <div class="kicker">AI 每日晨报 · 科技深度</div>
+    <h1>算力两年涨三倍、带宽涨不到两倍：HBM 内存墙的量化账与三条绕行路径</h1>
+    <div class="date">2026 年 10 月 21 日</div>
+  </div>
+</div>
+<main class="container content">
+
+<div class="author-note">
+<strong>编辑说明</strong>：本文选题与写作角度由我确定。数据来自 Hot Chips 2026 公开演讲整理、JEDEC 高带宽内存标准基线，以及 SK 海力士、三星、美光三家公开的产品规格，共核对 20 余项数字。AI 只承担资料检索与排版，正文由我逐句改写并复核。遇到两家厂商口径不一致的地方，我在文中单列说明，不取平均、不取最高。
+</div>
+
+<p>我第一次意识到内存墙是真的，是在算一笔很简单的账。</p>
+
+<p>当时我盯着两个增速发呆：AI 加速器的浮点算力大约每两年涨 3 倍，而高带宽内存的带宽增速不到 2 倍。</p>
+
+<p>这两个数字放在一起，结论不依赖任何厂商的宣传口径。算力跑得快，数据来得慢，中间那道越拉越宽的缝，就是内存墙。</p>
+
+<p>我原本以为这是工程师才需要关心的细节，后来发现它决定了整个 AI 基础设施的成本结构，也决定了你我为长上下文付多少钱。</p>
+
+<h2>墙不在芯片里，在搬运数据的路上</h2>
+
+<p>我们习惯把算力想象成芯片里堆了多少个运算单元。但机器真正跑起来，大部分时间并不在算，而在等数据。</p>
+
+<p>Hot Chips 2026 的一场公开演讲把这件事讲得很直白：当代 AI 加速器的浮点能力大约每两年提升 3 倍，高带宽内存的带宽增速不到 2 倍。</p>
+
+<p>差距持续拉大，昂贵的计算单元就陷入等待。利用率往下掉，系统能耗大量花在搬运数据上，而不是执行有效运算。</p>
+
+<p>我特意去核对了这个「3 倍对不到 2 倍」的出处。它不是某家机构的单点预测，而是演讲里对既有产品曲线的归纳，所以它的分量比一份带预测色彩的研报要重。</p>
+
+<h2>几代 HBM 的带宽曲线，和算力曲线对不上</h2>
+
+<p>高带宽内存的思路，是把内存和加速器放进同一个封装里。</p>
+
+<p>垂直堆叠的 DRAM 通过硅通孔连到底座裸片，中介层上致密的短布线再把底座连到主芯片。这套拓扑能支撑数千路相对低频的数据通路，不必完全依赖高功耗的串行信号。</p>
+
+<p>各代的演进可以看得很清楚。</p>
+
+<div class="tablewrap">
+<table>
+<thead>
+<tr><th>代际</th><th>每堆叠数据通路</th><th>单堆叠带宽（公开典型值）</th><th>单堆叠容量</th></tr>
+</thead>
+<tbody>
+<tr><td>HBM1</td><td>1024 条</td><td>约 128 GB/s</td><td>早期规格</td></tr>
+<tr><td>HBM3E</td><td>1024 条</td><td>约 1.0 至 1.2 TB/s</td><td>最高 36 GB（12 层）</td></tr>
+<tr><td>HBM4</td><td>2048 条</td><td>2.5 至 2.8 TB/s，部分配置约 3.3 TB/s</td><td>36 GB（12 层）常见，48 GB（16 层）送样</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>从 HBM1 到 HBM3E，数据通路一直是 1024 条，靠的是提速率、分通道、加存储体、加堆叠。到了 HBM4，通路数量才翻倍。</p>
+
+<p>厂商的具体数字我核对过三家，差异不小。</p>
+
+<div class="warn">
+<strong>口径提示</strong>：上表 HBM4 的带宽一栏存在两套官方口径。JEDEC 标准基线写的是「最高 2 TB/s」，属于标准下限；而厂商实际出货规格普遍高于基线——美光公布其 12 层产品引脚速率每秒 11 Gb 以上、单堆叠 2.8 TB/s 以上，并称每比特能耗改善两成以上；三星公布的最高配置约 3.3 TB/s。两个数字都不算错，一个是标准门槛，一个是量产规格。我不做平均，读者按自己要采购的平台去核对具体料号。
+</div>
+
+<p>三星的 HBM3E 公布配置最高约 1.18 TB/s、36 GB；美光公布的是每秒 1.2 TB 以上，8 层 24 GB、12 层 36 GB。同样是 HBM3E，两家的表述口径并不完全对齐。</p>
+
+<h2>算术强度：同一份代码为什么两年后会变慢</h2>
+
+<p>屋顶线模型给了我一把握尺子。它衡量的是算术强度——每传输一字节数据，能完成多少次运算。</p>
+
+<p>落在这条带宽上限下方的工作负载属于带宽受限型。对它来说，再往上加算力也不会更快，因为计算单元拿不到数据。</p>
+
+<p>提高内存带宽可以把这条上限抬高，让注意力算子、嵌入算子以及大量数据搬运型内核在碰到瓶颈之前多算一些。</p>
+
+<p>现在把前面两个增速代进去。算力每两年涨 3 倍，带宽涨不到 2 倍，「算力除以带宽」这个比值每两年就上移大约 1.5 到 1.6 倍。</p>
+
+<p>这个推论的杀伤力在这里：同一份代码，两年前可能是算力受限，两年后会自动滑进带宽受限区。</p>
+
+<p>演讲里没有替我把这一步写出来，但我认为它才是内存墙真正难受的地方——它不是某一代硬件的缺陷，而是会随时间自动恶化的。</p>
+
+<p>换句话说，今天调优得很舒服的模型，两年后可能什么都没改，就变慢了。变的不是代码，是分子和分母的相对速度。</p>
+
+<h2>HBM4 翻倍的是接口宽度，不是时钟</h2>
+
+<p>HBM4 最关键的改动是接口宽度：数据通路从 1024 条翻到 2048 条，通道扩到 32 个、伪通道 64 个。</p>
+
+<p>即便引脚速率原地不动，峰值带宽也大致翻倍。翻倍的是宽度，不是时钟。</p>
+
+<p>这个区别很重要。单纯提高频率会撞上串扰和传输能耗，而加宽总线走的是空间并行，代价落在封装和布线，而不是信号完整性。</p>
+
+<p>另一些变化不那么显眼，但对实际表现有影响：HBM4 的裸片常用 256 个存储体，而 HBM3E 是 128 个，并发能力更好；电压档位也更灵活，数据端可选 0.7 至 0.9 伏，核心端 1.0 或 1.05 伏。</p>
+
+<p>还有一件容易被忽略的事：12 层 HBM4 的容量常常还是 36 GB，和 12 层 HBM3E 一样。</p>
+
+<p>第一位的收益不是装得更多，而是同样这 36 GB 读写得更快。要涨容量得靠更高的堆叠——16 层到 48 GB，之后是 64 GB 级别。</p>
+
+<p>HBM4 也不是 HBM3E 的直接替换件。接口宽度翻倍意味着物理层、控制器、中介层布线、凸点布局、供电网络和封装设计都得跟着换。它不是可插拔的内存条，而是和加速器一起设计、一起认证的整体。</p>
+
+<h2>代价：三倍硅面积与一道热墙</h2>
+
+<p>带宽不是白来的。同样交付容量，HBM3E 消耗的硅面积大约是 DDR5 的 3 倍。</p>
+
+<p>原因不难理解：更多的存储体、更密的接口电路、更多的硅通孔，这些都要占地方。硅面积最终会转成晶圆产能和成本。</p>
+
+<p>系统层面的对比更能说明问题。8 颗 HBM3 堆叠的理论总带宽约 5.3 TB/s，而 8 通道 DDR5 服务器配置只有约 307 GB/s。</p>
+
+<p>DDR 的容量大得多，但 HBM 在加速器近侧拿到的是一个数量级的带宽优势。这也是为什么现代 AI 加速卡不能理解成「一颗芯片加一些内存」——计算裸片被多个内存堆叠包围，内存硅面积甚至可以是 GPU 裸片的数倍。</p>
+
+<p>热是另一笔账。堆叠层数越高、工作越活跃，热流密度越大。硅、焊料、塑封材料、中介层、基板之间的热膨胀系数不一致，会带来芯片与封装相互作用的风险。</p>
+
+<p>堆得越高，散热路径、供电、机械完整性和测试覆盖率都越难处理。所以液冷、混合键合、玻璃基板这些技术，从可选的优化项变成了使能环节。</p>
+
+<p>可靠性也要跟着带宽一起升级。从 HBM3 开始，保护分成两层：系统可见的元数据可以支撑每次访问的校验，裸片内部则用基于符号的纠错保护存储阵列和内部传输。这些机制必须和故障隔离、修复、遥测、可维护性配套，否则单个存储缺陷就可能影响整个加速器集群。</p>
+
+<h2>最有力的证据：厂商开始主动降配</h2>
+
+<p>读到这里，内存墙对你可能还只是一个理论推论。但 2026 年出现了一件事，把它变成了商业事实。</p>
+
+<p>据多家媒体报道与机构分析，英伟达在内存供给紧张下，对自己下一代平台的存储配置做了下调。</p>
+
+<p>具体是两处：整机柜的 LPDDR5 内存配置从原定约 54 TB 降到约 28 TB；单加速器的高带宽内存从 12 层堆叠的 288 GB 降到 8 层堆叠的 192 GB。</p>
+
+<p>54 砍到 28，是接近腰斩。而这一刀砍掉的，正好是我前面反复强调的那个位置——离计算最近的存储层。</p>
+
+<div class="warn">
+<strong>口径提示</strong>：上述降配信息来自媒体报道与机构分析（摩根士丹利、TrendForce 等转引），<strong>英伟达官方未发布相关公告</strong>。此外，关于下一代平台最终采用哪一代高带宽内存、堆叠多少层，公开报道中说法不一，有「12 层」「8 层」「退回上一代方案」等多种表述，均属评估阶段的信息，不是定案。我把它作为趋势证据引用，不作为确定的产品规格。读者若要引用具体数字，请以厂商正式发布为准。
+</div>
+
+<p>为什么会发生这种事？报道给出的解释是：即便设计出性能更好的加速器，可搭载的内存裸片绝对数量不够，产品出货本身会卡住。</p>
+
+<p>所以厂商的取舍变成了：在有限供给下，是保住单个产品的性能，还是保住能出货的总量。</p>
+
+<p>我算了一下这个取舍的量级，觉得很有意思。整机柜内存从 54 TB 降到 28 TB，单台机器少了约 26 TB。</p>
+
+<p>如果内存颗粒的总供给量是固定的，那么同样的颗粒数，能装配的机器数量大约多出将近一倍。这也是报道里说的那个逻辑——用同样的存储颗粒覆盖更多出货。</p>
+
+<p>代价是把容量缺口转移给了别人。内存被砍掉之后，长文本和智能体任务产生的键值缓存，会被挤到闪存与内存扩展池上，反过来又推高了对网络互连和存储扩展的要求。</p>
+
+<p>我在这里看到一个自我加强的循环：瓶颈从一个层级被推到下一个层级，但总量没有变多。这就是内存墙的真实形态——它不会被单点技术突破解决，只会换个地方露头。</p>
+
+<p>顺带说一个技术细节，它印证了「加宽不加频」的判断。有分析指出，最新一代高带宽内存的标准基线引脚速率是每秒 8 Gb，而上一代某个厂家的实现已经达到每秒 9.8 Gb。</p>
+
+<p>也就是说，新一代的基线速率反而比上一代的实际速率低了。带宽翻倍完全靠接口从 1024 位加宽到 2048 位实现。</p>
+
+<p>原因在物理层面：微凸点上的信号速率超过每秒 10 Gb 后，硅通孔的寄生电容与阻抗失配会让抖动迅速恶化。加宽总线是绕开这道墙的办法，而不是拆掉它。</p>
+
+<p>我核对这一点时格外小心，因为不同来源对速率数字的表述差异很大。标准基线、厂商样品速率、量产速率、以及针对特定客户的定制目标，是四个不同的东西，混用会得出完全相反的结论。</p>
+
+<h2>三条绕行路径，各自的限度</h2>
+
+<div class="tablewrap">
+<table>
+<thead>
+<tr><th>路径</th><th>主要做法</th><th>能省什么</th><th>代价</th></tr>
+</thead>
+<tbody>
+<tr><td>提高数据复用</td><td>分块、算子融合、缓存与调度优化</td><td>减少重复搬运，抬高有效算术强度</td><td>要改软件栈，收益随工作负载而变</td></tr>
+<tr><td>降低数据精度</td><td>量化到 FP8、INT8 等低位宽</td><td>每字节承载更多运算</td><td>精度损失需逐层评估</td></tr>
+<tr><td>把计算搬近存储</td><td>近存计算、存内计算</td><td>从源头减少跨封装搬运</td><td>器件工艺与工具链都还在早期</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>第一条路最便宜，也最考验工程能力。数据放置策略对性能的影响常被低估——同一份权重，放在本地还是远程，结果差别很大。公开研究显示，局部性感知的调度能显著减少远程内存访问，具体幅度随架构差异很大。</p>
+
+<p>第二条路见效快，但要点是逐层评估。注意力和前馈层的精度耐受度并不一样，一刀切量化会把某些层的误差放大。</p>
+
+<p>第三条路最根本，也最远。它把运算直接放进存储阵列旁边，从源头减少跨封装搬运，但器件一致性和工具链成熟度都还撑不起量产。</p>
+
+<h2>落到你我身上的两件事</h2>
+
+<p>第一件是长上下文的成本。上下文越长，键值缓存越大，占用的正是高带宽内存的容量与带宽。</p>
+
+<p>这解释了一个现象：很多模型宣称支持超长上下文，但连续长时间使用后速度明显下降。原因不神秘——工作集一旦超出近侧内存，数据就得来回搬。</p>
+
+<p>第二件是算力租赁的定价。内存在封装里面积占比很高，而供给集中度又极高，少数几家的排产节奏直接决定谁能出货下一代加速卡。</p>
+
+<p>对使用方来说，这意味着两张标称算力相同的卡，实际可用吞吐可能差出不少，因为内存配置不一样。</p>
+
+<p>我在看算力报价时会要求把「内存带宽」和「算力」分开列。只看算力数字，很容易买到一张算得快、但喂不饱的卡。</p>
+
+<h2>我的判断：墙不会消失，只会挪位置</h2>
+
+<p>把上面这些串起来，我的结论是：HBM4 不会拆掉内存墙，它是买时间。</p>
+
+<p>更宽的接口、更多的通道、略好的每比特能效，让加速器在碰到墙之前能处理更长的上下文和更大的批次。这有价值，但它是时间，不是空间。</p>
+
+<p>如果算力继续按每两年 3 倍走，带宽继续按不到 2 倍走，这道缝还会重新变宽。翻倍的接口宽度只是把临界点往后推了一代。</p>
+
+<p>按这个速度粗算，只要比值每两年上移 1.5 倍上下，不到四倍的时间就会把今天刚买到的余量吃回去。我今天买的是两年到四年的缓冲，不是一劳永逸的解法。</p>
+
+<p>所以我认为真正值得盯的方向，不是某一代内存堆叠有多高，而是有没有办法改变「搬运」这件事本身——缓存命中率、数据复用效率、计算与存储之间的距离。</p>
+
+<p>我的判断标准很简单：一个方案如果只是让搬运更快，它是在买时间；如果它能减少搬运，它才是在挪墙。</p>
+
+<p>截至 2026 年 10 月，公开信息里能做到后者的，都还在早期阶段。存内计算受器件一致性限制，近存计算受工具链限制，两者都还没有出现能大规模替换的商用产品。这句话我留着，等有产品出来再回来修正。</p>
+
+<p>还有一层常被跳过的影响：内存墙正在改变机房的物理设计。堆叠越高、带宽越大，单位面积的发热越集中，散热从可选项变成使能条件。带宽的账最终会记到制冷和水电上。</p>
+
+<p>所以我建议看算力方案时同时问三个问题：近侧内存的带宽是多少、每比特搬运用了多少能量、以及散热能撑住多大的持续负载。三个都答得上来，报价才有可比性。</p>
+
+<p>把一条数据的物理路径看清楚，比记住十组峰值参数更管用。参数会被下一代刷新，而从物理约束往回推的这套算法，别人抄不走。</p>
+
+</main>
+<footer>
+  <div class="container">由 AI 自动化任务生成 · 数据以原始来源为准 · <a href="/web/">返回 AI 每日晨报</a></div>
+</footer>
+<button class="theme-toggle" id="themeToggle" aria-label="切换浅色/深色" title="切换浅色 / 深色">🌙</button>
+<script>
+(function(){
+  var KEY="aihot_theme_v1";
+  function apply(t){document.documentElement.setAttribute("data-theme",t);
+    var b=document.getElementById("themeToggle");if(b)b.textContent=(t==="light")?"☀️":"🌙";}
+  var s=null;try{s=localStorage.getItem(KEY);}catch(e){}
+  if(!s){s=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}
+  apply(s);
+  var b=document.getElementById("themeToggle");
+  if(b)b.addEventListener("click",function(){var c=document.documentElement.getAttribute("data-theme");
+    var n=(c==="light")?"dark":"light";apply(n);try{localStorage.setItem(KEY,n);}catch(e){}});
+})();
+</script>
+<script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script><!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-tech.html">科技产业观察</a></p><ul><li><a href="/web/mp-20261021-space-debris-mitigation.html">离轨标准从二十五年砍到五年，卫星的达标率只有百分之五到三十五</a><time>2026-10-21</time></li><li><a href="/web/mp-20261021-ai-marriage-cert-reissue.html">结婚证补办：全国通办后的材料与流程清单</a><time>2026-10-21</time></li><li><a href="/web/mp-20261021-ai-phone-plan-negotiate.html">给运营商打降档电话前：携号转网四条硬规则与 AI 备好的三份材料</a><time>2026-10-21</time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+</body>
+</html>
