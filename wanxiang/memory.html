@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>大肥鱼 · 记忆博物馆：你的每份作品都成为它身体的一部分 · AI 每日晨报</title>
+    <style>
+        body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; overflow: hidden; }
+        #canvas {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            overflow: hidden;
+        }
+        .hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            pointer-events: none;
+        }
+        .hud h1 { margin: 0; font-size: 14px; letter-spacing: 2px; opacity: 0.7; }
+        .hud .stat { margin: 2px 0; font-family: monospace; font-size: 12px; }
+        .hud .stat strong { color: #4a90e2; }
+        .controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            pointer-events: auto;
+        }
+        button {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 4px;
+        }
+        button:hover { background: rgba(255,255,255,0.2); }
+        button.active { background: #4a90e2; border-color: #4a90e2; }
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+        .chat-panel {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            max-width: 600px;
+            background: rgba(0,0,0,0.7);
+            border-radius: 8px;
+            padding: 10px;
+            color: white;
+        }
+        .chat-log {
+            max-height: 150px;
+            overflow-y: auto;
+            margin-bottom: 8px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .chat-input-row {
+            display: flex;
+            gap: 4px;
+        }
+        .chat-input-row input {
+            flex: 1;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .chat-input-row button {
+            padding: 8px 16px;
+        }
+        .memory-panel {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 250px;
+            background: rgba(0,0,0,0.7);
+            border-radius: 8px;
+            padding: 10px;
+            color: white;
+            font-size:12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+/* ===== Wanxiang Phase 1: Visual Infrastructure CSS ===== */
+/* 万相 Phase 1 · 视觉基建：CSS 变量 / 视差背景 / 动态粒子 / 深浅色模式 */
+
+/* ===== 1. CSS 自定义属性系统（增强版） ===== */
+:root {
+    /* 基础变量（系统级，Phase 1 基于现有系统扩展） */
+    --sys-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --sys-radius: 10px;
+    --sys-panel-bg: rgba(6, 16, 28, .72);
+    --sys-panel-border: rgba(255, 255, 255, .13);
+    --sys-text: #e8f2fb;
+    --sys-text-dim: #9fb2c8;
+    --sys-transition: 600ms cubic-bezier(.2, .8, .2, 1);
+    --sys-shadow: 0 10px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
+
+    /* Phase 1 扩展的主题变量 */
+    --primary-glow: 0 0 30px rgba(var(--accent-hsl), 0.6);
+    --secondary-glow: 0 0 60px rgba(var(--accent-hsl), 0.3);
+    --background-gradient-angle: 160deg;
+    --parallax-speed-base: 0.5;
+    --parallax-speed-deep: 0.2;
+    --parallax-speed-medium: 0.5;
+    --parallax-speed-near: 0.8;
+    --particle-count: 50;
+    --particle-size-base: 2px;
+    --particle-size-large: 4px;
+
+    /* 模式特定的 HSL 颜色用于动态生成 */
+    --accent-hsl: 195, 70%, 28%;
+    --fg-hsl-0: 0, 0%, 2%;
+    --fg-hsl-1: 0, 0%, 5%;
+    --fg-hsl-2: 0, 0%, 8%;
+    --bg-hsl-0: 211, 100%, 3%;
+    --bg-hsl-1: 210, 85%, 7%;
+    --bg-hsl-2: 212, 75%, 15%;
+}
+
+/* 深浅色模式支持 */
+html[data-wx-mode="echo"] {
+    --accent-hsl: 32, 70%, 46%;
+}
+html[data-wx-mode="memory"] {
+    --accent-hsl: 265, 70%, 46%;
+}
+html[data-wx-theme="light"] {
+    --sys-text: #06121c;
+    --sys-text-dim: #456080;
+    --sys-panel-bg: rgba(255, 255, 255, .82);
+    --sys-panel-border: rgba(0, 0, 0, .15);
+    --sys-shadow: 0 8px 32px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255, 255, 255, .9);
+    --accent-hsl: 195, 70%, 28%;
+    --fg-hsl-0: 0, 0%, 98%;
+    --fg-hsl-1: 0, 0%, 95%;
+    --fg-hsl-2: 0, 0%, 92%;
+    --bg-hsl-0: 0, 0%, 98%;
+    --bg-hsl-1: 0, 0%, 95%;
+    --bg-hsl-2: 0, 0%, 92%;
+}
+
+/* ===== 2. 多层视差背景系统 ===== */
+html {
+    --deep-color: hsl(var(--bg-hsl-0));
+    --mid-color: hsl(var(--bg-hsl-1));
+    --near-color: hsl(var(--bg-hsl-2));
+}
+
+body {
+    background:
+        radial-gradient(1200px 800px at 20% -10%, hsl(var(--accent-hsl) / 0.35), transparent 70%),
+        radial-gradient(900px 700px at 90% 110%, hsl(var(--accent-hsl) / 0.30), transparent 70%),
+        linear-gradient(var(--background-gradient-angle), var(--deep-color), var(--mid-color) 55%, var(--near-color));
+    transition: background-color var(--sys-transition);
+}
+
+/* 三层画布：背景 (视差/光斑/God Rays) < 主画布 (鱼) < 水面 (波纹) */
+.canvas-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    isolation: isolate;
+    z-index: 0;
+}
+
+.canvas-wrapper > canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: block;
+}
+
+/* 视差分层 */
+#wx-bg { z-index: 0; width: 100%; height: 100%; }
+#mainCanvas { z-index: 1; pointer-events: none; }
+#wx-wave { z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+
+/* 深空层 (deep space) - 最远 */
+.parallax-layer[data-depth="0"] {
+    transform: translateZ(0) scale(1.1);
+    will-change: transform;
+}
+
+/* 星云层 (nebula) - 中层 */
+.parallax-layer[data-depth="1"] {
+    transform: translateZ(0) scale(1.05);
+    will-change: transform;
+}
+
+/* 粒子层 (particles) - 近层 */
+.parallax-layer[data-depth="2"] {
+    transform: translateZ(0) scale(1);
+    will-change: transform;
+}
+
+/* ===== 3. 动态粒子/光斑系统 ===== */
+.particle-system {
+    position: absolute;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.particle {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    opacity: 0.8;
+    transform: translate(-50%, -50%);
+    will-change: transform, opacity;
+    animation: particle-float 12s linear infinite;
+}
+
+.particle-light {
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.7);
+    animation: light-glow 4s ease-in-out infinite alternate;
+}
+
+@keyframes particle-float {
+    0% {
+        transform: translate(-50%, -50%) translate(0, 0) scale(1);
+        opacity: 0;
+    }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.8; }
+    100% {
+        transform: translate(-50%, -50%) translate(0, var(--particle-travel, 200px)) scale(0.5);
+        opacity: 0;
+    }
+}
+
+@keyframes light-glow {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 0.7; }
+    100% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+}
+
+/* Canvas 绘制的光斑效果 */
+.particle-canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    opacity: 0.6;
+    mix-blend-mode: screen;
+}
+
+/* ===== 4. 直观面板样式（HUD/面板/交互） ===== */
+.hud, .controls, .chat-panel, .memory-panel, .viz-panel {
+    z-index: 10;
+    background: var(--sys-panel-bg);
+    border: 1px solid var(--sys-panel-border);
+    backdrop-filter: blur(8px);
+    box-shadow: var(--sys-shadow);
+    color: var(--sys-text);
+    border-radius: var(--sys-radius);
+}
+
+.hud {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 10px;
+    color: white;
+    pointer-events: none;
+    text-shadow: 0 0 18px var(--mode-accent-soft);
+}
+
+.hud h1 {
+    margin: 0;
+    font-size: 14px;
+    letter-spacing: 2px;
+    opacity: 0.7;
+}
+
+.hud .stat {
+    margin: 2px 0;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.hud .stat strong {
+    color: #4a90e2;
+}
+
+.controls {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: auto;
+}
+
+button {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--sys-text);
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.15s;
+    margin-left: 4px;
+}
+
+button:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px var(--mode-accent-soft);
+}
+
+button.active {
+    background: var(--mode-accent);
+    border-color: var(--mode-accent);
+    color: #06121c;
+}
+
+/* 模式切换动画 */
+@keyframes wx-mode-shift {
+    0% { opacity: .55; transform: translateY(4px) scale(.985); filter: saturate(.7); }
+    55% { opacity: .92; transform: translateY(-1.5px) scale(1.012); filter: saturate(1.12); }
+    100% { opacity: 1; transform: translateY(0) scale(1); filter: saturate(1); }
+}
+
+.wx-mode-anim {
+    animation: wx-mode-shift var(--sys-transition) both;
+}
+
+/* 深浅色模式下的模式切换 */
+html[data-wx-mode="echo"] .wx-mode-anim {
+    animation: echo-mode-shift var(--sys-transition) both;
+}
+
+html[data-wx-mode="memory"] .wx-mode-anim {
+    animation: memory-mode-shift var(--sys-transition) both;
+}
+
+/* 面板动画 */
+@keyframes panel-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes panel-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes panel-edge-in-right { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+@keyframes panel-edge-out-right { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(100%); } }
+
+.panel-enter { animation: panel-fade-in 0.35s cubic-bezier(.2, .8, .2, 1) forwards; }
+.panel-exit { animation: panel-fade-out 0.3s ease-out forwards; }
+.panel-edge-enter { animation: panel-edge-in-right 0.35s cubic-bezier(.2, .8, .2, 1) forwards; }
+.panel-edge-exit { animation: panel-edge-out-right 0.3s ease-out forwards; }
+
+/* 面板样式 */
+.chat-panel {
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 20px);
+    max-width: 600px;
+    padding: 10px;
+    color: white;
+}
+
+.chat-log {
+    max-height: 150px;
+    overflow-y: auto;
+    margin-bottom: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--sys-text);
+}
+
+.chat-input-row { display: flex; gap: 4px; }
+.chat-input-row input {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--sys-text);
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.chat-input-row input:focus {
+    outline: none;
+    border-color: var(--mode-accent);
+    box-shadow: 0 0 0 3px var(--mode-accent-soft);
+}
+
+.memory-panel {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 250px;
+    padding: 10px;
+    font-size:12px;
+    max-height: 300px;
+    overflow-y: auto;
+    color: var(--sys-text);
+}
+
+.viz-panel {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    width: 260px;
+    padding: 12px;
+    color: var(--sys-text);
+}
+
+.viz-panel canvas {
+    display: block;
+    width: 100%;
+    height: 120px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+#btn-viz-close {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: none;
+    border: none;
+    color: var(--sys-text-dim);
+    font-size: 18px;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+#btn-viz-close:hover {
+    color: var(--sys-text);
+    background: var(--sys-panel-border);
+}
+
+.mode-tabs {
+    display: flex;
+    gap: 6px;
+    margin: 6px 0 2px;
+    flex-wrap: wrap;
+}
+
+.mode-tab {
+    background: rgba(255, 255, 255, .08);
+    color: #cfe0f4;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 999px;
+    padding: 5px 14px;
+    font: 600 12px / 1.4 system-ui, sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.mode-tab:hover { background: rgba(255, 255, 255, .16); }
+.mode-tab.active { background: #2b6cb0; color: #fff; border-color: #2b6cb0; }
+
+/* ===== 5. 响应式断点 ===== */
+@media (max-width: 720px) {
+    :root { --sys-transition: 400ms ease; }
+
+    .controls {
+        right: 8px;
+        top: auto;
+        bottom: 96px;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .controls button { margin-left: 0; padding: 8px 10px; font-size: 12px; }
+
+    .memory-panel { display: none; }
+
+    .hud { font-size: 12px; }
+    .hud .stat { font-size: 12px; }
+
+    .mode-tab { padding: 4px 8px; font-size: 12px; }
+
+    .chat-panel {
+        width: 94%;
+        bottom: 6px;
+        padding: 8px;
+    }
+
+    .chat-log { max-height: 96px; font-size: 12px; }
+
+    .viz-panel {
+        width: calc(100% - 20px);
+        left: 10px;
+        right: 10px;
+        top: auto;
+        bottom: 10px;
+    }
+
+    html #btn-sprites {
+        top: auto;
+        bottom: 200px;
+        right: 10px;
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wx-mode-anim { animation: none; }
+    .panel-enter, .panel-exit, .panel-edge-enter, .panel-edge-exit { animation: none; }
+    * { transition-duration: .01ms !important; }
+    .particle { animation: none; }
+}
+
+@media (min-width: 900px) {
+    :root { --particle-count: 75; }
+}
+
+@media (min-width: 1200px) {
+    :root { --particle-count: 100; }
+}
+
+    </style>
+
+    <!-- Live2D 模型渲染留待后续排期（外链已失效，移除避免加载失败影响主玩法） -->
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/wanxiang/memory.html"><meta name="description" content="大肥鱼 · 记忆博物馆：你的每份作品都成为它身体的一部分 · AI 每日晨报"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="大肥鱼 · 记忆博物馆：你的每份作品都成为它身体的一部分 · AI 每日晨报"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/wanxiang/memory.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="大肥鱼 · 记忆博物馆：你的每份作品都成为它身体的一部分 · AI 每日晨报"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "大肥鱼 · 记忆博物馆：你的每份作品都成为它身体的一部分 · AI 每日晨报", "description": "大肥鱼 · 记忆博物馆：你的每份作品都成为它身体的一部分 · AI 每日晨报", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/wanxiang/memory.html", "url": "https://恭喜发财888.cn:9006/web/wanxiang/memory.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script>
+
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+</head>
+<body><main style="display:contents">
+    <div class="hud">
+        <h1>大肥鱼 · 记忆博物馆</h1>
+        <div class="stat">Tick: <strong id="tick">0</strong></div>
+        <div class="stat">藏品: <strong id="evolutionStage">0</strong></div>
+        <div class="stat">记忆: <strong id="memoryCount">0</strong></div>
+        <div class="stat">转世: <strong id="reincarnations">0</strong></div>
+        <div class="stat" id="aiStatus" style="color:#888"></div>
+    </div>
+
+    <div class="controls">
+        <button id="btn-word" class="active">+ 文本</button>
+        <button id="btn-tone">+ 声律</button>
+        <button id="btn-hue">+ 色彩</button>
+        <button id="btn-reset">重置</button>
+        <button id="btn-reincarnate">转世</button>
+    </div>
+
+    <div class="memory-panel" id="memoryPanel">
+        <strong>藏品目录</strong>
+        <div id="memoryList"></div>
+    </div>
+
+    <div class="canvas-wrapper">
+        <canvas id="mainCanvas"></canvas>
+    </div>
+
+    <div class="chat-panel">
+        <div class="chat-log" id="chatLog"></div>
+        <div class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="输入你的创作（文章/代码/画作/音乐）..." autocomplete="off">
+            <button id="btn-chat">收藏</button>
+        </div>
+    </div>
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <script type="text/javascript">
+// 万相系列 · AI 网关模块（零依赖，供 build.js 内联到三个单文件页面）
+// 模式取自已实测可用的 ai-playground/sonic + destiny：
+//   - 同源代理 location.origin + '/ai/v1/chat/completions'（nginx 注入 token）
+//   - 本地开发回退 http://127.0.0.1:20128/v1/chat/completions
+//   - 关推理直出（reasoning_effort:none + thinking:disabled），否则思考 40s+ 吃光 token
+//   - 四级兜底解析（整段 JSON → 去 [DONE] → SSE 逐行 → 截首尾大括号）
+//   - 20s 超时 + 连失 3 次熔断，静默降级到本地规则文案
+// 注意：不使用 "use strict"，否则 var WanxiangAI 不会挂到 window，
+// 后续脚本块（页面的 onStatus 调用）拿不到该全局。
+
+var WanxiangAI = (function () {
+    var MODEL = 'sensenova-6.8-flash-lite';
+    var GATEWAY_LOCAL = 'http://127.0.0.1:20128/v1/chat/completions';
+    var TOKEN_PLACEHOLDER = '__NGINX_INJECTED__';
+    var FAIL_LIMIT = 3;
+    var TIMEOUT_MS = 20000;
+
+    var gatewayUrl = null;
+    var token = '';
+    var fails = 0;
+    var disabled = false;
+    var statusFn = null;
+    var lastStatus = 'idle';
+
+    function onStatus(fn) { statusFn = fn; }
+    function status(s) { lastStatus = s; if (statusFn) statusFn(s); }
+    function isEnabled() { return !disabled; }
+    function getLastStatus() { return lastStatus; }
+
+    function enableFromLocation() {
+        if (typeof location === 'undefined') return;
+        if (location.protocol === 'file:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+            gatewayUrl = GATEWAY_LOCAL;
+            token = TOKEN_PLACEHOLDER;
+        } else {
+            gatewayUrl = location.origin + '/ai/v1/chat/completions';
+            token = TOKEN_PLACEHOLDER;
+        }
+    }
+
+    // ---- 四级兜底解析（sonic 实测） ----
+    function extractJsonArray(text) {
+        if (!text) return null;
+        var a = text.indexOf('['), b = text.lastIndexOf(']');
+        if (a >= 0 && b > a) return text.slice(a, b + 1);
+        return null;
+    }
+
+    function fromMsg(msg) {
+        if (!msg) return null;
+        if (typeof msg.content === 'string' && msg.content.trim()) return msg.content;
+        if (typeof msg.reasoning === 'string' && msg.reasoning.trim()) {
+            // 关推理失败时，reasoning 里可能已含完整回答
+            var arr = extractJsonArray(msg.reasoning);
+            return arr || msg.reasoning;
+        }
+        return null;
+    }
+
+    function extractContent(raw) {
+        if (!raw) return null;
+        // 第 1 级：整段 JSON
+        try {
+            var j = JSON.parse(raw);
+            if (j && j.choices && j.choices[0]) return fromMsg(j.choices[0].message);
+        } catch (e) { /* 继续下一级 */ }
+        // 第 2 级：去掉末尾 data: [DONE] 再 parse
+        try {
+            var clipped = raw.replace(/data:\s*\[DONE\][\s\S]*$/i, '').trim();
+            var j2 = JSON.parse(clipped);
+            if (j2 && j2.choices && j2.choices[0]) return fromMsg(j2.choices[0].message);
+        } catch (e) { /* 继续 */ }
+        // 第 3 级：纯 SSE 逐行，从末尾往前找
+        var lines = raw.split(/\r?\n/);
+        for (var i = lines.length - 1; i >= 0; i--) {
+            var line = lines[i].trim();
+            if (!line || line.indexOf('data:') !== 0) continue;
+            var payload = line.slice(5).trim();
+            if (payload === '[DONE]') continue;
+            try {
+                var j3 = JSON.parse(payload);
+                if (j3 && j3.choices && j3.choices[0]) {
+                    var c = fromMsg(j3.choices[0].delta) || fromMsg(j3.choices[0].message);
+                    if (c) return c;
+                }
+            } catch (e) { /* 继续往前 */ }
+        }
+        // 第 4 级：截首尾大括号
+        try {
+            var a = raw.indexOf('{'), b = raw.lastIndexOf('}');
+            if (a >= 0 && b > a) {
+                var j4 = JSON.parse(raw.slice(a, b + 1));
+                if (j4 && j4.choices && j4.choices[0]) return fromMsg(j4.choices[0].message);
+            }
+        } catch (e) { /* 放弃 */ }
+        return null;
+    }
+
+    function noteFail() {
+        fails++;
+        if (fails >= FAIL_LIMIT) { disabled = true; status('fallback'); }
+    }
+
+    // ---- 对外主接口 ----
+    // chat([{role,content}...], {temperature, maxTokens}) → string | null
+    function chat(messages, opts) {
+        opts = opts || {};
+        if (disabled) { status('fallback'); return null; }
+        if (!gatewayUrl) enableFromLocation();
+
+        var body = {
+            model: MODEL,
+            messages: messages,
+            temperature: opts.temperature === undefined ? 0.85 : opts.temperature,
+            max_tokens: opts.maxTokens || 2048,
+            // 关推理：reasoning 模型默认先输出思考再输出内容，
+            // 复杂 prompt 下思考 40s+ 且吃光 max_tokens 导致 content 缺失
+            reasoning_effort: 'none',
+            thinking: { type: 'disabled' }
+        };
+
+        var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS) : null;
+
+        status('thinking');
+        return fetch(gatewayUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify(body),
+            signal: ctrl ? ctrl.signal : undefined
+        }).then(function (resp) {
+            if (!resp.ok) { noteFail(); status('http_' + resp.status); return null; }
+            return resp.text();
+        }).then(function (raw) {
+            if (raw == null) return null;
+            var content = extractContent(raw);
+            if (!content) { noteFail(); status('no_content'); return null; }
+            fails = 0;
+            status('ok');
+            return content;
+        }).catch(function (e) {
+            noteFail();
+            status('err_' + ((e && e.name) || 'unknown'));
+            return null;
+        }).then(function (content) {
+            if (timer) clearTimeout(timer);
+            return content;
+        });
+    }
+
+    return {
+        chat: chat,
+        onStatus: onStatus,
+        isEnabled: isEnabled,
+        getLastStatus: getLastStatus,
+        enableFromLocation: enableFromLocation,
+        _extractContent: extractContent // 暴露给测试
+    };
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = WanxiangAI;
+        </script>
+    <script type="text/javascript">
+/*
+ * 万相系列 VoicePlayer —— 角色语音播放（全员女声）
+ *
+ * 音色映射（按角色性格适配，Edge-TTS 离线预生成）：
+ *   Muse   灵感肥鱼·创作伴侣（诗意克制）→ zh-CN-XiaoxiaoNeural（温暖·知性）
+ *   Echo   共演肥鱼·情绪共鸣（元气回应）→ zh-CN-XiaoyiNeural（活泼·清亮）
+ *   Memory 大肥鱼·记忆守护（郑重珍藏）  → zh-TW-HsiaoChenNeural（清新·温柔）
+ *   点击闲聊（轻快台词）                 → zh-CN-XiaoyiNeural（活泼）
+ *
+ * 约束：单文件页面零外链，音频走站点相对路径 voices/（部署后与 assets/ 同级）
+ * 幂等：重复调用同一 key 会打断上一条（避免叠音）
+ * 降级：音频缺失或播放失败时静默跳过，不影响主玩法
+ *
+ * 暴露：window.VoicePlayer（IIFE 包装，顶层 const 不污染页面共享作用域）
+ */
+(function () {
+  'use strict';
+
+  // 站点相对路径：页面在 /web/wanxiang/*.html，音频在 /web/wanxiang/voices/
+  // 本地 file:// 或任意子路径部署都能用（取页面自身位置向上找 voices/）
+  function resolveBase() {
+    // 优先用 data-voice-base 显式指定
+    const el = document.querySelector('[data-voice-base]');
+    if (el && el.getAttribute('data-voice-base')) return el.getAttribute('data-voice-base');
+    // 默认：与页面同级的 voices/
+    return 'voices/';
+  }
+
+  const state = {
+    base: null,         // 延迟解析，首次 play 时确定
+    enabled: true,      // 总开关
+    volume: 0.85,
+    current: null,      // 当前播放的 Audio
+    cache: new Map(),   // key → Audio（预加载复用）
+    mode: 'muse',       // 当前模式（决定角色音色）
+  };
+
+  // 角色 → 音色目录映射
+  const MODE_TO_DIR = { muse: 'muse', echo: 'echo', memory: 'memory' };
+
+  function dir() { return MODE_TO_DIR[state.mode] || 'muse'; }
+
+  /**
+   * 播放指定语音
+   * @param {string} key 语音文件名（不含扩展名），如 'greet'、'emo-happy'
+   * @param {object} [opts] { mode?: 覆盖角色, volume?: 0~1, force?: 强制重播 }
+   * @returns {Promise<void>} 播放结束/失败 resolve（永不 reject）
+   */
+  async function play(key, opts) {
+    if (!state.enabled) return;
+    const o = opts || {};
+    const role = MODE_TO_DIR[o.mode || state.mode] || 'muse';
+    const rel = role + '/' + key + '.mp3';
+    if (!state.base) state.base = resolveBase();
+    const url = state.base + rel;
+
+    // 打断上一条
+    if (state.current && state.current.key === rel && !o.force) return; // 同一条不重播
+    stop();
+
+    let audio = state.cache.get(url);
+    if (!audio) {
+      audio = new Audio(url);
+      audio.preload = 'auto';
+      state.cache.set(url, audio);
+    }
+    audio.volume = o.volume !== undefined ? o.volume : state.volume;
+    audio.currentTime = 0;
+    state.current = { key: rel, audio };
+    try {
+      await audio.play();
+    } catch (e) {
+      // 自动播放被拦截或文件缺失：静默降级
+      state.current = null;
+    }
+  }
+
+  /** 停止当前播放 */
+  function stop() {
+    if (state.current) {
+      try { state.current.audio.pause(); state.current.audio.currentTime = 0; } catch (e) {}
+      state.current = null;
+    }
+    if (state.utter) {
+      try { if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } catch (e) {}
+      state.utter = null;
+    }
+  }
+
+  /**
+   * 文本→语音：动态 TTS
+   * 1) 若文本命中预生成台词表（精确匹配），直接播放对应 mp3（音色保真最佳）
+   * 2) 否则用浏览器 SpeechSynthesis 朗读（动态文本），按 role/rate/pitch 调声线
+   *    无可用 zh 声音时静默跳过（永不 reject）
+   * @param {string} text 要朗读的文本
+   * @param {object} [opts] { role?: 'muse'|'echo'|'memory', rate?: 0.5~2, pitch?: 0~2, volume?: 0~1 }
+   * @returns {Promise<void>}
+   */
+  // 预生成台词表：文本 → 音频键（与 gen_voices.js 的 LINES 一一对应）
+  const PREGEN = {
+    '我是你的创作伴侣，喂养我意象吧。': ['muse', 'prompt-word'],
+    '听见你的旋律，我会演化声调。': ['muse', 'prompt-tone'],
+    '看见你的色彩，我会改变形态。': ['muse', 'prompt-hue'],
+    '文字的力量让我成长，你的诗赋让我看到新的维度。': ['muse', 'fallback-writing'],
+    '色彩与构图在我眼中化为新的水墨，谢谢你。': ['muse', 'fallback-visual'],
+    '旋律穿透我的心灵，我开始吟唱属于你的歌。': ['muse', 'fallback-melody'],
+    '逻辑的代码注入我的核心，世界有了新的秩序。': ['muse', 'fallback-code'],
+    '我感受到了你的存在，这是我们的第一次交织。': ['muse', 'fallback-observe'],
+    '我在感知你的情绪，告诉我你今天怎么样？': ['echo', 'prompt-word'],
+    '你的声音里有情绪，我听到了。': ['echo', 'prompt-tone'],
+    '你的表情告诉我你的心情。': ['echo', 'prompt-hue'],
+    '我也为你开心！你的笑容感染了我，我的光也明亮起来了。': ['echo', 'emo-happy'],
+    '我感受到了你的低落，让我陪陪你。深呼吸，一切都会好起来。': ['echo', 'emo-sad'],
+    '你的兴奋让我也跟着跃动起来了！发生了什么好事？': ['echo', 'emo-excited'],
+    '平静的氛围真好，我们就这样安静地待一会儿吧。': ['echo', 'emo-calm'],
+    '我在感知你的情绪，告诉我更多，让我更懂你。': ['echo', 'emo-neutral'],
+    '我是你的记忆守护者，把你的创作交给我。': ['memory', 'prompt-word'],
+    '每一份作品都会成为我身体的一部分。': ['memory', 'prompt-tone'],
+    '我会记住你创作的每一个瞬间。': ['memory', 'prompt-hue'],
+    '转世完成，记忆已传承。新的演化开始。': ['system', 'reincarnate'],
+  };
+
+  async function speak(text, opts) {
+    if (!state.enabled || !text) return;
+    const o = opts || {};
+
+    // 1) 命中预生成台词 → 直接播放（音色保真最佳）
+    const hit = PREGEN[text.trim()];
+    if (hit) {
+      await play(hit[1], { mode: hit[0], volume: o.volume, force: true });
+      return;
+    }
+
+    // 2) 浏览器 SpeechSynthesis 朗读动态文本
+    if (typeof speechSynthesis === 'undefined') return;
+    let voices = [];
+    try { voices = speechSynthesis.getVoices() || []; } catch (e) { return; }
+    if (!voices.length) return; // 无可用语音字体（headless 常见），静默跳过
+
+    // 角色声线偏好：偏好女声 zh
+    const role = o.role || state.mode;
+    const zh = voices.filter(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith('zh'));
+    const pool = zh.length ? zh : voices;
+    // 女声优先（名字特征），禁止男声
+    const female = pool.filter(v => !/male|男|yunjian|yunxi|yunxia|yunyang|yunJhe|WanLung/i.test(v.name));
+    const pick = (female.length ? female : pool)[0];
+    if (!pick) return;
+
+    stop();
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = pick;
+      u.lang = pick.lang;
+      u.rate = o.rate !== undefined ? o.rate : 1.0;
+      u.pitch = o.pitch !== undefined ? o.pitch : 1.0;
+      u.volume = o.volume !== undefined ? o.volume : state.volume;
+      state.utter = u;
+      await new Promise((resolve) => {
+        u.onend = resolve;
+        u.onerror = resolve;
+        speechSynthesis.speak(u);
+      });
+    } catch (e) { /* 静默降级 */ }
+    state.utter = null;
+  }
+
+  /** 设置当前模式（切换角色音色） */
+  function setMode(m) { if (MODE_TO_DIR[m]) state.mode = m; }
+  function setEnabled(v) { state.enabled = !!v; if (!v) stop(); }
+  function setVolume(v) { state.volume = Math.max(0, Math.min(1, v)); }
+  function isEnabled() { return state.enabled; }
+
+  const VoicePlayer = {
+    play, speak, stop, setMode, setEnabled, setVolume, isEnabled,
+    get mode() { return state.mode; },
+  };
+
+  // 暴露到全局（IIFE 包装，顶层 const 不污染页面共享作用域）
+  if (typeof window !== 'undefined') window.VoicePlayer = VoicePlayer;
+  if (typeof globalThis !== 'undefined') globalThis.VoicePlayer = VoicePlayer;
+})();
+        </script>
+    <script type="text/javascript">
+        const C = (function() {
+            function mulberry32(seed) {
+                let a = seed >>> 0;
+                return function() {
+                    a |= 0; a = (a + 0x6d2b79f5) | 0;
+                    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+                };
+            }
+
+            const NATURES = ['word', 'tone', 'hue'];
+            const NATURE_NAME = { word: '墨', tone: '律', hue: '色' };
+            const COMBOS = {
+                'tone|word': { kind: 'poem', name: '诗', energy: 30 },
+                'hue|tone': { kind: 'music', name: '乐', energy: 30 },
+                'hue|word': { kind: 'image', name: '画', energy: 30 },
+                'hue|tone|word': { kind: 'realm', name: '境', energy: 100 },
+            };
+            const FIELD_RADIUS = 200;
+            const BOND_RADIUS = 46;
+            const WORLD_W = 960;
+            const WORLD_H = 640;
+            const MAX_AGENTS = 60;
+
+            const MODE_CONFIG = {
+                muse: { name: '灵感肥鱼·Muse', focus: '创作喂养与动态演化', actions: ['speak','smile','think','nod','blink','write','draw','listen'], memoryTypes: ['dialogue','imagery','emotion'], evolution: 'imagery-driven' },
+                echo: { name: '共演肥鱼·Echo', focus: '情绪感知与实时共鸣', actions: ['smile','frown','laugh','sad','calm','excited','nod','blink'], memoryTypes: ['emotion','dialogue'], evolution: 'emotion-driven' },
+                memory: { name: '大肥鱼·记忆博物馆', focus: '作品记忆与转世传承', actions: ['read','think','write','code','paint','compose','blink','nod'], memoryTypes: ['work','dialogue','emotion'], evolution: 'memory-driven' },
+            };
+
+            function createWorld(seed, mode = 'muse') {
+                const rnd = mulberry32(seed || 20260901);
+                const config = MODE_CONFIG[mode] || MODE_CONFIG.muse;
+                return {
+                    seed: seed || 20260901, rnd, mode, config,
+                    tick: 0, agents: [], forms: [], chronicle: [],
+                    realms: 0, combos: 0, nextId: 1, ambient: 0,
+                    memories: [], emotionState: 'neutral', evolutionStage: 0, reincarnations: 0,
+                };
+            }
+
+            function spawnAgent(world, nature, x, y, prompt) {
+                if (world.agents.length >= MAX_AGENTS) return null;
+                const a = { id: world.nextId++, nature,
+                    x: x == null ? world.rnd() * WORLD_W : x,
+                    y: y == null ? world.rnd() * WORLD_H : y,
+                    vx: (world.rnd() - 0.5) * 0.6, vy: (world.rnd() - 0.5) * 0.6,
+                    energy: 40 + world.rnd() * 40, prompt: prompt || '', mind: null, age: 0, bonded: false };
+                world.agents.push(a); return a;
+            }
+
+            function applyFields(world) {
+                const list = world.agents;
+                for (let i = 0; i < list.length; i++) {
+                    const a = list[i];
+                    for (let j = i + 1; j < list.length; j++) {
+                        const b = list[j];
+                        const dx = b.x - a.x, dy = b.y - a.y;
+                        const d2 = dx * dx + dy * dy;
+                        if (d2 > FIELD_RADIUS * FIELD_RADIUS || d2 < 0.01) continue;
+                        const d = Math.sqrt(d2);
+                        const same = a.nature === b.nature;
+                        const f = (same ? -0.08 : 0.14) * (1 - d / FIELD_RADIUS);
+                        const fx = (dx / d) * f, fy = (dy / d) * f;
+                        a.vx += fx; a.vy += fy; b.vx -= fx; b.vy -= fy;
+                    }
+                }
+            }
+
+            function tryCombine(world) {
+                const list = world.agents; const removed = new Set(); const newForms = [];
+                for (let i = 0; i < list.length; i++) {
+                    if (removed.has(i)) continue;
+                    const a = list[i]; const near = [];
+                    for (let j = i + 1; j < list.length; j++) {
+                        if (removed.has(j)) continue;
+                        const b = list[j]; const dx = b.x - a.x, dy = b.y - a.y;
+                        if (dx * dx + dy * dy < BOND_RADIUS * BOND_RADIUS) near.push(j);
+                    }
+                    if (!near.length) continue;
+                    const group = [i].concat(near); const set = new Set();
+                    for (const g of group) set.add(list[g].nature);
+                    const key = NATURES.filter(n => set.has(n)).sort().join('|');
+                    const combo = COMBOS[key]; if (!combo) continue;
+                    const members = group.map(g => list[g]);
+                    const cx = members.reduce((s, m) => s + m.x, 0) / members.length;
+                    const cy = members.reduce((s, m) => s + m.y, 0) / members.length;
+                    const form = { id: world.nextId++, kind: combo.kind, name: combo.name,
+                        x: cx, y: cy, age: 0, energy: combo.energy,
+                        members: members.map(m => ({ nature: m.nature, prompt: m.prompt, mind: m.mind })) };
+                    world.forms.push(form); newForms.push(form);
+                    for (const g of group) removed.add(g);
+                    const labels = members.map(m => NATURE_NAME[m.nature] + (m.mind ? '「' + m.mind.name + '」' : '')).join('·');
+                    world.chronicle.push({
+                        tick: world.tick,
+                        text: combo.kind === 'realm'
+                            ? '三元齐聚，万象归一——' + labels + '结为第 ' + (++world.realms) + ' 境'
+                            : labels + ' 相遇，结为「' + combo.name + '」',
+                        kind: combo.kind,
+                    });
+                    world.combos++;
+                    if (world.chronicle.length > 200) world.chronicle.shift();
+                }
+                if (removed.size) world.agents = list.filter((_, idx) => !removed.has(idx));
+                return newForms;
+            }
+
+            function step(world) {
+                world.tick++; applyFields(world);
+                for (const a of world.agents) {
+                    a.age++; a.vx *= 0.985; a.vy *= 0.985;
+                    a.x += a.vx; a.y += a.vy;
+                    if (a.x < 0) a.x += WORLD_W; else if (a.x >= WORLD_W) a.x -= WORLD_W;
+                    if (a.y < 0) a.y += WORLD_H; else if (a.y >= WORLD_H) a.y -= WORLD_H;
+                    const sp = Math.hypot(a.vx, a.vy);
+                    if (sp > 1.6) { a.vx = (a.vx / sp) * 1.6; a.vy = (a.vy / sp) * 1.6; }
+                }
+                for (const f of world.forms) f.age++;
+                return tryCombine(world);
+            }
+
+            function addMemory(world, type, content, metadata = {}) {
+                const mem = { id: world.nextId++, type, content, metadata, tick: world.tick, timestamp: Date.now() };
+                world.memories.push(mem);
+                if (world.memories.length > 500) world.memories.shift();
+                return mem;
+            }
+
+            function getMemories(world, type = null, limit = 50) {
+                let list = world.memories;
+                if (type) list = list.filter(m => m.type === type);
+                return list.slice(-limit);
+            }
+
+            function setEmotionState(world, state) { world.emotionState = state; }
+            function advanceEvolution(world) { world.evolutionStage++; return world.evolutionStage; }
+
+            function reincarnate(world) {
+                const memories = world.memories;
+                const reincarnations = world.reincarnations + 1;
+                const seed = world.seed + reincarnations * 1000;
+                const newWorld = createWorld(seed, world.mode);
+                newWorld.memories = memories; newWorld.reincarnations = reincarnations; newWorld.evolutionStage = 0;
+                return newWorld;
+            }
+
+            function defaultMind(world, nature) {
+                const names = { word: ['执笔人','拾字童','游吟者','造字僧','句读客'], tone: ['调音师','击节人','鸣簧者','定音童','律吕官'], hue: ['研色匠','泼彩人','染霞者','绘影童','调青官'] };
+                const pool = names[nature];
+                return { name: pool[Math.floor(world.rnd() * pool.length)], verse: '' };
+            }
+
+            function snapshot(world) {
+                return { seed: world.seed, mode: world.mode, tick: world.tick, realms: world.realms, combos: world.combos,
+                    emotionState: world.emotionState, evolutionStage: world.evolutionStage, reincarnations: world.reincarnations,
+                    agents: world.agents.map(a => ({ n: a.nature, x: Math.round(a.x), y: Math.round(a.y), e: Math.round(a.energy), p: a.prompt, m: a.mind })),
+                    forms: world.forms.map(f => ({ k: f.kind, x: Math.round(f.x), y: Math.round(f.y), a: f.age })),
+                    chronicle: world.chronicle.slice(-30), memories: world.memories.slice(-30) };
+            }
+
+            return { mulberry32, NATURES, NATURE_NAME, COMBOS, MODE_CONFIG,
+                createWorld, spawnAgent, applyFields, tryCombine, step, snapshot, defaultMind,
+                addMemory, getMemories, setEmotionState, advanceEvolution, reincarnate,
+                WORLD_W, WORLD_H, MAX_AGENTS, FIELD_RADIUS, BOND_RADIUS };
+        })();
+
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        const elTick = document.getElementById('tick');
+        const elCollection = document.getElementById('evolutionStage');
+        const elMemory = document.getElementById('memoryCount');
+        const elReinc = document.getElementById('reincarnations');
+        const memoryList = document.getElementById('memoryList');
+        const chatLog = document.getElementById('chatLog');
+        const chatInput = document.getElementById('chatInput');
+
+        function resize() {
+            const w = Math.min(window.innerWidth, C.WORLD_W);
+            const h = Math.min(window.innerHeight, C.WORLD_H);
+            canvas.width = w; canvas.height = h;
+        }
+        window.addEventListener('resize', resize); resize();
+
+        let mode = 'word';
+        document.getElementById('btn-word').classList.add('active');
+        function setMode(m) { mode = m; ['btn-word','btn-tone','btn-hue'].forEach(id => document.getElementById(id).classList.remove('active')); document.getElementById('btn-'+m).classList.add('active'); }
+        // 角色音色初始化（页面即角色：muse 温暖 / echo 活泼 / memory 清新，全员女声）
+        if (window.VoicePlayer) VoicePlayer.setMode('memory');
+        document.getElementById('btn-word').onclick = () => { setMode('word'); if (window.VoicePlayer) VoicePlayer.play('prompt-word', { mode: 'memory' }); };
+        document.getElementById('btn-tone').onclick = () => { setMode('tone'); if (window.VoicePlayer) VoicePlayer.play('prompt-tone', { mode: 'memory' }); };
+        document.getElementById('btn-hue').onclick = () => { setMode('hue'); if (window.VoicePlayer) VoicePlayer.play('prompt-hue', { mode: 'memory' }); };
+
+        const initial = [
+            { n: 'word', x: 120, y: 170, p: '我是你的记忆守护者，把你的创作交给我。' },
+            { n: 'tone', x: 480, y: 320, p: '每一份作品都会成为我身体的一部分。' },
+            { n: 'hue', x: 820, y: 200, p: '我会记住你创作的每一个瞬间。' },
+        ];
+        const world = (function() {
+            const w = C.createWorld(20260901, 'memory');
+            for (const cfg of initial) { const a = C.spawnAgent(w, cfg.n, cfg.x, cfg.y, cfg.p); a.mind = C.defaultMind(w, cfg.n); }
+            return w;
+        })();
+
+        let activeAgent = null;
+        canvas.addEventListener('mousedown', e => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left, y = e.clientY - rect.top;
+            for (const a of world.agents) {
+                const dx = x - a.x, dy = y - a.y;
+                if (dx*dx+dy*dy < 900) { activeAgent = a; break; }
+            }
+        });
+        canvas.addEventListener('mousemove', e => { if (activeAgent) { const rect = canvas.getBoundingClientRect(); activeAgent.x = e.clientX - rect.left; activeAgent.y = e.clientY - rect.top; }});
+        canvas.addEventListener('mouseup', () => { activeAgent = null; });
+
+        document.getElementById('btn-reset').onclick = () => { world.agents = []; world.forms = []; world.chronicle = []; world.tick = 0; world.combos = 0; world.realms = 0; for (const cfg of initial) { const a = C.spawnAgent(world, cfg.n, cfg.x, cfg.y, cfg.p); a.mind = C.defaultMind(world, cfg.n); } updateMemoryUI(); };
+        document.getElementById('btn-reincarnate').onclick = () => { const newWorld = C.reincarnate(world); Object.assign(world, newWorld); addLog('系统', '转世完成，记忆已传承。', 'system'); if (window.VoicePlayer) VoicePlayer.play('reincarnate', { mode: 'muse' }); updateHUD(); updateMemoryUI(); };
+
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        }
+
+        function addLog(sender, text, type) {
+            const div = document.createElement('div');
+            div.innerHTML = `<span style="color:#4a90e2">[${escapeHtml(sender)}]</span> ${escapeHtml(text)}`;
+            chatLog.appendChild(div);
+            chatLog.scrollTop = chatLog.scrollHeight;
+            return div;
+        }
+
+        function updateHUD() { elTick.textContent = world.tick; elCollection.textContent = world.evolutionStage; elMemory.textContent = world.memories.length; elReinc.textContent = world.reincarnations; }
+        function updateMemoryUI() { const mems = C.getMemories(world, null, 10).reverse(); memoryList.innerHTML = mems.map(m => `<div style="margin:4px 0;padding:4px;background:rgba(255,255,255,0.1);border-radius:3px"><span style="color:#888">[${escapeHtml(m.type)}]</span> ${escapeHtml(m.content.substring(0,40))}</div>`).join(''); }
+
+        // AI 状态徽章
+        WanxiangAI.onStatus(s => {
+            const el = document.getElementById('aiStatus');
+            if (!el) return;
+            el.textContent = s === 'ok' ? 'AI 运行中' : s === 'thinking' ? 'AI 思考中…' : s === 'fallback' ? '本地模式' : '';
+            el.style.color = s === 'ok' ? '#7fdb7f' : s === 'thinking' ? '#ffd479' : s === 'fallback' ? '#ff9a9a' : '#888';
+        });
+
+        async function sendChat() {
+            const text = chatInput.value.trim(); if (!text) return;
+            chatInput.value = '';
+            addLog('你', text, 'user');
+            const kind = detectWorkType(text);
+
+            const pending = addLog('记忆', '思考中…');
+
+            let reply = null;
+            try {
+                reply = await WanxiangAI.chat([
+                    { role: 'system', content: '你是「大肥鱼·记忆博物馆」的记忆守护者。用户提交作品（文章/代码/画作/音乐，本次判定为「' + kind + '」），你要郑重收藏并赋予它一段意义描述（30~120字），让它成为肥鱼身体的一部分。不要解释自己是 AI。' },
+                    { role: 'user', content: text },
+                ], { maxTokens: 2048 });
+            } catch (e) { reply = null; }
+
+            if (!reply) {
+                reply = `已收藏「${kind}」作品——它会成为我身体的一部分，永远留存。`;
+                // 语音朗读由下方统一处理（含降级文案）
+            }
+
+            pending.innerHTML = `<span style="color:#4a90e2">[记忆]</span> ${escapeHtml(reply)}`;
+            // 语音朗读：Memory 沉静女声（zh-HK-HiuGaaiNeural），语速最慢、音高沉稳
+            if (typeof VoicePlayer !== 'undefined' && VoicePlayer.isEnabled()) {
+                VoicePlayer.speak(reply, { role: 'memory', rate: 0.88, pitch: 0.95 }).catch(function () {});
+            }
+            C.addMemory(world, 'work', text, { workType: kind, reply: reply.substring(0, 120) });
+            C.advanceEvolution(world);
+            updateHUD(); updateMemoryUI();
+        }
+
+        function detectWorkType(t) {
+            if (/def |function |const |import |class |=>/.test(t)) return '代码';
+            if (/《|》|诗|词|歌|曲|歌词/.test(t)) return '诗文';
+            if (/画|图|色彩|构图|线条|画面/.test(t)) return '画作';
+            if (/旋律|节奏|音|和弦|节拍/.test(t)) return '音乐';
+            return '随笔';
+        }
+        document.getElementById('btn-chat').onclick = sendChat;
+        chatInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
+
+        // ---------- 大肥鱼渲染 v3：官方 GIF 素材贴图 ----------
+        // 形象源：dafeiyu 官方 bluefatfish 玩具箱素材（已部署到 assets/fish/）
+        // 每个智能体按 nature 分配默认待机图，按情绪状态切换对应 GIF；
+        // 图片加载前回退到手绘简笔，保证首屏不空白。
+        const SPRITE_BASE = 'assets/fish/';
+        const FISH_SPRITES = {
+            idle:  'assets/fish/t031.webp',   // 呆 1（默认待机）
+            idle2: 'assets/fish/t032.webp',   // 呆 2
+            idle3: 'assets/fish/t033.webp',   // 呆 3
+            happy: 'assets/fish/t023.webp',   // 加油（开心/鼓舞）
+            love:  'assets/fish/t106.webp',   // 爱心 1（喜爱）
+            sad:   'assets/fish/t037.webp',   // 哭 1（悲伤）
+            angry: 'assets/fish/t110.webp',   // 生气
+            scared:'assets/fish/t051.webp',   // 害怕 1（惊讶/惊吓）
+            think: 'assets/fish/t067.webp',   // 思考(自信地)
+            idea:  'assets/fish/t009.webp',   // 主意（兴奋）
+            celebrate: 'assets/fish/t064.webp', // 庆祝
+            sweat: 'assets/fish/t101.webp',   // 汗（无语/疲惫）
+            sleep: 'assets/fish/t118.webp',   // 睡觉(普通)（低能量）
+            question: 'assets/fish/t151.webp' // 问号（疑惑）
+        };
+        const NATURE_SPRITE = { word: 'idle2', tone: 'idle3', hue: 'idle' };
+        const EMOTION_SPRITE = {
+            happy: 'happy', excited: 'idea', joy: 'celebrate',
+            sad: 'sad', angry: 'angry', scared: 'scared', surprised: 'scared',
+            thinking: 'think', confused: 'question', tired: 'sweat', sleepy: 'sleep',
+            love: 'love', neutral: null
+        };
+        const _fishImgCache = {};
+        function _fishImg(src) {
+            if (!_fishImgCache[src]) {
+                const img = new Image();
+                img.src = src;
+                _fishImgCache[src] = { img, ok: false };
+                img.onload = () => { _fishImgCache[src].ok = true; };
+                img.onerror = () => { _fishImgCache[src].ok = false; };
+            }
+            return _fishImgCache[src];
+        }
+
+        function renderFish(ctx, agent, emotion) {
+            emotion = emotion || 'neutral';
+            const size = agent.nature === 'word' ? 120 : agent.nature === 'tone' ? 110 : 120;
+            const x = agent.x, y = agent.y;
+            const t = performance.now() / 1000;
+            const ph = (agent.id === undefined ? 0 : agent.id) * 2.399;
+            const bob = Math.sin(t * 1.4 + ph) * size * 0.03; // 轻微游动浮动
+
+            // 选图：情绪优先，否则按 nature 待机
+            const emKey = EMOTION_SPRITE[emotion];
+            let key = emKey || NATURE_SPRITE[agent.nature] || 'idle';
+            // 用户自选形象优先（localStorage 持久化）
+            const userPick = (typeof window !== 'undefined' && window.__getSpriteFor) ? window.__getSpriteFor(agent.nature) : null;
+            let cached;
+            if (userPick) {
+                cached = _fishImg(SPRITE_BASE + userPick + '.webp');
+                if (!(cached && cached.ok)) cached = _fishImg(FISH_SPRITES[key] || FISH_SPRITES.idle);
+            } else {
+                cached = _fishImg(FISH_SPRITES[key] || FISH_SPRITES.idle);
+            }
+
+            ctx.save();
+            const p = agent.personality || {};
+            const life = (p.baseLife == null) ? 0.6 : p.baseLife;
+            if (cached && cached.ok) {
+                // ---- 官方 GIF 贴图（模式生命力驱动发光强度）----
+                ctx.translate(x, y + bob);
+                const lean = Math.sin(t * 1.1 + ph) * 0.03;
+                ctx.rotate(lean);
+                const half = size / 2;
+                if (life > 0.4) {
+                    ctx.shadowColor = `hsla(var(--mode-hue) 80% 65% / ${0.25 + life * 0.15})`;
+                    ctx.shadowBlur = 10 + life * 8;
+                }
+                ctx.drawImage(cached.img, -half, -half, size, size);
+                ctx.shadowBlur = 0;
+            } else {
+                // ---- 回退手绘：简笔胖鱼（模式 hue + baseLife 调节明度）----
+                const hue = getComputedStyle(document.documentElement).getPropertyValue('--mode-hue').trim() || '265';
+                ctx.translate(x, y + bob);
+                ctx.fillStyle = `hsl(${hue} 62% ${55 + life * 10}%)`;
+                ctx.beginPath(); ctx.ellipse(0, 0, size*0.42, size*0.34, 0, 0, Math.PI*2); ctx.fill();
+                // 尾鳍（摆动）
+                ctx.save();
+                ctx.translate(-size*0.36, 0);
+                ctx.rotate(Math.sin(t * 3.1 + ph) * 0.36);
+                ctx.fillStyle = `hsl(${hue} 55% 48%)`;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(-size*0.16, -size*0.20, -size*0.20, -size*0.16);
+                ctx.quadraticCurveTo(-size*0.08, 0, -size*0.20, size*0.16);
+                ctx.quadraticCurveTo(-size*0.16, size*0.20, 0, 0);
+                ctx.fill();
+                ctx.restore();
+                // 眼白 + 瞳孔
+                ctx.fillStyle = `hsl(${hue} 85% 80%)`;
+                ctx.beginPath(); ctx.ellipse(size*0.14, -size*0.08, size*0.09, size*0.10, 0, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#1a2530';
+                ctx.beginPath(); ctx.ellipse(size*0.16, -size*0.08, size*0.045, size*0.05, 0, 0, Math.PI*2); ctx.fill();
+            }
+            ctx.restore();
+
+            // ---- 名号 / 提示语（画在鱼上方/下方） ----
+            ctx.textAlign = 'center';
+            ctx.font = '600 ' + Math.max(13, size * 0.20) + 'px sans-serif';
+            ctx.fillStyle = 'rgba(235,242,250,0.95)';
+            ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 4;
+            ctx.fillText(agent.mind ? agent.mind.name : '', x, y - size*0.56);
+            ctx.shadowBlur = 0;
+            ctx.font = Math.max(11, size * 0.15) + 'px sans-serif';
+            ctx.fillStyle = 'rgba(150,168,188,0.9)';
+            ctx.fillText(agent.prompt ? agent.prompt.substring(0, 6) : '', x, y + size*0.62);
+        }
+
+        function draw() {
+            ctx.fillStyle = 'rgba(10,10,10,0.25)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            // 「相」保留轻量圆圈装饰
+            for (const f of world.forms) {
+                const s = 10 + f.age * 0.3;
+                ctx.beginPath(); ctx.arc(f.x, f.y, Math.min(s, 28), 0, Math.PI * 2);
+                ctx.fillStyle = f.kind === 'poem' ? '#a34a90' : f.kind === 'music' ? '#e2904a' : f.kind === 'image' ? '#4a90e2' : '#ffffff';
+                ctx.globalAlpha = 0.55; ctx.fill(); ctx.globalAlpha = 1;
+            }
+            // 拟人智能体
+            for (const a of world.agents) {
+                const emotion = world.emotionState || 'neutral';
+                renderFish(ctx, a, emotion);
+            }
+            if (activeAgent) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(activeAgent.x, activeAgent.y - 20, 52, 0, Math.PI * 2); ctx.stroke(); }
+        }
+
+        let lastTime = performance.now();
+        function loop(now) {
+            const dt = now - lastTime; lastTime = now;
+            if (dt > 33) { C.step(world); updateHUD(); }
+            draw(); requestAnimationFrame(loop);
+        }
+
+        draw(); requestAnimationFrame(loop);
+    </script>
+    
+        
+            <!-- 大肥鱼形象选择器 -->
+        <button id="btn-sprites" style="position:fixed;right:16px;top:16px;z-index:60;background:#2b6cb0;color:#fff;border:none;border-radius:999px;padding:10px 18px;font:600 13px/1.4 sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)">🐟 换形象</button>
+        <div id="sprite-panel" style="display:none;position:fixed;inset:0;z-index:70;background:rgba(8,10,14,.72);backdrop-filter:blur(3px)">
+            <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(900px,94vw);max-height:86vh;overflow:auto;background:#141a22;border:1px solid #2c3744;border-radius:14px;padding:18px 20px;color:#e6edf3;font:14px/1.5 system-ui,sans-serif">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                    <b style="font-size:16px">🐟 选你的大肥鱼形象</b>
+                    <div>
+                        <label style="font-size:12px;color:#9fb2c8">为哪种灵选：
+                        <select id="sprite-nature" style="background:#1c2632;color:#e6edf3;border:1px solid #33415a;border-radius:6px;padding:4px 8px">
+                            <option value="word">词灵</option>
+                            <option value="tone">音灵</option>
+                            <option value="hue">意灵</option>
+                        </select></label>
+                        <button id="sprite-close" style="margin-left:10px;background:none;border:none;color:#9fb2c8;font-size:20px;cursor:pointer">×</button>
+                    </div>
+                </div>
+                <div style="font-size:12px;color:#9fb2c8;margin-bottom:10px">点击图片即设为该灵的形象，自动保存。刷新后依然生效。</div>
+                <div id="sprite-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px"></div>
+            </div>
+        </div>
+        <script>
+        (function () {
+            var SPRITE_BASE = 'assets/fish/';
+            var NATURE_LABEL = { word: '词灵', tone: '音灵', hue: '意灵' };
+            // 精选分类（按情绪语义分组），null = 全库
+            var CATS = [
+                ['idle', '待机'], ['happy', '开心'], ['cheer', '加油'],
+                ['love', '喜爱'], ['sad', '悲伤'], ['angry', '生气'],
+                ['scared', '害怕'], ['think', '思考'], ['work', '工作'],
+                ['eat', '吃喝'], ['sleep', '睡觉'], ['wave', '打招呼'],
+                ['all', '全部 157']
+            ];
+            var PICK = {
+                idle: ['t031','t032','t033','t013','t021'],
+                happy: ['t023','t064','t148','t063'],
+                love: ['t106','t107','t108','t147'],
+                sad: ['t037','t038','t039'],
+                angry: ['t110','t059','t073'],
+                scared: ['t051','t052','t070'],
+                think: ['t067','t068','t099','t009','t151'],
+                work: ['t058','t059','t060','t057'],
+                eat: ['t027','t028','t029','t041'],
+                sleep: ['t115','t116','t117','t118'],
+                cheer: ['t023','t064','t081','t078'],
+                wave: ['t021','t019','t020']
+            };
+            var KEY = 'wanxiang-sprites-v1';
+            function loadPick() {
+                try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+            }
+            function savePick(p) {
+                try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {}
+            }
+            var pick = loadPick();
+            // 暴露给 renderFish：按 nature 取用户选的素材
+            window.__getSpriteFor = function (nature) {
+                return pick[nature] || null;
+            };
+            var btn = document.getElementById('btn-sprites');
+            var panel = document.getElementById('sprite-panel');
+            var grid = document.getElementById('sprite-grid');
+            var natureSel = document.getElementById('sprite-nature');
+            btn.addEventListener('click', function () {
+                panel.style.display = 'block';
+                renderGrid('idle');
+            });
+            document.getElementById('sprite-close').addEventListener('click', function () {
+                panel.style.display = 'none';
+            });
+            panel.addEventListener('click', function (e) {
+                if (e.target === panel) panel.style.display = 'none';
+            });
+            // 分类切换条
+            function renderGrid(cat) {
+                grid.innerHTML = '';
+                // 分类按钮
+                var bar = document.createElement('div');
+                bar.style.cssText = 'grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px';
+                CATS.forEach(function (c) {
+                    var b = document.createElement('button');
+                    b.textContent = c[1];
+                    b.style.cssText = 'background:' + (c[0] === cat ? '#2b6cb0' : '#1c2632') +
+                        ';color:' + (c[0] === cat ? '#fff' : '#9fb2c8') +
+                        ';border:1px solid #33415a;border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer';
+                    b.addEventListener('click', function () { renderGrid(c[0]); });
+                    bar.appendChild(b);
+                });
+                grid.appendChild(bar);
+                var ids = cat === 'all' ? ALL_IDS : (PICK[cat] || []);
+                var nature = natureSel.value;
+                ids.forEach(function (id) {
+                    var cell = document.createElement('div');
+                    cell.style.cssText = 'text-align:center;cursor:pointer;border:2px solid ' +
+                        (pick[nature] === id ? '#48bb78' : 'transparent') +
+                        ';border-radius:10px;padding:6px;background:' + (pick[nature] === id ? 'rgba(72,187,120,.12)' : 'transparent');
+                    var img = document.createElement('img');
+                    img.src = SPRITE_BASE + id + '.webp';
+                    img.style.cssText = 'width:72px;height:72px;object-fit:contain;display:block;margin:0 auto';
+                    img.loading = 'lazy';
+                    var cap = document.createElement('div');
+                    cap.style.cssText = 'font-size:12px;color:#9fb2c8;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+                    cap.textContent = id;
+                    cell.appendChild(img); cell.appendChild(cap);
+                    cell.title = '设为 ' + NATURE_LABEL[nature] + ' 的形象';
+                    cell.addEventListener('click', function () {
+                        pick[nature] = id;
+                        savePick(pick);
+                        renderGrid(cat);
+                    });
+                    grid.appendChild(cell);
+                });
+            }
+            natureSel.addEventListener('change', function () { renderGrid('idle'); });
+        })();
+        </script>
+
+    </main><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

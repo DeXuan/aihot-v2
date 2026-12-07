@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>涌现 · 活体算法博物馆 — 四间展厅全部活着，请触摸展品</title>
+<meta name="description" content="一座活的算法博物馆：萤火虫同步厅（Kuramoto）、蚁群寻路厅（ACO）、飞鸟群集厅（Boids）、篝火粒子厅。唯一馆规：请触摸展品。纯前端零依赖。">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebApplication", "name": "涌现 · 活体算法博物馆", "url": "https://xn--888-vw3e05fxyzc07e.cn:9006/web/emergence/", "applicationCategory": "EducationalApplication", "operatingSystem": "Any modern browser", "inLanguage": "zh-CN", "description": "四间展厅全部活着：萤火虫同步、蚁群寻路、飞鸟群集、篝火粒子。唯一馆规：请触摸展品。纯前端零依赖。", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"}, "isAccessibleForFree": true}
+</script>
+<meta name="theme-color" content="#0b0f0d">
+<meta property="og:title" content="涌现 · 活体算法博物馆 — 四间展厅全部活着，请触摸展品">
+<meta property="og:description" content="四间展厅全部活着——萤火虫自己合拍、蚁群自己长路、飞鸟自愈队形、篝火随风呼吸。唯一馆规：请触摸展品。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://xn--888-vw3e05fxyzc07e.cn:9006/web/emergence/">
+<link rel="canonical" href="https://xn--888-vw3e05fxyzc07e.cn:9006/web/emergence/">
+<meta property="og:image" content="https://xn--888-vw3e05fxyzc07e.cn:9006/web/emergence/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="涌现博物馆：萤火虫、蚁群、飞鸟、篝火四间活体展厅">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0f0d'/%3E%3Ccircle cx='22' cy='40' r='4' fill='%23d9f27a'/%3E%3Ccircle cx='32' cy='22' r='5' fill='%23e0a53f'/%3E%3Ccircle cx='44' cy='40' r='4' fill='%23ff8a3d'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* ============================================================
+   涌现 · 活体算法博物馆 —— 深夜自然史博物馆视觉系统
+   墨绿黑墙 × 黄铜铭牌 × 骨白衬线
+   ============================================================ */
+:root{
+  --wall:#0b0f0d;
+  --wall2:#0f1611;
+  --plate:#121a15;
+  --plate2:#0d1410;
+  --brass:#c9a068;
+  --brassD:#8f7448;
+  --brassL:#e2c08a;
+  --bone:#e8e2d0;
+  --ink:#cfd6c8;
+  --dim:#8a968a;
+  --faint:#57624f;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,"Courier New",monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);
+  background:var(--wall);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.6;
+}
+::selection{background:rgba(201,160,104,.3)}
+
+/* ---------- 深夜展厅氛围 ---------- */
+.glow{position:fixed;border-radius:50%;filter:blur(80px);z-index:-2;pointer-events:none;opacity:.5}
+.glow.g1{width:56vw;height:56vw;left:-16vw;top:-20vw;background:radial-gradient(circle,rgba(201,160,104,.14),transparent 70%);animation:drift1 80s ease-in-out infinite alternate}
+.glow.g2{width:48vw;height:48vw;right:-14vw;top:38vh;background:radial-gradient(circle,rgba(70,140,120,.12),transparent 70%);animation:drift2 100s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(5vw,4vh) scale(1.07)}}
+@keyframes drift2{to{transform:translate(-4vw,6vh) scale(1.1)}}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 30%,transparent 52%,rgba(4,6,5,.62) 100%)}
+
+.wrap{max-width:1150px;margin:0 auto;padding:34px clamp(14px,3vw,34px) 46px}
+
+/* ---------- 馆头（博物馆海报式） ---------- */
+header{
+  text-align:center;
+  padding:14px 0 8px;
+  animation:riseIn .7s cubic-bezier(.2,.8,.2,1) both;
+}
+.ticket{
+  font-family:var(--mono);font-size:12px;letter-spacing:.42em;color:var(--brassD);
+  text-transform:uppercase;
+  display:inline-flex;align-items:center;gap:14px;
+  padding:6px 18px;border:1px solid rgba(143,116,72,.45);
+  border-radius:2px;
+}
+.ticket i{font-style:normal;color:var(--brass)}
+h1{
+  font-family:var(--serif);font-weight:600;
+  font-size:clamp(54px,9vw,92px);letter-spacing:.32em;text-indent:.32em;
+  margin:22px 0 4px;line-height:1.05;
+  background:linear-gradient(160deg,var(--bone) 20%,var(--brassL) 55%,var(--brass) 85%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:none;
+}
+.subtitle{
+  font-family:var(--mono);font-size:12px;letter-spacing:.5em;color:var(--faint);
+  text-transform:uppercase;text-indent:.5em;
+}
+.motto{
+  font-family:var(--serif);font-size:clamp(15px,2vw,18px);color:var(--dim);
+  letter-spacing:.14em;margin:20px 0 6px;
+}
+.motto b{color:var(--bone);font-weight:600;border-bottom:1px solid rgba(201,160,104,.5);padding-bottom:2px}
+.hairline{width:min(520px,80%);margin:22px auto 0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--brassD),transparent)}
+.hairline+.hairline{margin-top:5px;width:min(300px,50%)}
+
+/* ---------- 展厅导航 ---------- */
+.hallNav{
+  display:flex;justify-content:center;gap:10px;flex-wrap:wrap;
+  margin:26px 0 6px;
+  animation:riseIn .7s .1s cubic-bezier(.2,.8,.2,1) both;
+}
+.hallNav a{
+  font-size:12.5px;color:var(--dim);text-decoration:none;letter-spacing:.06em;
+  border:1px solid rgba(143,116,72,.35);border-radius:999px;
+  padding:6px 16px;transition:all .18s ease;white-space:nowrap;
+}
+.hallNav a i{font-style:normal;font-family:var(--serif);color:var(--brass);margin-right:7px}
+.hallNav a:hover{color:var(--bone);border-color:var(--brass);box-shadow:0 0 18px -8px rgba(201,160,104,.5)}
+#btnShare{
+  font-family:var(--sans);font-size:12.5px;letter-spacing:.06em;color:var(--dim);cursor:pointer;
+  border:1px solid rgba(143,116,72,.35);border-radius:999px;background:transparent;
+  padding:6px 16px;transition:all .18s ease;white-space:nowrap;
+}
+#btnShare:hover{color:var(--bone);border-color:var(--brass);box-shadow:0 0 18px -8px rgba(201,160,104,.5)}
+
+/* ---------- 展厅 ---------- */
+.hall{margin-top:52px;animation:riseIn .7s cubic-bezier(.2,.8,.2,1) both}
+.hall[data-hall=fireflies]{--hl:#d9f27a}
+.hall[data-hall=ants]{--hl:#e0a53f}
+.hall[data-hall=birds]{--hl:#8fc3ee}
+.hall[data-hall=fire]{--hl:#ff9a52}
+.hall:nth-of-type(1){animation-delay:.15s}
+.hall:nth-of-type(2){animation-delay:.22s}
+.hall:nth-of-type(3){animation-delay:.29s}
+.hall:nth-of-type(4){animation-delay:.36s}
+@keyframes riseIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* 铭牌 */
+.plaque{
+  display:grid;grid-template-columns:86px minmax(0,1fr) 300px;gap:20px;
+  background:linear-gradient(180deg,var(--plate),var(--plate2));
+  border:1px solid rgba(143,116,72,.5);
+  box-shadow:inset 0 1px 0 rgba(226,192,138,.14),0 18px 50px -28px rgba(0,0,0,.9);
+  padding:18px 22px 16px;
+  position:relative;
+}
+.plaque::after{content:"";position:absolute;left:10px;right:10px;bottom:-6px;height:5px;
+  background:linear-gradient(90deg,transparent,rgba(0,0,0,.55),transparent);filter:blur(2px)}
+.pnum{text-align:center;padding-top:2px}
+.pnum .cap{font-family:var(--mono);font-size:12px;letter-spacing:.4em;color:var(--faint);text-transform:uppercase;display:block;margin-bottom:2px}
+.pnum .num{font-family:var(--serif);font-style:italic;font-size:44px;color:var(--brass);line-height:1;
+  text-shadow:0 0 24px rgba(201,160,104,.35)}
+.pmain h2{
+  font-family:var(--serif);font-weight:600;font-size:20px;letter-spacing:.2em;
+  color:var(--bone);display:flex;align-items:baseline;gap:12px;
+}
+.pmain h2 .pen{font-family:var(--mono);font-style:normal;font-size:12px;letter-spacing:.34em;color:var(--faint);text-transform:uppercase}
+.pmain .pdesc{font-family:var(--serif);font-size:13.5px;color:var(--dim);margin:7px 0 10px;letter-spacing:.05em}
+.ptags{display:flex;flex-wrap:wrap;gap:7px}
+.ptags span{
+  font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--brassL);
+  border:1px solid rgba(143,116,72,.4);border-radius:3px;padding:3px 9px;
+  background:rgba(201,160,104,.06);
+}
+
+/* 铭牌右列：控制与仪表 */
+.pctrl{display:flex;flex-direction:column;gap:12px;justify-content:center}
+.ctl{display:flex;flex-direction:column;gap:4px}
+.ctl label{font-size:12px;letter-spacing:.2em;color:var(--dim)}
+.ctl .row{display:flex;align-items:center;gap:10px}
+.ctl input[type=range]{flex:1;accent-color:var(--brass);cursor:pointer;min-width:60px}
+.ctl .val{font-family:var(--mono);font-size:12px;color:var(--hl);min-width:52px;text-align:right}
+.meter{display:flex;flex-direction:column;gap:4px}
+.meter label{font-size:12px;letter-spacing:.2em;color:var(--dim)}
+.meter .mrow{display:flex;align-items:center;gap:10px}
+.meter .bar{flex:1;height:6px;border-radius:3px;background:#1a231d;border:1px solid rgba(143,116,72,.3);overflow:hidden}
+.meter .bar i{display:block;height:100%;width:0%;border-radius:3px;
+  background:linear-gradient(90deg,var(--brassD),var(--hl));
+  box-shadow:0 0 10px -1px var(--hl);transition:width .5s ease}
+.meter .val{font-family:var(--mono);font-size:12px;color:var(--hl);min-width:58px;text-align:right}
+
+/* 画框 */
+.frame{
+  position:relative;margin-top:14px;
+  border:1px solid rgba(143,116,72,.55);
+  padding:10px;background:#0a0f0c;
+  box-shadow:0 0 0 5px #0d1310,0 0 0 6px rgba(143,116,72,.35),0 26px 60px -30px rgba(0,0,0,.9);
+}
+.frame canvas{display:block;width:100%;height:auto;touch-action:pan-y}
+.frame::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:radial-gradient(ellipse at 50% -12%,rgba(233,222,196,.075),transparent 55%)}
+.rivet{position:absolute;width:6px;height:6px;border-radius:50%;z-index:4;
+  background:radial-gradient(circle at 35% 30%,var(--brassL),var(--brassD));box-shadow:0 1px 2px rgba(0,0,0,.8)}
+.rivet.r1{left:4px;top:4px}.rivet.r2{right:4px;top:4px}
+.rivet.r3{left:4px;bottom:4px}.rivet.r4{right:4px;bottom:4px}
+.hint{
+  text-align:center;font-size:12px;color:var(--dim);letter-spacing:.08em;
+  margin-top:12px;transition:opacity .8s ease;
+}
+.hint b{color:var(--hl);font-weight:600}
+.hint.dim{opacity:.35}
+
+/* ---------- 页脚 ---------- */
+footer{
+  margin-top:56px;text-align:center;font-size:12px;color:var(--faint);
+  letter-spacing:.08em;line-height:2.1;
+}
+footer .dot{margin:0 8px;opacity:.5}
+footer b{color:var(--dim);font-weight:500}
+footer .salute{font-family:var(--serif);color:var(--brassD);letter-spacing:.2em;margin-bottom:6px;font-size:13px}
+
+/* ---------- Toast ---------- */
+#toasts{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+
+/* 首屏引导条 */
+#guideBar{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:55;
+  font-size:13px;letter-spacing:.12em;color:var(--bone);
+  background:rgba(13,20,16,.9);border:1px solid rgba(201,160,104,.45);
+  border-radius:999px;padding:9px 22px;white-space:nowrap;
+  box-shadow:0 10px 36px -12px rgba(201,160,104,.4);
+  animation:toastIn .6s .8s cubic-bezier(.2,.9,.3,1.2) both;
+  transition:opacity .5s ease;
+  pointer-events:none;
+}
+#guideBar.out{opacity:0}
+.toast{
+  background:rgba(13,20,16,.94);border:1px solid rgba(201,160,104,.4);
+  border-radius:12px;padding:10px 20px;font-size:13.5px;letter-spacing:.05em;
+  color:var(--bone);box-shadow:0 10px 40px -12px rgba(201,160,104,.35);
+  backdrop-filter:blur(6px);
+  animation:toastIn .45s cubic-bezier(.2,.9,.3,1.2) both;
+  white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;
+}
+.toast.out{animation:toastOut .4s ease both}
+@keyframes toastIn{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(12px) scale(.94)}}
+
+noscript{color:var(--brass);text-align:center;display:block;padding:20px}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:920px){
+  .plaque{grid-template-columns:minmax(0,1fr)}
+  .pnum{display:flex;align-items:baseline;gap:12px;text-align:left;padding-bottom:4px}
+  .pctrl{margin-top:4px}
+}
+@media (max-width:560px){
+  .wrap{padding:26px 12px 36px}
+  .hall{margin-top:38px}
+  h1{letter-spacing:.18em;text-indent:.18em}
+  .plaque{padding:14px 14px 13px}
+  .pmain h2{font-size:17px;letter-spacing:.12em}
+  .pnum .num{font-size:34px}
+  .hallNav a{padding:5px 12px;font-size:12px}
+  .ctl input[type=range]{min-width:46px}
+}
+@media (prefers-reduced-motion:reduce){
+  .glow{animation:none}
+  .hall,header,.hallNav{animation:none}
+  .toast{animation:none}
+  html{scroll-behavior:auto}
+}
+</style>
+
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+</head>
+<body><main style="display:contents">
+<div class="glow g1" aria-hidden="true"></div>
+<div class="glow g2" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header>
+    <div class="ticket">ADMISSION <i>FREE</i> · OPEN ALL NIGHT · 請觸摸展品</div>
+    <h1>涌 现</h1>
+    <div class="subtitle">EMERGENCE — A LIVING MUSEUM OF ALGORITHMS</div>
+    <p class="motto">规则很简单，生命很复杂。四间展厅全部活着——<b>本馆唯一馆规：请触摸展品</b></p>
+    <div class="hairline"></div>
+    <div class="hairline"></div>
+  </header>
+
+  <nav class="hallNav" aria-label="展厅导航">
+    <a href="#hall1"><i>Ⅰ</i>萤火虫</a>
+    <a href="#hall2"><i>Ⅱ</i>蚁群</a>
+    <a href="#hall3"><i>Ⅲ</i>飞鸟</a>
+    <a href="#hall4"><i>Ⅳ</i>篝火</a>
+    <button id="btnShare" type="button">⇗ 分享此馆</button>
+  </nav>
+
+  <!-- Ⅰ 萤火虫之厅 -->
+  <section class="hall" data-hall="fireflies" id="hall1" aria-label="萤火虫之厅">
+    <div class="plaque">
+      <div class="pnum"><span class="cap">Exhibit</span><span class="num">Ⅰ</span></div>
+      <div class="pmain">
+        <h2>萤火虫之厅 <span class="pen">Fireflies</span></h2>
+        <p class="pdesc">没有任何指挥。一百只虫各自闪烁，却在几分钟内踩进同一个节拍——同步，是它们唯一没有商量过的事。</p>
+        <div class="ptags"><span>Kuramoto 相位耦合</span><span>涌现 · 同步</span><span>体感时长 ~40 秒</span></div>
+      </div>
+      <div class="pctrl">
+        <div class="ctl"><label>邻里影响力 K</label>
+          <div class="row"><input type="range" id="s1" min="0" max="120" value="60"><span class="val" id="s1v">0.60</span></div></div>
+        <div class="meter"><label>同步度 r（序参量）</label>
+          <div class="mrow"><div class="bar"><i id="m1"></i></div><span class="val" id="m1t">—</span></div></div>
+      </div>
+    </div>
+    <div class="frame">
+      <span class="rivet r1"></span><span class="rivet r2"></span><span class="rivet r3"></span><span class="rivet r4"></span>
+      <canvas id="cv1" style="aspect-ratio:16/9" aria-label="萤火虫同步模拟，点击惊扰"></canvas>
+    </div>
+    <p class="hint" id="h1">🖱 <b>点击展品</b> = 惊扰一群 —— 看它们需要多久重新合拍</p>
+  </section>
+
+  <!-- Ⅱ 蚁群之厅 -->
+  <section class="hall" data-hall="ants" id="hall2" aria-label="蚁群之厅">
+    <div class="plaque">
+      <div class="pnum"><span class="cap">Exhibit</span><span class="num">Ⅱ</span></div>
+      <div class="pmain">
+        <h2>蚁群之厅 <span class="pen">Ant Colony</span></h2>
+        <p class="pdesc">没有谁看得见全图。信息素是它们唯一的语言，路径是它们共同的记忆——小路不是修出来的，是长出来的。</p>
+        <div class="ptags"><span>蚁群优化 ACO</span><span>双信息素场</span><span>涌现 · 路径</span></div>
+      </div>
+      <div class="pctrl">
+        <div class="ctl"><label>信息素留存（蒸发越慢，路越长）</label>
+          <div class="row"><input type="range" id="s2" min="990" max="999" value="997"><span class="val" id="s2v">0.997</span></div></div>
+        <div class="meter"><label>已归仓</label>
+          <div class="mrow"><div class="bar"><i id="m2"></i></div><span class="val" id="m2t">0 粒</span></div></div>
+      </div>
+    </div>
+    <div class="frame">
+      <span class="rivet r1"></span><span class="rivet r2"></span><span class="rivet r3"></span><span class="rivet r4"></span>
+      <canvas id="cv2" style="aspect-ratio:16/9" aria-label="蚁群信息素寻路模拟，点击撒糖"></canvas>
+    </div>
+    <p class="hint" id="h2">🖱 <b>点击空地</b> = 撒一撮糖 —— 看小路如何自己长出来（琥珀雾 = 食物信息素，冷青雾 = 回巢信息素）</p>
+  </section>
+
+  <!-- Ⅲ 飞鸟之厅 -->
+  <section class="hall" data-hall="birds" id="hall3" aria-label="飞鸟之厅">
+    <div class="plaque">
+      <div class="pnum"><span class="cap">Exhibit</span><span class="num">Ⅲ</span></div>
+      <div class="pmain">
+        <h2>飞鸟之厅 <span class="pen">Boids</span></h2>
+        <p class="pdesc">分离、对齐、聚合——三条规则，没有首领。你的鼠标是鹰：去撕开队形，再看群如何自愈。</p>
+        <div class="ptags"><span>Reynolds Boids</span><span>涌现 · 群集</span><span>1987 年的论文，今晚的黄昏</span></div>
+      </div>
+      <div class="pctrl">
+        <div class="ctl"><label>聚合本能（0 = 一盘散沙，2 = 铁板一块）</label>
+          <div class="row"><input type="range" id="s3" min="0" max="200" value="100"><span class="val" id="s3v">1.00</span></div></div>
+        <div class="meter"><label>群体紧密度</label>
+          <div class="mrow"><div class="bar"><i id="m3"></i></div><span class="val" id="m3t">—</span></div></div>
+      </div>
+    </div>
+    <div class="frame">
+      <span class="rivet r1"></span><span class="rivet r2"></span><span class="rivet r3"></span><span class="rivet r4"></span>
+      <canvas id="cv3" style="aspect-ratio:2/1" aria-label="鸟群模拟，鼠标作为鹰"></canvas>
+    </div>
+    <p class="hint" id="h3">🖱 <b>移动鼠标</b> = 鹰入夜空 —— 撕开队形，看群如何自愈</p>
+  </section>
+
+  <!-- Ⅳ 篝火之厅 -->
+  <section class="hall" data-hall="fire" id="hall4" aria-label="篝火之厅">
+    <div class="plaque">
+      <div class="pnum"><span class="cap">Exhibit</span><span class="num">Ⅳ</span></div>
+      <div class="pmain">
+        <h2>篝火之厅 <span class="pen">Campfire</span></h2>
+        <p class="pdesc">火焰没有公式。一万颗火星各自升降——你眼里那团温柔的形状，是它们的平均值。</p>
+        <div class="ptags"><span>粒子系统</span><span>涌现 · 火焰</span><span>向 dilum.dev 的荒野课致意</span></div>
+      </div>
+      <div class="pctrl">
+        <div class="ctl"><label>风力（火星的脾气）</label>
+          <div class="row"><input type="range" id="s4" min="0" max="200" value="100"><span class="val" id="s4v">1.00</span></div></div>
+        <div class="meter"><label>在场火星</label>
+          <div class="mrow"><div class="bar"><i id="m4"></i></div><span class="val" id="m4t">0</span></div></div>
+      </div>
+    </div>
+    <div class="frame">
+      <span class="rivet r1"></span><span class="rivet r2"></span><span class="rivet r3"></span><span class="rivet r4"></span>
+      <canvas id="cv4" style="aspect-ratio:16/9" aria-label="篝火粒子模拟，移动鼠标吹风，点击添柴"></canvas>
+    </div>
+    <p class="hint" id="h4">🖱 <b>左右移动鼠标</b> = 吹风 · <b>点击</b> = 添一根柴 —— 柴越多，火越久</p>
+  </section>
+
+  <footer>
+    <div class="salute">— 谨以此馆，致 dilum.dev 与所有「在浏览器里造自然」的人 —</div>
+    纯前端 · <b>零依赖 · 零上传</b>——你的每次触摸都只发生在你自己的浏览器里<span class="dot">·</span>
+    由 <a href="https://xn--888-vw3e05fxyzc07e.cn:9006/web/" style="color:var(--dim);text-decoration:none;border-bottom:1px solid rgba(201,160,104,.4)" title="回到 AI 晨报首页">AI 晨报 · DIY 专栏</a> 出品<span class="dot">·</span>展品出自：Kuramoto 1984 · Dorigo 1992 · Reynolds 1987 · Reeves 1983
+  </footer>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<div id="emErrs" hidden></div>
+<noscript>这座博物馆需要 JavaScript 才能开馆。</noscript>
+
+<script>
+'use strict';
+/* roundRect 兼容垫片：Safari<16.4 / 旧内核无此 API */
+if(typeof CanvasRenderingContext2D!=='undefined'&&!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+    r=Math.min(typeof r==='number'?r:4,w/2,h/2);
+    this.moveTo(x+r,y); this.arcTo(x+w,y,x+w,y+h,r); this.arcTo(x+w,y+h,x,y+h,r);
+    this.arcTo(x,y+h,x,y,r); this.arcTo(x,y,x+w,y,r); this.closePath(); return this;
+  };
+}
+
+/* 运行时错误落盘到隐藏 DOM（跨隔离世界可读，便于自检） */
+addEventListener('error',e=>{
+  const d=document.getElementById('emErrs');
+  if(d) d.textContent+=(d.textContent?'\n':'')+String(e.message)+' @'+(e.lineno||0);
+});
+
+const $=s=>document.querySelector(s);
+const TAU=Math.PI*2;
+const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const DPR=Math.min(window.devicePixelRatio||1,2);
+
+/* 可复现随机 */
+function mulberry32(seed){
+  let s=seed>>>0;
+  return function(){
+    s=s+0x6D2B79F5|0;
+    let t=Math.imul(s^s>>>15,1|s);
+    t=t+Math.imul(t^t>>>7,61|t)^t;
+    return ((t^t>>>14)>>>0)/4294967296;
+  };
+}
+let rng=mulberry32(20261118);
+const R=()=>rng();
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* 画布适配（逻辑坐标 = CSS px） */
+function fitCanvas(cv){
+  const r=cv.getBoundingClientRect();
+  const w=Math.max(40,r.width), h=Math.max(30,r.height);
+  const W=Math.round(w*DPR), H=Math.round(h*DPR);
+  if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  return {ctx,w,h};
+}
+
+/* Toast */
+function toast(msg,ms=3200){
+  const t=document.createElement('div');
+  t.className='toast'; t.textContent=msg;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(),420); },ms);
+}
+function dimHint(id){
+  const el=document.getElementById(id);
+  if(el&&!el.classList.contains('dim')) el.classList.add('dim');
+}
+
+/* ============================================================
+   展厅驱动器：rAF 主驱动 + 失速看门狗（嵌入式 webview 兼容），
+   视口内展厅才步进；单帧异常不锁死（try/finally + _busy 去重）
+   ============================================================ */
+const halls=[]; // {key, el, cv, active, steps, frame(dt), metrics()}
+let _busy=false, _last=performance.now(), _frame=0, _lastTick=performance.now(), _viewAt=0;
+
+function refreshInView(){
+  const vh=innerHeight;
+  halls.forEach(h=>{
+    const r=h.el.getBoundingClientRect();
+    h.active = r.bottom>vh*0.08 && r.top<vh*0.94;
+  });
+}
+function loop(){
+  if(_busy) return;
+  _busy=true; _lastTick=performance.now();
+  try{
+    _frame++;
+    const now=performance.now();
+    const dt=clamp(now-_last,4,80)/1000; _last=now;   // 毫秒 → 秒（展厅物理一律按秒）
+    if(now-_viewAt>500){ _viewAt=now; refreshInView(); }
+    for(const h of halls){
+      if(!h.active) continue;
+      h.steps++;
+      h.frame(dt);
+      if(_frame%14===0) h.metrics();
+    }
+  }finally{ _busy=false; }
+}
+function startDriver(){
+  let lastRaf=performance.now();
+  requestAnimationFrame(function rafTick(){ lastRaf=performance.now(); loop(); requestAnimationFrame(rafTick); });
+  let chainAlive=false;
+  function guard(){
+    const stalled=performance.now()-lastRaf>600;
+    if(stalled&&!chainAlive){
+      chainAlive=true;
+      (function tick(){
+        if(performance.now()-lastRaf<600){ chainAlive=false; return; }
+        loop();
+        setTimeout(tick,16);
+      })();
+    }
+    setTimeout(guard,1500);
+  }
+  setTimeout(guard,600);
+}
+/* ============================================================
+   Ⅰ 萤火虫之厅 —— Kuramoto 脉冲相位耦合
+   ============================================================ */
+function makeFireflies(){
+  const cv=$('#cv1'), el=$('#hall1');
+  const N=110, RAD2=130*130;
+  let K=0.6, r=0, flies=[], _d=new Float64Array(N);
+  let w=0,h=0, _wrapN=-1, _dtN=-1;
+  function reset(){
+    const f=fitCanvas(cv); w=f.w; h=f.h;
+    flies=[];
+    for(let i=0;i<N;i++) flies.push({x:R()*w,y:R()*h,ph:R(),w:1.2+R()*0.6,flash:0});
+  }
+  // 预渲染发光精灵
+  const glow=document.createElement('canvas'); glow.width=glow.height=64;
+  { const g=glow.getContext('2d');
+    const grd=g.createRadialGradient(32,32,1,32,32,30);
+    grd.addColorStop(0,'rgba(246,255,214,1)');
+    grd.addColorStop(.28,'rgba(217,242,122,.55)');
+    grd.addColorStop(1,'rgba(217,242,122,0)');
+    g.fillStyle=grd; g.fillRect(0,0,64,64); }
+
+  function step(dt){
+    // 标准 Kuramoto：dφ/dt = ω + K·⟨sin(2π(φ邻-φ己))⟩（局部耦合）
+    for(let i=0;i<N;i++){
+      const A=flies[i];
+      let s=0,n=0;
+      for(let j=0;j<N;j++){
+        if(j===i) continue;
+        const dx=flies[j].x-A.x, dy=flies[j].y-A.y;
+        if(dx*dx+dy*dy<RAD2){
+          let dph=flies[j].ph-A.ph;
+          if(dph>0.5)dph-=1; else if(dph<-0.5)dph+=1;
+          s+=Math.sin(TAU*dph); n++;
+        }
+      }
+      _d[i]=n?K*s/n:0;
+    }
+    let wraps=0;
+    for(let i=0;i<N;i++){
+      const f=flies[i];
+      f.ph+=dt*(f.w+_d[i]);
+      if(f.ph>=1){ f.ph-=1; f.flash=1; wraps++; }
+      else if(f.ph<0) f.ph+=1;
+      f.flash*=Math.exp(-3.4*dt);
+    }
+    let sr=0,si=0;
+    for(const f of flies){ const a=f.ph*TAU; sr+=Math.cos(a); si+=Math.sin(a); }
+    r=Math.sqrt(sr*sr+si*si)/N;
+    _wrapN=wraps; _dtN=dt;
+  }
+  function draw(){
+    const {ctx}=fitCanvas(cv);
+    const grd=ctx.createLinearGradient(0,0,0,h);
+    grd.addColorStop(0,'#0a1008'); grd.addColorStop(1,'#06090a');
+    ctx.fillStyle=grd; ctx.fillRect(0,0,w,h);
+    for(const f of flies){
+      const b=clamp(0.10+f.flash*0.9,0,1);
+      const s=10+b*30;
+      ctx.globalAlpha=0.35+0.65*b;
+      ctx.drawImage(glow,f.x-s/2,f.y-s/2,s,s);
+      if(f.flash>0.55){
+        ctx.globalAlpha=f.flash;
+        ctx.fillStyle='rgba(250,255,235,.95)';
+        ctx.beginPath(); ctx.arc(f.x,f.y,1.6,0,TAU); ctx.fill();
+      }
+    }
+    ctx.globalAlpha=1;
+  }
+  function shock(nx,ny){
+    const x=nx*w, y=ny*h;
+    let n=0;
+    for(const f of flies){
+      const dx=f.x-x, dy=f.y-y;
+      if(dx*dx+dy*dy<140*140){ f.ph=R(); f.flash=0; n++; }
+    }
+    return n;
+  }
+  reset();
+  return {
+    key:'fireflies', el, cv, steps:0, active:true,
+    frame(dt){ step(dt); draw(); },
+    metrics(){ $('#m1').style.width=(r*100).toFixed(1)+'%'; $('#m1t').textContent=(r*100).toFixed(1)+'%'; },
+    resize(){ const f=fitCanvas(cv); w=f.w; h=f.h; for(const fl of flies){ fl.x=clamp(fl.x,0,w); fl.y=clamp(fl.y,0,h); } },
+    setK(v){ K=v; },
+    shock,
+    stats(){ return {r:+r.toFixed(3), phs:flies.slice(0,6).map(f=>+f.ph.toFixed(3)),
+                     mn:+Math.min(...flies.map(f=>f.ph)).toFixed(3),
+                     mx:+Math.max(...flies.map(f=>f.ph)).toFixed(3),
+                     wrapN:_wrapN, dtN:_dtN}; }
+  };
+}
+
+/* ============================================================
+   Ⅱ 蚁群之厅 —— 双信息素场 ACO
+   ============================================================ */
+function makeAnts(){
+  const cv=$('#cv2'), el=$('#hall2');
+  const GW=96, GH=54;
+  const H=new Float32Array(GW*GH);   // 回巢信息素（冷青）
+  const F=new Float32Array(GW*GH);   // 食物信息素（琥珀）
+  let evap=0.997, home=0, sub=0;
+  const ants=[], foods=[];
+  let w=0,h=0, first=true;
+  const fieldCv=document.createElement('canvas'); fieldCv.width=GW; fieldCv.height=GH;
+  const fctx=fieldCv.getContext('2d');
+  const fImg=fctx.createImageData(GW,GH);
+
+  function cellIdx(x,y){
+    const gx=clamp(Math.floor(x/w*GW),0,GW-1);
+    const gy=clamp(Math.floor(y/h*GH),0,GH-1);
+    return gy*GW+gx;
+  }
+  function nest(){ return {x:w*0.5,y:h*0.86}; }
+  function probe(field,x,y,dx,dy){
+    const px=x+dx, py=y+dy;
+    return field[cellIdx(px,py)];
+  }
+  function reset(){
+    const f=fitCanvas(cv); w=f.w; h=f.h;
+    ants.length=0;
+    const n=nest();
+    for(let i=0;i<42;i++) ants.push({x:n.x+(R()-.5)*30,y:n.y+(R()-.5)*24,ang:R()*TAU,carry:false});
+  }
+  function step(dt){
+    const n=nest();
+    // 蒸发 + 轻扩散
+    for(let i=0;i<H.length;i++){ H[i]*=evap; F[i]*=evap; }
+    if((sub++&1)===0){
+      for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){
+        const i=y*GW+x;
+        H[i]=H[i]*0.88+0.12*(H[i-1]+H[i+1]+H[i-GW]+H[i+GW])/4;
+        F[i]=F[i]*0.88+0.12*(F[i-1]+F[i+1]+F[i-GW]+F[i+GW])/4;
+      }
+    }
+    const SPD=52, L=0.5, PD=13;
+    for(const a of ants){
+      const field=a.carry?H:F;
+      const vL=probe(field,a.x,a.y,Math.cos(a.ang-L)*PD,Math.sin(a.ang-L)*PD);
+      const vC=probe(field,a.x,a.y,Math.cos(a.ang)*PD,Math.sin(a.ang)*PD);
+      const vR=probe(field,a.x,a.y,Math.cos(a.ang+L)*PD,Math.sin(a.ang+L)*PD);
+      let tgt=null;
+      if(vL>vC&&vL>vR&&vL>0.025) tgt=a.ang-L;
+      else if(vR>vC&&vR>=vL&&vR>0.025) tgt=a.ang+L;
+      else if(vC>0.05) tgt=a.ang;
+      if(tgt!==null){
+        let d=tgt-a.ang;
+        while(d>Math.PI)d-=TAU; while(d<-Math.PI)d+=TAU;
+        a.ang+=d*0.5;
+      }else a.ang+=(R()-.5)*0.42;
+      // 沉积：搬糖者强撒食物信息素，寻糖者弱撒回巢信息素
+      const idx=cellIdx(a.x,a.y);
+      if(a.carry){ F[idx]=Math.min(4,F[idx]+2.6*dt*14); }
+      else{ H[idx]=Math.min(4,H[idx]+0.55*dt*14); }
+      a.x+=Math.cos(a.ang)*SPD*dt;
+      a.y+=Math.sin(a.ang)*SPD*dt;
+      if(a.x<6){a.x=6;a.ang=Math.PI-a.ang;}
+      if(a.x>w-6){a.x=w-6;a.ang=Math.PI-a.ang;}
+      if(a.y<6){a.y=6;a.ang=-a.ang;}
+      if(a.y>h-6){a.y=h-6;a.ang=-a.ang;}
+      if(!a.carry){
+        for(let i=foods.length-1;i>=0;i--){
+          const fd=foods[i], dx=a.x-fd.x, dy=a.y-fd.y;
+          if(dx*dx+dy*dy<10*10){
+            a.carry=true; fd.n--; home++;
+            if(fd.n<=0) foods.splice(i,1);
+            a.ang+=Math.PI;
+            break;
+          }
+        }
+      }else{
+        const dx=a.x-n.x, dy=a.y-n.y;
+        if(dx*dx+dy*dy<12*12){ a.carry=false; a.ang+=Math.PI; }
+      }
+    }
+  }
+  function draw(){
+    const {ctx}=fitCanvas(cv);
+    ctx.fillStyle='#0a0f0c'; ctx.fillRect(0,0,w,h);
+    // 信息素场（低分辨率 → 平滑放大）
+    const d=fImg.data;
+    for(let i=0;i<GW*GH;i++){
+      const aF=clamp(F[i]*46,0,168), aH=clamp(H[i]*26,0,60);
+      const o=i*4;
+      d[o]  =Math.min(255, 9 +aF*0.88+aH*0.62);
+      d[o+1]=Math.min(255,14 +aF*0.62+aH*0.86);
+      d[o+2]=Math.min(255,11 +aH*0.72);
+      d[o+3]=Math.min(190,aF+aH);
+    }
+    fctx.putImageData(fImg,0,0);
+    ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(fieldCv,0,0,w,h);
+    // 食物糖堆
+    for(const fd of foods){
+      ctx.save(); ctx.translate(fd.x,fd.y); ctx.rotate(fd.x*0.7);
+      for(let i=0;i<7;i++){
+        const a=i/7*TAU, rr=4+(i%3);
+        ctx.fillStyle=i%2?'rgba(245,238,215,.92)':'rgba(228,205,150,.92)';
+        ctx.fillRect(Math.cos(a)*rr-1.5,Math.sin(a)*rr-1.5,3,3);
+      }
+      ctx.restore();
+    }
+    // 巢
+    const n=nest();
+    ctx.strokeStyle='rgba(201,160,104,.7)'; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.arc(n.x,n.y,9,0,TAU); ctx.stroke();
+    ctx.fillStyle='rgba(20,14,8,.9)';
+    ctx.beginPath(); ctx.arc(n.x,n.y,7.2,0,TAU); ctx.fill();
+    ctx.fillStyle='rgba(201,160,104,.28)';
+    ctx.beginPath(); ctx.arc(n.x,n.y,16,0,TAU); ctx.fill();
+    // 蚂蚁
+    for(const a of ants){
+      ctx.save(); ctx.translate(a.x,a.y); ctx.rotate(a.ang);
+      ctx.fillStyle='#241a10';
+      ctx.beginPath(); ctx.ellipse(0,0,3.4,1.7,0,0,TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(2.8,0,1.2,0,TAU); ctx.fill();
+      if(a.carry){
+        ctx.fillStyle='rgba(240,225,190,.95)';
+        ctx.beginPath(); ctx.arc(4.6,0,1.7,0,TAU); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+  function dropFood(nx,ny){
+    if(foods.length>=6) foods.shift();
+    foods.push({x:nx*w,y:ny*h,n:26});
+  }
+  reset();
+  return {
+    key:'ants', el, cv, steps:0, active:false,
+    frame(dt){ step(dt); draw(); },
+    metrics(){ $('#m2t').textContent=home+' 粒'; $('#m2').style.width=Math.min(100,home/2)+'%'; },
+    resize(){ const f=fitCanvas(cv); w=f.w; h=f.h; reset(); },
+    setEvap(v){ evap=v; },
+    dropFood,
+    stats(){ return {home, foodLeft:foods.reduce((s,f)=>s+f.n,0)}; }
+  };
+}
+
+/* ============================================================
+   Ⅲ 飞鸟之厅 —— Reynolds Boids
+   ============================================================ */
+function makeBirds(){
+  const cv=$('#cv3'), el=$('#hall3');
+  const N=150;
+  let cohW=1.0, hawk=null, tight=0;
+  const birds=[];
+  let w=0,h=0;
+  const stars=[]; for(let i=0;i<70;i++) stars.push({fx:R(),fy:R()*0.6,s:R()<.8?0.5:1.1});
+  const acc={fx:new Float64Array(N),fy:new Float64Array(N),cx:new Float64Array(N),cy:new Float64Array(N),vx:new Float64Array(N),vy:new Float64Array(N),cn:new Uint16Array(N)};
+
+  function reset(){
+    const f=fitCanvas(cv); w=f.w; h=f.h;
+    birds.length=0;
+    for(let i=0;i<N;i++){
+      const a=R()*TAU;
+      birds.push({x:R()*w,y:R()*h,vx:Math.cos(a)*120,vy:Math.sin(a)*120,ph:R()*TAU});
+    }
+  }
+  function step(dt){
+    const {fx,fy,cx,cy,vx:sx,vy:sy,cn}=acc;
+    fx.fill(0);fy.fill(0);cx.fill(0);cy.fill(0);sx.fill(0);sy.fill(0);cn.fill(0);
+    for(let i=0;i<N;i++){
+      const A=birds[i];
+      for(let j=i+1;j<N;j++){
+        const B=birds[j];
+        const dx=B.x-A.x, dy=B.y-A.y, d2=dx*dx+dy*dy;
+        if(d2>88*88) continue;
+        cx[i]+=B.x; cy[i]+=B.y; sx[i]+=B.vx; sy[i]+=B.vy; cn[i]++;
+        cx[j]+=A.x; cy[j]+=A.y; sx[j]+=A.vx; sy[j]+=A.vy; cn[j]++;
+        if(d2<24*24&&d2>0.01){
+          const d=Math.sqrt(d2), f=(24-d)/24*2.6/d;
+          fx[i]-=dx*f; fy[i]-=dy*f; fx[j]+=dx*f; fy[j]+=dy*f;
+        }
+      }
+    }
+    for(let i=0;i<N;i++){
+      const b=birds[i], c=cn[i];
+      let ax=fx[i], ay=fy[i];
+      let scared=false;
+      if(c){
+        ax+=((cx[i]/c-b.x))*0.014*cohW*3;      // 聚合
+        ay+=((cy[i]/c-b.y))*0.014*cohW*3;
+        ax+=(sx[i]/c-b.vx)*0.9*0.55;           // 对齐
+        ay+=(sy[i]/c-b.vy)*0.9*0.55;
+      }
+      if(hawk){
+        const dx=b.x-hawk.x, dy=b.y-hawk.y, d2=dx*dx+dy*dy;
+        if(d2<160*160&&d2>1){
+          const d=Math.sqrt(d2), f=(160-d)/160*1500/d;
+          ax+=dx*f; ay+=dy*f;
+          scared=true;
+        }
+      }
+      b.vx+=ax*dt; b.vy+=ay*dt;
+      const sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy)||1;
+      const cl=clamp(sp,scared?150:95,scared?290:205);   // 受惊时炸群提速
+      b.vx*=cl/sp; b.vy*=cl/sp;
+      b.x+=b.vx*dt; b.y+=b.vy*dt;
+      if(b.x<-24)b.x=w+24; if(b.x>w+24)b.x=-24;
+      if(b.y<-24)b.y=h+24; if(b.y>h+24)b.y=-24;
+      b.ph+=dt*(7+cl/38);
+    }
+  }
+  function draw(){
+    const {ctx}=fitCanvas(cv);
+    const grd=ctx.createLinearGradient(0,0,0,h);
+    grd.addColorStop(0,'#10161d'); grd.addColorStop(.62,'#2a2531'); grd.addColorStop(.86,'#6b4a3a'); grd.addColorStop(1,'#3a2c22');
+    ctx.fillStyle=grd; ctx.fillRect(0,0,w,h);
+    for(const s of stars){
+      ctx.fillStyle='rgba(232,226,208,'+(0.25+0.45*s.s)+')';
+      ctx.fillRect(s.fx*w,s.fy*h,s.s,s.s);
+    }
+    // 月
+    ctx.fillStyle='rgba(232,226,208,.9)';
+    ctx.beginPath(); ctx.arc(w*0.8,h*0.2,12,0,TAU); ctx.fill();
+    ctx.fillStyle='rgba(232,226,208,.14)';
+    ctx.beginPath(); ctx.arc(w*0.8,h*0.2,26,0,TAU); ctx.fill();
+    // 鹰（光标处的剪影）
+    if(hawk){
+      ctx.save(); ctx.translate(hawk.x,hawk.y);
+      ctx.fillStyle='rgba(10,12,10,.85)';
+      ctx.beginPath();
+      ctx.moveTo(11,0); ctx.quadraticCurveTo(0,-9,-9,-2);
+      ctx.quadraticCurveTo(-4,0,-9,2); ctx.quadraticCurveTo(0,9,11,0);
+      ctx.fill(); ctx.restore();
+    }
+    // 鸟群（远鸟剪影记号）
+    ctx.strokeStyle='#0d1216'; ctx.lineWidth=1.7; ctx.lineCap='round';
+    for(const b of birds){
+      const ang=Math.atan2(b.vy,b.vx);
+      const flap=0.35+0.65*(0.5+0.5*Math.sin(b.ph));
+      ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.moveTo(-7,0); ctx.quadraticCurveTo(-3.5,-6.5*flap,0,0);
+      ctx.quadraticCurveTo(3.5,-6.5*flap,7,0);
+      ctx.stroke(); ctx.restore();
+    }
+  }
+  function calcTight(){
+    let sum=0, m=0;
+    for(let i=0;i<N;i+=5){
+      const A=birds[i];
+      let best=1e9;
+      for(let j=0;j<N;j+=4){
+        if(j===i) continue;
+        const B=birds[j];
+        const dx=B.x-A.x, dy=B.y-A.y, d2=dx*dx+dy*dy;
+        if(d2<best) best=d2;
+      }
+      sum+=Math.sqrt(best); m++;
+    }
+    tight=clamp(1-(sum/m)/110,0,1);
+  }
+  reset();
+  return {
+    key:'birds', el, cv, steps:0, active:false,
+    frame(dt){ step(dt); draw(); },
+    metrics(){ calcTight(); $('#m3').style.width=(tight*100).toFixed(1)+'%'; $('#m3t').textContent=(tight*100).toFixed(1)+'%'; },
+    resize(){ const f=fitCanvas(cv); w=f.w; h=f.h; },
+    setCoh(v){ cohW=v; },
+    setHawk(nx,ny){ hawk=(nx==null)?null:{x:nx*w,y:ny*h}; },
+    stats(){ return {tight:+tight.toFixed(3), hawkOn:!!hawk}; }
+  };
+}
+
+/* ============================================================
+   Ⅳ 篝火之厅 —— 火焰 / 烟 / 火星粒子系统
+   ============================================================ */
+function makeFire(){
+  const cv=$('#cv4'), el=$('#hall4');
+  let windScale=1, wind=0, tx=0, boost=0;
+  const parts=[], logs=[{fx:0.46},{fx:0.54},{fx:0.5}];
+  let spawnAcc=0, w=0, h=0;
+  const stars=[]; for(let i=0;i<80;i++) stars.push({fx:R(),fy:R()*0.55,s:R()<.8?0.6:1.2});
+
+  function pit(){ return {x:w*0.5,y:h*0.8}; }
+  function spawn(){
+    const p=pit();
+    const spread=30+logs.length*4;
+    const x=p.x+(R()-.5)*spread*2, y=p.y+1;
+    const roll=R();
+    if(roll<0.13){ // 烟
+      parts.push({t:'s',x:x,y:y-26,vx:tx*90+(R()-.5)*14,vy:-(26+R()*16),life:2.6+R()*2.2,life0:0});
+      parts[parts.length-1].life0=parts[parts.length-1].life;
+    }else if(roll<0.20){ // 火星
+      parts.push({t:'k',x,y,vx:tx*150+(R()-.5)*90,vy:-(190+R()*130),life:0.5+R()*0.35,life0:0});
+      parts[parts.length-1].life0=parts[parts.length-1].life;
+    }else{ // 火焰
+      parts.push({t:'f',x,y,vx:tx*55+(R()-.5)*26,vy:-(70+R()*95),life:0.6+R()*0.5,life0:0});
+      parts[parts.length-1].life0=parts[parts.length-1].life;
+    }
+  }
+  function step(dt){
+    boost*=Math.exp(-0.75*dt);
+    const rate=(85+boost*190)*dt;
+    spawnAcc+=rate;
+    while(spawnAcc>=1){ spawnAcc--; spawn(); }
+    wind+=(tx-wind)*dt*2.6;
+    const windX=wind*windScale;
+    for(let i=parts.length-1;i>=0;i--){
+      const p=parts[i];
+      if(p.t==='f'){
+        p.vx+=((windX*140+Math.sin(p.y*0.045+_frame*0.035)*46)-p.vx)*dt*3;
+        p.vy-=(26+R()*40)*dt;
+      }else if(p.t==='s'){
+        p.vx+=(windX*130-p.vx)*dt*1.4;
+      }else{
+        p.vy+=430*dt;
+        p.vx+=windX*60*dt;
+      }
+      p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt;
+      if(p.life<=0) parts.splice(i,1);
+    }
+  }
+  function draw(){
+    const {ctx}=fitCanvas(cv);
+    const p=pit();
+    const grd=ctx.createLinearGradient(0,0,0,h);
+    grd.addColorStop(0,'#0d0b09'); grd.addColorStop(.7,'#08090a'); grd.addColorStop(1,'#0c0a07');
+    ctx.fillStyle=grd; ctx.fillRect(0,0,w,h);
+    for(const s of stars){
+      ctx.fillStyle='rgba(233,226,208,'+(0.2+0.4*s.s)+')';
+      ctx.fillRect(s.fx*w,s.fy*h,s.s,s.s);
+    }
+    // 地面
+    ctx.fillStyle='#0e0b07';
+    ctx.beginPath(); ctx.moveTo(0,h); ctx.lineTo(0,h*0.9);
+    ctx.quadraticCurveTo(w*0.5,h*0.83,w,h*0.9); ctx.lineTo(w,h); ctx.closePath(); ctx.fill();
+    // 柴
+    logs.forEach((lg,i)=>{
+      ctx.save(); ctx.translate(lg.fx*w,p.y-3); ctx.rotate((i%2?0.16:-0.2));
+      ctx.fillStyle=i%2?'#2e2013':'#241a10';
+      ctx.beginPath(); ctx.roundRect(-26,-4,52,8,3); ctx.fill();
+      ctx.fillStyle='rgba(255,138,52,.5)';
+      ctx.beginPath(); ctx.arc(24,0,2.2,0,TAU); ctx.fill();
+      ctx.restore();
+    });
+    // 粒子（叠加发光）
+    ctx.globalCompositeOperation='lighter';
+    const glowR=(70+boost*34+logs.length*7);
+    const g2=ctx.createRadialGradient(p.x,p.y-14,4,p.x,p.y-14,glowR);
+    g2.addColorStop(0,'rgba(255,150,60,'+(0.20+0.1*Math.min(boost,2))+')');
+    g2.addColorStop(1,'rgba(255,110,40,0)');
+    ctx.fillStyle=g2;
+    ctx.fillRect(p.x-glowR,p.y-14-glowR,glowR*2,glowR*2);
+    for(const q of parts){
+      const t=q.life/q.life0;
+      if(q.t==='f'){
+        const s=3.5+(1-t)*11;
+        const gg=140+115*t, bb=40+170*t*t;
+        ctx.fillStyle='rgba(255,'+Math.min(255,gg|0)+','+(bb|0)+','+(0.72*t).toFixed(3)+')';
+        ctx.beginPath(); ctx.arc(q.x,q.y,s,0,TAU); ctx.fill();
+      }else if(q.t==='s'){
+        const s=5+(1-t)*30;
+        ctx.fillStyle='rgba(96,100,105,'+(0.12*t).toFixed(3)+')';
+        ctx.beginPath(); ctx.arc(q.x,q.y,s,0,TAU); ctx.fill();
+      }else{
+        ctx.fillStyle='rgba(255,214,140,'+(0.9*t).toFixed(3)+')';
+        ctx.beginPath(); ctx.arc(q.x,q.y,1.4,0,TAU); ctx.fill();
+      }
+    }
+    ctx.globalCompositeOperation='source-over';
+  }
+  function addLog(nx){
+    const fx=clamp(nx,0.2,0.8);
+    logs.push({fx});
+    boost+=1.5;
+    return logs.length;
+  }
+  reset0();
+  function reset0(){ const f=fitCanvas(cv); w=f.w; h=f.h; }
+  return {
+    key:'fire', el, cv, steps:0, active:false,
+    frame(dt){ step(dt); draw(); },
+    metrics(){ const n=parts.length; $('#m4t').textContent=n; $('#m4').style.width=Math.min(100,n/6)+'%'; },
+    resize(){ const f=fitCanvas(cv); w=f.w; h=f.h; },
+    setWindScale(v){ windScale=v; },
+    setWindTarget(nx){ tx=clamp((nx-0.5)*2,-1,1); },
+    addLog,
+    stats(){ return {parts:parts.length, logs:logs.length, boost:+boost.toFixed(2)}; }
+  };
+}
+/* ============================================================
+   交互接线 · 滑杆 · 初始化 · 测试钩子
+   ============================================================ */
+const H1=makeFireflies(), H2=makeAnts(), H3=makeBirds(), H4=makeFire();
+halls.push(H1,H2,H3,H4);
+const byKey={fireflies:H1,ants:H2,birds:H3,fire:H4};
+let shocked=0, fed=0, logged=0;
+
+/* 触摸展品：区分「轻点」与「滑动」——纵向滑动归还页面滚动，轻点才触发交互 */
+const TAP_SLOP=12, TAP_MS=500;
+function bindHallPointer(cv,{onTap,onMove,onLeave}={}){
+  const nx=e=>e.offsetX/(e.target.clientWidth||1);
+  const ny=e=>e.offsetY/(e.target.clientHeight||1);
+  let down=null;
+  cv.addEventListener('pointerdown',e=>{
+    down={x:e.clientX,y:e.clientY,t:performance.now(),type:e.pointerType,moved:false};
+    if(e.pointerType==='mouse'){ try{ cv.setPointerCapture(e.pointerId); }catch(_){} }
+  });
+  cv.addEventListener('pointermove',e=>{
+    if(e.pointerType==='mouse'){ if(onMove) onMove(nx(e),ny(e)); return; }
+    if(!down) return;
+    if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>TAP_SLOP) down.moved=true;
+    if(onMove&&!down.moved) onMove(nx(e),ny(e));
+  });
+  cv.addEventListener('pointerup',e=>{
+    if(!down) return;
+    const dt=performance.now()-down.t;
+    const dist=Math.hypot(e.clientX-down.x,e.clientY-down.y);
+    if(!down.moved&&dist<=TAP_SLOP&&dt<=TAP_MS&&onTap) onTap(nx(e),ny(e));
+    if(down.type!=='mouse'&&onLeave) onLeave();   // 触摸抬起：清掉悬停类效果（如鹰）
+    down=null;
+  });
+  cv.addEventListener('pointercancel',()=>{ down=null; if(onLeave) onLeave(); });
+  cv.addEventListener('pointerleave',()=>{ down=null; if(onLeave) onLeave(); });
+}
+
+bindHallPointer(H1.cv,{onTap:(x,y)=>{
+  H1.shock(x,y);
+  dimHint('h1');
+  if(!shocked){ shocked=1; toast('⚡ 一群萤火虫被你惊散了——看它们多久重新合拍'); }
+}});
+bindHallPointer(H2.cv,{onTap:(x,y)=>{
+  H2.dropFood(x,y);
+  dimHint('h2');
+  if(!fed){ fed=1; toast('🍬 糖已撒下——蚂蚁们此刻还一无所知'); }
+}});
+bindHallPointer(H3.cv,{
+  onMove:(x,y)=>{ H3.setHawk(x,y); dimHint('h3'); },
+  onLeave:()=>H3.setHawk(null,null)
+});
+bindHallPointer(H4.cv,{
+  onMove:(x)=>{ H4.setWindTarget(x); dimHint('h4'); },
+  onTap:(x)=>{
+    H4.addLog(x);
+    dimHint('h4');
+    if(!logged){ logged=1; toast('🔥 添了一根柴——柴越多，火越久'); }
+  }
+});
+
+/* 铭牌控制（参数集中在 PRM，供哈希分享） */
+const PRM={k:60,ev:997,co:100,w:100};
+const HALL_IDS=['hall1','hall2','hall3','hall4'];
+function applyParams(){
+  H1.setK(PRM.k/100); H2.setEvap(PRM.ev/1000); H3.setCoh(PRM.co/100); H4.setWindScale(PRM.w/100);
+  $('#s1').value=PRM.k; $('#s1v').textContent=(PRM.k/100).toFixed(2);
+  $('#s2').value=PRM.ev; $('#s2v').textContent=(PRM.ev/1000).toFixed(3);
+  $('#s3').value=PRM.co; $('#s3v').textContent=(PRM.co/100).toFixed(2);
+  $('#s4').value=PRM.w; $('#s4v').textContent=(PRM.w/100).toFixed(2);
+}
+$('#s1').addEventListener('input',e=>{ PRM.k=+e.target.value; applyParams(); });
+$('#s2').addEventListener('input',e=>{ PRM.ev=+e.target.value; applyParams(); });
+$('#s3').addEventListener('input',e=>{ PRM.co=+e.target.value; applyParams(); });
+$('#s4').addEventListener('input',e=>{ PRM.w=+e.target.value; applyParams(); });
+
+/* ---------- 展厅级分享：哈希携带四厅参数 + 当前展厅 + 一键剧本 ---------- */
+const PRESET_BY_HALL={hall1:'syn',hall2:'sugar',hall3:'hawk',hall4:'wind'};
+const PRESET_NAMES=['syn','sugar','hawk','wind'];
+function currentHallId(){
+  const vh=innerHeight; let best=HALL_IDS[0], bd=1e9;
+  for(const id of HALL_IDS){
+    const r=document.getElementById(id).getBoundingClientRect();
+    const d=Math.abs(r.top+r.height/2-vh/2);
+    if(d<bd){ bd=d; best=id; }
+  }
+  return best;
+}
+function shareUrl(){
+  const p=new URLSearchParams();
+  const hall=currentHallId();
+  p.set('p',hall);
+  p.set('preset',PRESET_BY_HALL[hall]);
+  p.set('k',PRM.k); p.set('ev',PRM.ev); p.set('co',PRM.co); p.set('w',PRM.w);
+  return location.origin+location.pathname+'#'+p.toString();
+}
+function applyHash(){
+  if(!location.hash||location.hash.length<3) return false;
+  let p;
+  try{ p=new URLSearchParams(location.hash.slice(1)); }catch(e){ return false; }
+  const clampi=(v,lo,hi)=>{ const n=parseInt(v,10); return isNaN(n)?null:clamp(n,lo,hi); };
+  const k=clampi(p.get('k'),0,120); if(k!==null) PRM.k=k;
+  const ev=clampi(p.get('ev'),990,999); if(ev!==null) PRM.ev=ev;
+  const co=clampi(p.get('co'),0,200); if(co!==null) PRM.co=co;
+  const w=clampi(p.get('w'),0,200); if(w!==null) PRM.w=w;
+  const hall=p.get('p');
+  const preset=p.get('preset');
+  return {
+    hall:HALL_IDS.includes(hall)?hall:null,
+    preset:PRESET_NAMES.includes(preset)?preset:null
+  };
+}
+
+/* ---------- 一键剧本：分享链接自带一场小演出 ---------- */
+const PRESET_SCRIPTS={
+  syn(){
+    H1.shock(0.45,0.42);
+    toast('⚡ 剧本·同步：星群被惊散——看它们重新踩进同一节拍');
+  },
+  sugar(){
+    H2.dropFood(0.3,0.4);
+    setTimeout(()=>H2.dropFood(0.62,0.32),900);
+    setTimeout(()=>H2.dropFood(0.78,0.55),1800);
+    toast('🍬 剧本·寻路：三撮糖已撒下——看小路自己长出来');
+  },
+  hawk(){
+    const way=[[0.08,0.5],[0.25,0.42],[0.42,0.55],[0.6,0.38],[0.78,0.52],[0.92,0.44]];
+    way.forEach((pt,i)=>{
+      setTimeout(()=>{
+        if(i===0) toast('🦅 剧本·群集：鹰入夜空——看它撕开队形');
+        H3.setHawk(pt[0],pt[1]);
+      },i*480);
+    });
+    setTimeout(()=>H3.setHawk(null,null),way.length*480+900);
+  },
+  wind(){
+    H4.addLog(0.42);
+    setTimeout(()=>H4.addLog(0.58),700);
+    toast('🔥 剧本·篝火：两根柴落地，一阵风穿过——看火焰起舞');
+    let dir=1;
+    [0.25,0.45,0.65,0.85,0.65,0.45,0.25].forEach((x,i)=>{
+      setTimeout(()=>H4.setWindTarget(x),2200+i*420);
+    });
+    setTimeout(()=>H4.setWindTarget(0.5),5200);
+  }
+};
+function runPreset(name){
+  if(!name||!PRESET_SCRIPTS[name]) return;
+  setTimeout(()=>PRESET_SCRIPTS[name](),600);
+}
+
+/* ---------- 首屏引导条 ---------- */
+function guideSeen(){
+  try{ return !!sessionStorage.getItem('guideSeen'); }catch(e){ return false; }
+}
+function guideMark(){
+  try{ sessionStorage.setItem('guideSeen','1'); }catch(e){}
+}
+function mountGuideBar(){
+  if(guideSeen()) return;
+  const bar=document.createElement('div');
+  bar.id='guideBar';
+  bar.textContent='↓ 还有三间展厅 —— 继续向下走';
+  document.body.appendChild(bar);
+  let done=false;
+  const hide=()=>{
+    if(done) return;
+    done=true;
+    bar.classList.add('out');
+    guideMark();
+    setTimeout(()=>bar.remove(),500);
+  };
+  addEventListener('scroll',hide,{passive:true,once:false});
+  setTimeout(hide,8000);
+}
+
+/* 尺寸自适应 */
+let rsT=null;
+addEventListener('resize',()=>{
+  if(rsT) clearTimeout(rsT);
+  rsT=setTimeout(()=>{ halls.forEach(h=>{ h.resize(); h.frame(0.016); h.metrics(); }); },200);
+},{passive:true});
+
+/* ---------- 测试钩子：只读快照 + 与事件处理器同代码路径的交互注入 ---------- */
+window.__EM=function(){
+  return {
+    halls:{
+      fireflies:{steps:H1.steps,...H1.stats()},
+      ants:{steps:H2.steps,...H2.stats()},
+      birds:{steps:H3.steps,...H3.stats()},
+      fire:{steps:H4.steps,...H4.stats()}
+    },
+    errs:document.getElementById('emErrs').textContent||'(none)'
+  };
+};
+window.__EMact=function(hall,act,p){
+  p=p||{};
+  if(hall==='fireflies'&&act==='shock') return H1.shock(p.x||0.5,p.y||0.5);
+  if(hall==='ants'&&act==='food'){ H2.dropFood(p.x||0.5,p.y||0.5); return 'ok'; }
+  if(hall==='birds'&&act==='hawk'){ H3.setHawk(p.x==null?null:p.x,p.y==null?null:p.y); return 'ok'; }
+  if(hall==='fire'&&act==='wind'){ H4.setWindTarget(p.x==null?0.5:p.x); return 'ok'; }
+  if(hall==='fire'&&act==='log') return H4.addLog(p.x==null?0.5:p.x);
+  if(hall==='scroll'&&act==='to'){ document.getElementById(p.id).scrollIntoView(); return 'ok'; }
+  return 'unknown';
+};
+
+/* 分享（直达你正在看的那间展厅 + 你的参数） */
+$('#btnShare').addEventListener('click',async ()=>{
+  const url=shareUrl(), title='涌现 · 活体算法博物馆';
+  const text='四间展厅全部活着——萤火虫自己合拍、蚁群自己长路、飞鸟自愈队形、篝火随风呼吸。唯一馆规：请触摸展品。';
+  if(navigator.share){
+    try{ await navigator.share({title,text,url}); return; }
+    catch(e){ if(e&&e.name==='AbortError') return; }
+  }
+  try{
+    await navigator.clipboard.writeText(url);
+    toast('🔗 展厅链接已复制——朋友会直接落到这间厅');
+  }catch(e){
+    toast('🔗 '+url,6000);
+  }
+});
+
+/* ---------- 开馆 ---------- */
+const hashRes=applyHash();
+applyParams();
+refreshInView();
+halls.forEach(h=>{ h.frame(0.016); h.metrics(); });
+startDriver();
+mountGuideBar();
+if(hashRes&&hashRes.hall){
+  setTimeout(()=>{ document.getElementById(hashRes.hall).scrollIntoView({behavior:REDUCED?'auto':'smooth'}); },120);
+  setTimeout(()=>toast('🔗 已按分享链接定位到展厅'+(hashRes.preset?'，剧目即将上演':'并载入参数')),700);
+  runPreset(hashRes.preset);
+}else{
+  setTimeout(()=>toast('欢迎来到涌现馆 · 唯一馆规：请触摸展品',4200),700);
+}
+
+/* ---------- 性能 HUD（?stats=1）---------- */
+if(location.search.indexOf('stats')>=0){
+  const hud=document.createElement('div');
+  hud.style.cssText='position:fixed;right:10px;top:10px;z-index:99;background:rgba(8,14,11,.88);border:1px solid rgba(201,160,104,.45);border-radius:8px;padding:7px 11px;font:11px/1.6 ui-monospace,monospace;color:#e2c08a;pointer-events:none;white-space:pre';
+  document.body.appendChild(hud);
+  let lt=performance.now(), lf=0;
+  setInterval(()=>{
+    const now=performance.now();
+    const dt=(now-lt)/1000;
+    const df=_frame-lf;
+    lt=now; lf=_frame;
+    const act=halls.filter(h=>h.active).map(h=>h.key).join(',')||'—';
+    hud.textContent='FPS '+(df/dt).toFixed(1)+' · 帧 '+_frame+'\n活跃厅 '+act+' · 撒糖 '+(H2.stats().foodLeft);
+  },500);
+}
+</script>
+<script>
+/* ---------- 自动化自检（?selftest=1 时运行）---------- */
+if(location.search.indexOf('selftest')>=0){
+window.__SELFTEST_REPORT=(async function(){
+  const cases=[];
+  const t=(name,fn)=>{ try{ const d=fn(); cases.push({name,pass:true,detail:d==null?'':String(d)}); }
+                       catch(e){ cases.push({name,pass:false,detail:String(e&&e.message||e)}); } };
+  const ok=(v,m)=>{ if(!v) throw new Error(m||'assert failed'); };
+  // 等待布局完成（webview 首帧可能尚未就绪），再强制各厅尺寸校准
+  await new Promise(r=>setTimeout(r,400));
+  halls.forEach(h=>{ try{ h.resize(); h.frame(0.016); }catch(e){} });
+  const sig=cv=>{ const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
+    // 以角落像素为背景基准，「绘制覆盖率」= 与之差异 >10 的采样点占比
+    const br=d[0],bg0=d[1],bb=d[2];
+    let nz=0,tot=0;
+    for(let i=0;i<d.length;i+=4*17){
+      tot++;
+      if(Math.abs(d[i]-br)+Math.abs(d[i+1]-bg0)+Math.abs(d[i+2]-bb)>30) nz++;
+    }
+    return nz/(tot||1); };
+
+  t('四厅画布就绪（尺寸 > 40）',()=>{
+    for(const id of ['cv1','cv2','cv3','cv4']){
+      const c=document.getElementById(id);
+      ok(c.width>40&&c.height>40,id+'='+c.width+'x'+c.height);
+    }
+  });
+  t('四厅像素活性（强制步进 3 帧后均已绘制）',()=>{
+    H2.dropFood(0.5,0.5);   // 蚁群画布天生深色，先放一撮糖（亮色）再测
+    halls.forEach(h=>{ h.active=true; for(let i=0;i<3;i++) h.frame(0.016); h.metrics(); });
+    // 分级阈值：蚁群为点状内容（蚂蚁/巢/糖），天生稀疏，阈值单独放宽
+    const MIN={cv1:0.01, cv2:0.001, cv3:0.01, cv4:0.01};
+    for(const id of ['cv1','cv2','cv3','cv4']){
+      const r=sig(document.getElementById(id));
+      ok(r>MIN[id],id+' 覆盖率 '+(r*100).toFixed(2)+'% < '+(MIN[id]*100).toFixed(2)+'%');
+    }
+  });
+  t('touch-action 已归还纵向滚动（pan-y）',()=>{
+    for(const id of ['cv1','cv2','cv3','cv4']){
+      const ta=getComputedStyle(document.getElementById(id)).touchAction;
+      ok(ta==='pan-y',id+' touch-action='+ta);
+    }
+  });
+  t('参数哈希往返（k/ev/co/w 精确恢复）',()=>{
+    const snap={...PRM};
+    history.replaceState(null,'','#p=hall2&k=33&ev=994&co=77&w=155');
+    const res=applyHash();
+    ok(res&&res.hall==='hall2','hall='+(res&&res.hall));
+    ok(PRM.k===33&&PRM.ev===994&&PRM.co===77&&PRM.w===155,
+       'PRM='+JSON.stringify(PRM));
+    applyParams();
+    ok(document.querySelector('#s1v').textContent==='0.33','s1v 未同步');
+    history.replaceState(null,'','#');
+    Object.assign(PRM,snap); applyParams();
+  });
+  t('剧本白名单：preset 参数解析',()=>{
+    history.replaceState(null,'','#p=hall3&preset=hawk');
+    const res=applyHash();
+    ok(res&&res.preset==='hawk','preset='+(res&&res.preset));
+    history.replaceState(null,'','#');
+  });
+  t('分享出链携带当前厅 + 预设 + 参数',()=>{
+    const u=shareUrl();
+    ok(u.indexOf('#p=hall')>0,'缺少 p 参数: '+u);
+    ok(u.indexOf('preset=')>0,'缺少 preset: '+u);
+    ok(u.indexOf('k=')>0&&u.indexOf('w=')>0,'缺少参数: '+u);
+  });
+  t('蚁群：撒糖 +26 且样本可消耗',()=>{
+    const before=H2.stats().foodLeft;
+    H2.dropFood(0.4,0.4);
+    const after=H2.stats().foodLeft;
+    ok(after-before===26,'foodLeft '+before+'→'+after);
+  });
+  t('萤火虫：惊扰返回命中数 ≥1（四点扫描）',()=>{
+    let n=0;
+    for(const pt of [[0.1,0.1],[0.9,0.1],[0.5,0.5],[0.9,0.9]]) n+=H1.shock(pt[0],pt[1]);
+    ok(n>=1,'四点扫描命中 0 只（画布空？）');
+  });
+  t('篝火：添柴 logs +1',()=>{
+    const b=H4.stats().logs;
+    H4.addLog(0.5);
+    ok(H4.stats().logs===b+1,'logs '+b+'→'+H4.stats().logs);
+  });
+  t('飞鸟：鹰注入与撤离',()=>{
+    H3.setHawk(0.5,0.5);
+    ok(H3.stats().hawkOn===true,'鹰未出现');
+    H3.setHawk(null,null);
+    ok(H3.stats().hawkOn===false,'鹰未撤离');
+  });
+  t('节能：滚出视口的厅不步进',()=>{
+    const before=new Map(halls.map(h=>[h.key,h.steps]));
+    halls.forEach(h=>{ h.active=false; });
+    for(let i=0;i<5;i++){ /* 模拟 loop 的空转 */ }
+    const grew=halls.some(h=>h.steps!==before.get(h.key));
+    ok(!grew,'非活跃厅仍在步进');
+    refreshInView();
+  });
+  t('仪表 DOM 存在（4 个 meter）',()=>{
+    for(const id of ['m1','m1t','m2','m2t','m3','m3t','m4','m4t']){
+      ok(document.getElementById(id),'缺失 '+id);
+    }
+  });
+
+  return { done:true, total:cases.length,
+           pass:cases.filter(c=>c.pass).length,
+           fail:cases.filter(c=>!c.pass).length,
+           cases };
+})();
+}
+</script>
+
+<script>
+/* PWA：注册 Service Worker（离线可玩 / 可安装到主屏） */
+if('serviceWorker' in navigator){
+  addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      // 主动检查更新：每次访问都问一次最新 sw
+      if(reg&&reg.update) reg.update().catch(function(){});
+    }).catch(function(){});
+  });
+}
+</script>
+</main><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

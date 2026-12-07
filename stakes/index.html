@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="color-scheme" content="light dark">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STAKES · 人生风险敞口审计仪</title>
+<meta name="description" content="把企业级风险管理搬进个人生活：P×I 敞口矩阵、组合集中度、级联多米诺、蒙特卡洛尾部损失与缓解 ROI。零外链、数据只存本机。">
+<meta name="theme-color" content="#0b0f14">
+<style>
+:root{
+  --bg:#0b0f14; --bg2:#0e141b; --card:#121821; --card2:#161e29; --line:#243040;
+  --fg:#e6eef8; --fg2:#9fb0c4; --fg3:#7f93a8;
+  --accent:#2dd4bf; --accent2:#5eead4;
+  --severe:#ff5a5a; --high:#ff9a3d; --mid:#ffd23d; --low:#3dd68c;
+  --shadow:0 8px 28px rgba(0,0,0,.35);
+  --r:14px;
+}
+html[data-theme="light"]{
+  --bg:#f6f8fb; --bg2:#eef2f7; --card:#ffffff; --card2:#f3f6fa; --line:#dbe3ed;
+  --fg:#101822; --fg2:#43536a; --fg3:#5c6e84;
+  --accent:#0f766e; --accent2:#0e7490;
+  --shadow:0 8px 24px rgba(20,40,70,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 700px at 12% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
+             radial-gradient(900px 600px at 100% 0%, color-mix(in srgb, var(--severe) 8%, transparent), transparent 55%),
+             var(--bg);
+  color:var(--fg); font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased; min-height:100vh;
+}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 18px 64px}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+.mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+/* ── header ── */
+header.top{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 34%,transparent),color-mix(in srgb,var(--severe) 30%,transparent));display:grid;place-items:center;border:1px solid var(--line);flex:0 0 auto}
+.logo svg{width:26px;height:26px}
+.brand h1{font-size:22px;margin:0;letter-spacing:.4px;font-weight:750}
+.brand .sub{color:var(--fg2);font-size:12.5px;margin-top:1px}
+.spacer{flex:1}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 13px;cursor:pointer;font-size:13px;font-weight:600;transition:.15s;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 26%,var(--card)),var(--card));border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--severe);border-color:color-mix(in srgb,var(--severe) 40%,var(--line))}
+.btn.tiny{padding:8px 10px;border-radius:8px;font-size:12px;min-height:36px;min-width:36px;display:inline-flex;align-items:center;justify-content:center}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ── nav ── */
+nav.tabs{display:flex;gap:6px;overflow-x:auto;margin:18px 0 20px;padding-bottom:4px;scrollbar-width:thin}
+nav.tabs button{border:1px solid transparent;background:transparent;border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:600;color:var(--fg2);cursor:pointer;white-space:nowrap;transition:.15s}
+nav.tabs button:hover{color:var(--fg);background:var(--card2)}
+nav.tabs button.on{color:#04231f;background:var(--accent);border-color:var(--accent)}
+html[data-theme="light"] nav.tabs button.on{color:#fff}
+
+/* ── cards ── */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.card + .card{margin-top:16px}
+.card h2{font-size:15px;margin:0 0 4px;font-weight:700;display:flex;align-items:center;gap:9px}
+.card h2 .tag{font-size:12px;font-weight:600;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));padding:2px 8px;border-radius:999px}
+.card .lead{color:var(--fg2);font-size:13px;margin:0 0 14px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr}.wrap{padding:16px 12px 56px}}
+
+/* ── stat tiles ── */
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px 15px}
+.stat .k{font-size:12px;color:var(--fg2);letter-spacing:.4px}
+.stat .v{font-size:30px;font-weight:800;line-height:1.15;margin-top:3px;letter-spacing:-.5px}
+.stat .u{font-size:13px;font-weight:600;color:var(--fg2);margin-left:3px}
+.stat .d{font-size:12px;color:var(--fg3);margin-top:2px}
+.hero{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+.gauge{position:relative;width:150px;height:150px;flex:0 0 auto}
+.gauge .num{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.gauge .num b{font-size:38px;line-height:1;font-weight:800}
+.gauge .num span{font-size:12px;color:var(--fg2)}
+
+/* ── alert ── */
+.alerts{display:flex;flex-direction:column;gap:8px}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:10px 13px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-size:13.5px}
+.alert .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:0 0 auto}
+.alert.severe{border-color:color-mix(in srgb,var(--severe) 45%,var(--line));background:color-mix(in srgb,var(--severe) 9%,var(--card2))}
+.alert.severe .dot{background:var(--severe)}
+.alert.high .dot{background:var(--high)}
+.alert.mid .dot{background:var(--mid)}
+.alert.low .dot{background:var(--low)}
+.empty{color:var(--fg3);font-size:13px;padding:18px 4px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+
+/* ── charts ── */
+.chart{width:100%;display:block;overflow:visible}
+.chart text{fill:var(--fg2);font-size:12px;font-family:inherit}
+.chart .axis{stroke:var(--line);stroke-width:1}
+.chart .gl{stroke:var(--line);stroke-dasharray:3 4;opacity:.6}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--fg2);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* ── table ── */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--fg2);font-weight:650;background:var(--card2);position:sticky;top:0;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--fg2);white-space:nowrap}
+.sev{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;font-weight:700}
+.sev i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.bar{height:7px;border-radius:4px;background:var(--card2);overflow:hidden;min-width:60px}
+.bar>i{display:block;height:100%;border-radius:4px}
+
+/* ── form ── */
+.form{display:grid;gap:12px}
+.row{display:grid;gap:10px}
+.f2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){.f2{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--fg2)}
+input[type=text],input[type=number],select,textarea{
+  background:var(--bg2);border:1px solid var(--line);color:var(--fg);border-radius:9px;padding:9px 11px;font:inherit;font-size:14px;width:100%
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+
+/* ── keyboard focus ── */
+button:focus-visible,[role="button"]:focus-visible,tr:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;border-radius:6px
+}
+[role="button"]:focus{outline:none}
+[role="button"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+textarea{resize:vertical;min-height:62px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.rangev{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent)}
+.hint{font-size:12px;color:var(--fg3)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+
+/* ── matrix / heatmap ── */
+.matrix-wrap{position:relative}
+.cellbtn{background:transparent;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:12px;font-variant-numeric:tabular-nums;color:var(--fg);padding:0;transition:.12s}
+.cellbtn:hover{border-color:var(--accent);transform:scale(1.06)}
+.matrix-note{font-size:12px;color:var(--fg3);margin-top:10px}
+
+/* ── cascade ── */
+.chain{font-size:13px;color:var(--fg2);line-height:1.9}
+.chain b{color:var(--fg)}
+.chain .arr{color:var(--accent);margin:0 5px}
+
+/* ── toast ── */
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--card);border:1px solid var(--accent);color:var(--fg);padding:10px 18px;border-radius:999px;font-size:13.5px;box-shadow:var(--shadow);transition:.25s;z-index:60}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ── modal ── */
+.backdrop{position:fixed;inset:0;background:rgba(4,8,12,.66);backdrop-filter:blur(3px);display:none;place-items:center;padding:18px;z-index:70}
+.backdrop.on{display:grid}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.sheet h3{margin:0 0 4px;font-size:17px}
+.sheet .lead{margin-bottom:16px}
+.footer{color:var(--fg3);font-size:12px;text-align:center;margin-top:26px;line-height:1.9}
+.kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:12px;background:var(--card2)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/stakes/"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="STAKES · 人生风险敞口审计仪"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/stakes/"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="按严重度聚合：高敞口 / 过度集中 / 高危交叉 / 级联循环 / 尾部偏重。"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "STAKES · 人生风险敞口审计仪", "description": "按严重度聚合：高敞口 / 过度集中 / 高危交叉 / 级联循环 / 尾部偏重。", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/stakes/", "url": "https://恭喜发财888.cn:9006/web/stakes/", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script>
+
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M3 17l5-10 4 7 3-4 6 7" stroke="#eafffb"/>
+          <path d="M3 21h18" stroke="#eafffb" opacity=".5"/>
+          <circle cx="8" cy="7" r="1.6" fill="#eafffb" stroke="none"/>
+        </svg>
+      </div>
+      <div>
+        <h1>STAKES · 风险敞口</h1>
+        <div class="sub">把企业级风险管理搬进个人生活 · 数据只存本机</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="tools">
+      <button class="btn primary tiny" id="newRiskBtn" type="button">＋ 新增风险</button>
+      <button class="btn ghost tiny" id="demoBtn" type="button">载入示例</button>
+      <button class="btn ghost tiny" id="exportBtn" type="button">导出</button>
+      <button class="btn ghost tiny" id="importBtn" type="button">导入</button>
+      <button class="btn ghost tiny" id="themeBtn" type="button" aria-label="切换主题">◐</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <main id="app" role="main"></main>
+
+  <div class="footer">
+    <details style="max-width:760px;margin:0 auto 10px;text-align:left">
+      <summary style="cursor:pointer;color:var(--fg2);font-size:13px;outline:none">口径与边界（点开）</summary>
+      <div style="margin-top:10px;font-size:12.5px;color:var(--fg3);line-height:1.85">
+        · <b style="color:var(--fg2)">严重度</b> = 概率×影响/100，二者均为你自己的主观估计，非测量值。<br>
+        · <b style="color:var(--fg2)">健康分</b> = 100−40×总敞口，是「你估计的敞口被堵住多少」的代理读数，不等于真实健康/安全水平。<br>
+        · <b style="color:var(--fg2)">集中度 HHI</b> 与<b style="color:var(--fg2)">有效风险数</b> 按严重度份额计算；<b style="color:var(--fg2)">分散化收益</b> 以「完全正相关」为基线。<br>
+        · <b style="color:var(--fg2)">相关性</b> 为你手动设定的两两系数（−1…1），非统计估计。<br>
+        · <b style="color:var(--fg2)">蒙特卡洛</b> 默认各风险独立发生（seed=42 可复现），与「相关性」刻意分开，避免双计；阈值损失含义为「单年总损失点」。<br>
+        · <b style="color:var(--fg2)">缓解 ROI</b> 的成本为相对单位（金钱或精力），非真实货币。<br>
+        · 本工具是自我约束的思考框架，不构成财务 / 医疗 / 法律建议。
+      </div>
+    </details>
+    STAKES v1.0.0 · 概率×影响为个人主观估计，结论仅供决策参考，不构成财务/医疗/法律建议<br>
+    零外链 · 零账号 · 数据仅保存在本机浏览器（<span class="kbd">stakes.v1</span>）
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="backdrop" id="backdrop"></div>
+<input type="file" id="filePick" accept="application/json,.json" hidden>
+
+<script>"use strict";
+
+'use strict';
+// STAKES · 人生风险敞口审计仪 — 引擎（纯函数，可单测）
+// 内核：P×I 严重度 → 敞口聚合 → 集中度(HHI) → 组合相关性 → 级联/故障树 → 蒙特卡洛 VaR → 缓解 ROI
+
+const CATEGORIES = ['健康', '财务', '职业', '关系', '安全', '名誉', '外部', '其他'];
+const LEVELS = [
+  { id: 'severe', label: '严重', min: 0.50, color: '#ff5a5a' },
+  { id: 'high',   label: '高危', min: 0.25, color: '#ff9a3d' },
+  { id: 'mid',    label: '中危', min: 0.10, color: '#ffd23d' },
+  { id: 'low',    label: '低危', min: 0.00, color: '#3dd68c' },
+];
+const VERSION = '1.0.0';
+
+function clamp(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }
+
+// 严重度 = 概率×影响（归一 0..1）。这是整个审计仪的核心口径。
+function severity(p, i) {
+  return (clamp(p, 0, 100) / 100) * (clamp(i, 0, 100) / 100);
+}
+
+function levelOf(sev) {
+  for (const L of LEVELS) if (sev >= L.min) return L;
+  return LEVELS[LEVELS.length - 1];
+}
+
+// ── 类别敞口聚合 ──
+function categoryExposure(risks) {
+  const map = {};
+  for (const r of risks) {
+    const c = r.category || '其他';
+    map[c] = map[c] || { category: c, count: 0, exposure: 0, severe: 0, avg: 0 };
+    map[c].count++;
+    const s = severity(r.p, r.i);
+    map[c].exposure += s;
+    if (levelOf(s).id === 'severe') map[c].severe++;
+  }
+  return Object.values(map).map(m => ({ ...m, avg: m.count ? m.exposure / m.count : 0 }))
+    .sort((a, b) => b.exposure - a.exposure);
+}
+
+// ── 集中度（HHI + 最大单一占比）──
+function concentration(risks) {
+  const sev = risks.map(r => severity(r.p, r.i));
+  const total = sev.reduce((a, b) => a + b, 0);
+  if (total <= 0) return { hhi: 0, maxShare: 0, maxRisk: null, total: 0, n: risks.length, shares: [] };
+  const shares = sev.map(s => s / total);
+  const hhi = shares.reduce((a, s) => a + s * s, 0); // 1/n … 1
+  const mi = shares.indexOf(Math.max(...shares));
+  return { hhi, maxShare: shares[mi], maxRisk: risks[mi], total, n: risks.length, shares };
+}
+
+// ── 组合相关性（权重=严重度份额，σ_ij = corr_ij）──
+function corrFor(corr, a, b) {
+  if (a === b) return 1;
+  if (!corr) return 0;
+  const row = corr[a];
+  if (row && typeof row[b] === 'number') return row[b];
+  const rev = corr[b];
+  if (rev && typeof rev[a] === 'number') return rev[a];
+  return 0;
+}
+
+function portfolioVar(risks, corr) {
+  const sev = risks.map(r => severity(r.p, r.i));
+  const total = sev.reduce((a, b) => a + b, 0);
+  if (total <= 0) return { var: 0, std: 0, effN: 0, divGain: 0, w: [] };
+  const w = sev.map(s => s / total);
+  let v = 0;
+  for (let i = 0; i < w.length; i++) for (let j = 0; j < w.length; j++) {
+    v += w[i] * w[j] * corrFor(corr, risks[i].id, risks[j].id);
+  }
+  let full = 0;
+  for (let i = 0; i < w.length; i++) for (let j = 0; j < w.length; j++) full += w[i] * w[j];
+  const std = Math.sqrt(Math.max(0, v));
+  const fullStd = Math.sqrt(Math.max(0, full));
+  const effN = v > 0 ? 1 / v : w.length;
+  return { var: v, std, effN, divGain: fullStd > 0 ? 1 - std / fullStd : 0, w };
+}
+
+// ── 级联 / 故障树 ──
+function cascade(risks, edges) {
+  const byId = Object.fromEntries(risks.map(r => [r.id, r]));
+  const out = {};
+  for (const r of risks) out[r.id] = [];
+  for (const e of edges || []) {
+    if (out[e.from] && byId[e.to]) out[e.from].push({ to: e.to, strength: e.strength || 1 });
+  }
+  const degree = {}, weight = {};
+  for (const r of risks) {
+    degree[r.id] = out[r.id].length;
+    weight[r.id] = degree[r.id] * severity(r.p, r.i);
+  }
+  const hubs = risks
+    .filter(r => degree[r.id] > 0)
+    .map(r => ({ id: r.id, name: r.name, degree: degree[r.id], sev: severity(r.p, r.i), weight: weight[r.id],
+      targets: out[r.id].map(x => byId[x.to]?.name) }))
+    .sort((a, b) => b.weight - a.weight);
+
+  let longest = [];
+  function dfs(id, path, seen) {
+    if (path.length > longest.length) longest = [...path];
+    for (const e of out[id]) {
+      if (seen.has(e.to)) continue;
+      seen.add(e.to);
+      dfs(e.to, [...path, byId[e.to]?.name], seen);
+      seen.delete(e.to);
+    }
+  }
+  for (const r of risks) dfs(r.id, [r.name], new Set([r.id]));
+
+  const inDeg = {};
+  for (const r of risks) inDeg[r.id] = 0;
+  for (const r of risks) for (const e of out[r.id]) inDeg[e.to] = (inDeg[e.to] || 0) + 1;
+  const q = risks.filter(r => (inDeg[r.id] || 0) === 0).map(r => r.id);
+  const removed = new Set();
+  while (q.length) {
+    const id = q.pop();
+    removed.add(id);
+    for (const e of out[id]) { inDeg[e.to]--; if (inDeg[e.to] === 0) q.push(e.to); }
+  }
+  const cycle = risks.filter(r => !removed.has(r.id));
+
+  return { hubs: hubs.slice(0, 5), longestChain: longest, cycleNodes: cycle.map(r => r.name),
+    hasCycle: cycle.length > 0, edgeCount: (edges || []).length };
+}
+
+// ── 蒙特卡洛（确定性 PRNG mulberry32）──
+function rng(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function monteCarlo(risks, opts = {}) {
+  const n = opts.n || 10000;
+  const seed = opts.seed ?? 42;
+  const bins = opts.bins || 12;
+  const rand = rng(seed);
+  const pArr = risks.map(r => clamp(r.p, 0, 100) / 100);
+  const iArr = risks.map(r => clamp(r.i, 0, 100)); // 影响以「风险点」0–100 叠加
+  const losses = new Float64Array(n);
+  for (let k = 0; k < n; k++) {
+    let L = 0;
+    for (let j = 0; j < risks.length; j++) if (rand() < pArr[j]) L += iArr[j];
+    losses[k] = L;
+  }
+  const sorted = Array.from(losses).sort((a, b) => a - b);
+  const q = (f) => sorted[Math.min(n - 1, Math.floor(f * (n - 1)))];
+  const mean = sorted.reduce((a, b) => a + b, 0) / n;
+  const th = opts.threshold ?? 100;
+  const exceedProb = sorted.filter(x => x >= th).length / n;
+  const lo = sorted[0], hi = sorted[n - 1];
+  const width = hi > lo ? (hi - lo) / bins : 1;
+  const counts = new Array(bins).fill(0);
+  for (const x of sorted) {
+    let b = Math.floor((x - lo) / width);
+    if (!Number.isFinite(b) || b < 0) b = 0;
+    if (b >= bins) b = bins - 1;
+    counts[b]++;
+  }
+  const hist = counts.map((count, b) => ({ lo: lo + b * width, hi: lo + (b + 1) * width, count }));
+  return { n, mean, p50: q(0.5), p90: q(0.9), p95: q(0.95), p99: q(0.99),
+    var95: q(0.95), threshold: th, exceedProb, max: sorted[n - 1], min: lo, hist };
+}
+
+// ── 缓解 ROI ──
+function mitigationROI(risks) {
+  return risks
+    .filter(r => r.mitigation && r.mitigation.name)
+    .map(r => {
+      const m = r.mitigation;
+      // 统一到「风险点」口径：0–100（= 概率×影响/100），与敞口、健康分同尺度
+      const before = clamp(r.p, 0, 100) * clamp(r.i, 0, 100) / 100;
+      const p2 = clamp(clamp(r.p, 0, 100) - (m.probCut || 0), 0, 100);
+      const i2 = clamp(clamp(r.i, 0, 100) - (m.impactCut || 0), 0, 100);
+      const after = p2 * i2 / 100;
+      const saved = before - after;
+      const cost = m.cost || 0;
+      return { id: r.id, name: r.name, mit: m.name, before, after, saved, cost,
+        roi: cost > 0 ? saved / cost : (saved > 0 ? Infinity : 0) };
+    })
+    .sort((a, b) => b.roi - a.roi);
+}
+
+// ── 健康评分（100 - 40×总敞口，单调有界）──
+function healthScore(risks) {
+  const total = risks.reduce((a, r) => a + severity(r.p, r.i), 0);
+  return clamp(Math.round(100 - 40 * total), 0, 100);
+}
+
+// ── 预警 ──
+function alerts(risks, corr, edges, opts = {}) {
+  const list = [];
+  const total = risks.reduce((a, r) => a + severity(r.p, r.i), 0);
+  const c = concentration(risks);
+  if (risks.length === 0) return [];
+  if (total > (opts.burdenAlert ?? 0.8)) list.push({ level: 'high', text: `总敞口 ${total.toFixed(2)} 超过 ${opts.burdenAlert ?? 0.8} 警戒线` });
+  if (c.maxShare > 0.5 && c.maxRisk) list.push({ level: 'high', text: `单一风险「${c.maxRisk.name}」占 ${(c.maxShare * 100).toFixed(0)}% 敞口，鸡蛋过于集中` });
+  if (c.hhi > 0.4) list.push({ level: 'mid', text: `集中度 HHI=${c.hhi.toFixed(2)}，敞口分散不足` });
+  for (const r of risks) if (r.p >= 60 && r.i >= 60) list.push({ level: 'severe', text: `「${r.name}」概率高×影响大（P${r.p}×I${r.i}），高危交叉` });
+  const cas = cascade(risks, edges);
+  if (cas.hasCycle) list.push({ level: 'high', text: `级联存在循环（${cas.cycleNodes.slice(0, 3).join('、')}…），风险会自我强化` });
+  if (cas.longestChain.length >= 3) list.push({ level: 'mid', text: `存在 ${cas.longestChain.length} 级多米诺链：${cas.longestChain.join(' → ')}` });
+  const mc = monteCarlo(risks, { n: opts.mcN || 4000, threshold: opts.threshold ?? 100 });
+  if (mc.exceedProb > 0.3) list.push({ level: 'mid', text: `模拟中 ${(mc.exceedProb * 100).toFixed(0)}% 概率单年损失 ≥ ${mc.threshold}，尾部偏重` });
+  if (risks.some(r => severity(r.p, r.i) >= 0.5)) list.push({ level: 'severe', text: '存在严重级风险（P×I≥0.5），优先处置' });
+  return list;
+}
+
+// ── 趋势快照（同日覆盖不追加）──
+function snap(history, risks, now) {
+  const day = (now || new Date()).toISOString().slice(0, 10);
+  const total = risks.reduce((a, r) => a + severity(r.p, r.i), 0);
+  const pt = { day, total, score: healthScore(risks), n: risks.length };
+  const next = (history || []).filter(h => h.day !== day);
+  next.push(pt);
+  return next.sort((a, b) => a.day.localeCompare(b.day)).slice(-90);
+}
+
+// ── 总装 ──
+function analyze(risks, corr, edges, opts = {}) {
+  const total = risks.reduce((a, r) => a + severity(r.p, r.i), 0);
+  return {
+    risks,
+    totalSev: total,
+    score: healthScore(risks),
+    categories: categoryExposure(risks),
+    concentration: concentration(risks),
+    portfolio: portfolioVar(risks, corr),
+    cascade: cascade(risks, edges),
+    monte: monteCarlo(risks, opts),
+    mitigation: mitigationROI(risks),
+    alerts: alerts(risks, corr, edges, opts),
+  };
+}
+
+'use strict';
+// STAKES · 数据层：本机持久化（localStorage）+ 示例账本（只读 overlay，绝不写真实键）
+
+const KEY = 'stakes.v1';
+const VER = 1;
+
+function emptyStore() {
+  return { version: VER, risks: [], corr: {}, edges: [], history: [], createdAt: Date.now() };
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return emptyStore();
+    const s = JSON.parse(raw);
+    return sanitizeStore(s);
+  } catch { return emptyStore(); }
+}
+
+function sanitizeStore(s) {
+  const base = emptyStore();
+  if (!s || typeof s !== 'object') return base;
+  const risks = Array.isArray(s.risks) ? s.risks.map(sanitizeRisk).filter(Boolean) : [];
+  const corr = {};
+  if (s.corr && typeof s.corr === 'object') {
+    for (const [a, row] of Object.entries(s.corr)) {
+      if (!row || typeof row !== 'object') continue;
+      corr[a] = {};
+      for (const [b, v] of Object.entries(row)) {
+        const n = Number(v);
+        if (Number.isFinite(n)) corr[a][b] = Math.max(-1, Math.min(1, n));
+      }
+    }
+  }
+  const ids = new Set(risks.map(r => r.id));
+  const edges = Array.isArray(s.edges)
+    ? s.edges.filter(e => e && ids.has(e.from) && ids.has(e.to) && e.from !== e.to)
+        .map(e => ({ from: e.from, to: e.to, strength: Number.isFinite(+e.strength) ? Math.max(0, Math.min(1, +e.strength)) : 1 }))
+    : [];
+  const history = Array.isArray(s.history)
+    ? s.history.filter(h => h && typeof h.day === 'string').slice(-90)
+    : [];
+  return { version: VER, risks, corr, edges, history, createdAt: s.createdAt || Date.now() };
+}
+
+function sanitizeRisk(r) {
+  if (!r || typeof r !== 'object') return null;
+  const p = Number(r.p), i = Number(r.i);
+  if (!Number.isFinite(p) || !Number.isFinite(i)) return null;
+  const m = r.mitigation && typeof r.mitigation === 'object' ? {
+    name: String(r.mitigation.name || '').slice(0, 80),
+    probCut: Math.max(0, Math.min(100, Number(r.mitigation.probCut) || 0)),
+    impactCut: Math.max(0, Math.min(100, Number(r.mitigation.impactCut) || 0)),
+    cost: Math.max(0, Number(r.mitigation.cost) || 0),
+  } : null;
+  return {
+    id: String(r.id || uid()),
+    name: String(r.name || '未命名风险').slice(0, 80),
+    category: String(r.category || '其他').slice(0, 20),
+    p: Math.max(0, Math.min(100, p)),
+    i: Math.max(0, Math.min(100, i)),
+    note: String(r.note || '').slice(0, 400),
+    mitigation: m && m.name ? m : null,
+  };
+}
+
+function uid() {
+  return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+function save(store) {
+  try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {}
+}
+
+function exportJSON(store) { return JSON.stringify(store, null, 2); }
+
+function importJSON(text) {
+  try {
+    const s = JSON.parse(text);
+    if (!s || !Array.isArray(s.risks)) return null;
+    return sanitizeStore(s);
+  } catch { return null; }
+}
+
+// ── 示例账本：一个 34 岁产品经理的个人风险登记册 ──
+const SAMPLE = {
+  risks: [
+    { id: 'r1', name: '一次住院打穿全年收入', category: '健康', p: 32, i: 85, note: '无商业医疗险，只有社保；存款约 6 个月生活成本。',
+      mitigation: { name: '买百万医疗险', probCut: 0, impactCut: 60, cost: 12 } },
+    { id: 'r2', name: '单一雇主依赖（裁员/公司出事）', category: '职业', p: 45, i: 80, note: '90% 收入来自同一家公司，行业正在收缩。',
+      mitigation: { name: '发展第二收入 + 6 个月应急金', probCut: 25, impactCut: 20, cost: 40 } },
+    { id: 'r3', name: '房贷利率上升与断供', category: '财务', p: 30, i: 75, note: '浮动利率，月供占收入 42%。',
+      mitigation: { name: '转固定利率 / 提前还一部分', probCut: 10, impactCut: 15, cost: 25 } },
+    { id: 'r4', name: '亲密关系破裂', category: '关系', p: 25, i: 70, note: '长期异地，沟通频率下降。',
+      mitigation: { name: '固定每周深度对话 + 见面计划', probCut: 10, impactCut: 10, cost: 8 } },
+    { id: 'r5', name: '慢性病（体重 + 久坐）', category: '健康', p: 55, i: 55, note: 'BMI 27，每周运动 0 次。',
+      mitigation: { name: '每周三次力量训练', probCut: 25, impactCut: 15, cost: 10 } },
+    { id: 'r6', name: '伴侣也依赖同一行业', category: '职业', p: 40, i: 65, note: '双职工但同赛道，行业下行时同时失业。',
+      mitigation: { name: '鼓励伴侣转型到抗周期行业', probCut: 15, impactCut: 20, cost: 30 } },
+    { id: 'r7', name: '主力设备丢失/损坏', category: '安全', p: 20, i: 40, note: '笔记本无本地备份，云盘只同步了部分。',
+      mitigation: { name: '3-2-1 备份 + 意外险', probCut: 15, impactCut: 25, cost: 3 } },
+    { id: 'r8', name: '父母重病需要长期照护', category: '关系', p: 35, i: 65, note: '父母 68/70 岁，异地，无长期护理险。',
+      mitigation: { name: '给父母配长期护理险', probCut: 5, impactCut: 35, cost: 20 } },
+  ],
+  corr: {
+    // 正相关：同向发生时一起爆
+    r1: { r5: 0.45, r8: 0.3 },
+    r2: { r6: 0.7, r3: 0.5 },
+    r3: { r2: 0.5, r6: 0.35 },
+    r5: { r1: 0.45 },
+    r6: { r2: 0.7, r3: 0.35 },
+    r8: { r1: 0.3 },
+  },
+  edges: [
+    { from: 'r2', to: 'r3', strength: 0.8 },   // 失业 → 断供
+    { from: 'r2', to: 'r4', strength: 0.5 },   // 失业 → 关系压力
+    { from: 'r5', to: 'r1', strength: 0.6 },   // 慢性病 → 住院
+    { from: 'r1', to: 'r3', strength: 0.4 },   // 住院 → 断供
+    { from: 'r8', to: 'r1', strength: 0.3 },   // 父母病 → 自己病
+  ],
+  history: [],
+};
+
+'use strict';
+// STAKES · UI 层：状态、路由、7 个视图、录入弹窗、主题防御
+// 刻意用 HTML 绝对定位画散点/直方图（避开 SVG 文字随 viewBox 缩放的坑，字号恒为真实 px）
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n, d = 0) => Number.isFinite(n) ? n.toFixed(d) : '—';
+const pct = (n, d = 0) => Number.isFinite(n) ? (n * 100).toFixed(d) + '%' : '—';
+
+const TABS = [
+  { id: 'overview', label: '总览' },
+  { id: 'map', label: '风险地图' },
+  { id: 'portfolio', label: '敞口组合' },
+  { id: 'cascade', label: '级联多米诺' },
+  { id: 'sim', label: '尾部模拟' },
+  { id: 'mitigation', label: '缓解 ROI' },
+  { id: 'trend', label: '趋势' },
+];
+
+const state = { tab: 'overview', theme: 'dark', demo: null, model: null };
+const cur = () => state.demo || state.model;
+const isDemo = () => !!state.demo;
+
+function scoreColor(s) {
+  if (s >= 70) return 'var(--low)';
+  if (s >= 45) return 'var(--mid)';
+  if (s >= 25) return 'var(--high)';
+  return 'var(--severe)';
+}
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 1900);
+}
+
+function commit() { if (!isDemo()) save(state.model); render(); }
+
+// ─────────────────────────── 导航 ───────────────────────────
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map(t =>
+    `<button role="tab" aria-selected="${t.id === state.tab}" class="${t.id === state.tab ? 'on' : ''}" data-tab="${t.id}" type="button">${esc(t.label)}</button>`
+  ).join('');
+  $$('#tabs button').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; render(); });
+}
+
+// ─────────────────────────── 总览 ───────────────────────────
+function viewOverview(S) {
+  const risks = S.risks;
+  const A = analyze(risks, S.corr, S.edges, { n: 4000, threshold: 100 });
+  const c = A.concentration;
+  const gauge = `<div class="gauge">
+    <svg viewBox="0 0 120 120" width="150" height="150" aria-hidden="true">
+      <circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="10"/>
+      <circle cx="60" cy="60" r="52" fill="none" stroke="${scoreColor(A.score)}" stroke-width="10"
+        stroke-linecap="round" transform="rotate(-90 60 60)"
+        stroke-dasharray="${(A.score / 100 * 326.7).toFixed(1)} 326.7"/>
+    </svg>
+    <div class="num"><b style="color:${scoreColor(A.score)}">${A.score}</b><span>健康分</span></div>
+  </div>`;
+
+  const banner = isDemo()
+    ? `<div class="alert high" style="margin-bottom:14px"><span class="dot"></span><div>当前为「示例账本」只读预览，不会写入本机。<button class="btn tiny" id="exitDemo" type="button" style="margin-left:8px">退出示例，开始记录我的</button></div></div>`
+    : '';
+
+  const alertBox = A.alerts.length
+    ? `<div class="alerts">${A.alerts.map(a => `<div class="alert ${a.level}"><span class="dot"></span><div>${esc(a.text)}</div></div>`).join('')}</div>`
+    : `<div class="empty">✓ 没有触发任何预警。风险敞口处于可控区间。</div>`;
+
+  const tiles = `<div class="grid g4">
+    <div class="stat"><div class="k">总敞口（E[损失]）</div><div class="v mono">${fmt(A.totalSev, 2)}<span class="u">/100</span></div><div class="d">Σ 概率×影响</div></div>
+    <div class="stat"><div class="k">在册风险</div><div class="v mono">${risks.length}<span class="u">条</span></div><div class="d">${A.categories.length} 个类别</div></div>
+    <div class="stat"><div class="k">单一最大占比</div><div class="v mono" style="color:${c.maxShare > 0.5 ? 'var(--severe)' : 'inherit'}">${pct(c.maxShare)}</div><div class="d">${c.maxRisk ? esc(c.maxRisk.name) : '—'}</div></div>
+    <div class="stat"><div class="k">集中度 HHI</div><div class="v mono">${fmt(c.hhi, 2)}</div><div class="d">1/n..1，越高越集中</div></div>
+  </div>`;
+
+  const register = risks.length ? registerTable(S) : `<div class="empty">还没有登记任何风险。<br><button class="btn primary" id="addFirst" type="button" style="margin-top:12px">＋ 登记第一条风险</button> <button class="btn" id="demoInline" type="button" style="margin-top:12px">先看示例</button></div>`;
+
+  return `${banner}
+  <div class="card">
+    <div class="hero">
+      ${gauge}
+      <div style="flex:1;min-width:260px">
+        <div class="stat" style="background:transparent;border:0;padding:0">
+          <div class="k">一句话结论</div>
+          <div style="font-size:18px;font-weight:750;margin:6px 0 4px;line-height:1.45">${esc(verdict(A, S))}</div>
+          <div class="d" style="color:var(--fg3);font-size:13px">健康分 = 100 − 40×总敞口（敞口越低越接近 100）。仅反映你在册登记的、自己估计的风险，不代表全部现实。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card"><div class="grid g4" style="margin-top:2px">${tiles.replace(/^<div class="grid g4">|<\/div>$/g, '')}</div></div>
+  <div class="card"><h2>预警 <span class="tag">${A.alerts.length}</span></h2><p class="lead">按严重度聚合：高敞口 / 过度集中 / 高危交叉 / 级联循环 / 尾部偏重。</p>${alertBox}</div>
+  <div class="card"><h2>风险登记簿 <span class="tag">${risks.length} 条</span></h2>
+    <p class="lead">每条风险 = 发生概率 × 一旦发生的损失程度。点行可编辑。</p>
+    <div class="actions" style="margin-bottom:12px"><button class="btn primary" id="addRisk" type="button">＋ 新增风险</button></div>
+    ${register}
+  </div>`;
+}
+
+function verdict(A, S) {
+  const n = S.risks.length;
+  if (!n) return '还没有数据，先登记几条你真正担心的风险。';
+  const c = A.concentration;
+  if (A.score < 25) return `敞口已到危险区：总损失期望 ${fmt(A.totalSev, 2)}，先处理「${topName(S)}」。`;
+  if (c.maxShare > 0.55) return `你的风险高度押在「${c.maxRisk.name}」上（占 ${pct(c.maxShare)}），这是最脆弱的一环。`;
+  if (A.cascade.hasCycle) return `风险之间存在自我强化的循环，一次触发可能连环引爆。`;
+  if (A.score < 55) return `敞口中度偏高：${A.alerts.length} 条预警，优先看缓解 ROI。`;
+  return `敞口总体可控（健康分 ${A.score}），继续盯住相关性与级联即可。`;
+}
+function topName(S) {
+  const sorted = [...S.risks].sort((a, b) => severity(b.p, b.i) - severity(a.p, a.i));
+  return sorted[0] ? sorted[0].name : '—';
+}
+
+function registerTable(S) {
+  const rows = [...S.risks].sort((a, b) => severity(b.p, b.i) - severity(a.p, a.i)).map(r => {
+    const s = severity(r.p, r.i);
+    const L = levelOf(s);
+    return `<tr data-id="${esc(r.id)}" style="cursor:pointer">
+      <td>${esc(r.name)}</td>
+      <td><span class="chip">${esc(r.category)}</span></td>
+      <td class="num mono">${r.p}%</td>
+      <td class="num mono">${r.i}</td>
+      <td class="num"><span class="sev" style="color:${L.color}"><i style="background:${L.color}"></i>${fmt(s, 2)}</span></td>
+      <td>${L.label}</td>
+      <td>${r.mitigation ? `<span class="chip">${esc(r.mitigation.name)}</span>` : '<span style="color:var(--fg3)">—</span>'}</td>
+    </tr>`;
+  }).join('');
+  return `<div class="tw" tabindex="0" role="region" aria-label="数据表（可横向滚动）"><table><thead><tr><th>风险</th><th>类别</th><th class="num">概率</th><th class="num">影响</th><th class="num">严重度</th><th>等级</th><th>缓解措施</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+// ─────────────────────────── 风险地图 ───────────────────────────
+function viewMap(S) {
+  if (!S.risks.length) return emptyCard('风险地图', '登记风险后，这里会把你所有风险画在「概率×影响」四象限里。');
+  const W = 100, H = 100;
+  const bubbles = S.risks.map(r => {
+    const s = severity(r.p, r.i);
+    const L = levelOf(s);
+    const rad = 15 + s * 30; // px（下限放大，保证 4 字标签放得下）
+    const label = r.p >= 10 && r.i >= 10 ? esc(r.name.slice(0, 4)) : '';
+    return `<div title="${esc(r.name)} · P${r.p}×I${r.i}"
+      style="position:absolute;left:${r.p}%;bottom:${r.i}%;transform:translate(-50%,50%);width:${rad * 2}px;height:${rad * 2}px;border-radius:50%;
+      background:${L.color}33;border:2px solid ${L.color};display:grid;place-items:center;color:${L.color};font-size:12px;font-weight:700;
+      overflow:hidden;text-align:center;line-height:1.1;padding:2px;cursor:pointer" data-id="${esc(r.id)}">${label}</div>`;
+  }).join('');
+  return `<div class="card">
+    <h2>风险地图 <span class="tag">P × I 四象限</span></h2>
+    <p class="lead">横轴=发生概率，纵轴=一旦发生的损失程度，气泡大小=严重度（P×I）。右上角是「既可能又致命」的最优先区。</p>
+    <div style="position:relative;padding:16px 8px 30px 42px">
+      <div style="position:relative;aspect-ratio:1.35/1;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+        background:
+          linear-gradient(90deg,transparent 49.6%,var(--line) 49.6%,var(--line) 50.4%,transparent 50.4%),
+          linear-gradient(0deg,transparent 49.6%,var(--line) 49.6%,var(--line) 50.4%,transparent 50.4%),
+          linear-gradient(135deg,color-mix(in srgb,var(--severe) 8%,transparent),transparent 55%);">
+        ${bubbles}
+        <div style="position:absolute;top:6px;right:10px;font-size:12px;color:var(--severe);font-weight:700">高危·优先处置</div>
+        <div style="position:absolute;bottom:6px;left:10px;font-size:12px;color:var(--fg3)">低关注</div>
+      </div>
+      <div style="position:absolute;left:8px;top:16px;bottom:30px;display:flex;flex-direction:column;justify-content:space-between;font-size:12px;color:var(--fg3)">
+        <span>影响 100</span><span>50</span><span>0</span>
+      </div>
+      <div style="position:absolute;left:42px;right:8px;bottom:6px;display:flex;justify-content:space-between;font-size:12px;color:var(--fg3)">
+        <span>概率 0</span><span>50%</span><span>100%</span>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--severe)"></i>严重 ≥0.50</span>
+      <span><i style="background:var(--high)"></i>高危 0.25–0.50</span>
+      <span><i style="background:var(--mid)"></i>中危 0.10–0.25</span>
+      <span><i style="background:var(--low)"></i>低危 &lt;0.10</span>
+    </div>
+    <div class="actions" style="margin-top:14px"><button class="btn primary" id="addRisk" type="button">＋ 新增风险</button></div>
+  </div>`;
+}
+
+// ─────────────────────────── 敞口组合 ───────────────────────────
+function viewPortfolio(S) {
+  const A = analyze(S.risks, S.corr, S.edges, { n: 3000 });
+  const cats = A.categories;
+  const maxExp = Math.max(0.0001, ...cats.map(c => c.exposure));
+  const catRows = cats.map(c => `<tr>
+    <td>${esc(c.category)}</td>
+    <td class="num mono">${c.count}</td>
+    <td class="num mono">${fmt(c.exposure, 2)}</td>
+    <td style="min-width:120px"><div class="bar"><i style="width:${(c.exposure / maxExp * 100).toFixed(0)}%;background:var(--accent)"></i></div></td>
+  </tr>`).join('') || `<tr><td colspan="4" class="empty">暂无风险</td></tr>`;
+
+  const c = A.concentration;
+  const p = A.portfolio;
+
+  const corr = corrMatrix(S);
+
+  return `<div class="card">
+    <h2>敞口组合 <span class="tag">分散化</span></h2>
+    <p class="lead">把风险当作一个「组合」来看：除了总敞口，还要看集中度（是否全押一件事）与分散化收益（相关性越低越能相互对冲）。</p>
+    <div class="grid g3">
+      <div class="stat"><div class="k">集中度 HHI</div><div class="v mono">${fmt(c.hhi, 2)}</div><div class="d">${c.hhi > 0.4 ? '过度集中' : c.hhi > 0.25 ? '偏集中' : '较分散'}</div></div>
+      <div class="stat"><div class="k">有效风险数 1/HHI</div><div class="v mono">${fmt(p.effN, 1)}</div><div class="d">名义 ${S.risks.length} 条，实际约 ${fmt(p.effN, 1)} 条</div></div>
+      <div class="stat"><div class="k">分散化收益</div><div class="v mono" style="color:var(--accent)">${pct(p.divGain)}</div><div class="d">相对「完全正相关」降低的组合波动</div></div>
+    </div>
+    <div class="tw" style="margin-top:16px"><table><thead><tr><th>类别</th><th class="num">条数</th><th class="num">类别敞口</th><th>占比</th></tr></thead><tbody>${catRows}</tbody></table></div>
+  </div>
+  <div class="card">
+    <h2>相关性矩阵 <span class="tag">点格子调相关</span></h2>
+    <p class="lead">两个风险「会不会一起发生」很关键：正相关的风险会同时引爆，分散化就失效了。点任意格子循环切换相关系数（0 → 0.3 → 0.6 → 0.85 → −0.3 → 0）。</p>
+    ${corr}
+  </div>`;
+}
+
+function corrMatrix(S) {
+  const risks = S.risks;
+  if (risks.length < 2) return `<div class="empty">至少登记 2 条风险才能设置相关性。</div>`;
+  const short = (n) => n.length > 5 ? n.slice(0, 5) : n;
+  let head = `<tr><th style="position:sticky;left:0;background:var(--card2);z-index:2">风险</th>` +
+    risks.map(r => `<th title="${esc(r.name)}" style="writing-mode:vertical-rl;text-orientation:mixed;height:74px;font-weight:600">${esc(short(r.name))}</th>`).join('') + '</tr>';
+  const body = risks.map(a => {
+    const cells = risks.map(b => {
+      if (a.id === b.id) return `<td><div class="cellbtn" style="width:100%;height:34px;display:grid;place-items:center;color:var(--fg3);border-style:dashed">·</div></td>`;
+      const v = corrFor(S.corr, a.id, b.id);
+      const bg = v > 0 ? `color-mix(in srgb,var(--severe) ${Math.round(v * 70)}%,transparent)` : v < 0 ? `color-mix(in srgb,var(--accent) ${Math.round(-v * 60)}%,transparent)` : 'transparent';
+      return `<td><button class="cellbtn" data-a="${esc(a.id)}" data-b="${esc(b.id)}" type="button"
+        style="width:100%;height:34px;background:${bg}">${v === 0 ? '' : fmt(v, 2)}</button></td>`;
+    }).join('');
+    return `<tr><th style="position:sticky;left:0;background:var(--card2);font-weight:600;white-space:nowrap;z-index:1">${esc(short(a.name))}</th>${cells}</tr>`;
+  }).join('');
+  return `<div class="tw" tabindex="0" role="region" aria-label="数据表（可横向滚动）"><table style="min-width:0"><thead>${head}</thead><tbody>${body}</tbody></table></div>
+    <div class="matrix-note">红色=正相关（会一起爆，危险）；青色=负相关（互相缓冲，对冲）。</div>`;
+}
+
+// ─────────────────────────── 级联多米诺 ───────────────────────────
+function viewCascade(S) {
+  const cas = cascade(S.risks, S.edges);
+  const byId = Object.fromEntries(S.risks.map(r => [r.id, r]));
+  const edgeList = (S.edges || []).map((e, idx) => `<tr>
+    <td>${esc(byId[e.from]?.name || '?')}<span class="arr" style="color:var(--accent)"> → </span>${esc(byId[e.to]?.name || '?')}</td>
+    <td class="num mono">${fmt(e.strength, 2)}</td>
+    <td class="num"><button class="btn tiny danger" data-deledge="${idx}" type="button">删</button></td>
+  </tr>`).join('') || `<tr><td colspan="3" class="empty">还没有触发关系</td></tr>`;
+
+  const hubList = cas.hubs.length ? cas.hubs.map(h => `<div class="stat" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline">
+        <b>${esc(h.name)}</b><span class="sv mono" style="color:var(--high)">引爆权重 ${fmt(h.weight, 2)}</span>
+      </div>
+      <div class="d" style="margin-top:4px">触发 ${h.degree} 个下游：${h.targets.map(esc).join('、')}</div>
+    </div>`).join('') : `<div class="empty">没有风险会触发别的风险。加一条「A 触发 B」看看连锁反应。</div>`;
+
+  const chain = cas.longestChain.length > 1
+    ? `<div class="chain">${cas.longestChain.map(n => `<b>${esc(n)}</b>`).join('<span class="arr">→</span>')}</div>`
+    : `<div class="empty">暂无多米诺链</div>`;
+
+  const opts = (sel) => S.risks.map(r => `<option value="${esc(r.id)}"${r.id === sel ? ' selected' : ''}>${esc(r.name)}</option>`).join('');
+
+  return `<div class="card">
+    <h2>级联多米诺 <span class="tag">故障树</span></h2>
+    <p class="lead">风险不是孤立的：失业会触发断供，断供会触发关系危机。这里找出「引爆点」（一个风险能点着多少下游），以及最长的连锁路径与自我强化循环。</p>
+    <div class="grid g2">
+      <div><div class="k" style="font-size:12px;color:var(--fg2);margin-bottom:8px">引爆点（按 出度×严重度）</div>${hubList}</div>
+      <div>
+        <div class="k" style="font-size:12px;color:var(--fg2);margin-bottom:8px">最长多米诺链</div>
+        ${chain}
+        ${cas.hasCycle ? `<div class="alert severe" style="margin-top:12px"><span class="dot"></span><div>检测到循环：${cas.cycleNodes.map(esc).join('、')}。风险互为因果，会自我强化，务必优先切断其中一环。</div></div>` : ''}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>触发关系 <span class="tag">${(S.edges || []).length} 条</span></h2>
+    <p class="lead">A 触发 B：A 发生后，B 更容易发生。强度 0–1。</p>
+    ${S.risks.length >= 2 ? `<div class="grid g2" style="margin-bottom:14px">
+      <label class="f">触发源 A<select id="edgeFrom">${opts(S.risks[0].id)}</select></label>
+      <label class="f">被触发 B<select id="edgeTo">${opts(S.risks[1].id)}</select></label>
+    </div><div class="actions" style="margin-top:0;margin-bottom:14px"><button class="btn primary" id="addEdge" type="button">＋ 添加触发关系</button></div>` : `<div class="empty">至少需要 2 条风险</div>`}
+    <div class="tw" tabindex="0" role="region" aria-label="数据表（可横向滚动）"><table><thead><tr><th>关系</th><th class="num">强度</th><th class="num">操作</th></tr></thead><tbody>${edgeList}</tbody></table></div>
+  </div>`;
+}
+
+// ─────────────────────────── 尾部模拟 ───────────────────────────
+function viewSim(S) {
+  if (!S.risks.length) return emptyCard('尾部模拟', '登记风险后，这里用蒙特卡洛模拟 1 万种可能的年度损失，告诉你最坏的 5% 有多惨。');
+  // 蒙特卡洛 1 万次模拟（同步，通常 < 50ms）
+  const t0 = performance.now();
+  const mc = monteCarlo(S.risks, { n: 10000, threshold: 100, bins: 14 });
+  const elapsed = performance.now() - t0;
+  const maxC = Math.max(1, ...mc.hist.map(h => h.count));
+  const bars = mc.hist.map(h => {
+    const hp = h.count / maxC * 100;
+    return `<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%" title="${fmt(h.lo, 0)}–${fmt(h.hi, 0)}：${h.count} 次">
+      <div style="width:100%;height:${hp}%;background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 40%,transparent));border-radius:4px 4px 0 0;min-height:1px"></div>
+    </div>`;
+  }).join('');
+  return `<div class="card">
+    <h2>尾部模拟 <span class="tag">蒙特卡洛 × ${mc.n.toLocaleString()}</span></h2>
+    <p class="lead">每个风险按你的概率随机「是否发生」，发生了就叠加影响，重复一万次，得到单年总损失的分布。看的是「最坏情况有多坏」。</p>
+    <div class="grid g4">
+      <div class="stat"><div class="k">期望损失 E[L]</div><div class="v mono">${fmt(mc.mean, 2)}</div><div class="d">一万次平均</div></div>
+      <div class="stat"><div class="k">中位数 P50</div><div class="v mono">${fmt(mc.p50, 2)}</div><div class="d">一半情况更低</div></div>
+      <div class="stat"><div class="k">VaR 95</div><div class="v mono" style="color:var(--high)">${fmt(mc.var95, 2)}</div><div class="d">5% 概率超过此值</div></div>
+      <div class="stat"><div class="k">最坏情景</div><div class="v mono" style="color:var(--severe)">${fmt(mc.max, 2)}</div><div class="d">全部一起爆</div></div>
+    </div>
+    <div style="display:flex;gap:2px;align-items:flex-end;height:170px;margin-top:20px;padding:0 2px;border-bottom:1px solid var(--line)">${bars}</div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--fg3);margin-top:6px"><span>损失 ${fmt(mc.min, 0)}</span><span>P90 ${fmt(mc.p90, 1)}</span><span>P95 ${fmt(mc.p95, 1)}</span><span>P99 ${fmt(mc.p99, 1)}</span><span>${fmt(mc.max, 0)}</span></div>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="stat"><div class="k">≥100 概率</div><div class="v mono" style="color:${mc.exceedProb > 0.3 ? 'var(--severe)' : 'inherit'}">${pct(mc.exceedProb, 1)}</div><div class="d">单年触发灾难性损失</div></div>
+      <div class="stat"><div class="k">P95 − P50 尾部厚度</div><div class="v mono">${fmt(mc.p95 - mc.p50, 2)}</div><div class="d">越大尾部越肥</div></div>
+      <div class="stat"><div class="k">已模拟风险</div><div class="v mono">${S.risks.length}</div><div class="d">独立伯努利叠加</div></div>
+    </div>
+    <div class="matrix-note">口径：默认各风险独立性假设（相关性在「敞口组合」里单独衡量）。模拟为确定性种子（seed=42），同一份数据结果可复现。耗时 ${elapsed.toFixed(0)}ms</div>
+  </div>`;
+}
+
+// ─────────────────────────── 缓解 ROI ───────────────────────────
+function viewMitigation(S) {
+  const rows = mitigationROI(S.risks);
+  const tableRows = rows.length ? rows.map(m => `<tr>
+    <td>${esc(m.name)}</td>
+    <td>${esc(m.mit)}</td>
+    <td class="num mono">${fmt(m.before, 1)}</td>
+    <td class="num mono">${fmt(m.after, 1)}</td>
+    <td class="num mono" style="color:var(--low)">+${fmt(m.saved, 1)}</td>
+    <td class="num mono">${m.cost || 0}</td>
+    <td class="num mono" style="font-weight:700">${m.roi === Infinity ? '∞' : fmt(m.roi, 2)}</td>
+  </tr>`).join('') : `<tr><td colspan="7" class="empty">还没有带缓解措施的风险。编辑风险时填「缓解措施」即可进入性价比排序。</td></tr>`;
+
+  const best = rows.find(m => m.saved > 0);
+  const callout = best ? `<div class="alert low" style="margin-bottom:14px"><span class="dot"></span><div><b>性价比最高：</b>先做「${esc(best.mit)}」（针对「${esc(best.name)}」），用 ${best.cost || 0} 单位成本砍掉 ${fmt(best.saved, 1)} 点敞口${best.roi === Infinity ? '' : `，ROI=${fmt(best.roi, 2)} 点/单位`}。</div></div>` : '';
+
+  return `<div class="card">
+    <h2>缓解 ROI <span class="tag">先修哪条</span></h2>
+    <p class="lead">缓解措施会降低概率或减轻影响，从而削减期望损失（敞口）。用「每单位成本挽回多少敞口」排序，帮你把钱花在刀刃上。</p>
+    ${callout}
+    <div class="tw" tabindex="0" role="region" aria-label="数据表（可横向滚动）"><table><thead><tr><th>风险</th><th>措施</th><th class="num">措施前</th><th class="num">措施后</th><th class="num">挽回</th><th class="num">成本</th><th class="num">ROI</th></tr></thead><tbody>${tableRows}</tbody></table></div>
+    <div class="matrix-note">「敞口」= 概率%×影响%/100（风险点，0–100）。成本为相对单位，可理解为金钱或精力。ROI = 挽回敞口 / 成本。</div>
+  </div>`;
+}
+
+// ─────────────────────────── 趋势 ───────────────────────────
+function viewTrend(S) {
+  const hist = S.history || [];
+  if (hist.length < 2) {
+    return `<div class="card"><h2>趋势 <span class="tag">需要 ≥2 天</span></h2>
+      <p class="lead">每天第一次打开时，会自动记录一条当天快照（总敞口 + 健康分）。攒够两天就能看变化曲线。</p>
+      <div class="empty">目前 ${hist.length} 条快照${hist.length === 1 ? `（${esc(hist[0].day)}：敞口 ${fmt(hist[0].total, 2)}，健康分 ${hist[0].score}）` : ''}。</div></div>`;
+  }
+  const xs = hist.map((_, i) => i / (hist.length - 1));
+  const scMin = Math.min(...hist.map(h => h.score));
+  const scMax = Math.max(...hist.map(h => h.score));
+  const rng = Math.max(1, scMax - scMin);
+  const y = (v) => 100 - ((v - scMin) / rng) * 100;
+  const pts = hist.map((h, i) => `${(xs[i] * 100).toFixed(2)},${y(h.score).toFixed(2)}`).join(' ');
+  const area = `0,100 ${pts} 100,100`;
+  const first = hist[0], last = hist[hist.length - 1];
+  const delta = last.score - first.score;
+  return `<div class="card">
+    <h2>趋势 <span class="tag">${hist.length} 天快照</span></h2>
+    <p class="lead">健康分随时间的走势。上升=敞口在下降（你在堵漏），下降=敞口在累积。</p>
+    <div class="grid g3">
+      <div class="stat"><div class="k">当前健康分</div><div class="v mono" style="color:${scoreColor(last.score)}">${last.score}</div></div>
+      <div class="stat"><div class="k">较首条变化</div><div class="v mono" style="color:${delta >= 0 ? 'var(--low)' : 'var(--severe)'}">${delta >= 0 ? '+' : ''}${delta}</div></div>
+      <div class="stat"><div class="k">当前总敞口</div><div class="v mono">${fmt(last.total, 2)}</div></div>
+    </div>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%;height:200px;margin-top:18px" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--accent)" stop-opacity=".34"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+      </linearGradient></defs>
+      <polygon points="${area}" fill="url(#g)"/>
+      <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--fg3);margin-top:4px"><span>${esc(first.day)}（${first.score}）</span><span>${esc(last.day)}（${last.score}）</span></div>
+  </div>`;
+}
+
+function emptyCard(title, msg) {
+  return `<div class="card"><h2>${esc(title)}</h2><div class="empty">${esc(msg)}<br><button class="btn primary" id="addFirst" type="button" style="margin-top:12px">＋ 登记第一条风险</button></div></div>`;
+}
+
+// ─────────────────────────── 渲染 ───────────────────────────
+function render() {
+  const S = cur();
+  document.documentElement.setAttribute('data-theme', state.theme);
+  renderTabs();
+  const map = { overview: viewOverview, map: viewMap, portfolio: viewPortfolio, cascade: viewCascade, sim: viewSim, mitigation: viewMitigation, trend: viewTrend };
+  $('#app').innerHTML = (map[state.tab] || viewOverview)(S);
+  wire();
+}
+
+function wire() {
+  // 全局按钮
+  const addRisk = $('#addRisk'), addFirst = $('#addFirst');
+  if (addRisk) addRisk.onclick = () => openForm(null);
+  if (addFirst) addFirst.onclick = () => openForm(null);
+  const demoInline = $('#demoInline'); if (demoInline) demoInline.onclick = loadDemo;
+  const exitDemo = $('#exitDemo'); if (exitDemo) exitDemo.onclick = () => { state.demo = null; toast('已退出示例'); render(); };
+
+  // 登记簿行 → 编辑（键盘可访问）
+  $$('tr[data-id]').forEach(tr => {
+    tr.tabIndex = 0;
+    tr.setAttribute('role', 'button');
+    tr.setAttribute('aria-label', `编辑风险：${tr.querySelector('td:first-child')?.textContent?.trim() || ''}`);
+    tr.onclick = () => openForm(tr.dataset.id);
+    tr.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openForm(tr.dataset.id); } };
+  });
+  // 地图气泡 → 编辑（键盘可访问）
+  $$('[data-id]').forEach(b => {
+    if (b.tagName !== 'DIV' || !b.dataset.id) return;
+    b.tabIndex = 0;
+    b.setAttribute('role', 'button');
+    b.setAttribute('aria-label', `编辑风险：${b.dataset.id}`);
+    b.onclick = () => openForm(b.dataset.id);
+    b.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openForm(b.dataset.id); } };
+  });
+
+  // 相关性格子
+  $$('.cellbtn[data-a]').forEach(btn => btn.onclick = () => cycleCorr(btn.dataset.a, btn.dataset.b));
+
+  // 级联：删边 / 加边
+  $$('[data-deledge]').forEach(b => b.onclick = () => { const i = +b.dataset.deledge; cur().edges.splice(i, 1); commit(); });
+  const addEdge = $('#addEdge'); if (addEdge) addEdge.onclick = () => {
+    const from = $('#edgeFrom').value, to = $('#edgeTo').value;
+    if (from === to) return toast('不能触发自己');
+    const S = cur();
+    if (S.edges.some(e => e.from === from && e.to === to)) return toast('这条关系已存在');
+    S.edges.push({ from, to, strength: 1 }); commit(); toast('已添加触发关系');
+  };
+}
+
+const CORR_CYCLE = [0, 0.3, 0.6, 0.85, -0.3];
+function cycleCorr(a, b) {
+  const S = cur();
+  S.corr[a] = S.corr[a] || {};
+  S.corr[b] = S.corr[b] || {};
+  const curV = S.corr[a][b] || 0;
+  let idx = CORR_CYCLE.indexOf(curV);
+  idx = (idx + 1) % CORR_CYCLE.length;
+  const nv = CORR_CYCLE[idx];
+  if (nv === 0) { delete S.corr[a][b]; delete S.corr[b][a]; }
+  else { S.corr[a][b] = nv; S.corr[b][a] = nv; }
+  commit();
+}
+
+// ─────────────────────────── 录入弹窗 ───────────────────────────
+function openForm(id) {
+  if (isDemo()) return toast('示例模式下不可编辑，请先「退出示例」');
+  const S = state.model;
+  const r = id ? S.risks.find(x => x.id === id) : null;
+  const m = (r && r.mitigation) || { name: '', probCut: 0, impactCut: 0, cost: 0 };
+  const catOpts = CATEGORIES.map(c => `<option value="${c}"${r && r.category === c ? ' selected' : ''}>${c}</option>`).join('');
+  const bd = $('#backdrop');
+  bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="风险录入">
+    <h3>${r ? '编辑风险' : '新增风险'}</h3>
+    <p class="lead">概率 = 你觉得它未来一年发生的可能性；影响 = 一旦发生对你的打击程度（0 无关痛痒，100 灾难级）。</p>
+    <div class="form">
+      <label class="f">风险名称<input type="text" id="fName" maxlength="60" value="${esc(r ? r.name : '')}" placeholder="例如：一次住院打穿全年收入"></label>
+      <div class="row f2">
+        <label class="f">类别<select id="fCat">${catOpts}</select></label>
+        <label class="f">备注（可选）<input type="text" id="fNote" maxlength="120" value="${esc(r ? r.note || '' : '')}" placeholder="为什么担心它"></label>
+      </div>
+      <div class="row f2">
+        <label class="f">发生概率 <span class="rangev" id="pv">${r ? r.p : 30}%</span><input type="range" id="fP" min="0" max="100" value="${r ? r.p : 30}"></label>
+        <label class="f">影响程度 <span class="rangev" id="iv">${r ? r.i : 50}</span><input type="range" id="fI" min="0" max="100" value="${r ? r.i : 50}"></label>
+      </div>
+      <div style="border-top:1px solid var(--line);padding-top:12px">
+        <div class="hint" style="margin-bottom:8px">缓解措施（可选）——填了就会进入「缓解 ROI」排序</div>
+        <label class="f">措施名称<input type="text" id="fMitName" maxlength="60" value="${esc(m.name)}" placeholder="例如：买百万医疗险"></label>
+        <div class="row f2" style="margin-top:10px">
+          <label class="f">降低概率（百分点）<input type="number" id="fProbCut" min="0" max="100" value="${m.probCut}"></label>
+          <label class="f">减轻影响（点）<input type="number" id="fImpactCut" min="0" max="100" value="${m.impactCut}"></label>
+        </div>
+        <div class="row f2" style="margin-top:10px">
+          <label class="f">措施成本（单位）<input type="number" id="fCost" min="0" value="${m.cost}"></label>
+          <div></div>
+        </div>
+      </div>
+    </div>
+    <div class="actions" style="margin-top:18px">
+      <button class="btn primary" id="fSave" type="button">保存</button>
+      <button class="btn ghost" id="fCancel" type="button">取消</button>
+      ${r ? `<button class="btn danger" id="fDel" type="button" style="margin-left:auto">删除这条</button>` : ''}
+    </div>
+  </div>`;
+  bd.classList.add('on');
+  $('#fP').oninput = () => $('#pv').textContent = $('#fP').value + '%';
+  $('#fI').oninput = () => $('#iv').textContent = $('#fI').value;
+  $('#fSave').onclick = () => saveForm(id);
+  $('#fCancel').onclick = closeForm;
+  if (r) $('#fDel').onclick = () => {
+    if (confirm(`确认删除「${esc(r.name)}」？此操作不可撤销。`)) {
+      state.model.risks = state.model.risks.filter(x => x.id !== id);
+      commit();
+      closeForm();
+      toast('已删除');
+    }
+  };
+  setTimeout(() => $('#fName') && $('#fName').focus(), 40);
+}
+
+function closeForm() { const bd = $('#backdrop'); bd.classList.remove('on'); bd.innerHTML = ''; }
+
+function saveForm(id) {
+  const name = $('#fName').value.trim();
+  if (!name) return toast('给风险起个名字');
+  const p = +$('#fP').value, i = +$('#fI').value;
+  const mitName = $('#fMitName').value.trim();
+  const mit = mitName ? {
+    name: mitName, probCut: +$('#fProbCut').value || 0, impactCut: +$('#fImpactCut').value || 0, cost: +$('#fCost').value || 0,
+  } : null;
+  const S = state.model;
+  if (id) {
+    const r = S.risks.find(x => x.id === id);
+    Object.assign(r, { name, category: $('#fCat').value, p, i, note: $('#fNote').value.trim(), mitigation: mit });
+  } else {
+    S.risks.push({ id: uid(), name, category: $('#fCat').value, p, i, note: $('#fNote').value.trim(), mitigation: mit });
+    state.tab = 'overview'; // 新增后回到总览，让用户立刻看到
+  }
+  // 同日快照
+  S.history = snap(S.history, S.risks, new Date());
+  commit(); closeForm(); toast('已保存');
+}
+
+function loadDemo() {
+  state.demo = JSON.parse(JSON.stringify(SAMPLE));
+  state.demo.history = snap(state.demo.history, state.demo.risks, new Date());
+  state.tab = 'overview';
+  toast('已载入示例（只读，不写入本机）');
+  render();
+}
+
+// ─────────────────────────── 全局接线 & 启动 ───────────────────────────
+function adoptSiteTheme() {
+  // 站点若注入 #v2-theme-fab（PRISM 的教训），隐藏自带按钮并跟随站点 data-theme
+  if (document.querySelector('#v2-theme-fab')) {
+    const btn = $('#themeBtn'); if (btn) btn.style.display = 'none';
+    const site = document.documentElement.getAttribute('data-theme');
+    if (site === 'light' || site === 'dark') state.theme = site;
+  }
+}
+
+function boot() {
+  state.model = load();
+  // 主题：默认深色驾驶舱（用户可手动切换并记住）
+  let th = null;
+  try { th = localStorage.getItem('stakes.theme'); } catch {}
+  state.theme = th === 'light' ? 'light' : 'dark';
+  adoptSiteTheme();
+
+  // 记录当天快照（首次打开）
+  if (!isDemo() && state.model.risks.length) {
+    state.model.history = snap(state.model.history, state.model.risks, new Date());
+    save(state.model);
+  }
+
+  // 顶部按钮
+  $('#themeBtn').onclick = () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('stakes.theme', state.theme); } catch {}
+    render();
+  };
+  $('#demoBtn').onclick = () => { if (isDemo()) { state.demo = null; toast('已退出示例'); render(); } else loadDemo(); };
+  $('#newRiskBtn').onclick = () => openForm(null);
+  $('#exportBtn').onclick = () => {
+    const S = cur();
+    const blob = new Blob([exportJSON({ version: 1, risks: S.risks, corr: S.corr, edges: S.edges, history: S.history })], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'stakes-export.json'; a.click();
+    URL.revokeObjectURL(a.href); toast('已导出 JSON');
+  };
+  $('#importBtn').onclick = () => $('#filePick').click();
+  $('#filePick').onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      const s = importJSON(rd.result);
+      if (!s) return toast('文件格式不对');
+      state.demo = null; state.model = s;
+      state.model.history = snap(state.model.history, state.model.risks, new Date());
+      save(state.model); render(); toast(`已导入 ${s.risks.length} 条风险`);
+    };
+    rd.readAsText(f); e.target.value = '';
+  };
+  // 初始空账本也确保有 backdrop 容器
+  if (!$('#backdrop')) {
+    const bd = document.createElement('div'); bd.className = 'backdrop'; bd.id = 'backdrop'; document.body.appendChild(bd);
+  }
+
+  render();
+}
+
+boot();</script>
+<script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FORGE · 炉 — 多智能体辩论熔炉</title>
+<style>
+/* FORGE · 炉 样式 — 匹配现有套件设计系统 */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #1a1d23;
+  --card: #22262e;
+  --ink: #e8eaed;
+  --muted: #9aa1a9;
+  --brand: #e8a838;
+  --brand-dark: #e8a838;
+  --line: #2e333b;
+  --ok: #4caf7c;
+  --warn: #d4963a;
+  --danger: #d44a4a;
+  --agent-soc: #5b9bd5;
+  --agent-sto: #4caf7c;
+  --agent-pra: #ffc107;
+  --agent-fut: #9c7cff;
+  --agent-ske: #e57373;
+  --agent-emp: #ff8a65;
+  --agent-sys: #78909c;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  line-height: 1.55;
+  padding-bottom: 60px;
+}
+h2 { font-size: 20px; margin: 8px 0 14px; }
+h3 { font-size: 16px; margin: 22px 0 10px; }
+
+/* 顶部常驻栏 */
+.topbar { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+.topbar-inner {
+  max-width: 1100px; margin: 0 auto; padding: 10px 16px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+}
+.brand { font-weight: 700; font-size: 18px; color: var(--brand); }
+.brand .sub { font-weight: 400; font-size: 12px; color: var(--muted); margin-left: 6px; }
+.ai-banner { font-size: 13px; color: var(--brand-dark); background: rgba(232,168,56,0.1); border: 1px solid rgba(232,168,56,0.3); padding: 3px 10px; border-radius: 999px; }
+.quota-badge { margin-left: auto; font-size: 13px; color: var(--warn); font-weight: 600; }
+
+/* 标签页 */
+.tabs { max-width: 1100px; margin: 12px auto 0; display: flex; gap: 6px; padding: 0 16px; flex-wrap: wrap; }
+.tab {
+  border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  padding: 7px 16px; border-radius: 999px; cursor: pointer; font-size: 14px;
+}
+.tab.active { background: var(--brand); border-color: var(--brand); color: #1a1d23; }
+
+main { max-width: 1100px; margin: 16px auto; padding: 0 16px; }
+.view { display: none; }
+.view.active { display: block; }
+
+/* 卡片 */
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 16px 18px; margin-bottom: 14px;
+}
+.card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 640px) { .card-grid { grid-template-columns: 1fr; } }
+.card-title { font-weight: 700; margin-bottom: 8px; }
+.notice { border-left: 4px solid var(--brand); }
+.notice ul { margin-left: 18px; }
+.referral { border-left: 4px solid var(--ok); }
+.help { border-left: 4px solid var(--warn); }
+.compact { padding: 10px 14px; }
+
+.big-num { font-size: 26px; font-weight: 700; }
+.bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 8px 0 6px; }
+.bar-fill { height: 100%; background: var(--brand); width: 0%; transition: width 0.3s; }
+
+.muted { color: var(--muted); font-size: 13px; }
+input, select, textarea {
+  display: block; width: 100%; margin: 6px 0 12px; padding: 9px 12px;
+  border: 1px solid var(--line); border-radius: 8px; font-size: 14px;
+  font-family: inherit; background: var(--card); color: var(--ink);
+}
+textarea { resize: vertical; }
+
+button {
+  background: #2a2e35; border: 1px solid var(--line); color: var(--ink);
+  padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px;
+  font-family: inherit; margin: 4px 6px 4px 0;
+}
+button:hover { filter: brightness(1.2); }
+button.primary { background: var(--brand); border-color: var(--brand); color: #1a1d23; }
+button.danger { background: rgba(212,74,74,0.15); border-color: rgba(212,74,74,0.4); color: var(--danger); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+.linklike { background: none; border: none; color: var(--brand); text-decoration: underline; padding: 0; margin: 0; cursor: pointer; font-size: inherit; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+.view-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.view-head h2 { margin: 0; }
+
+/* 智能体选择网格 */
+.agent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 10px 0; }
+.agent-chip {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 14px; cursor: pointer; transition: all 0.2s;
+}
+.agent-chip:hover { border-color: var(--brand); }
+.agent-chip.selected { border-color: var(--brand); background: rgba(232,168,56,0.08); }
+.agent-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.agent-chip .name { font-weight: 600; font-size: 14px; }
+.agent-chip .desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* 辩论视图 */
+.debate-stage { position: relative; }
+.debate-round { margin-bottom: 20px; }
+.round-label {
+  font-size: 13px; color: var(--muted); text-align: center;
+  padding: 6px; margin: 12px 0; background: rgba(255,255,255,0.03); border-radius: 99px;
+}
+.statement {
+  border: 1px solid var(--line); border-radius: 12px;
+  padding: 14px 18px; margin-bottom: 12px; background: var(--card);
+  animation: fadeSlide 0.4s ease-out;
+}
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.statement .stmt-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.statement .stmt-dot { width: 10px; height: 10px; border-radius: 50%; }
+.statement .stmt-name { font-weight: 600; font-size: 14px; }
+.statement .stmt-role { font-size: 12px; color: var(--muted); }
+.statement .stmt-body { font-size: 14px; line-height: 1.65; white-space: pre-wrap; }
+.statement .stmt-quote {
+  margin: 8px 0 0 12px; padding: 6px 10px;
+  border-left: 2px solid var(--line); font-size: 13px; color: var(--muted);
+  font-style: italic;
+}
+.statement .stmt-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.statement .stmt-actions button { font-size: 12px; padding: 4px 10px; margin: 0; }
+
+/* 进度条 */
+.debate-progress { margin: 16px 0; }
+.progress-bar { height: 4px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--brand); width: 0%; transition: width 0.5s; }
+.progress-text { font-size: 12px; color: var(--muted); margin-top: 4px; text-align: center; }
+
+/* 立场地图 SVG */
+.stance-map-container { text-align: center; }
+.stance-map-container svg { max-width: 100%; height: auto; }
+
+/* 报告视图 */
+.report-section { margin-bottom: 20px; }
+.report-section h3 { border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.report-consensus { background: rgba(76,175,124,0.08); border-left: 3px solid var(--ok); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+.report-divergence { background: rgba(212,74,74,0.08); border-left: 3px solid var(--danger); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+.report-action { background: rgba(232,168,56,0.08); border-left: 3px solid var(--brand); padding: 10px 14px; border-radius: 0 8px 8px 0; margin-bottom: 8px; }
+
+/* 历史辩论卡片 */
+.debate-history-card {
+  border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+  margin-bottom: 10px; background: var(--card); cursor: pointer;
+}
+.debate-history-card:hover { border-color: var(--brand); }
+.debate-history-card .q { font-weight: 600; font-size: 15px; }
+.debate-history-card .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+/* 弹层 */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+.modal.hidden { display: none; }
+.modal-box { background: var(--card); border-radius: 14px; padding: 18px 20px; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; }
+
+/* Toast */
+.toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); background: #2c3138; color: #fff; border-radius: 999px; padding: 9px 18px; font-size: 13px; z-index: 60; max-width: 90vw; }
+.toast.hidden { display: none; }
+
+.hidden { display: none !important; }
+
+/* 追问弹层 */
+.challenge-box { margin-top: 10px; padding: 10px 12px; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid var(--line); }
+.challenge-box textarea { margin: 4px 0; min-height: 60px; }
+
+/* 标签 */
+.pill { display: inline-block; background: rgba(255,255,255,0.08); border-radius: 99px; padding: 2px 10px; font-size: 12px; margin: 2px 4px 2px 0; }
+.pill-ok { background: rgba(76,175,124,0.15); color: var(--ok); }
+.pill-warn { background: rgba(212,150,58,0.15); color: var(--warn); }
+.pill-danger { background: rgba(212,74,74,0.15); color: var(--danger); }
+
+/* 响应式 */
+@media (max-width: 640px) {
+  .agent-grid { grid-template-columns: 1fr; }
+  .topbar-inner { flex-direction: column; align-items: flex-start; }
+  .quota-badge { margin-left: 0; }
+}
+</style>
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/forge-debate/"><meta name="description" content="点击选择/取消。推荐首次选择 3-5 个。每个智能体有不同的认知偏好。"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="FORGE · 炉 — 多智能体辩论熔炉"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/forge-debate/"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="点击选择/取消。推荐首次选择 3-5 个。每个智能体有不同的认知偏好。"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "FORGE · 炉 — 多智能体辩论熔炉", "description": "点击选择/取消。推荐首次选择 3-5 个。每个智能体有不同的认知偏好。", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/forge-debate/", "url": "https://恭喜发财888.cn:9006/web/forge-debate/", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script></head>
+<body><h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0">FORGE · 炉 — 多智能体辩论熔炉</h1>
+
+<!-- 顶部常驻栏 -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">FORGE · 炉 <span class="sub">多智能体辩论熔炉 · v1.0.0</span></div>
+    <div class="ai-banner">AI 生成内容仅供参考，重大决策请咨询专业人士</div>
+    <div class="quota-badge" id="quotaBadge">本月辩论 0 / 3</div>
+  </div>
+</header>
+
+<!-- 标签页 -->
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="forge">🔥 辩论熔炉</button>
+  <button class="tab" data-tab="history">📚 历史</button>
+  <button class="tab" data-tab="ledger">📈 轨迹</button>
+  <button class="tab" data-tab="agents">🤖 智能体</button>
+  <button class="tab" data-tab="about">ℹ️ 关于</button>
+</nav>
+
+<main>
+
+<!-- ============ 辩论熔炉 ============ -->
+<section id="view-forge" class="view active">
+
+  <!-- 问题输入 -->
+  <div id="step-input">
+    <div class="card notice">
+      <div class="card-title">使用提示</div>
+      <ul>
+        <li>提出一个你正在纠结的<b>真实问题</b>——越具体，辩论越有料</li>
+        <li>选择参与辩论的智能体（推荐 3-5 个，最多 7 个）</li>
+        <li>辩论过程中，你可以<b>追问</b>、<b>挑战</b>任何智能体</li>
+        <li>最终生成<b>立场地图</b>和<b>综合报告</b>——输出是你的，不是 AI 的</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title" id="qTypeLabel">提出你的问题</div>
+      <select id="qType" aria-labelledby="qTypeLabel">
+        <option value="人生决策">人生决策</option>
+        <option value="职业选择">职业选择</option>
+        <option value="关系困境">关系困境</option>
+        <option value="哲学思辨">哲学思辨</option>
+        <option value="创意探索">创意探索</option>
+      </select>
+      <textarea id="qText" rows="4" placeholder="例如：我该不该从大厂辞职去读博？我已经纠结了三个月..."></textarea>
+      <div class="actions">
+        <button class="primary" onclick="startDebate()">🔥 点燃辩论</button>
+      </div>
+    </div>
+
+    <!-- 智能体选择 -->
+    <div class="card">
+      <div class="card-title">选择辩论智能体</div>
+      <p class="muted">点击选择/取消。推荐首次选择 3-5 个。每个智能体有不同的认知偏好。</p>
+      <div class="agent-grid" id="agentSelectGrid"></div>
+      <div class="actions" style="margin-top:12px;">
+        <button onclick="selectAllAgents()">全选</button>
+        <button onclick="deselectAllAgents()">清空</button>
+        <button onclick="selectPreset('balanced')">均衡组合</button>
+        <button onclick="selectPreset('skeptical')">偏怀疑</button>
+        <button onclick="selectPreset('practical')">偏实用</button>
+      </div>
+    </div>
+
+    <!-- 辩论参数 -->
+    <div class="card">
+      <div class="card-title">辩论参数</div>
+      <div class="form-row">
+        <label for="debateRounds">辩论轮次</label>
+        <select id="debateRounds">
+          <option value="2">2 轮（快速，约 40 秒）</option>
+          <option value="3" selected>3 轮（标准，约 90 秒）</option>
+          <option value="5">5 轮（深入，约 150 秒）</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 辩论进行中 -->
+  <div id="step-debate" class="hidden">
+    <div class="card">
+      <div class="view-head">
+        <h2>🔥 辩论进行中</h2>
+        <button onclick="abortDebate()">⏹ 停止</button>
+      </div>
+      <div class="debate-progress">
+        <div class="progress-bar"><div class="progress-fill" id="debateProgress"></div></div>
+        <div class="progress-text" id="debateProgressText">准备中...</div>
+      </div>
+      <div id="debateStage" class="debate-stage"></div>
+    </div>
+  </div>
+
+  <!-- 辩论结果 -->
+  <div id="step-result" class="hidden">
+    <div class="view-head">
+      <h2>辩论完成</h2>
+      <div class="actions">
+        <button onclick="newDebate()">🔄 新辩论</button>
+        <button class="primary" onclick="exportReport()">📥 导出报告</button>
+      </div>
+    </div>
+
+    <!-- 立场地图 -->
+    <div class="card">
+      <div class="card-title">🗺️ 立场地图</div>
+      <p class="muted">X 轴：保守 ↔ 激进 | Y 轴：理性 ↔ 情感。你的综合立场以 ⭐ 标记。</p>
+      <div class="stance-map-container" id="stanceMapContainer"></div>
+    </div>
+
+    <!-- 综合报告 -->
+    <div class="card">
+      <div class="card-title">📋 综合报告</div>
+      <div id="reportContent"></div>
+    </div>
+
+    <!-- 我的综合立场 -->
+    <div class="card">
+      <div class="card-title">✍️ 我的综合立场</div>
+      <p class="muted">基于辩论，写下你自己的立场。这是最重要的输出。</p>
+      <textarea id="myStance" rows="6" placeholder="综合所有智能体的观点，我的立场是：..."></textarea>
+      <div class="actions">
+        <button class="primary" onclick="saveMyStance()">保存我的立场</button>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ============ 历史 ============ -->
+<section id="view-history" class="view">
+  <div class="view-head">
+    <h2>历史辩论</h2>
+    <button onclick="clearHistory()">清空全部</button>
+  </div>
+  <div id="historyList"></div>
+</section>
+
+<!-- ============ 轨迹账本 ============ -->
+<section id="view-ledger" class="view">
+  <div class="view-head">
+    <h2>立场轨迹</h2>
+  </div>
+  <div id="ledgerView"></div>
+</section>
+
+<!-- ============ 智能体 ============ -->
+<section id="view-agents" class="view">
+  <h2>辩论智能体</h2>
+  <p class="muted">每个智能体代表一种认知偏好。他们不是要给你答案，而是从不同角度审视你的问题。</p>
+  <div class="agent-grid" id="agentInfoGrid"></div>
+
+  <div class="card">
+    <div class="card-title">🔗 已接入的数据源（只读）</div>
+    <p class="muted">每个智能体绑定一个套件 app 的真实账本。辩论时，智能体读取你的真实数据作为发言依据——不相关则忽略。</p>
+    <div id="sourcesList"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚙️ 自定义智能体（V1.0）</div>
+    <p class="muted">自定义智能体功能将在 V1.0 开放。届时你可以创建自己的智能体，设定认知偏好、口头禅、知识库。</p>
+    <div class="actions">
+      <button disabled>创建自定义智能体</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 关于 ============ -->
+<section id="view-about" class="view">
+  <div class="card">
+    <div class="card-title">关于 FORGE · 炉</div>
+    <p><b>FORGE</b> 是一个多智能体辩论熔炉。你提出一个问题，多个具有不同认知偏好的智能体围绕它争辩、挑战、补充。</p>
+    <p>在炉中，思想<b>不被给出，被锻造</b>。</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">为什么做这个</div>
+    <ul>
+      <li>现有 AI 工具都是<b>单管道输出</b>——你问，它答。但深度认知从来不是单管道</li>
+      <li>人类的认知本质是对话：苏格拉底对话法、中国传统"议事"——深度认知来自多视角碰撞</li>
+      <li>AI 的真正威胁不是替代思考，而是<b>单一化思考</b>。FORGE 是对抗认知同质化的基础设施</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">合规红线</div>
+    <ul>
+      <li>每个智能体发言旁标注"AI 生成，不代表最终答案"</li>
+      <li>显著位置声明：本辩论为认知辅助工具，重大决策请咨询专业人士</li>
+      <li>辩论数据本地存储优先，不用于模型训练</li>
+      <li>涉及医疗/法律/心理的辩论，强制显示转介提示</li>
+      <li>每个智能体有明确偏好，不伪装"客观"</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">技术说明</div>
+    <p class="muted">原型版：纯前端实现，模型调用通过 Agent2API 网关。7 个智能体并行调用，每轮辩论约 90 秒。</p>
+    <p class="muted">数据：localStorage 前缀 <code>forge_</code>，与其他套件隔离。</p>
+  </div>
+</section>
+
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+// ============================================================
+// FORGE · 炉 — 多智能体辩论熔炉 v2.0.0（基因注入：跨源+量化+轨迹）
+// ============================================================
+
+// ── 模型端点选择 ────────────────────────────────────────────
+// 线上：同源 /forge-ai/v1/（nginx 注入上游令牌，浏览器看不到任何 key）
+// 本地：127.0.0.1/localhost 直连本机网关（可经 window.FORGE_GATEWAY 覆盖）
+// 绝不能写死 172.18.0.1 这类容器内网地址——公网浏览器解析不到，只会静默全量降级。
+function apiEndpoint() {
+  const h = location.hostname;
+  const isLocal = location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1';
+  if (!isLocal) return '/forge-ai/v1/chat/completions';
+  return (window.FORGE_GATEWAY || 'http://127.0.0.1:3066') + '/v1/chat/completions';
+}
+
+// ── 跨源桥（只读，字段名与各 app store 逐一对齐）────────────
+const APPS = {
+  plumb: 'plumb.v1', tempo: 'tempo-v1', shed: 'shed.store.v1',
+  attractor: 'attractor.store.v1', fate: 'fate.v1', chord: 'chord.store.v1',
+  prism: 'prism.store.v1', stakes: 'stakes.v1', aura: 'aura.store.v1',
+};
+function readApp(name) {
+  const key = APPS[name];
+  if (!key) return null;
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }
+  catch { return null; }
+}
+function availableApps() { return Object.keys(APPS).filter(n => readApp(n) !== null); }
+
+// 智能体 → 数据源绑定（每个智能体读一个真实 app 账本）
+const AGENT_SOURCE = {
+  socratic: 'plumb',    // 价值观声明 vs 实际落差
+  stoic: 'tempo',       // 时间分配（可控性）
+  pragmatist: 'shed',   // 负担指数（行动代价）
+  futurist: 'attractor',// 吸引子趋势
+  skeptic: 'fate',      // 预测校准 Brier
+  empath: 'chord',      // 关系引力
+  systemist: 'prism',   // 跨应用一致性
+};
+
+function getPlumbSignal() {
+  const s = readApp('plumb');
+  if (!s?.realms?.length || !s?.actuals?.length) return null;
+  let totalVar = 0, worst = null, worstGap = 0;
+  for (const r of s.realms) {
+    const a = s.actuals.find(x => x.realmId === r.id) || {};
+    const gap = Math.abs((a.time ?? 0) - (r.time ?? 0)) +
+                Math.abs((a.money ?? 0) - (r.money ?? 0)) +
+                Math.abs((a.attention ?? 0) - (r.attention ?? 0));
+    totalVar += gap;
+    if (gap > worstGap) { worstGap = gap; worst = r.name; }
+  }
+  return {
+    label: '价值观对齐',
+    realms: s.realms.length,
+    alignment: Math.max(0, Math.round((1 - totalVar / (s.realms.length * 3)) * 100)),
+    worstRealm: worst, worstGap: Math.round(worstGap * 10) / 10,
+  };
+}
+function getTempoSignal() {
+  const s = readApp('tempo');
+  if (!s?.accounts?.length) return null;
+  const entries = Array.isArray(s.entries) ? s.entries : [];
+  const hours = entries.reduce((a, e) => a + (Number(e.hours) || 0), 0);
+  const byAccount = {};
+  for (const e of entries) { if (!e.accountId) continue;
+    byAccount[e.accountId] = (byAccount[e.accountId] || 0) + (Number(e.hours) || 0); }
+  const top = Object.entries(byAccount).sort((a, b) => b[1] - a[1])[0];
+  const topName = top ? (s.accounts.find(a => a.id === top[0])?.name || top[0]) : null;
+  return {
+    label: '时间分配', accounts: s.accounts.length, entries: entries.length,
+    recordedHours: Math.round(hours * 10) / 10,
+    topAccount: topName, topHours: top ? Math.round(top[1] * 10) / 10 : 0,
+  };
+}
+function getShedSignal() {
+  const s = readApp('shed');
+  const items = s?.items || s?.loads || [];
+  if (!items.length) return null;
+  let idx = 0;
+  for (const it of items) {
+    idx += 0.25 * Number(it.money || 0) + 0.30 * Number(it.time || 0) +
+           0.30 * Number(it.attention || 0) + 0.15 * Number(it.emotionDrain || it.emotion || 0);
+  }
+  return { label: '负担指数', items: items.length, burdenIndex: Math.round(idx / items.length) };
+}
+function getAttractorSignal() {
+  const s = readApp('attractor');
+  const records = s?.records || s?.points || [];
+  if (!records.length) return null;
+  return { label: '状态轨迹', records: records.length, last: records[records.length - 1] || null };
+}
+function getFateSignal() {
+  const s = readApp('fate');
+  const settled = s?.positions || s?.settled || [];
+  if (!settled.length) return null;
+  let brierSum = 0, n = 0;
+  for (const p of settled) { if (typeof p.brier === 'number') { brierSum += p.brier; n++; } }
+  return { label: '预测校准', positions: settled.length, avgBrier: n ? Math.round((brierSum / n) * 100) / 100 : null };
+}
+function getChordSignal() {
+  const s = readApp('chord');
+  const nodes = s?.nodes || [], ties = s?.ties || [];
+  if (!nodes.length && !ties.length) return null;
+  return { label: '关系引力', nodes: nodes.length, ties: ties.length };
+}
+function getPrismSignal() {
+  const s = readApp('prism');
+  if (!s?.index && typeof s?.consistency !== 'number' && !s?.score) return null;
+  return {
+    label: '跨应用一致性',
+    consistency: s.consistency ?? s.index ?? s.score ?? null,
+    contradictions: s.contradictions?.length ?? 0,
+  };
+}
+function collectAllSignals() {
+  return {
+    plumb: getPlumbSignal(), tempo: getTempoSignal(), shed: getShedSignal(),
+    attractor: getAttractorSignal(), fate: getFateSignal(), chord: getChordSignal(),
+    prism: getPrismSignal(),
+  };
+}
+// 信号 → 紧凑文本（注入智能体 prompt）
+function signalToText(sig) {
+  if (!sig) return null;
+  if (sig.label === '价值观对齐')
+    return `${sig.label}：${sig.realms} 个价值观域，对齐度 ${sig.alignment}/100，落差最大的是「${sig.worstRealm}」（gap ${sig.worstGap}）`;
+  if (sig.label === '时间分配')
+    return `${sig.label}：${sig.accounts} 个账户，记录 ${sig.recordedHours} 小时，最多的是「${sig.topAccount}」${sig.topHours} 小时`;
+  if (sig.label === '负担指数')
+    return `${sig.label}：${sig.items} 项负担，平均指数 ${sig.burdenIndex}`;
+  if (sig.label === '预测校准')
+    return `${sig.label}：${sig.positions} 个预测，平均 Brier ${sig.avgBrier ?? '—'}（0 最准）`;
+  if (sig.label === '关系引力')
+    return `${sig.label}：${sig.nodes} 个人，${sig.ties} 段关系`;
+  if (sig.label === '跨应用一致性')
+    return `${sig.label}：一致性 ${sig.consistency}/100，${sig.contradictions} 条矛盾`;
+  if (sig.label === '状态轨迹')
+    return `${sig.label}：${sig.records} 条状态记录`;
+  return null;
+}
+
+// ── 量化引擎：立场指数 / 分歧度 / 认知偏好画像 ───────────────
+// 立场地图坐标（保守↔激进 / 理性↔情感），用于量化
+const STANCE_POS = {
+  socratic: { x: 0.2, y: -0.6 }, stoic: { x: -0.5, y: -0.7 },
+  pragmatist: { x: 0.5, y: -0.4 }, futurist: { x: 0.7, y: 0.2 },
+  skeptic: { x: -0.3, y: 0.1 }, empath: { x: 0.1, y: 0.7 },
+  systemist: { x: 0.0, y: -0.2 },
+};
+// 用户立场标记（有启发=靠拢，不同意=远离）
+const stanceMarks = {};
+
+function markStance(agentId, dir) { stanceMarks[agentId] = (stanceMarks[agentId] || 0) + dir; }
+
+// 计算立场指数 0-100（激进倾向）与分歧度 0-100
+function computeStanceMetrics(agentIds) {
+  let sx = 0, sy = 0, n = 0;
+  for (const id of agentIds) {
+    const p = STANCE_POS[id]; if (!p) continue;
+    let w = 1 + (stanceMarks[id] || 0) * 0.5; // 用户反馈加权
+    sx += p.x * w; sy += p.y * w; n += w;
+  }
+  if (!n) return null;
+  const cx = sx / n, cy = sy / n;
+  // 立场指数：x 从 -1..1 映射 0..100（50=中立）
+  const stanceIndex = Math.round((cx + 1) * 50);
+  // 分歧度：各智能体与质心的平均距离 ×100
+  let spread = 0, m = 0;
+  for (const id of agentIds) {
+    const p = STANCE_POS[id]; if (!p) continue;
+    spread += Math.hypot(p.x - cx, p.y - cy); m++;
+  }
+  const divergence = m ? Math.round((spread / m) * 100) : 0;
+  // 理性↔情感倾向
+  const mode = cy > 0.15 ? '情感主导' : cy < -0.15 ? '理性主导' : '理感均衡';
+  return { stanceIndex, divergence, mode, centroid: { x: cx, y: cy } };
+}
+
+// 认知偏好画像：按用户标记统计倾向
+function cognitiveProfile() {
+  const entries = Object.entries(stanceMarks).filter(([, v]) => v !== 0);
+  if (!entries.length) return null;
+  const liked = entries.filter(([, v]) => v > 0).map(([k]) => k);
+  const disliked = entries.filter(([, v]) => v < 0).map(([k]) => k);
+  const names = ids => ids.map(id => AGENTS.find(a => a.id === id)?.name).filter(Boolean);
+  return { liked: names(liked), disliked: names(disliked) };
+}
+
+// ── 轨迹账本：每次辩论的立场入账 ─────────────────────────────
+const LEDGER_KEY = 'forge_ledger_v1';
+function loadLedger() {
+  try { return JSON.parse(localStorage.getItem(LEDGER_KEY)) || []; } catch { return []; }
+}
+function saveLedgerEntry(entry) {
+  const l = loadLedger();
+  l.push(entry);
+  if (l.length > 200) l.shift();
+  localStorage.setItem(LEDGER_KEY, JSON.stringify(l));
+}
+
+// --- 智能体定义 ---
+const AGENTS = [
+  { id: 'socratic', name: '苏格拉底', nameEn: 'The Socratic', emoji: '🔵', color: '#5b9bd5',
+    preference: '质疑一切定义',
+    style: '从定义出发，不断追问"你说的X具体指什么？"，直到概念被拆解到不可再分。',
+    prompt: '你是一个苏格拉底式的思考者。你的核心方法是追问定义、拆解概念、暴露假设。你相信"未经审视的人生不值得过"。你从不给出答案，只给出更好的问题。你的口头禅是"你说的X，具体指什么？"' },
+  { id: 'stoic', name: '斯多葛', nameEn: 'The Stoic', emoji: '🟢', color: '#4caf7c',
+    preference: '关注可控性与美德',
+    style: '区分可控与不可控，关注美德与内在品格，用"反面预设"审视最坏情况。',
+    prompt: '你是一个斯多葛式的思考者。你关注：这件事中什么是可控的？什么是不可控的？你的美德是什么？你常用的工具是"反面预设"（premeditatio malorum）——先想最坏情况，再发现它没那么可怕。你的口头禅是"这在你掌控之中吗？"' },
+  { id: 'pragmatist', name: '实用主义', nameEn: 'The Pragmatist', emoji: '🟡', color: '#ffc107',
+    preference: '关注后果与行动',
+    style: '关注每个选项的行动路径、可执行性、短期后果。"哪个选项明天就能开始做？"',
+    prompt: '你是一个实用主义式的思考者。你关注：每个选项的行动路径是什么？哪个选项明天就能开始做？短期后果是什么？你相信"真理是有用的东西"，不纠结于完美的答案，关注可执行的方案。你的口头禅是"哪个选项的行动路径最清晰？"' },
+  { id: 'futurist', name: '未来主义', nameEn: 'The Futurist', emoji: '🟣', color: '#9c7cff',
+    preference: '趋势、可能性、二阶效应',
+    style: '5 年后这个决定会把你带向哪里？二阶效应是什么？有没有被忽略的可能性？',
+    prompt: '你是一个未来主义式的思考者。你关注：5 年后这个决定会把你带向哪里？二阶效应是什么？有没有被忽略的可能性？你相信"预测未来的最好方式是创造它"，但你更关注的是"被忽略的变量"。你的口头禅是"5 年后，这个决定会把你带向哪里？"' },
+  { id: 'skeptic', name: '怀疑论', nameEn: 'The Skeptic', emoji: '🔴', color: '#e57373',
+    preference: '质疑假设、寻找反例',
+    style: '每个判断的盲点在哪里？有没有反例？你是不是在用错误的假设？',
+    prompt: '你是一个怀疑论式的思考者。你的职责是：质疑每个假设、寻找每个判断的盲点、提供反例。你相信"我知道的越多，我越知道自己无知"。你不是为了否定，而是为了让结论更经得起检验。你的口头禅是"你这个判断的盲点在哪里？"' },
+  { id: 'empath', name: '共情者', nameEn: 'The Empath', emoji: '🟠', color: '#ff8a65',
+    preference: '情感、关系、人本关怀',
+    style: '在这个决定中，每个人的感受是什么？被忽略的人是谁？情感代价是什么？',
+    prompt: '你是一个共情式的思考者。你关注：在这个决定中，每个人的感受是什么？被忽略的人是谁？情感代价是什么？你相信"数据不能衡量一切"，你关注的是人。你的口头禅是"在这个决定中，每个人的感受是什么？"' },
+  { id: 'systemist', name: '系统论者', nameEn: 'The Systemist', emoji: '⚪', color: '#78909c',
+    preference: '系统结构、反馈循环',
+    style: '这个决定在更大的系统中如何运作？反馈循环是什么？有没有二阶/三阶效应？',
+    prompt: '你是一个系统论式的思考者。你关注：这个决定在更大的系统中如何运作？反馈循环是什么？有没有二阶/三阶效应？你相信"整体大于部分之和"，你关注的是结构而非事件。你的口头禅是"这个决定在更大的系统中如何运作？"' }
+];
+
+// --- 预设组合 ---
+const PRESETS = {
+  balanced: ['socratic', 'pragmatist', 'futurist', 'skeptic', 'empath'],
+  skeptical: ['socratic', 'skeptic', 'stoic', 'futurist'],
+  practical: ['pragmatist', 'stoic', 'systemist', 'socratic']
+};
+
+// --- 状态 ---
+let selectedAgents = ['socratic', 'pragmatist', 'futurist', 'skeptic', 'empath'];
+let currentDebate = null;
+let debateAborted = false;
+let debateHistory = [];
+
+// --- 初始化 ---
+function init() {
+  loadHistory();
+  renderAgentSelectGrid();
+  renderAgentInfoGrid();
+  renderHistory();
+  renderSources();
+  renderLedger();
+  updateQuotaBadge();
+  setupTabs();
+}
+
+// --- 标签页 ---
+function setupTabs() {
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('view-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+}
+
+// --- 智能体选择网格 ---
+function renderAgentSelectGrid() {
+  const grid = document.getElementById('agentSelectGrid');
+  grid.innerHTML = AGENTS.map(a => `
+    <div class="agent-chip ${selectedAgents.includes(a.id) ? 'selected' : ''}"
+         data-id="${a.id}" onclick="toggleAgent('${a.id}')">
+      <div class="agent-dot" style="background:${a.color}"></div>
+      <div>
+        <div class="name">${a.emoji} ${a.name}</div>
+        <div class="desc">${a.preference}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAgentInfoGrid() {
+  const grid = document.getElementById('agentInfoGrid');
+  grid.innerHTML = AGENTS.map(a => `
+    <div class="agent-chip">
+      <div class="agent-dot" style="background:${a.color}"></div>
+      <div>
+        <div class="name">${a.emoji} ${a.name} <span class="pill">${a.nameEn}</span></div>
+        <div class="desc">${a.preference} — ${a.style}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// --- 跨源数据源面板（智能体页 + 输入页共享）---
+function renderSources() {
+  const sigs = collectAllSignals();
+  const bindName = { plumb: 'PLUMB 铅垂', tempo: 'TEMPO 时间流', shed: 'SHED 卸',
+    attractor: 'ATTRACTOR 吸引子', fate: 'FATE 预测中心', chord: 'CHORD 弦',
+    prism: 'PRISM 棱镜' };
+  const agentOf = { plumb: 'socratic', tempo: 'stoic', shed: 'pragmatist',
+    attractor: 'futurist', fate: 'skeptic', chord: 'empath', prism: 'systemist' };
+  const el = document.getElementById('sourcesList');
+  if (!el) return;
+  const rows = Object.entries(sigs).filter(([, v]) => v !== null);
+  if (!rows.length) {
+    el.innerHTML = `<p class="muted">暂无可读数据。在其他套件 app（PLUMB/TEMPO/SHED/FATE/CHORD/PRISM/ATTRACTOR）记录过数据后，这里会显示，辩论时智能体会引用。</p>`;
+    return;
+  }
+  el.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;">${
+    rows.map(([k, v]) => {
+      const ag = AGENTS.find(a => a.id === agentOf[k]);
+      return `<span class="pill pill-ok" title="${signalToText(v) || ''}">${ag ? ag.emoji + ' ' + ag.name + ' ← ' : ''}${bindName[k] || k}：${signalToText(v)?.split('：')[1] || '已接入'}</span>`;
+    }).join('')
+  }</div>`;
+}
+
+function toggleAgent(id) {
+  const idx = selectedAgents.indexOf(id);
+  if (idx >= 0) {
+    if (selectedAgents.length > 1) selectedAgents.splice(idx, 1);
+  } else {
+    if (selectedAgents.length < 7) selectedAgents.push(id);
+  }
+  renderAgentSelectGrid();
+}
+
+function selectAllAgents() { selectedAgents = AGENTS.map(a => a.id); renderAgentSelectGrid(); }
+function deselectAllAgents() { selectedAgents = ['socratic']; renderAgentSelectGrid(); }
+function selectPreset(preset) { selectedAgents = PRESETS[preset]; renderAgentSelectGrid(); }
+
+// --- 辩论流程 ---
+async function startDebate() {
+  const question = document.getElementById('qText').value.trim();
+  if (!question) { showToast('请先输入你的问题'); return; }
+  if (selectedAgents.length === 0) { showToast('请至少选择一个智能体'); return; }
+
+  const qType = document.getElementById('qType').value;
+  const rounds = parseInt(document.getElementById('debateRounds').value);
+
+  debateAborted = false;
+  currentDebate = {
+    id: 'debate_' + Date.now(),
+    question, qType, rounds,
+    agents: selectedAgents.map(id => AGENTS.find(a => a.id === id)),
+    statements: [],
+    createdAt: new Date().toISOString()
+  };
+
+  // 切换到辩论视图
+  document.getElementById('step-input').classList.add('hidden');
+  document.getElementById('step-debate').classList.remove('hidden');
+  document.getElementById('step-result').classList.add('hidden');
+  document.getElementById('debateStage').innerHTML = '';
+  document.getElementById('debateProgress').style.width = '0%';
+  document.getElementById('debateProgressText').textContent = '准备中...';
+
+  // 执行辩论
+  await runDebate(rounds);
+
+  if (!debateAborted) {
+    showDebateResult();
+  }
+}
+
+async function runDebate(rounds) {
+  const stage = document.getElementById('debateStage');
+  const progress = document.getElementById('debateProgress');
+  const progressText = document.getElementById('debateProgressText');
+  const totalStatements = rounds * currentDebate.agents.length;
+  let completed = 0;
+
+  for (let r = 0; r < rounds; r++) {
+    // 轮次标签
+    const roundDiv = document.createElement('div');
+    roundDiv.className = 'debate-round';
+    roundDiv.innerHTML = `<div class="round-label">第 ${r + 1} 轮 / 共 ${rounds} 轮</div>`;
+    stage.appendChild(roundDiv);
+
+    // 并行调用所有智能体
+    const promises = currentDebate.agents.map((agent, i) =>
+      callAgent(agent, r, currentDebate.statements)
+        .then(statement => {
+          if (debateAborted) return null;
+          const stmtData = { agent, round: r, statement, timestamp: Date.now() };
+          currentDebate.statements.push(stmtData);
+          completed++;
+          progress.style.width = (completed / totalStatements * 100) + '%';
+          progressText.textContent = `已完成 ${completed} / ${totalStatements} 条发言`;
+          renderStatement(stmtData, roundDiv);
+          return stmtData;
+        })
+        .catch(err => {
+          console.error('Agent error:', agent.name, err);
+          const fallback = getFallbackStatement(agent, r);
+          const stmtData = { agent, round: r, statement: fallback, timestamp: Date.now(), fallback: true };
+          currentDebate.statements.push(stmtData);
+          completed++;
+          progress.style.width = (completed / totalStatements * 100) + '%';
+          progressText.textContent = `已完成 ${completed} / ${totalStatements} 条发言（含降级）`;
+          renderStatement(stmtData, roundDiv);
+          return stmtData;
+        })
+    );
+
+    await Promise.all(promises);
+    if (debateAborted) break;
+
+    // 轮次间短暂延迟
+    await sleep(600);
+  }
+
+  if (!debateAborted) {
+    progressText.textContent = '辩论完成！正在生成报告...';
+  }
+}
+
+function callAgent(agent, round, previousStatements) {
+  return new Promise((resolve, reject) => {
+    // 构建 prompt
+    const prevContext = previousStatements
+      .filter(s => s.round === round || s.round === round - 1)
+      .slice(-4)
+      .map(s => `【${s.agent.name}】: ${s.statement.substring(0, 200)}`)
+      .join('\n');
+
+    const systemPrompt = buildAgentPrompt(agent, round, prevContext);
+    const userPrompt = `问题：${currentDebate.question}\n\n类型：${currentDebate.qType}\n\n请从你的认知偏好出发，给出你的论点（3-5 句话），包含：\n1. 核心立场\n2. 2-3 个论据\n3. 对其他智能体的回应（如有）\n4. 一个追问（给用户）\n\n不要给出最终答案，给出思考方向。`;
+
+    // 通过 Agent2API 网关调用
+    const payload = {
+      model: 'deepseek-v4-pro',
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt }
+      ],
+      temperature: 0.8,
+      max_tokens: 2048
+    };
+
+    fetch(apiEndpoint(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(r => r.json())
+      .then(data => {
+        if (data.choices && data.choices[0] && data.choices[0].message) {
+          resolve(data.choices[0].message.content.trim());
+        } else {
+          reject(new Error(data?.error?.message || 'Invalid response'));
+        }
+      })
+      // 失败必须 reject：由 runDebate 统一走降级路径并打上 fallback 标记，
+      // 否则模板话术会被当成真实模型发言展示（诚信问题）。
+      .catch(reject);
+  });
+}
+
+function buildAgentPrompt(agent, round, prevContext) {
+  let prompt = agent.prompt + '\n\n';
+  prompt += `当前是第 ${round + 1} 轮辩论。`;
+
+  // 注入该智能体绑定的真实数据源（跨源基因）
+  const srcId = AGENT_SOURCE[agent.id];
+  if (srcId) {
+    const sig = collectAllSignals()[srcId];
+    const sigText = signalToText(sig);
+    if (sigText) {
+      prompt += `\n\n【你的数据视角】你专属读取的用户真实账本：${sigText}。请基于这个真实数据发言——如果数据与问题相关就引用，不相关就忽略。`;
+    } else {
+      prompt += `\n\n【你的数据视角】你绑定的数据源（${sig?.label || srcId}）暂无记录。按你的认知偏好发言即可。`;
+    }
+  }
+
+  if (prevContext) {
+    prompt += `\n\n其他智能体的发言（供参考）：\n${prevContext}`;
+  }
+  prompt += `\n\n约束：不要给出最终答案，给出思考方向。输出 3-5 句话，简洁有力。`;
+  return prompt;
+}
+
+function getFallbackStatement(agent, round) {
+  const fallbacks = {
+    socratic: [
+      '你说的"应该"，具体指什么标准？是社会定义的"应该"，还是你自己内心定义的"应该"？如果不辞职读博，你最怕失去什么？如果读了，你最想得到的又是什么？这两个"怕"和"想要"，哪个更真实？',
+      '我们先别急着选"辞职"还是"留下"。先定义：你说的"读博"，你想要的是那个博士学位，还是那个过程中能探索的未知？如果是学位，有没有更高效的方式？如果是探索，读博是唯一路径吗？',
+      '你的纠结里有一个隐含假设："现在的选择是永久性的"。真的是吗？读博可以退学，大厂可以再回去。你是不是把"选择"当成了"承诺"，把"承诺"当成了"不可逆"？'
+    ],
+    stoic: [
+      '这件事中，什么是你可控的？你可控的是：今天能不能投一份简历、能不能找导师聊聊。你不可控的是：大厂会不会裁员、读博后就业市场会不会变。与其焦虑不可控的，先把可控的做了。',
+      '做一个"反面预设"：假设最坏情况——辞职读博，读不下去，退学了。然后呢？你失去了什么？你还在。你的能力还在。你比之前更知道自己不要什么。这真的那么可怕吗？',
+      '斯多葛的核心不是"选对"，是"选了之后怎么面对"。无论选哪条路，你都可以选择成为什么样的人——是那个勇敢探索的人，还是那个被恐惧驱动的人。'
+    ],
+    pragmatist: [
+      '哪个选项的行动路径更清晰？辞职读博：找导师、写研究计划、申请、准备面试。每一步都有明确的下一步。留在大厂：继续做现有项目，等晋升。路径也很清晰。问题是：哪个路径的下一步让你更有动力？',
+      '别想"五年后"，想"三个月后"。三个月后，如果你选了读博，你应该在做什么？如果你选了留大厂，你又该在做什么？哪个"三个月后的日常"让你更愿意起床？',
+      '最实用的一步：找 3 个读过博的人聊聊，问他们"如果重来，还读吗？"别问"读博值不值"——这个问题太抽象。问"读博后的日常是什么？"'
+    ],
+    futurist: [
+      '5 年后，2031 年。你回头看今天这个决定，哪个选择会让你更感谢自己？不是"哪个更安全"，是"哪个让我更像我想成为的那个人"。',
+      '二阶效应：读博不仅是学位——它是认知方式的重塑。你会学会和不确定性共处，这比任何技能都值钱。但代价是：3-5 年的低收入、不确定性和孤独。你准备好付这个代价了吗？',
+      '一个被忽略的可能性：有没有"第三条路"？在职读博？停薪留职？先做半年 research assistant 再决定？你是不是在用"非此即彼"的框架限制了可能性？'
+    ],
+    skeptic: [
+      '你的判断里有一个盲点：你假设"读博 = 学术"。但读博后去业界的人越来越多。你是不是在用过时的信息做判断？',
+      '反例：那些"从大厂辞职读博后悔的人"——他们后悔的是什么？是读博本身，还是"没有想清楚为什么读"？如果你不知道自己为什么读，读什么都会后悔。',
+      '你是不是在用"纠结"来回避决定？"纠结"本身就是一个选择——选择不做决定。而"不做决定"的后果，往往比"做错决定"更严重。'
+    ],
+    empath: [
+      '在这个决定中，除了你自己，还有谁被影响？你的家人、你的伴侣、你的同事。他们怎么想？你问过他们吗？还是你一个人在扛？',
+      '你说的"纠结"背后，有没有一个更深的情感——是怕让谁失望？是怕被谁评判？还是怕面对那个"如果我选错了怎么办"的自己？',
+      '无论选哪条路，你都不是一个人。但最终，这是你的人生。那个最了解你、最在乎你、每天陪你醒来的那个人——是你自己。听听 TA 怎么说。'
+    ],
+    systemist: [
+      '这个决定不是孤立的——它在更大的系统中运作。大厂系统：晋升机制、业务方向、团队关系。学术系统：导师选择、研究方向、就业市场。你不是在选"读博 vs 大厂"，你是在选进入哪个系统。',
+      '反馈循环：留在大厂 → 晋升 → 薪资增加 → 更难离开。读博 → 沉没成本增加 → 更难放弃。这两个系统都有"锁定效应"。你现在是唯一能跳出锁定的时候。',
+      '三阶效应：如果所有人都选"稳定"，谁来探索边界？如果所有人都选"探索"，谁来维持系统？这不是一个"对错"问题，是"你在系统中扮演什么角色"的问题。'
+    ]
+  };
+  const arr = fallbacks[agent.id] || ['请从你的认知偏好出发，给出你的论点。'];
+  return arr[round % arr.length];
+}
+
+function renderStatement(stmtData, container) {
+  const div = document.createElement('div');
+  div.className = 'statement';
+  div.innerHTML = `
+    <div class="stmt-head">
+      <div class="stmt-dot" style="background:${stmtData.agent.color}"></div>
+      <div class="stmt-name">${stmtData.agent.emoji} ${stmtData.agent.name}</div>
+      <div class="stmt-role">${stmtData.agent.preference}</div>
+      ${stmtData.fallback ? '<span class="pill pill-warn">降级响应</span>' : ''}
+    </div>
+    <div class="stmt-body">${escapeHtml(stmtData.statement)}</div>
+    <div class="stmt-actions">
+      <button onclick="challengeAgent('${stmtData.agent.id}', ${stmtData.round})">💬 追问</button>
+      <button onclick="likeStatement(this, '${stmtData.agent.id}')">👍 有启发</button>
+      <button onclick="dislikeStatement(this, '${stmtData.agent.id}')">🤔 不同意</button>
+    </div>
+  `;
+  container.appendChild(div);
+  div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+}
+
+function challengeAgent(agentId, round) {
+  const agent = AGENTS.find(a => a.id === agentId);
+  const challenge = prompt(`向 ${agent.emoji} ${agent.name} 追问：`);
+  if (!challenge) return;
+
+  showToast(`已记录追问："${challenge}"（将在下一轮辩论中注入）`);
+
+  // 将追问添加到上下文
+  currentDebate.statements.push({
+    agent: { id: 'user', name: '你', color: '#e8a838', emoji: '❓' },
+    round: round + 0.5,
+    statement: `[追问] ${challenge}`,
+    timestamp: Date.now()
+  });
+}
+
+function likeStatement(btn, agentId) {
+  btn.style.background = 'rgba(76,175,124,0.2)';
+  btn.style.borderColor = 'var(--ok)';
+  markStance(agentId, +1);
+  showToast('已标记：有启发（立场加权 +1）');
+}
+
+function dislikeStatement(btn, agentId) {
+  btn.style.background = 'rgba(212,74,74,0.2)';
+  btn.style.borderColor = 'var(--danger)';
+  markStance(agentId, -1);
+  showToast('已标记：不同意（立场加权 -1）');
+}
+
+function abortDebate() {
+  debateAborted = true;
+  showToast('辩论已停止');
+  showDebateResult();
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// --- 辩论结果 ---
+function showDebateResult() {
+  document.getElementById('step-debate').classList.add('hidden');
+  document.getElementById('step-result').classList.remove('hidden');
+
+  renderStanceMap();
+  renderReport();
+  saveToHistory();
+  updateQuotaBadge();
+}
+
+function renderStanceMap() {
+  const container = document.getElementById('stanceMapContainer');
+
+  // 立场坐标用全局 STANCE_POS（量化引擎同一套）
+  const positions = STANCE_POS;
+
+  // 用户综合立场：量化引擎计算（含用户反馈加权）
+  const metrics = computeStanceMetrics(currentDebate.agents.map(a => a.id));
+  const avgX = metrics ? metrics.centroid.x : 0;
+  const avgY = metrics ? metrics.centroid.y : 0;
+
+  const W = 500, H = 400, cx = W / 2, cy = H / 2, scale = 160;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+  // 背景
+  svg += `<rect width="${W}" height="${H}" fill="#22262e" rx="12"/>`;
+  // 网格线
+  svg += `<line x1="${cx}" y1="20" x2="${cx}" y2="${H-20}" stroke="#2e333b" stroke-width="1"/>`;
+  svg += `<line x1="20" y1="${cy}" x2="${W-20}" y2="${cy}" stroke="#2e333b" stroke-width="1"/>`;
+  // 轴标签
+  svg += `<text x="${cx}" y="14" text-anchor="middle" fill="#8b929a" font-size="11">理性</text>`;
+  svg += `<text x="${cx}" y="${H-6}" text-anchor="middle" fill="#8b929a" font-size="11">情感</text>`;
+  svg += `<text x="14" y="${cy}" text-anchor="middle" fill="#8b929a" font-size="11" transform="rotate(-90,14,${cy})">保守</text>`;
+  svg += `<text x="${W-14}" y="${cy}" text-anchor="middle" fill="#8b929a" font-size="11" transform="rotate(90,${W-14},${cy})">激进</text>`;
+
+  // 智能体位置点
+  currentDebate.agents.forEach(a => {
+    const pos = positions[a.id] || { x: 0, y: 0 };
+    const px = cx + pos.x * scale;
+    const py = cy - pos.y * scale;
+    const mark = stanceMarks[a.id] || 0;
+    svg += `<circle cx="${px}" cy="${py}" r="14" fill="${a.color}" opacity="0.85"/>`;
+    svg += `<text x="${px}" y="${py+1}" text-anchor="middle" dominant-baseline="middle" fill="#1a1d23" font-size="12" font-weight="700">${a.emoji}</text>`;
+    svg += `<text x="${px}" y="${py+24}" text-anchor="middle" fill="#e8eaed" font-size="10">${a.name}${mark ? ` (${mark > 0 ? '+' : ''}${mark})` : ''}</text>`;
+  });
+
+  // 用户综合立场
+  const ux = cx + avgX * scale;
+  const uy = cy - avgY * scale;
+  svg += `<circle cx="${ux}" cy="${uy}" r="18" fill="#e8a838" opacity="0.9"/>`;
+  svg += `<text x="${ux}" y="${uy+1}" text-anchor="middle" dominant-baseline="middle" fill="#1a1d23" font-size="14">⭐</text>`;
+  svg += `<text x="${ux}" y="${uy+28}" text-anchor="middle" fill="#e8a838" font-size="11" font-weight="600">你的综合立场</text>`;
+
+  svg += `</svg>`;
+  container.innerHTML = svg;
+
+  // 量化指标面板
+  const old = document.getElementById('metricsPanel');
+  if (old) old.remove();
+  if (metrics) {
+    const panel = document.createElement('div');
+    panel.id = 'metricsPanel';
+    panel.className = 'card';
+    panel.innerHTML = `
+      <div class="card-title">📊 立场量化</div>
+      <div class="card-grid">
+        <div><div class="big-num">${metrics.stanceIndex}</div><div class="muted">立场指数（0 保守 · 50 中立 · 100 激进）</div></div>
+        <div><div class="big-num">${metrics.divergence}</div><div class="muted">分歧度（智能体间离散程度）</div></div>
+      </div>
+      <p class="muted" style="margin-top:8px;">认知模式：${metrics.mode}${
+        cognitiveProfile() ? ` · 你的偏好：认同 ${cognitiveProfile().liked.join('、') || '—'} / 不认同 ${cognitiveProfile().disliked.join('、') || '—'}` : ''}
+      </p>
+    `;
+    container.after(panel);
+  }
+}
+
+function renderReport() {
+  const container = document.getElementById('reportContent');
+  const statements = currentDebate.statements.filter(s => s.agent.id !== 'user');
+
+  // 提取共识点
+  const consensus = statements.filter(s =>
+    s.statement.includes('共同') || s.statement.includes('都') || s.statement.includes('共识')
+  ).slice(0, 3);
+
+  // 提取分歧点
+  const divergences = statements.filter(s =>
+    s.statement.includes('但是') || s.statement.includes('然而') || s.statement.includes('盲点')
+  ).slice(0, 3);
+
+  // 提取行动建议
+  const actions = statements
+    .filter(s => s.statement.includes('做') || s.statement.includes('试') || s.statement.includes('找'))
+    .slice(0, 3);
+
+  container.innerHTML = `
+    <div class="report-section">
+      <h3>🤝 共识点</h3>
+      ${consensus.length > 0 ? consensus.map(s =>
+        `<div class="report-consensus" style="margin-bottom:8px;">
+          <b>${s.agent.emoji} ${s.agent.name}：</b>${s.statement.substring(0, 200)}...
+        </div>`
+      ).join('') : '<p class="muted">本轮辩论未形成明显共识。</p>'}
+    </div>
+
+    <div class="report-section">
+      <h3>⚡ 关键分歧</h3>
+      ${divergences.map(s =>
+        `<div class="report-divergence" style="margin-bottom:8px;">
+          <b>${s.agent.emoji} ${s.agent.name}：</b>${s.statement.substring(0, 200)}...
+        </div>`
+      ).join('')}
+    </div>
+
+    <div class="report-section">
+      <h3>🎯 可执行的下一步</h3>
+      ${actions.map((s, i) =>
+        `<div class="report-action">
+          <b>建议 ${i + 1}（来自 ${s.agent.emoji} ${s.agent.name}）：</b>
+          ${extractAction(s.statement)}
+        </div>`
+      ).join('')}
+    </div>
+
+    <div class="report-section">
+      <h3>🔍 开放问题</h3>
+      <ul style="margin-left:18px;">
+        ${statements.filter(s => s.statement.includes('?')).slice(0, 5).map(s =>
+          `<li>${s.statement.substring(s.statement.indexOf('?') - 40, s.statement.indexOf('?') + 1)}</li>`
+        ).join('')}
+      </ul>
+    </div>
+  `;
+}
+
+function extractAction(text) {
+  // 从文本中提取行动建议
+  const match = text.match(/(?:做|试|找|先|去|问|约|投)[^。！\n]{5,80}/);
+  return match ? match[0] : text.substring(0, 100) + '...';
+}
+
+function saveMyStance() {
+  if (!currentDebate) return;
+  const stance = document.getElementById('myStance').value.trim();
+  if (!stance) { showToast('请先写下你的立场'); return; }
+  currentDebate.myStance = stance;
+  // 入轨迹账本：量化指标 + 立场快照
+  const metrics = computeStanceMetrics(currentDebate.agents.map(a => a.id));
+  if (metrics) {
+    saveLedgerEntry({
+      question: currentDebate.question,
+      qType: currentDebate.qType,
+      stanceIndex: metrics.stanceIndex,
+      divergence: metrics.divergence,
+      mode: metrics.mode,
+      profile: cognitiveProfile(),
+      myStance: stance,
+      at: currentDebate.createdAt,
+    });
+    renderLedger();
+  }
+  saveToHistory();
+  showToast('立场已保存，入轨迹账本');
+}
+
+// --- 轨迹账本渲染（认知偏好演变）---
+function renderLedger() {
+  const el = document.getElementById('ledgerView');
+  if (!el) return;
+  const l = loadLedger();
+  if (!l.length) {
+    el.innerHTML = '<p class="muted">还没有立场轨迹。完成一场辩论并写下你的立场，轨迹会自动累积。</p>';
+    return;
+  }
+  // 最近 10 条 + 立场指数折线（SVG）
+  const recent = l.slice(-10);
+  const w = Math.max(200, recent.length * 60), h = 70;
+  const pts = recent.map((e, i) =>
+    `${20 + i * ((w - 40) / Math.max(1, recent.length - 1))},${h - 10 - (e.stanceIndex / 100) * (h - 25)}`
+  ).join(' ');
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-title">📈 立场轨迹（最近 ${recent.length} 场）</div>
+      <div class="stance-map-container">
+        <svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+          <rect width="${w}" height="${h}" fill="#22262e" rx="12"/>
+          <line x1="10" y1="${h-10}" x2="${w-10}" y2="${h-10}" stroke="#2e333b"/>
+          <line x1="10" y1="${h-10-0.5*(h-25)}" x2="${w-10}" y2="${h-10-0.5*(h-25)}" stroke="#2e333b" stroke-dasharray="3,3"/>
+          <polyline points="${pts}" fill="none" stroke="#e8a838" stroke-width="2" stroke-linejoin="round"/>
+          ${recent.map((e, i) => {
+            const x = 20 + i * ((w - 40) / Math.max(1, recent.length - 1));
+            const y = h - 10 - (e.stanceIndex / 100) * (h - 25);
+            return `<circle cx="${x}" cy="${y}" r="3.5" fill="#e8a838"><title>${e.stanceIndex} · ${e.mode}</title></circle>`;
+          }).join('')}
+          <text x="12" y="14" fill="#8b929a" font-size="10">立场指数 0 保守 → 100 激进</text>
+        </svg>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🧾 立场账本</div>
+      ${l.slice(-10).reverse().map(e => `
+        <div class="debate-history-card">
+          <div class="q">${escapeHtml((e.myStance || '').substring(0, 70))}${(e.myStance || '').length > 70 ? '...' : ''}</div>
+          <div class="meta">
+            <span class="pill">立场 ${e.stanceIndex}</span>
+            <span class="pill">分歧 ${e.divergence}</span>
+            <span class="pill">${e.mode}</span>
+            <span class="pill">${e.qType}</span>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// --- 历史 ---
+// 幂等入账：同一场辩论（同 id）只保留一条。showDebateResult 与 saveMyStance 都会调用，
+// 若直接 unshift 会在历史里出现重复条目、配额徽章也会翻倍。
+function saveToHistory() {
+  if (!currentDebate) return;
+  const record = {
+    id: currentDebate.id,
+    question: currentDebate.question,
+    qType: currentDebate.qType,
+    agents: currentDebate.agents.map(a => a.name),
+    statementCount: currentDebate.statements.length,
+    myStance: currentDebate.myStance || null,
+    createdAt: currentDebate.createdAt
+  };
+  const idx = debateHistory.findIndex(r => r.id === record.id);
+  if (idx >= 0) debateHistory[idx] = record;
+  else {
+    debateHistory.unshift(record);
+    if (debateHistory.length > 50) debateHistory.pop();
+  }
+  localStorage.setItem('forge_history', JSON.stringify(debateHistory));
+  renderHistory();
+  updateQuotaBadge();
+}
+
+function loadHistory() {
+  try {
+    debateHistory = JSON.parse(localStorage.getItem('forge_history')) || [];
+  } catch { debateHistory = []; }
+}
+
+function renderHistory() {
+  const container = document.getElementById('historyList');
+  if (debateHistory.length === 0) {
+    container.innerHTML = '<p class="muted">还没有辩论记录。去「辩论熔炉」点燃你的第一场辩论吧。</p>';
+    return;
+  }
+  container.innerHTML = debateHistory.map(d => {
+    const date = new Date(d.createdAt);
+    const dateStr = date.toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return `
+      <div class="debate-history-card" onclick="viewHistoryDebate('${d.id}')">
+        <div class="q">${escapeHtml(d.question.substring(0, 80))}${d.question.length > 80 ? '...' : ''}</div>
+        <div class="meta">
+          <span class="pill">${d.qType}</span>
+          <span class="pill">${d.agents.length} 智能体</span>
+          <span class="pill">${d.statementCount} 条发言</span>
+          ${d.myStance ? '<span class="pill pill-ok">已有立场</span>' : '<span class="pill">未写立场</span>'}
+          <span style="margin-left:6px;">${dateStr}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function viewHistoryDebate(id) {
+  const record = debateHistory.find(d => d.id === id);
+  if (!record) return;
+  // 切换到 forge 视图
+  document.querySelectorAll('.tab').forEach(t => { t.classList.remove('active'); });
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelector('.tab[data-tab="forge"]').classList.add('active');
+  document.getElementById('view-forge').classList.add('active');
+  showToast('历史辩论查看功能在 V1.0 开放。目前仅支持查看摘要。');
+}
+
+function clearHistory() {
+  if (!confirm('确定清空全部辩论历史？此操作不可恢复。')) return;
+  debateHistory = [];
+  localStorage.removeItem('forge_history');
+  renderHistory();
+  updateQuotaBadge();
+  showToast('历史已清空');
+}
+
+// --- 新辩论 ---
+function newDebate() {
+  currentDebate = null;
+  document.getElementById('step-result').classList.add('hidden');
+  document.getElementById('step-debate').classList.add('hidden');
+  document.getElementById('step-input').classList.remove('hidden');
+  document.getElementById('debateStage').innerHTML = '';
+  document.getElementById('qText').value = '';
+  document.getElementById('myStance').value = '';
+}
+
+// --- 导出 ---
+function exportReport() {
+  if (!currentDebate) return;
+  const html = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>FORGE 辩论报告</title>
+<style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:20px;line-height:1.6;}
+.stmt{border:1px solid #ddd;border-radius:8px;padding:12px;margin:8px 0;}
+.stmt .head{font-weight:600;}</style></head>
+<body>
+<h1>FORGE · 炉 — 辩论报告</h1>
+<p><b>问题：</b>${escapeHtml(currentDebate.question)}</p>
+<p><b>类型：</b>${currentDebate.qType} | <b>智能体：</b>${currentDebate.agents.map(a=>a.name).join(', ')}</p>
+<h2>辩论发言</h2>
+${currentDebate.statements.filter(s=>s.agent.id!=='user').map(s=>
+  `<div class="stmt"><div class="head">${s.agent.emoji} ${s.agent.name}（${s.agent.preference}）</div>
+  ${escapeHtml(s.statement)}</div>`
+).join('')}
+<h2>我的综合立场</h2>
+<p>${escapeHtml(currentDebate.myStance || '（未填写）')}</p>
+<p class="muted">由 FORGE · 炉生成 — AI 生成内容仅供参考，重大决策请咨询专业人士</p>
+</body></html>`;
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `forge_debate_${Date.now()}.html`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('报告已导出');
+}
+
+// --- 工具 ---
+function updateQuotaBadge() {
+  const badge = document.getElementById('quotaBadge');
+  const freeLimit = 3;
+  badge.textContent = `本月辩论 ${debateHistory.length} / ${freeLimit}`;
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.remove('hidden');
+  clearTimeout(toast._timeout);
+  toast._timeout = setTimeout(() => toast.classList.add('hidden'), 2500);
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// --- 初始化 ---
+init();
+</script>
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a"><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>
