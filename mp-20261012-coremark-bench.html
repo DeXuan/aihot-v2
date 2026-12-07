@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1"><head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; script-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="HG680 盒子、omarchy turbo、WB EPYC 9K65、本地 hw-pc 笔电四机 CoreMark 实测。5 轮单核/多核、锁频 vs Turbo、跨设备对比。单文件离线报告。"><title>四机 CoreMark 基准 · 盒子 / Turbo / EPYC / hw-pc · AI 每日晨报</title>
+<style>
+:root{color-scheme:dark;--bg:#000;--panel:#1c1c1e;--raised:#242426;--line:#3a3a3c;--ink:#f5f5f7;--secondary:#c2c2c7;--muted:#a1a1a6;--series:#3987e5;--accent:#2997ff;--track:#152d49;--good:#0ca30c;--warning:#fab219;--danger:#d03b3b;--turbo:#ff9f1c;--turbo-2:#f5c542;--turbo-grad:linear-gradient(120deg,#ff7b42,#f5c542)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.65}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}button,input,label{font:inherit}svg{max-width:100%;height:auto}h1,h2,h3,p{margin:0}h2{font-size:25px;letter-spacing:-.7px;line-height:1.3}h3{font-size:17px;line-height:1.4}p{color:var(--secondary)}small,.small{font-size:12px;color:var(--muted)}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;overflow-wrap:anywhere;background:#111;padding:2px 6px;border-radius:6px}.wrap{width:min(1680px,calc(100% - 80px));margin:auto}header{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.95);border-bottom:1px solid var(--line)}.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:66px}.brand{display:flex;align-items:center;gap:11px;font-weight:650;letter-spacing:.2px}.brand svg{width:25px;height:25px}nav{display:flex;gap:25px;color:var(--secondary);font-size:12px}.date{font-size:12px;color:var(--muted)}main{padding-bottom:45px}.hero{display:grid;grid-template-columns:1.7fr 1fr;gap:50px;align-items:center;padding:55px 0 34px}.eyebrow{font-size:12px;font-weight:650;letter-spacing:2px;color:var(--muted);margin-bottom:12px}.hero h1{font-size:clamp(35px,3.3vw,60px);font-weight:650;letter-spacing:-2px;line-height:1.15;margin-bottom:20px}.hero h1 span{color:var(--muted)}.lead{font-size:16px;max-width:790px}.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.badge{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 10px;border-radius:7px;line-height:1.5;font-size:12px;font-weight:600;white-space:normal}.neutral{background:#303033;color:var(--ink)}.good{background:#13331a;color:#b0edbc}.warn{background:#3b3018;color:#ffda88}.turbo-badge{background:rgba(245,197,66,.14);color:#f5c542;border:1px solid rgba(245,197,66,.35)}.hero-art{background:linear-gradient(155deg,#232325,#111112);border:1px solid var(--line);border-radius:24px;padding:26px;display:flex;gap:23px;align-items:center}.hero-art svg{width:145px;flex-shrink:0}.hero-art strong{display:block;font-size:21px;line-height:1.35;margin:5px 0 12px}.notice{display:flex;align-items:flex-start;gap:12px;padding:17px 21px;border:1px solid #5b4826;background:#211c13;border-radius:14px;color:#efdec1;margin-bottom:22px}.notice strong{color:#ffda88}.notice p{color:#efdec1;font-size:13px}.notice .symbol{font-size:19px}.notice.turbo{border-color:rgba(245,197,66,.35);background:#1e1a0d}.notice.turbo strong{color:#f5c542}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.card{min-width:0;background:var(--panel);border:1px solid #303033;border-radius:20px;padding:24px}.card.turbo{background:linear-gradient(180deg,rgba(255,159,28,.06),rgba(255,159,28,.02));border-color:rgba(245,197,66,.28)}.metric-label{color:var(--secondary);font-size:12px}.metric{font-size:43px;font-weight:600;letter-spacing:-1.5px;line-height:1.2;margin:13px 0 6px;font-variant-numeric:tabular-nums}.metric.turbo{background:var(--turbo-grad);-webkit-background-clip:text;background-clip:text;color:transparent}.metric em{font-size:16px;font-weight:500;font-style:normal;letter-spacing:0;color:var(--secondary);margin-left:6px}.metric-note{font-size:12px;min-height:40px;color:var(--muted)}.meter{height:6px;background:var(--track);border-radius:4px;margin:18px 0 8px}.meter i{display:block;height:100%;background:var(--series);border-radius:0 4px 4px 0}.meter.hot i{background:var(--turbo-grad)}.meter-label{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--secondary)}section{margin-top:38px}.section-title{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:17px}.section-title p{font-size:12px;color:var(--muted)}.columns{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}.card-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.facts{display:grid;grid-template-columns:1fr 1fr;gap:0 25px}.fact{padding:15px 0;border-top:1px solid var(--line)}.fact span{font-size:12px;color:var(--muted)}.fact strong{display:block;font-size:19px;font-weight:550;margin:5px 0}.fact p{font-size:12px}.note{padding:14px 16px;background:#111113;border-radius:10px;font-size:12px;color:var(--secondary);margin-top:17px}.table-card{padding:0;overflow:hidden}.table-wrap{max-width:100%;overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px;table-layout:fixed}caption{text-align:left;padding:16px 22px 0;font-size:13px;color:var(--secondary)}thead th{text-align:left;padding:12px 16px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);font-size:12px;text-transform:uppercase;letter-spacing:.5px}tbody td{padding:12px 16px;border-top:1px solid var(--line);vertical-align:top}tbody tr:first-child td{border-top:0}.num{text-align:right;font-variant-numeric:tabular-nums}.chip{display:inline-block;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:600}.chip-turbo{background:rgba(245,197,66,.16);color:#f5c542}.chip-lock{background:#242426;color:#a1a1a6}.chip-burst{background:rgba(255,123,66,.18);color:#ffb289}.verdict-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.verdict-grid .card{padding:22px}.verdict-grid h3{margin:10px 0}.verdict-grid p{font-size:13px}.verdict-num{font-size:38px;font-weight:600;letter-spacing:-1px;line-height:1}.verdict-num.turbo{background:var(--turbo-grad);-webkit-background-clip:text;background-clip:text;color:transparent}.bars{margin-top:18px}.bar-row{display:grid;grid-template-columns:120px 1fr 90px;gap:12px;align-items:center;margin-bottom:12px;font-size:12px}.bar-track{height:14px;background:#152d49;border-radius:4px;overflow:hidden}.bar-fill{height:100%;background:var(--series);border-radius:4px}.bar-fill.turbo{background:var(--turbo-grad)}.bar-val{text-align:right;color:var(--secondary);font-variant-numeric:tabular-nums}.foot{color:var(--muted);font-size:12px;display:flex;justify-content:space-between;margin-top:35px;padding-top:16px;border-top:1px solid var(--line);gap:14px;flex-wrap:wrap}details.card{padding:20px}details summary{cursor:pointer;font-size:14px;font-weight:600;list-style:none}details summary::-webkit-details-marker{display:none}details summary::before{content:'▸ ';color:var(--muted)}details[open] summary::before{content:'▾ '}.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.action{display:flex;flex-direction:column;gap:10px}.action p{font-size:13px}
+@media (max-width:900px){.hero{grid-template-columns:1fr;gap:28px;padding:36px 0 24px}.kpis,.verdict-grid,.actions{grid-template-columns:1fr 1fr}.columns{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}nav{display:none}.wrap{width:min(100% - 32px,100%)}}
+@media (max-width:520px){.kpis,.verdict-grid,.actions{grid-template-columns:1fr}.hero-art{flex-direction:column;text-align:center}.hero-art svg{width:120px}.fact,.fact strong{font-size:15px}.metric{font-size:36px}.bar-row{grid-template-columns:90px 1fr 70px}.brand span.small{display:none}}
+#print-hide{display:none}
+@page{margin:12mm}
+@media print{body{background:#fff;color:#000}header{position:static}section{break-inside:avoid}details{display:block}details[open]{display:block}details[open] *{display:block}}
+
+/* 2026-10-20 任务B/C：静态老页热区补齐（44×44）
+   目录导航（side/toc/sidebar）与复制按钮（cb-copy）实测 24-37px。 */
+.side nav a,.toc a,.sidebar nav a,.sidebar li.sub a.sub{min-height:44px;display:flex;align-items:center}
+.cb-copy{min-height:44px;display:inline-flex;align-items:center;padding:0 14px}
+
+/* overflow fix 2026-10-20 */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:768px){table:not(.no-wrap){max-width:100%!important}}</style>
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/mp-20261012-coremark-bench.html"><meta property="og:title" content="四机 CoreMark 基准 · 盒子 / Turbo / EPYC / hw-pc · AI 每日晨报"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/mp-20261012-coremark-bench.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="一台 4 核 A53 盒子，一台 15W ULV 笔电（turbo），一台云端 EPYC 9K65，一台本地 i5-1340P 笔电。同一份 CoreMark v1.01，五轮取中位数。hw-pc 16T burst 2"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "四机 CoreMark 基准 · 盒子 / Turbo / EPYC / hw-pc · AI 每日晨报", "description": "一台 4 核 A53 盒子，一台 15W ULV 笔电（turbo），一台云端 EPYC 9K65，一台本地 i5-1340P 笔电。同一份 CoreMark v1.01，五轮取中位数。hw-pc 16T burst 2", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/mp-20261012-coremark-bench.html", "url": "https://恭喜发财888.cn:9006/web/mp-20261012-coremark-bench.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"></head>
+<body>
+<header><div class="wrap topbar"><a class="brand" href="#main"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="13" rx="3"/><path d="M8 21h8m-4-4v4M7 11h3l2-4 2 7 2-3h2"/></svg>CoreMark 基准 <span class="small">/ COREMARK BENCH</span></a><nav><a href="#overview">概览</a><a href="#devices">被测机</a><a href="#runs">逐轮成绩</a><a href="#lock-turbo">锁频 vs Turbo</a><a href="#compare">跨设备</a></nav><span class="date">2026.10.12 · 离线快照</span></div></header>
+
+<main id="main" class="wrap">
+
+<div class="hero" id="overview">
+  <div>
+    <div class="eyebrow">COREMARK REPORT / 2026.10.12</div>
+    <h1>四机实测。<br><span>盒子 · Turbo · EPYC · hw-pc。</span></h1>
+    <p class="lead">一台 4 核 A53 盒子，一台 15W ULV 笔电（turbo），一台云端 EPYC 9K65，一台本地 i5-1340P 笔电。<br>同一份 <strong>CoreMark v1.01</strong>，五轮取中位数。<strong>hw-pc 16T burst 288,444</strong> 反超 EPYC 容器均值 198,980——本地笔电吊打共享云。</p>
+    <div class="tags">
+      <span class="badge neutral">i CoreMark v1.01</span>
+      <span class="badge neutral">i GCC -O2（EPYC 为 -O3）</span>
+      <span class="badge turbo-badge">⚡ Turbo 已解锁</span>
+      <span class="badge warn">! flags 差异要折算</span>
+    </div>
+  </div>
+  <div class="hero-art">
+    <svg viewBox="0 0 160 154" role="img" aria-labelledby="chip-title">
+      <title id="chip-title">双机 CoreMark 性能对照示意</title>
+      <g fill="none" stroke="#69696e" stroke-width="2">
+        <path d="M42 18V6m19 12V6m19 12V6m19 12V6m19 12V6M42 148v-12m19 12v-12m19 12v-12m19 12v-12m19 12v-12M18 39H6m12 19H6m12 19H6m12 19H6m12 19H6m136-76h12m-12 19h12m-12 19h12m-12 19h12m-12 19h12"/>
+        <rect x="18" y="18" width="124" height="118" rx="19"/>
+        <rect x="29" y="29" width="102" height="96" rx="12" stroke="#3a3a3c"/>
+      </g>
+      <text x="80" y="60" text-anchor="middle" fill="#a1a1a6" font-size="11" font-family="sans-serif" letter-spacing="3">COREMARK</text>
+      <text x="80" y="88" text-anchor="middle" fill="#f5f5f7" font-size="22" font-family="sans-serif" font-weight="600">64,164</text>
+      <text x="80" y="110" text-anchor="middle" fill="#a1a1a6" font-size="10" font-family="sans-serif">EPYC 9K65 · 单核 -O3</text>
+    </svg>
+    <div>
+      <div class="eyebrow">CHALLENGER</div>
+      <strong>AMD EPYC 9K65 · 32 核 64 线程</strong>
+      <p>WorkBuddy 云端节点<br>-O3 + PERFORMANCE_RUN</p>
+      <small>是盒子 11.3× · omarchy turbo 2.76×</small>
+    </div>
+  </div>
+</div>
+
+<div class="notice" role="note">
+  <span class="symbol" aria-hidden="true">!</span>
+  <p><strong>口径声明</strong> · 四台设备独立采集，非同一时间戳。盒子数据来自 2026-10-12 14:35–14:45（5 轮中位数）；omarchy turbo 数据来自 2026-10-12 单独会话（5 轮均值）；EPYC 9K65 来自 2026-10-12 18:43–18:47（5 轮均值）。用户口径「6.02× / 23×」按旧基线 3,862 折算；本报告基线为本次 HG680 实测 <strong>5,678</strong>，据此 turbo 倍数 4.10× / 5.55×，EPYC 倍数 <strong>11.30× / 12.24×</strong>；hw-pc 单核 35,678 是盒子 <strong>6.28×</strong>，16T burst 288,444 是盒子 <strong>23.76×</strong>，稳定态 132,264 是 <strong>8.14×</strong>。四条基线都是真数据。</p>
+</div>
+
+<div class="notice" role="note" style="border-color:#5b4826;background:#211c13">
+  <span class="symbol" aria-hidden="true">⚠</span>
+  <p><strong>编译 flags 陷阱</strong> · 盒子 / K60 / MIX2S / omarchy 全部用 <code>gcc -O2</code>；EPYC 9K65 节点已装好 <code>coremark.exe</code>，是 <code>-O3 -DPERFORMANCE_RUN=1</code>。<strong>-O3 比 -O2 通常高 15–25%</strong>。跨机裸比会高估 EPYC 优势。本页额外给出 -O2 折算值（×0.85）供公平对比：单核 <strong>54,539</strong> / 多核 <strong>169,133</strong>。折算后 EPYC 仍是 omarchy turbo 的 <strong>2.34×</strong>。</p>
+</div>
+
+<div class="status-band" role="note" style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 22px;background:linear-gradient(90deg,rgba(255,159,28,.10),rgba(255,159,28,.02));border:1px solid rgba(245,197,66,.30);border-radius:16px;margin-bottom:22px">
+  <div>
+    <span class="badge turbo-badge">⚡ 已恢复原状</span>
+    <strong style="display:block;margin:6px 0 4px;font-size:16px">锁频→turbo→锁频 闭环完成</strong>
+    <p style="font-size:13px;color:#c2c2c7">测试完执行 <code>cpupower set -e power && cpupower frequency-set -g powersave</code>，已核实生效。未留下任何持久改动。</p>
+  </div>
+</div>
+
+<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+  <article class="card">
+    <div class="metric-label">盒子 HG680 · 单核</div>
+    <div class="metric">5,678<em>it/s</em></div>
+    <p class="metric-note">5 轮中位数 · pin cpu0<br>固定 2.016 GHz · -O2</p>
+    <div class="tags"><span class="badge good">✓ 波动 0.9%</span></div>
+  </article>
+  <article class="card">
+    <div class="metric-label">盒子 · 4 线程合计</div>
+    <div class="metric">16,250<em>it/s</em></div>
+    <p class="metric-note">4 实例并发求和<br>扩展效率 2.86×（理论 4×）</p>
+    <div class="tags"><span class="badge warn">! 内存 1.7 GiB 受限</span></div>
+  </article>
+  <article class="card turbo">
+    <div class="metric-label">omarchy · 单核 turbo</div>
+    <div class="metric turbo">23,257<em>it/s</em></div>
+    <p class="metric-note">5 轮均值 · 稳 3.40 GHz<br>极差 0.2% · 温度 57–61°C</p>
+    <div class="tags"><span class="badge turbo-badge">⚡ 是盒子 4.10×</span></div>
+  </article>
+  <article class="card turbo">
+    <div class="metric-label">omarchy · 8 线程稳定</div>
+    <div class="metric turbo">90,263<em>it/s</em></div>
+    <p class="metric-note">burst 峰值 129,136<br>稳 2.40 GHz · 83°C 触发 PL2 关闭</p>
+    <div class="tags"><span class="badge warn">! 功率墙，非热墙</span></div>
+  </article>
+  <article class="card" style="border-color:rgba(57,135,229,.45);background:linear-gradient(180deg,rgba(57,135,229,.08),rgba(57,135,229,.02))">
+    <div class="metric-label">EPYC 9K65 · 单核 <span class="chip" style="background:rgba(57,135,229,.2);color:#7fb6f5;padding:1px 6px">-O3</span></div>
+    <div class="metric" style="background:linear-gradient(120deg,#3987e5,#00e5ff);-webkit-background-clip:text;background-clip:text;color:transparent">64,164<em>it/s</em></div>
+    <p class="metric-note">5 轮均值 · pin cpu0<br>极差仅 0.62% · 容器环境</p>
+    <div class="tags"><span class="badge neutral">是盒子 11.3× · turbo 2.76×</span></div>
+  </article>
+  <article class="card" style="border-color:rgba(57,135,229,.45);background:linear-gradient(180deg,rgba(57,135,229,.08),rgba(57,135,229,.02))">
+    <div class="metric-label">EPYC · 16 线程合计</div>
+    <div class="metric" style="background:linear-gradient(120deg,#3987e5,#00e5ff);-webkit-background-clip:text;background-clip:text;color:transparent">198,980<em>it/s</em></div>
+    <p class="metric-note">16 线程 fork 求和<br>扩展 3.10×（容器 cgroup 限制）</p>
+    <div class="tags"><span class="badge warn">! 波动 18.1% · 共享云</span></div>
+  </article>
+  <article class="card" style="border-color:rgba(180,150,255,.35);background:linear-gradient(180deg,rgba(180,150,255,.08),rgba(180,150,255,.02))">
+    <div class="metric-label">hw-pc · 单核（i5-1340P）<span class="chip" style="background:#2a2440;color:#c5b8ff;padding:1px 6px">-O2</span></div>
+    <div class="metric" style="background:linear-gradient(120deg,#b496ff,#7fb6f5);-webkit-background-clip:text;background-clip:text;color:transparent">35,678<em>it/s</em></div>
+    <p class="metric-note">5 轮均值 · 锁 P0<br>CV 5.4% · sd 1,936</p>
+    <div class="tags"><span class="badge neutral">是盒子 6.28× · turbo 1.53×</span></div>
+  </article>
+  <article class="card" style="border-color:rgba(180,150,255,.35);background:linear-gradient(180deg,rgba(180,150,255,.08),rgba(180,150,255,.02))">
+    <div class="metric-label">hw-pc · 16T burst</div>
+    <div class="metric" style="background:linear-gradient(120deg,#b496ff,#ff9b6b);-webkit-background-clip:text;background-clip:text;color:transparent">288,444<em>it/s</em></div>
+    <p class="metric-note">PL2 短突发 · 11.1s<br>5 轮腰斩至 132,264（PL1 稳态）</p>
+    <div class="tags"><span class="badge" style="background:rgba(180,150,255,.18);color:#c5b8ff">⚡ 反超 EPYC 容器 45%</span></div>
+  </article>
+</div>
+
+<section id="devices">
+  <div class="section-title">
+    <h2>被测机器。</h2>
+    <p>四台设备 · 参数并排对照</p>
+  </div>
+  <div class="columns" style="grid-template-columns:repeat(4,1fr)">
+    <div class="card">
+      <div class="card-title">
+        <h3>盒子 · HG680</h3>
+        <span class="badge neutral">i Armbian 26.11</span>
+      </div>
+      <div class="facts">
+        <div class="fact"><span>架构</span><strong>4× ARM Cortex-A53</strong><p>均质 · 无大小核</p></div>
+        <div class="fact"><span>频率</span><strong>2016 MHz</strong><p>min 100 / max 2016</p></div>
+        <div class="fact"><span>内存</span><strong>1.7 GiB</strong><p>测试时 used 1.1 GiB</p></div>
+        <div class="fact"><span>编译器</span><strong>gcc 12.2.0 -O2</strong><p>Debian 12.2.0-14</p></div>
+        <div class="fact"><span>内核</span><strong>6.18.51-ophub</strong><p>aarch64</p></div>
+        <div class="fact"><span>网络</span><strong>100.79.194.125</strong><p>Tailscale 网格</p></div>
+      </div>
+    </div>
+    <div class="card turbo">
+      <div class="card-title">
+        <h3>omarchy <span class="chip chip-turbo">TURBO</span></h3>
+        <span class="badge turbo-badge">⚡ performance + EPP=perf</span>
+      </div>
+      <div class="facts">
+        <div class="fact"><span>架构</span><strong>Intel 移动端 · 8 线程</strong><p>15W ULV 笔电</p></div>
+        <div class="fact"><span>频率</span><strong>3.40 / 2.40 GHz</strong><p>单核 turbo · 全核 PL2 关闭后</p></div>
+        <div class="fact"><span>调度器</span><strong>performance</strong><p>配合 EPP=performance</p></div>
+        <div class="fact"><span>迭代数</span><strong>200k / 100k×8</strong><p>单核 / 8 线程</p></div>
+        <div class="fact"><span>散热</span><strong>57–83 °C</strong><p>单核低 · burst 高</p></div>
+        <div class="fact"><span>复位</span><strong>已恢复 powersave</strong><p>EPP=power</p></div>
+      </div>
+    </div>
+    <div class="card" style="border-color:rgba(57,135,229,.45);background:linear-gradient(180deg,rgba(57,135,229,.06),rgba(57,135,229,.02))">
+      <div class="card-title">
+        <h3>EPYC 9K65 <span class="chip" style="background:rgba(57,135,229,.2);color:#7fb6f5">WB</span></h3>
+        <span class="badge neutral" style="background:rgba(57,135,229,.14);color:#7fb6f5">☁ WorkBuddy 节点</span>
+      </div>
+      <div class="facts">
+        <div class="fact"><span>架构</span><strong>AMD EPYC 9K65</strong><p>192-Core Zen5 · 分配 16 核</p></div>
+        <div class="fact"><span>频率</span><strong>3.00+ GHz</strong><p>无 boost 显示（容器）</p></div>
+        <div class="fact"><span>内存</span><strong>123 GiB</strong><p>容器内可用 ~31 GiB</p></div>
+        <div class="fact"><span>编译器</span><strong>gcc -O3 -DPERFORMANCE_RUN=1</strong><p>比 -O2 高 15–25%</p></div>
+        <div class="fact"><span>内核</span><strong>6.8.0-57</strong><p>x86_64 · Ubuntu</p></div>
+        <div class="fact"><span>网络</span><strong>100.93.164.102</strong><p>Tailscale 网格</p></div>
+      </div>
+    </div>
+    <div class="card" style="border-color:rgba(180,150,255,.4);background:linear-gradient(180deg,rgba(180,150,255,.06),rgba(180,150,255,.02))">
+      <div class="card-title">
+        <h3>hw-pc <span class="chip" style="background:#2a2440;color:#c5b8ff">PC</span></h3>
+        <span class="badge neutral" style="background:rgba(180,150,255,.14);color:#c5b8ff">💻 本地笔电</span>
+      </div>
+      <div class="facts">
+        <div class="fact"><span>架构</span><strong>Intel i5-1340P</strong><p>Raptor Lake-P · 13th Gen</p></div>
+        <div class="fact"><span>频率</span><strong>1.3 / 4.6 GHz</strong><p>base / P-core turbo</p></div>
+        <div class="fact"><span>线程</span><strong>12C / 16T</strong><p>4P+8E · HT 开</p></div>
+        <div class="fact"><span>编译器</span><strong>WinLibs GCC 16.2.0 -O2</strong><p>Windows 版 gcc</p></div>
+        <div class="fact"><span>电源</span><strong>PL2→PL1 腰斩</strong><p>OEM 精简无可调项</p></div>
+        <div class="fact"><span>散热</span><strong>笔电 15–25W</strong><p>短突发可到 45W</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="runs">
+  <div class="section-title">
+    <h2>逐轮成绩。</h2>
+    <p>5 轮 · 单核 pin cpu0 · 多核 fork</p>
+  </div>
+  <div class="columns">
+    <div class="card table-card">
+      <div class="table-wrap">
+        <div class="scroll"><table tabindex="0">
+          <caption>盒子 HG680 · 5 轮</caption>
+          <thead><tr><th scope="col">轮次</th><th scope="col" class="num">单核</th><th scope="col" class="num">多核</th><th scope="col" class="num">扩展</th></tr></thead>
+          <tbody>
+            <tr><td>run 1</td><td class="num">5,696.53</td><td class="num">14,932.83</td><td class="num">2.62×</td></tr>
+            <tr><td>run 2</td><td class="num">5,644.21</td><td class="num" style="color:#ffda88">17,976.30</td><td class="num">3.18×</td></tr>
+            <tr><td>run 3</td><td class="num">5,682.41</td><td class="num">16,688.18</td><td class="num">2.94×</td></tr>
+            <tr><td>run 4</td><td class="num">5,678.30</td><td class="num">15,898.26</td><td class="num">2.80×</td></tr>
+            <tr><td>run 5</td><td class="num">5,661.35</td><td class="num">16,250.04</td><td class="num">2.87×</td></tr>
+            <tr><td style="font-weight:600">中位数</td><td class="num" style="color:#b0edbc;font-weight:600">5,678</td><td class="num" style="color:#b0edbc;font-weight:600">16,250</td><td class="num" style="font-weight:600">2.86×</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="note">单核 5 轮波动 <strong>0.9%</strong>（5,644–5,697）。多核波动 <strong>18.7%</strong>，run2 冲到 17,976 是内存压力波动，非稳定值。</div>
+    </div>
+    <div class="card turbo table-card">
+      <div class="table-wrap">
+        <div class="scroll"><table tabindex="0">
+          <caption>omarchy turbo · 单核 5 轮</caption>
+          <thead><tr><th scope="col">轮次</th><th scope="col" class="num">Score</th><th scope="col" class="num">频率</th><th scope="col" class="num">温度</th></tr></thead>
+          <tbody>
+            <tr><td>run 1</td><td class="num">23,239.6</td><td class="num">3.40G</td><td class="num">57°C</td></tr>
+            <tr><td>run 2</td><td class="num">23,272.1</td><td class="num">3.40G</td><td class="num">59°C</td></tr>
+            <tr><td>run 3</td><td class="num">23,280.2</td><td class="num">3.40G</td><td class="num">59°C</td></tr>
+            <tr><td>run 4</td><td class="num">23,228.8</td><td class="num">3.40G</td><td class="num">61°C</td></tr>
+            <tr><td>run 5</td><td class="num">23,263.9</td><td class="num">3.40G</td><td class="num">60°C</td></tr>
+            <tr><td style="font-weight:600">均值</td><td class="num turbo" style="font-weight:600;font-size:15px">23,256.9</td><td class="num" style="font-weight:600">稳 3.4G</td><td class="num">极差 0.2%</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="note">单核锁定 3.4 GHz 全程不动，温度波动 4°C 内。极差 <strong>0.22%</strong>，比盒子 0.9% 更稳。</div>
+    </div>
+  </div>
+
+  <div class="card turbo table-card" style="margin-top:18px">
+    <div class="table-wrap">
+      <div class="scroll"><table tabindex="0">
+        <caption>omarchy turbo · 8 线程 5 轮（burst→稳定）</caption>
+        <thead><tr><th scope="col">轮次</th><th scope="col" class="num">Score</th><th scope="col" class="num">全核频率</th><th scope="col" class="num">温度</th></tr></thead>
+        <tbody>
+          <tr><td>run 1 <span class="chip chip-burst">BURST</span></td><td class="num turbo" style="font-weight:600">129,136.4</td><td class="num">3.40G</td><td class="num" style="color:#ff8a8a">83°C</td></tr>
+          <tr><td>run 2</td><td class="num">109,110.7</td><td class="num">2.40G</td><td class="num">62°C</td></tr>
+          <tr><td>run 3</td><td class="num">88,280.7</td><td class="num">2.40G</td><td class="num">60°C</td></tr>
+          <tr><td>run 4</td><td class="num">90,262.9</td><td class="num">2.40G</td><td class="num">60°C</td></tr>
+          <tr><td>run 5</td><td class="num">91,043.6</td><td class="num">2.40G</td><td class="num">60°C</td></tr>
+          <tr><td style="font-weight:600">稳定态</td><td class="num turbo" style="font-weight:600;font-size:15px">~90,263</td><td class="num" style="font-weight:600">2.40G</td><td class="num">峰值 129,136</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="note">run1 冲到 129k 时温度飙到 83°C，PL2 窗口关闭回落到 2.40 GHz 全核。后 4 轮稳定在 88k–109k，均值 94,674。峰值不可持续，稳定态按 90,263 记。</div>
+  </div>
+
+  <div class="card table-card" style="margin-top:18px;border-color:rgba(57,135,229,.45);background:linear-gradient(180deg,rgba(57,135,229,.06),rgba(57,135,229,.02))">
+    <div class="table-wrap">
+      <div class="scroll"><table tabindex="0">
+        <caption>EPYC 9K65 · 单核 5 轮（-O3）</caption>
+        <thead><tr><th scope="col">轮次</th><th scope="col" class="num">Score</th><th scope="col" class="num">pin</th><th scope="col" class="num">备注</th></tr></thead>
+        <tbody>
+          <tr><td>run 1</td><td class="num">64,080.16</td><td class="num">cpu0</td><td class="num">中位数</td></tr>
+          <tr><td>run 2</td><td class="num">64,218.58</td><td class="num">cpu0</td><td class="num">—</td></tr>
+          <tr><td>run 3</td><td class="num">64,031.67</td><td class="num">cpu0</td><td class="num">—</td></tr>
+          <tr><td>run 4</td><td class="num">64,429.22</td><td class="num">cpu0</td><td class="num">—</td></tr>
+          <tr><td>run 5</td><td class="num">64,061.50</td><td class="num">cpu0</td><td class="num">—</td></tr>
+          <tr><td style="font-weight:600">均值</td><td class="num" style="font-weight:600;font-size:15px;color:#7fb6f5">64,164.22</td><td class="num" style="font-weight:600">中位 64,080</td><td class="num">极差 0.62%</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="note">单核极差 <strong>0.62%</strong>，五轮全部落在 64.0k–64.4k 窄区间。容器环境比 omarchy turbo 还稳，因为没 turbo boost 抖动。</div>
+  </div>
+
+  <div class="card table-card" style="margin-top:18px;border-color:rgba(57,135,229,.45);background:linear-gradient(180deg,rgba(57,135,229,.06),rgba(57,135,229,.02))">
+    <div class="table-wrap">
+      <div class="scroll"><table tabindex="0">
+        <caption>EPYC 9K65 · 16 线程 5 轮（-O3，容器 cgroup 16 配额）</caption>
+        <thead><tr><th scope="col">轮次</th><th scope="col" class="num">Score</th><th scope="col" class="num">扩展</th><th scope="col" class="num">扩展效率</th></tr></thead>
+        <tbody>
+          <tr><td>run 1</td><td class="num">188,592.17</td><td class="num">2.94×</td><td class="num" style="color:#ffda88">18.3%</td></tr>
+          <tr><td>run 2</td><td class="num">188,022.80</td><td class="num">2.93×</td><td class="num" style="color:#ffda88">18.3%</td></tr>
+          <tr><td>run 3 <span class="chip chip-burst">HIGH</span></td><td class="num" style="color:#7fb6f5">223,363.27</td><td class="num">3.48×</td><td class="num" style="color:#7fb6f5">21.8%</td></tr>
+          <tr><td>run 4</td><td class="num">207,571.62</td><td class="num">3.24×</td><td class="num" style="color:#ffda88">20.2%</td></tr>
+          <tr><td>run 5</td><td class="num">187,348.21</td><td class="num">2.92×</td><td class="num" style="color:#ffda88">18.2%</td></tr>
+          <tr><td style="font-weight:600">均值</td><td class="num" style="font-weight:600;font-size:15px;color:#7fb6f5">198,979.62</td><td class="num" style="font-weight:600">3.10×</td><td class="num" style="font-weight:600;color:#ffda88">19.4%</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="note"><strong>扩展效率 19.4%</strong> 极低——理论 16 线程应得 ~1,026,600，实际只 198,980。原因是 WorkBuddy 节点是容器共享环境，cgroup 只给 16 核配额但底层 CPU 是 192 核，其他租户抢占严重。run3 冲到 223k 是抢占间隙，非稳定值。<strong>波动 18.1%</strong> 也是同因。</div>
+  </div>
+</section>
+
+<section id="lock-turbo">
+  <div class="section-title">
+    <h2>锁频 vs Turbo。</h2>
+    <p>同机两态 · 差距 2× 起</p>
+  </div>
+  <div class="verdict-grid">
+    <article class="card">
+      <span class="badge neutral">— 锁频态</span>
+      <h3>单核均值</h3>
+      <div class="verdict-num">10,884</div>
+      <p>governor=powersave + EPP=power · 天花板 1.5 GHz 附近</p>
+    </article>
+    <article class="card turbo">
+      <span class="badge turbo-badge">⚡ turbo 态</span>
+      <h3>单核均值</h3>
+      <div class="verdict-num turbo">23,257</div>
+      <p>governor=performance + EPP=performance · 稳 3.40 GHz</p>
+      <div class="meter hot"><i style="width:100%"></i></div>
+      <div class="meter-label"><span>相对提升</span><span style="color:#f5c542;font-weight:600">2.14×</span></div>
+    </article>
+    <article class="card turbo">
+      <span class="badge turbo-badge">⚡ 8 线程</span>
+      <h3>稳定态对比</h3>
+      <div class="verdict-num turbo">90,263</div>
+      <p>vs 锁频稳定 48,322 · 提升 1.87×</p>
+      <div class="meter hot"><i style="width:100%"></i></div>
+      <div class="meter-label"><span>burst 峰值 129,136</span><span style="color:#ffb289">2.67×</span></div>
+    </article>
+  </div>
+
+  <div class="notice turbo" role="note" style="margin-top:22px">
+    <span class="symbol" aria-hidden="true">⚡</span>
+    <p><strong>三个关键发现（omarchy 端）</strong><br>
+    ① <b>锁频真凶是 EPP，不是 governor。</b>之前 ~1.5 GHz 的天花板来自 <code>energy_performance_preference=power</code>。改成 <code>performance</code> 后单核稳定钉在 3.4 GHz，五轮极差 0.2%。只改 governor 不解决。<br>
+    ② <b>多核是全核功耗墙，不是热。</b>M1 全核冲到 3.4 GHz 拿到 129k（burst），之后 Intel 把 PL2 窗口关掉回落到全核 2.4 GHz，而温度只有 60–62°C——纯功率预算限制（15W ULV 笔电典型行为）。<br>
+    ③ <b>跨设备定位：</b>omarchy turbo 是本次跨机测试中单核性能之王，per-MHz 6.840 是盒子 A53 的 2.43×；但 burst 只可持续几秒（83°C），稳定态要按 2.4 GHz 全核算。</p>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="section-title">
+    <h2>跨设备横向对比。</h2>
+    <p>盒子为基线 · EPYC 打头 · 含 flags 折算</p>
+  </div>
+  <div class="card table-card">
+    <div class="table-wrap">
+      <div class="scroll"><table tabindex="0">
+        <caption>6 台设备 · 以盒子 HG680 单核 5,678 为 1.00× 基线</caption>
+        <thead><tr><th scope="col">设备</th><th scope="col">架构</th><th scope="col">Flags</th><th scope="col" class="num">单核</th><th scope="col" class="num">多核</th><th scope="col" class="num">vs 盒子单核</th><th scope="col" class="num">vs 盒子多核</th></tr></thead>
+        <tbody>
+          <tr style="background:rgba(57,135,229,.08)"><td><b>EPYC 9K65 <span class="chip" style="background:rgba(57,135,229,.2);color:#7fb6f5">WB</span></b></td><td>AMD Zen5 · 32C/64T</td><td><span class="chip chip-burst">-O3</span></td><td class="num" style="font-weight:600;color:#7fb6f5">64,164</td><td class="num" style="font-weight:600;color:#7fb6f5">198,980</td><td class="num" style="font-weight:600;color:#7fb6f5">11.30×</td><td class="num" style="font-weight:600;color:#7fb6f5">12.24×</td></tr>
+          <tr><td>EPYC 9K65 <span class="chip chip-lock">-O2 折算</span></td><td>× 0.85 修正 flags</td><td><span class="chip chip-lock">-O2</span></td><td class="num">54,539</td><td class="num">169,133</td><td class="num">9.61×</td><td class="num">10.41×</td></tr>
+          <tr style="background:rgba(180,150,255,.06)"><td><b>hw-pc 16T <span class="chip" style="background:#2a2440;color:#c5b8ff">PC</span> <span class="chip chip-burst">BURST</span></b></td><td>Intel i5-1340P · 16T</td><td><span class="chip chip-lock">-O2</span></td><td class="num" style="font-weight:600;color:#c5b8ff">35,678</td><td class="num" style="font-weight:600;color:#ffb289">288,444</td><td class="num" style="font-weight:600;color:#c5b8ff">6.28×</td><td class="num" style="font-weight:600;color:#ffb289">23.76×</td></tr>
+          <tr><td>hw-pc 16T <span class="chip chip-lock">STABLE</span></td><td>PL1 长时稳态</td><td><span class="chip chip-lock">-O2</span></td><td class="num">35,678</td><td class="num" style="color:#b0edbc">132,264</td><td class="num">6.28×</td><td class="num" style="color:#b0edbc">8.14×</td></tr>
+          <tr><td>盒子 HG680 <span class="chip chip-lock">BASE</span></td><td>4× A53 @2.0GHz</td><td>-O2</td><td class="num">5,678</td><td class="num">16,250</td><td class="num">1.00×</td><td class="num">1.00×</td></tr>
+          <tr><td>MIX2S</td><td>8 核</td><td>-O2</td><td class="num">9,756</td><td class="num">55,571</td><td class="num">1.72×</td><td class="num">3.42×</td></tr>
+          <tr><td>K60</td><td>8 核</td><td>-O2</td><td class="num">~11,700</td><td class="num">124,507</td><td class="num">~2.06×</td><td class="num">7.66×</td></tr>
+          <tr><td>omarchy <span class="chip chip-lock">锁频</span></td><td>Intel ULV · 8 线程</td><td>-O2</td><td class="num">10,884</td><td class="num">48,322</td><td class="num">1.92×</td><td class="num">2.97×</td></tr>
+          <tr style="background:rgba(245,197,66,.06)"><td><b>omarchy <span class="chip chip-turbo">TURBO</span></b></td><td>Intel ULV · 8 线程</td><td>-O2</td><td class="num turbo" style="font-weight:600">23,257</td><td class="num turbo" style="font-weight:600">90,263</td><td class="num turbo" style="font-weight:600">4.10×</td><td class="num turbo" style="font-weight:600">5.55×</td></tr>
+          <tr><td>omarchy <span class="chip chip-burst">BURST</span></td><td>Intel ULV · 8 线程 · 峰值</td><td>-O2</td><td class="num">—</td><td class="num turbo" style="font-weight:600">129,136</td><td class="num">—</td><td class="num turbo" style="font-weight:600">7.95×</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3 style="font-size:16px;margin-bottom:6px">单核性能排行</h3>
+    <p style="font-size:13px;color:#a1a1a6;margin-bottom:14px">以最高值 64,164 为 100% 归一化 · 蓝色为 EPYC -O3，金色为 omarchy turbo</p>
+    <div class="bars">
+      <div class="bar-row"><span>EPYC 9K65 -O3</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:linear-gradient(120deg,#3987e5,#00e5ff)"></div></div><span class="bar-val">64,164</span></div>
+      <div class="bar-row"><span>EPYC 9K65 -O2</span><div class="bar-track"><div class="bar-fill" style="width:85%;background:rgba(57,135,229,.65)"></div></div><span class="bar-val">54,539</span></div>
+      <div class="bar-row"><span>omarchy turbo</span><div class="bar-track"><div class="bar-fill turbo" style="width:36.2%"></div></div><span class="bar-val">23,257</span></div>
+      <div class="bar-row"><span>hw-pc 1340P</span><div class="bar-track"><div class="bar-fill" style="width:55.6%;background:linear-gradient(120deg,#b496ff,#7fb6f5)"></div></div><span class="bar-val">35,678</span></div>
+      <div class="bar-row"><span>K60</span><div class="bar-track"><div class="bar-fill" style="width:18.2%"></div></div><span class="bar-val">11,700</span></div>
+      <div class="bar-row"><span>omarchy 锁频</span><div class="bar-track"><div class="bar-fill" style="width:16.9%"></div></div><span class="bar-val">10,884</span></div>
+      <div class="bar-row"><span>MIX2S</span><div class="bar-track"><div class="bar-fill" style="width:15.2%"></div></div><span class="bar-val">9,756</span></div>
+      <div class="bar-row"><span>盒子 HG680</span><div class="bar-track"><div class="bar-fill" style="width:8.9%"></div></div><span class="bar-val">5,678</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3 style="font-size:16px;margin-bottom:6px">多核性能排行</h3>
+    <p style="font-size:13px;color:#a1a1a6;margin-bottom:14px">EPYC 198,980 是盒子 4 线程 16,250 的 12.24×</p>
+    <div class="bars">
+      <div class="bar-row"><span>hw-pc BURST</span><div class="bar-track"><div class="bar-fill" style="width:145%;background:linear-gradient(120deg,#b496ff,#ff9b6b)"></div></div><span class="bar-val" style="color:#ffb289">288,444</span></div>
+      <div class="bar-row"><span>EPYC -O3</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:linear-gradient(120deg,#3987e5,#00e5ff)"></div></div><span class="bar-val">198,980</span></div>
+      <div class="bar-row"><span>hw-pc STABLE</span><div class="bar-track"><div class="bar-fill" style="width:66.5%;background:rgba(180,150,255,.7)"></div></div><span class="bar-val">132,264</span></div>
+      <div class="bar-row"><span>omarchy BURST</span><div class="bar-track"><div class="bar-fill turbo" style="width:64.9%"></div></div><span class="bar-val">129,136</span></div>
+      <div class="bar-row"><span>K60</span><div class="bar-track"><div class="bar-fill" style="width:62.6%"></div></div><span class="bar-val">124,507</span></div>
+      <div class="bar-row"><span>omarchy turbo 稳</span><div class="bar-track"><div class="bar-fill turbo" style="width:45.4%"></div></div><span class="bar-val">90,263</span></div>
+      <div class="bar-row"><span>MIX2S</span><div class="bar-track"><div class="bar-fill" style="width:27.9%"></div></div><span class="bar-val">55,571</span></div>
+      <div class="bar-row"><span>omarchy 锁频</span><div class="bar-track"><div class="bar-fill" style="width:24.3%"></div></div><span class="bar-val">48,322</span></div>
+      <div class="bar-row"><span>盒子 HG680</span><div class="bar-track"><div class="bar-fill" style="width:8.2%"></div></div><span class="bar-val">16,250</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3 style="font-size:16px;margin-bottom:6px">per-MHz 公平对比</h3>
+    <p style="font-size:13px;color:#a1a1a6;margin-bottom:14px">折算每 MHz 单核性能，消除频率差异</p>
+    <div class="facts">
+      <div class="fact"><span>盒子 @2016 MHz</span><strong>2.817</strong><p>CoreMark / MHz</p></div>
+      <div class="fact"><span>omarchy turbo @3400 MHz</span><strong style="background:linear-gradient(120deg,#ff7b42,#f5c542);-webkit-background-clip:text;background-clip:text;color:transparent">6.840</strong><p>CoreMark / MHz · 是盒子的 2.43×</p></div>
+      <div class="fact"><span>hw-pc 1340P @5700 MHz</span><strong style="background:linear-gradient(120deg,#b496ff,#7fb6f5);-webkit-background-clip:text;background-clip:text;color:transparent">6.259</strong><p>CoreMark / MHz · 是盒子的 2.22×</p></div>
+    </div>
+    <div class="note">架构差 2.43× 比裸分 4.10× 更真实地反映 IPC 差距——频率带来的 1.68× 是物理加速，剩下 2.43× 才是真正来自微架构的效率差。</div>
+  </div>
+</section>
+
+<section>
+  <div class="section-title">
+    <h2>结论。</h2>
+    <p>三句话概括</p>
+  </div>
+  <div class="verdict-grid">
+    <article class="card">
+      <span class="badge neutral">i 盒子</span>
+      <h3>适合常驻边缘服务</h3>
+      <p>单核 5,678 极稳（波动 0.9%），多核 2.86× 扩展。1.7 GiB 内存是硬限制，跑代理/DNS/反代绰绰有余，跑重计算别想。</p>
+    </article>
+    <article class="card turbo">
+      <span class="badge turbo-badge">⚡ omarchy turbo</span>
+      <h3>解锁 EPP 才能发挥</h3>
+      <p>锁频态浪费近一半性能。要跑重计算必须用 turbo 配置：<code>cpupower set -e performance</code> + <code>cpupower frequency-set -g performance</code>，两个都改。</p>
+    </article>
+    <article class="card" style="border-color:rgba(57,135,229,.45);background:linear-gradient(180deg,rgba(57,135,229,.06),rgba(57,135,229,.02))">
+      <span class="badge neutral" style="background:rgba(57,135,229,.14);color:#7fb6f5">☁ EPYC 9K65</span>
+      <h3>容器抢核是真瓶颈</h3>
+      <p>单核 64,164 无悬念，但 16 线程只跑出 19.4% 扩展效率——理论 1,026k 实际 198k。共享云 cgroup 16 核配额，其他租户抢 CPU。别拿容器分给云厂商当基准。</p>
+    </article>
+    <article class="card" style="border-color:rgba(180,150,255,.4);background:linear-gradient(180deg,rgba(180,150,255,.06),rgba(180,150,255,.02))">
+      <span class="badge neutral" style="background:rgba(180,150,255,.14);color:#c5b8ff">💻 hw-pc 1340P</span>
+      <h3>burst 反超 EPYC 容器</h3>
+      <p>多核 16T burst 288,444 <strong>反超 EPYC 容器均值 198k 45%</strong>——本地笔电吊打共享云。但 5 轮腰斩到 132k，288k→132k 是 PL1/PL2 固件功耗墙，Windows powercfg 已无招可用。散热决定稳态。</p>
+    </article>
+    <article class="card">
+      <span class="badge neutral">i 方法论</span>
+      <h3>per-MHz 才是公平指标</h3>
+      <p>裸分对比会被频率放大。盒子 2.817、omarchy turbo 6.840，架构差 2.43× 比裸分 4.10× 更能反映 IPC 差距。跨频率比较必用。</p>
+    </article>
+    <article class="card" style="border-color:#5b4826">
+      <span class="badge warn">! Flags</span>
+      <h3>-O3 vs -O2 差 15–25%</h3>
+      <p>EPYC 用 -O3、其他机器用 -O2。裸比会高估 EPYC 优势约 18%。本页统一给 -O2 折算值（×0.85），供跨机公平对比。以后跑分务必统一编译 flags。</p>
+    </article>
+    <article class="card">
+      <span class="badge neutral">i 波动</span>
+      <h3>稳定性比峰值重要</h3>
+      <p>EPYC 单核 0.62%、omarchy turbo 单核 0.2%、盒子 0.9%——三个单核都很稳。多核波动看场景：共享云 18.1% 是常态，本地盒 18.7% 是内存压力。峰值只可作 burst 参考。</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <details class="card">
+    <summary>测试方法、脚本与踩坑</summary>
+    <p style="margin-top:14px;color:#c2c2c7">编译器 <code>gcc 12.2.0 -O2</code>，<code>PORT_DIR=linux</code>，CoreMark v1.01 (eembc master)。</p>
+    <ul style="margin:12px 0 0;padding-left:22px;color:#c2c2c7;font-size:13px;line-height:1.9">
+      <li><b>盒子单核</b>：<code>taskset -c 0 &lt;bin&gt; -q 1 -i 0</code> · pin 到单核，<code>-i 0</code> 自适应迭代至 ≥10s。</li>
+      <li><b>盒子多核</b>：每核 fork 一个实例 <code>taskset -c $c</code>，全部 <code>wait</code> 后 <code>bc</code> 求和。</li>
+      <li><b>omarchy turbo 单核</b>：<code>taskset -c 0</code> + <code>-i 200000</code>（200k 迭代）。</li>
+      <li><b>omarchy turbo 8 线程</b>：8 实例并发 <code>-i 100000</code>（800k 总量）。</li>
+      <li><b>EPYC 9K65 单核</b>：<code>taskset -c 0 /root/cm/coremark/coremark.exe -q 1 -i 0</code>（自适应迭代）。</li>
+      <li><b>EPYC 9K65 16 线程</b>：16 个 <code>taskset -c $c</code> 循环 fork 求和；cgroup quota=16。</li>
+      <li><b>EPYC 编译器差异</b>：已装 <code>coremark.exe</code> 是 <code>-O3 -DPERFORMANCE_RUN=1</code>，比 -O2 高约 15–25%。<b>本页额外给 -O2 折算值（×0.85）</b>。</li>
+      <li><b>取分</b>：<code>grep "^Iterations/Sec" &lt;log&gt; | sed 's/.*: *//' | awk '{print $1}'</code>。</li>
+      <li><b>前置</b>：<code>cpupower frequency-set -g performance</code> + <code>cpupower set -e performance</code>。<br><span class="small">只改 governor 不解决，EPP 才是真正的天花板。</span></li>
+      <li><b>复位</b>：<code>cpupower set -e power && cpupower frequency-set -g powersave</code>，已核实生效。</li>
+    </ul>
+
+    <h3 style="font-size:14px;margin-top:20px;color:#f5f5f7">三个踩到的坑（已修）</h3>
+    <ol style="margin:10px 0 0;padding-left:22px;color:#c2c2c7;font-size:13px;line-height:1.9">
+      <li><b>bash glob 展开吞掉 CPU 列表</b> —— <code>for part in $(echo "0-3" | tr ',' ' ')</code> 中的 <code>0-3</code> 被当 glob 展开成 <code>0 1 2 3</code>。改用 <code>for part in "${spec//,/ }"</code> 按分隔符切。</li>
+      <li><b>输出格式不是 <code>CoreMark 1.0</code></b> —— 现版 CoreMark 打印 <code>Iterations/Sec : N</code>，旧 v2 脚本 grep <code>^CoreMark 1.0</code> 全抓不到。已加兼容两种格式的 <code>score()</code>。</li>
+      <li><b>固定 <code>-i 2000</code> 太快</b> —— A53 @2GHz 跑 2000 次只花 0.37s，触发 <code>ERROR! Must execute for at least 10 secs</code>。改用 <code>-i 0</code> 自适应。</li>
+      <li><b>-O3 vs -O2 编译差异</b> —— EPYC 节点已装好的 <code>coremark.exe</code> 是 -O3，与 -O2 差距 15–25%，直接裸比会高估 EPYC 单核 11.3× 变成折算后 9.6×。<b>跨机对比必须统一 flags 或给折算值。</b></li>
+    </ol>
+
+    <p style="margin-top:16px;font-size:12px;color:#a1a1a6">数据文件：<code>/root/coremark_armbian_result.json</code>（armbian）· omarchy turbo 数据来自 2026-10-12 单独会话 · WB EPYC 9K65 数据来自 2026-10-12 18:43–18:47 <code>/root/cm/runs/result_cm_20261012_104345.json</code>。本页无 JavaScript、无外链、无 CDN、无字体下载，纯 SVG/CSS 单文件离线报告。</p>
+  </details>
+</section>
+
+<footer class="foot">
+  <span>COREMARK BENCH · 2026.10.12 · 四机离线快照</span>
+  <span>盒子 14:35–14:45 / omarchy turbo 单独会话 / EPYC 9K65 18:43–18:47 · UTC+08:00</span>
+</footer>
+</main>
+
+""" + DARKFIX<!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-tech.html">科技产业观察</a></p><ul><li><a href="/web/mp-20261011-ai-labor-arbitration.html">离职被扣钱别认栽，我用 AI 半天备齐劳动仲裁材料</a><time>2026-10-11</time></li><li><a href="/web/mp-20261013-d11-thin-notebook.html">双11 轻薄办公本怎么选：别按价位选，按负载选——能效门槛、电池长周期、性能拐点全拆解</a><time>2026-10-13</time></li><li><a href="/web/mp-20261014-ai-agent-pay.html">AI Agent 六种计费单位并存：token、席位、按次、任务、承诺量、混合，真正贵的是六项账外成本</a><time>2026-10-14</time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a"><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

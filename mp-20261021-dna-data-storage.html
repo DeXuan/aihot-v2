@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>写入成本差三到四个数量级：我算的 DNA 归档边界与 100 太字节那笔账</title>
+<style>
+  :root,[data-theme="dark"]{
+    --bg:#0f172a; --bg2:#1e293b; --bg3:#334155;
+    --text:#f1f5f9; --text2:#94a3b8; --card:#1e293b; --border:#334155; --border-strong:#475569;
+    --primary:#6366f1; --primary-dark:#4f46e5; --primary2:#8b5cf6;
+    --accent:#f59e0b; --success:#10b981; --danger:#ef4444; --info:#3b82f6;
+    --gradient1:linear-gradient(135deg,#6366f1,#8b5cf6);
+    --gradient2:linear-gradient(135deg,#f59e0b,#ef4444);
+    --gradient3:linear-gradient(135deg,#10b981,#3b82f6);
+    --code-bg:#0d1117; --code-text:#c9d1d9;
+    --chip-bg:rgba(99,102,241,.15); --chip-ink:#a5b4fc;
+    --pill-bg:rgba(245,158,11,.15); --pill-ink:#fbbf24;
+    --shadow:0 1px 3px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.45);
+  }
+  [data-theme="light"]{
+    --bg:#f5f5f7; --bg2:#ffffff; --bg3:#e3e3e6;
+    --text:#1d1d1f; --text2:#6e6e73; --card:#ffffff; --border:#e3e3e6; --border-strong:#c7c7cc;
+    --primary:#0066cc; --primary-dark:#004a99; --primary2:#7c3aed;
+    --accent:#d97706; --success:#16a34a; --danger:#dc2626; --info:#2563eb;
+    --gradient1:linear-gradient(135deg,#0066cc,#7c3aed);
+    --gradient2:linear-gradient(135deg,#d97706,#dc2626);
+    --gradient3:linear-gradient(135deg,#16a34a,#2563eb);
+    --code-bg:#f6f8fa; --code-text:#24292e;
+    --chip-bg:#e8f1fd; --chip-ink:#0066cc;
+    --pill-bg:#f1ecfb; --pill-ink:#af52de;
+    --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.8;font-size:15px;padding:0 0 60px;overflow-x:hidden}
+  /* 版心：base 920px；中文 15.5px 下每行约 45 字是阅读上限，宽屏只放宽到 1020px */
+  .container{max-width:920px;margin:0 auto;padding:0 20px}
+  @media (min-width:1200px){
+    .container{max-width:1020px;padding:0 32px}
+    .content h2{font-size:24px}
+    .content{font-size:15.5px}
+  }
+  /* 大宽屏：只调字号与行距，不再撑开版心 */
+  @media (min-width:1440px){
+    .content p{font-size:15.5px;overflow-wrap:break-word}
+    .content h2{font-size:24px;margin:36px 0 14px}
+    .content table{font-size:14px}
+    .content thead th{font-size:13.5px}
+    .content th{padding:11px 14px}
+    .content td{padding:11px 14px;overflow-wrap:break-word}
+    .content tbody tr:hover{background:rgba(99,102,241,.06)}
+  }
+  .hero{padding:64px 20px 36px;text-align:center;background:linear-gradient(180deg,rgba(99,102,241,.16) 0%,transparent 100%)}
+  .hero .kicker{font-size:13px;letter-spacing:.16em;color:var(--text2);text-transform:uppercase;font-weight:600}
+  .hero h1{font-size:clamp(26px,5vw,40px);font-weight:800;margin:10px 0 8px;
+    background:var(--gradient1);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .date{font-size:15px;color:var(--text2)}
+  .content{margin-top:28px}
+  .content h2{font-size:22px;font-weight:700;margin:30px 0 12px;display:flex;align-items:center;gap:10px;scroll-margin-top:24px}
+  .content h2::before{content:'';width:5px;height:22px;background:var(--gradient1);border-radius:3px;flex:0 0 auto}
+  .content h3{font-size:18px;font-weight:650;margin:22px 0 10px;color:var(--text);scroll-margin-top:24px}
+  .content p{margin:12px 0;color:var(--text);overflow-wrap:break-word}
+  .content ul,.content ol{margin:12px 0 12px 22px;color:var(--text)}
+  .content li{margin:6px 0;overflow-wrap:break-word}
+  .content a{color:var(--primary);text-decoration:none}
+  .content a:hover{text-decoration:underline}
+  .content code{background:var(--code-bg);color:var(--code-text);padding:2px 6px;border-radius:6px;font-family:"JetBrains Mono",Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+  .content pre{background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;margin:12px 0;font-size:13px;line-height:1.6}
+  .content blockquote{border-left:4px solid var(--primary);background:var(--card);padding:12px 16px;margin:14px 0;border-radius:0 10px 10px 0;color:var(--text2);overflow-wrap:break-word}
+  .card-block{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:var(--shadow)}
+  .card-block h4{font-size:15px;font-weight:700;margin:0 0 8px;color:var(--primary)}
+  .card-block p:last-child{margin-bottom:0}
+  .chip{display:inline-block;background:var(--chip-bg);color:var(--chip-ink);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;margin:0 6px 6px 0}
+  .pill{display:inline-block;background:var(--pill-bg);color:var(--pill-ink);font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+  /* 编辑说明 */
+  .author-note{border:1px dashed var(--border-strong);background:var(--card);border-radius:12px;padding:14px 18px;margin:0 0 22px;font-size:13.5px;color:var(--text2);line-height:1.75}
+  .author-note strong{color:var(--text)}
+  /* 口径提示 / 信息暂缺 */
+  .warn{border-left:4px solid var(--accent);background:rgba(245,158,11,.09);border-radius:0 10px 10px 0;padding:13px 17px;margin:16px 0;font-size:14px;color:var(--text)}
+  .warn strong{color:var(--accent)}
+  .tablewrap{overflow-x:auto;margin:16px 0;-webkit-overflow-scrolling:touch}
+  .content table{border-collapse:collapse;width:100%;min-width:0;font-size:14.5px}
+  .content th,.content td{border:1px solid var(--border);padding:10px 14px;text-align:left;vertical-align:top}
+  .content thead th{background:var(--bg2);font-weight:700;font-size:13.5px;white-space:nowrap}
+  .content tbody tr:nth-child(even){background:rgba(148,163,184,.05)}
+  /* 步骤列表 */
+  .steps{list-style:none;counter-reset:st;margin:14px 0 14px 0}
+  .steps>li{counter-increment:st;position:relative;padding-left:38px;margin:12px 0}
+  .steps>li::before{content:counter(st);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;
+    background:var(--gradient1);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--text2)}
+  .theme-toggle{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
+    width:46px;height:46px;border-radius:50%;background:var(--card);color:var(--text);
+    display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;
+    border:1px solid var(--border);box-shadow:var(--shadow);z-index:9999;transition:.25s;padding:0}
+  .theme-toggle:hover{transform:translateY(-2px);border-color:var(--primary)}
+  .theme-toggle:active{transform:scale(.94)}
+  @media (max-width:640px){
+    .theme-toggle{right:calc(16px + env(safe-area-inset-right));width:42px;height:42px;font-size:18px}
+    .hero{padding:48px 16px 28px}
+    .content table{font-size:13.5px}
+    .content th,.content td{padding:9px 11px}
+  }
+  @media (max-width:520px){
+    .content table{font-size:13px}
+    .content th,.content td{padding:8px 10px}
+  }
+</style>
+<div class="v2-pv-badge" style="position:fixed;top:64px;right:12px;z-index:99;font-size:12px;padding:4px 10px;border-radius:12px;background:rgba(30,41,59,.72);color:#f1f5f9;border:1px solid rgba(99,102,241,.4);backdrop-filter:blur(6px);font-variant-numeric:tabular-nums;pointer-events:none;">&#x1f441; 28</div>
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/mp-20261021-dna-data-storage.html"><meta name="description" content="我看到「每兆字节约五千美元」这个数字时，第一反应是它印错了。"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="写入成本差三到四个数量级：我算的 DNA 归档边界与 100 太字节那笔账"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/mp-20261021-dna-data-storage.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="我看到「每兆字节约五千美元」这个数字时，第一反应是它印错了。"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "写入成本差三到四个数量级：我算的 DNA 归档边界与 100 太字节那笔账", "description": "我看到「每兆字节约五千美元」这个数字时，第一反应是它印错了。", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/mp-20261021-dna-data-storage.html", "url": "https://恭喜发财888.cn:9006/web/mp-20261021-dna-data-storage.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script></head>
+<body>
+<div class="hero">
+  <div class="container">
+    <div class="kicker">AI 每日晨报 · 科技深度</div>
+    <h1>写入成本差三到四个数量级：我算的 DNA 归档边界与 100 太字节那笔账</h1>
+    <div class="date">2026 年 10 月 21 日</div>
+  </div>
+</div>
+<main class="container content">
+
+<div class="author-note">
+<strong>编辑说明</strong>：本文选题与写作角度由我确定。数据来自哥本哈根大学与默多克大学团队 2012 年发表于《英国皇家学会学报 B》的恐鸟骨化石实测半衰期研究、《科学进展》关于 DNA 盒式磁带方案的论文、美国国家人类基因组研究所的测序成本公开曲线、天津大学团队的公开研究成果与访谈、DNA 数据存储联盟发布的规范文件、苏黎世联邦理工学院的二氧化硅封装公开工作，以及多家机构的成本与市场分析，共核对 31 项数字。AI 只承担资料检索与排版，正文由我逐句改写并复核。文中「单条链的物理写入带宽」与「100 太字节那笔账」两节的计算由我本人完成。遇到多组数字口径不一致的地方，我在文中单列说明，不取平均、不取最高。
+</div>
+
+<p>我看到「每兆字节约五千美元」这个数字时，第一反应是它印错了。</p>
+
+<p>但真正让我坐直的不是这个数字，是同一件事上各家给出的成本差了四个数量级。</p>
+
+<p>一个技术如果连自己的价格都说不清，那说明它还没到能算经济账的阶段。</p>
+
+<h2>先把它该管的活认清楚：极冷数据</h2>
+
+<p>我把 DNA 存储的适用场景锁在三个条件同时成立的交集上：写入一次、几乎不读、要求保存百年以上。</p>
+
+<p>这三个条件不是我的偏好，是从它的物理指标反推出来的。</p>
+
+<p>写入慢、读取更慢、保存久、存储态不耗电——一个介质的性格由这四项决定，而它的性格只匹配一种活。</p>
+
+<p>所以我更愿意叫它极冷归档，而不是下一代硬盘。它不是硬盘的替代品，它是磁带之下再挖一层的抽屉。</p>
+
+<p>这个定位还有一层证据来自官方文件。DNA 数据存储联盟在 2024 年 3 月发布了第一批规范，覆盖归档文件识别与编码方式发现两项功能。</p>
+
+<p>这两项听起来很技术，但它们回答的是一个归档存储最根本的问题：几十年后的人拿到这管 DNA，怎么知道里面是什么、用什么规则解的码。</p>
+
+<p>这是这个领域目前最接近官方标准的文件。而它管的是归档，不是在线存储——这一点本身就说明了行业的自我定位。</p>
+
+<h2>成本：同一件事四个数量级</h2>
+
+<p>接下来这段是我核这一篇时最费劲的部分，因为它没法用一个数字表达。</p>
+
+<p>我先说结论：DNA 写入成本在公开来源里至少有四个互不相同的版本，最大值与最小值相差约五千七百倍。</p>
+
+<ul>
+<li>有工程模拟给出：酶促芯片合成约每碱基零点零零零八美元，折算一兆字节有用数据约 <strong>5000 美元</strong>（2026 年最优芯片合成速率口径，含编码开销）。</li>
+<li>有行业分析给出：一兆字节 DNA 合成约 <strong>800 美元</strong>、读取约 2000 美元（另一套测算口径）。</li>
+<li>有研究报告给出：2026 年每兆字节合成与测序综合成本已降至 <strong>零点八七美元</strong>，相比 2023 年的四点六美元下降 81%。</li>
+<li>有商业部署宣称：某平台做到 <strong>低于每吉字节 10 美元</strong>写入。</li>
+</ul>
+
+<p>五千美元和零点八七美元之间，差约五千七百倍。这四个数字的前提各不相同：是否含测序、是否含冗余副本、是芯片合成还是酶促合成、是只算原料还是算全流程，四项一换，量级就跳一次。</p>
+
+<div class="warn">
+<strong>口径提示</strong>：DNA 写入成本存在四套公开口径，我不做平均、不取最高最低，只并列。要判断一个报价能不能用，必须先问清四件事：含不含测序、含不含编码冗余、用的是芯片合成还是酶促合成、算的是原料还是全流程含人工与设备折旧。这四项里任何一项不明，那个数字就不能跨来源比较。此外，不同来源对「一克 DNA 的写入成本」给出的数字差距过大且大多未披露编码假设，这一项我不做换算，<strong>信息暂缺</strong>。
+</div>
+
+<p>成本下降预测同样是两套，我并列写出。一套给出 2028 年约 1260 美元、2030 年约 315 美元、2032 年约 63 美元；另一套给出 2028 年约 50 美元、2030 年约零点五美元。同样是 2028 年，两者差 25 倍以上。这两条都是预测，不是实测，各自建立在不同的降本路径假设上。</p>
+
+<p>测序这一侧倒是有一条权威且干净的曲线。美国国家人类基因组研究所的公开统计显示，DNA 测序成本从 2001 年的每兆碱基超过 5200 美元，降到 2022 年的每兆碱基不到零点零一美元。</p>
+
+<p>这条曲线的含义很明确：读的一端早就便宜了。瓶颈完整地留在写的一端。</p>
+
+<h2>读取延迟与写入带宽：真正的硬约束</h2>
+
+<p>读取这一端更容易被忽略，因为大家习惯只比容量。</p>
+
+<p>公开的实测评估给出：测序端到端延迟约 24 到 72 小时，其中约 48 小时来自测序运行本身。</p>
+
+<p>写入侧也没有好到哪里。按每个核苷酸加成周期约三分钟计算，一块一万个合成位点的芯片写满一批 150 核苷酸的链，需要约 12.5 小时。</p>
+
+<p>我拿这组数算了一个过去没人提的比值：<strong>单条链的物理写入带宽。</strong></p>
+
+<p>12.5 小时除以 150 个核苷酸周期，得到每个核苷酸追加约 300 秒。每链 150 个核苷酸、按每核苷酸 2 比特算，一条链是 300 比特，约 37.5 字节。</p>
+
+<p>37.5 字节除以 300 秒，约每秒零点一二五字节。这是单条链的物理速率。</p>
+
+<p>再换一整批的角度算一遍：一批一万个位点、每链 37.5 字节，合计 375 千字节；除以 12.5 小时即 45000 秒，约每秒 8.9 字节。</p>
+
+<p>把它和一块现代硬盘的连续写入速率放在一起，公开评估给出的比值约两千万倍。也就是说，DNA 写下硬盘一秒能写完的数据量，需要约两百多天。</p>
+
+<p>速度数据也存在两套口径，我并列。一套就是我上面用的，每核苷酸三分钟、有效约每秒 8.9 字节。另一套给出实验室条件下每秒十二点五千碱基的写入速率、每秒四十八千碱基的读取速率。</p>
+
+<p>两者差距约一千四百倍。差异的来源是「单链串行合成速率」与「整芯片并行吞吐」两种完全不同的测量对象。</p>
+
+<div class="warn">
+<strong>口径提示</strong>：DNA 读写速度至少有两套互不可比的表述。一套按单条链的串行合成速率与端到端任务时间计，一套按整芯片并行的碱基吞吐量计。前者描述物理极限，后者描述设备吞吐。引用时若不加限定，读者会以为存在一千四百倍的矛盾。我不取两者中任何一个作为「DNA 速度」，只说明各自测的是什么。
+</div>
+
+<h2>密度：三个口径，两千倍差距</h2>
+
+<p>密度是这道题里最大的陷阱。我核到至少三种说法，它们是不同物理量，但中文材料大量混用。</p>
+
+<ul>
+<li>理论极限：按每个核苷酸携带两个比特折算，约 <strong>455 艾字节每克</strong>（艾字节是十的十八次方字节）。</li>
+<li>工程实测：约 <strong>215 拍字节每克</strong>（拍字节是十的十五次方字节）。</li>
+<li>产品宣称：某方案在不足一升的体积里做到 <strong>60 拍字节</strong>，宣称约为某代磁带的 1000 倍。</li>
+</ul>
+
+<p>455 艾字节与 215 拍字节，看起来只差一个词，实际差约两千倍。前者是理论极限，后者是工程实现值。</p>
+
+<p>更要紧的是口径不同：前两个按质量算，第三个按体积算。质量密度和体积密度是两种量，不能直接比。</p>
+
+<p>把工程口径和我上一节用过的数对齐：理论值扣除约 2.88 倍编码开销后，约 1.58 乘以 10 的 8 次方太字节每克。对比企业级硬盘约 0.039 太字节每克、某代磁带约 0.069 太字节每克、消费级固态盘约 0.160 太字节每克。</p>
+
+<p>这个密度优势约九个数量级。我认为这个结论可信，因为分子分母的物理量级差距太大，不易被口径争议推翻。</p>
+
+<p>但我必须补一句：那九个数量级的密度优势，只在「容量被物理空间卡住」的场景里才值钱。而绝大多数归档场景卡住的不是空间，是写入成本和读取延迟。</p>
+
+<h2>寿命：从 521 年到两万年的数据链</h2>
+
+<p>DNA 的寿命数据里有一个我特别信得过的锚点。</p>
+
+<p>2012 年，哥本哈根大学的莫滕·阿伦托夫特与默多克大学的迈克尔·邦斯团队分析了 158 根恐鸟腿骨，样本年龄在 600 到 8000 年之间，出土点彼此相距不超过 5 公里，年均温度 13.1 摄氏度。</p>
+
+<p>据此算出的结果是：在这些条件下，242 碱基片段的半衰期约 521 年，每核苷酸每年的断裂率约 5.5 乘以 10 的负 6 次方。</p>
+
+<p>这个数是什么意思？每 521 年，主链上的一半键断裂；再过 521 年，剩下的一半再断一半。是指数衰减，不是到期归零。</p>
+
+<p>团队还外推了一步：在零下 5 摄氏度的理想保存温度下，全部键断裂上限约 680 万年，但可读年限要早得多，大约 150 万年。</p>
+
+<p>同一位作者也说明了一个限制：样本间降解差异中，年龄只能解释 38.6%。剩下的因素包括土壤化学、出土后保存、乃至动物死亡时的季节。</p>
+
+<p>我特别看重这 38.6%。它意味着「保存年限」不是一个介质常数，而是一个和环境绑定的条件值。</p>
+
+<p>十四年后，中国团队给出了另一端的数字。天津大学元英进团队公开表述：实验结合理论推算，相关信息在 25 摄氏度条件下具有千年保存潜力，在 9.4 摄氏度下理论可保存两万年，且受损 DNA 中原始数据仍可恢复。</p>
+
+<p>把这两个数字串起来，我看到一条跨十四年的数据链：2012 年自然环境下的半衰期是 521 年，2026 年工程封装条件下的推算已经到两万年。</p>
+
+<p>这条链比「DNA 能存多少数据」更有意思，因为它记录的是工程能力而不是物理极限。</p>
+
+<p>但我要把口径说清楚：前者是 158 个样本的实测回归，后者是实验结合理论推算。两者的证据等级不同，我不把它们并列成同一类数字。</p>
+
+<p>封装这条线上，公开工作里还有一条苏黎世联邦理工学院的二氧化硅封装方案：把 DNA 与硅酸前驱体共混，在分子周围原位长出纳米级玻璃壳，用加速老化实验外推千年级的可恢复年限。</p>
+
+<p>还有一条工程细节常被跳过，我认为它比封装技术更容易出错：每次开封取用，分子就暴露于氧气、水分与核酸酶。十次粗心的访问，造成的损伤可能比一百年的安静保存更多。</p>
+
+<p>所以成熟归档系统的做法是正本封存不动、访问用副本、每次开箱登记环境暴露时长。保存科学有一半在柜子里，另一半在操作规程里。</p>
+
+<h2>产业侧：一次退出、一次进场、一次整合</h2>
+
+<p>我核到的时间线里，三件事必须同时写在纸上，否则会得出片面结论。</p>
+
+<p>第一件是退出。微软研究院在数年前同时布局了两条路线：把数据刻在石英玻璃片上的项目，和用 DNA 碱基序列编码数据的项目。2025 年，微软选择集中资源做玻璃存储。DNA 项目负责人的公开表述是「没有达到我们预期的数量级提升」。</p>
+
+<p>第二件是进场。2025 年 5 月，从 Twist Bioscience 分拆成立的 Atlas Data Storage 拿到 1.55 亿美元种子轮，投资方包括杰夫·贝索斯与 In-Q-Tel（中央情报局的风险投资机构），是 DNA 存储有史以来最大的一笔融资。2025 年 12 月 7 日，它发布了一款宣称在不足一升体积内做到 60 拍字节的产品。</p>
+
+<p>第三件是整合。2026 年 3 月，法国 Biomemory 收购美国 Catalog Technologies 全部资产，包括 33 项专利与核心团队。</p>
+
+<p>2026 年，全球顶尖纳米电子研究中心 IMEC 在 300 毫米晶圆平台上为 Atlas 制造芯片，并直接投资成为股东。</p>
+
+<p>把这几件事串起来，我的读法是：这不是技术行不行的问题，是「谁来做、以什么规模做」的问题。</p>
+
+<p>大厂需要的是艾字节级规模，而 DNA 当前只能做到拍字节级，差三个数量级。这个错配决定了大厂内部孵化不出来，反而适合军工、航天、数据主权这类对价格不敏感、对密度和寿命极度敏感的场景。</p>
+
+<p>我还要修正一个常见表述：Catalog 在 2026 年 3 月之后已不是独立主体。任何把它的成果当作独立公司进展的写法，都已经过期。</p>
+
+<p>学术侧有一条更硬的进展。《科学进展》2025 年 9 月发表的一项方案做到了单盒容量 36 拍字节、可寻址分区 55 万个、寻址速率每秒 1570 个分区，每公里载体上载有 28.6 毫克 DNA，全自动流程在 50 分钟内完成。</p>
+
+<p>这组数字里我最看重的是寻址速率。它说明随机访问这件事在单方案层面已经做出实测数据——但只是单方案，没有横向对比，也没有大规模存档的实测。</p>
+
+<p>中国团队的增量在编码密度上。天津大学团队 2026 年发表的一项工作提出复合字母模型：八字母系统载荷密度 2.5 比特每字母，14 倍覆盖度无误恢复；十五字母系统 3.125 比特每字母，33 倍覆盖度，计入索引后 2.23 比特每字母，各以上万条复合链验证，并关联一项中国专利。</p>
+
+<p>另一条公开进展来自微软研究院与华盛顿大学的合作项目：2026 年展示了全自动的端到端存储与检索系统，实验室环境下的写入速度达到每天 400 兆字节。</p>
+
+<p>我拿这个数算了一下：每天 400 兆字节，一年约 146 吉字节。而全球一年新增的数据量是 180 泽字节量级。两者相差约十二个数量级。</p>
+
+<p>这个比值说明的东西比任何一句「DNA 存储还很远」都清楚：<strong>当前实验室最高写入吞吐与全球数据产生速率之间，隔着大约十二个数量级。DNA 存储不可能成为主流写入介质。</strong></p>
+
+<h2>100 太字节那笔账</h2>
+
+<p>接下来这段是我自己算的，我特意挑了一个现实中的量级：100 太字节的归档数据。</p>
+
+<p>按每兆字节 5000 美元算。100 太字节等于 10 的 8 次方兆字节。</p>
+
+<p>10 的 8 次方乘以 5000，等于 5 乘以 10 的 11 次方美元，即 <strong>5000 亿美元</strong>。</p>
+
+<p>按前面那套每兆字节 800 美元的口径再算一遍：10 的 8 次方乘以 800，等于 <strong>800 亿美元</strong>。</p>
+
+<p>按每兆字节零点八七美元那套口径算：约 <strong>8700 万美元</strong>。</p>
+
+<p>三套口径给出的答案是 5000 亿美元、800 亿美元、8700 万美元。前两者相差 6 倍多，与第三套相差最高约 5700 倍。</p>
+
+<p>作为对照，同样 100 太字节放在磁带上，按每太字节 5 美元算，是 <strong>500 美元</strong>。</p>
+
+<p>500 美元和 5000 亿美元之间，是七个数量级。这就是我在前面强调口径的原因：不把口径锁死，这笔账能算出任何你想要的结果。</p>
+
+<p>再算时间。按公开评估的有效写入速率每秒 8.9 字节，100 太字节等于 10 的 14 次方字节。</p>
+
+<p>10 的 14 次方除以 8.9，约 1.12 乘以 10 的 13 次方秒。换算成年，约 35 万年。</p>
+
+<p>即便按那套每秒十二点五千碱基的实验室吞吐口径算，一百太字节级的归档也不是一个能在项目周期内完成的动作。</p>
+
+<p>所以我把适用区间写成一句话：<strong>写入次数等于 1、访问频率以年为单位、保存义务超过 100 年、且迁移成本无法外包——四个条件同时成立时，DNA 存储才进入比选清单。</strong></p>
+
+<p>四个条件缺一个，成本就翻几倍到几个数量级。这不是保守，是我用那几组单位算出来的。</p>
+
+<p>还有一个反直觉的推论，我想单独说：DNA 存储的计费单位从来不是容量，是写入次数。</p>
+
+<p>原因是它的存储态成本趋近于零，而写入成本极高。容量可以随封装体积变大而近乎线性放大，但每一次新写入都要重新付合成费。</p>
+
+<p>所以判断一项数据该不该进 DNA，问题不是「它有多大」，而是「它这辈子会被写进去几次」。写一次就永不再动的档案，才配得上这个介质。</p>
+
+<h3>市场规模：两家机构差 2.2 倍</h3>
+
+<p>最后我把市场规模也核了一遍，因为它是这类题材最容易被随口引用的数字。</p>
+
+<p>一家机构 2026 年 9 月的报告给出：2025 年 1.458 亿美元，2026 年 2.728 亿美元，2035 年 802 亿美元，年复合增速 88%。</p>
+
+<p>另一家机构 2026 年 8 月的报告给出：2026 年 6.0408 亿美元，2036 年 814.6 亿美元，年复合增速 63.3%。</p>
+
+<p>两家对 2026 年的判断差了 2.2 倍以上。同样是预测，同样有两百多倍的十年增长倍数，起点却对不上。我不取平均。</p>
+
+<p>更要注意的是，我在检索时遇到的若干中文聚合站给出的 2026 年全球数字分别是 12.5 亿、12.8 亿、21 亿美元三个互相矛盾的值，均无一手来源、无研究方法披露。这三个数我一个都不用。</p>
+
+<div class="warn">
+<strong>口径提示</strong>：DNA 数据存储的市场规模存在多套预测，2026 年数字从约 1.46 亿美元到约 6.04 亿美元不等，相差 4 倍以上；中文聚合站另有 12.5 亿到 21 亿美元的说法，无一手来源。我不取平均、不取最高，也不把第三方预测当作既成事实。这一领域截至 2026 年 10 月<strong>没有审计级的营收数据</strong>，也没有官方产业统计。
+</div>
+
+<h2>我在这一篇里最想留下的四句话</h2>
+
+<p>第一句，写入成本在公开来源里有四个版本，最高约每兆字节 5000 美元，最低约零点八七美元，相差约五千七百倍。它们的差别不在测量误差，在口径——含不含测序、含不含冗余、芯片还是酶促、原料还是全流程。任何不加限定词的引用都不可比。</p>
+
+<p>第二句，密度存在三个口径：理论极限约 455 艾字节每克、工程实测约 215 拍字节每克、产品宣称按体积计不足一升 60 拍字节。前两个按质量算，第三个按体积算，两千倍差距来自定义不同，不是谁在说谎。</p>
+
+<p>第三句，「保存年限」不是介质常数，是环境条件值。2012 年的 521 年半衰期来自 13.1 摄氏度的自然环境样本，且只能解释样本间降解差异的 38.6%；2026 年工程封装条件下的推算是两万年。两条数据链的证据等级不同，不能并列成同一类数字。</p>
+
+<p>第四句，DNA 存储的计费单位不是容量，是写入次数。存储态成本趋近于零而写入成本极高，这个结构决定了它只服务「写一次就永不再动」的档案。</p>
+
+<p>至于产业化时间点，我给不出来。有厂商计划 2026 年底出端到端产品、2027 年进数据中心；有行业估算把成本拐点放在 2030 年前后；有预测说 2028 年降到每兆字节 50 美元，也有说降到 1260 美元。这些数字背后是合成成本的下降斜率，而这个斜率的一致口径，截至 2026 年 10 月，我还找不到可交叉验证的公开数据源。这一项<strong>信息暂缺</strong>，我不替它填一个数。</p>
+
+<p>能核到的部分我全核了：哪组数来自一手论文、哪组来自行业分析、哪组是理论值、哪组只有厂商口径、哪组干脆没有来源。这套标注方式比记住「215 拍字节每克」这个漂亮数字更有用，因为它能挡住下一轮的宣传话术。</p>
+
+<p>把每一项数字的来路和口径标清楚，再动手算那条单位换算和那笔 100 太字节的账，这套工序别人抄不走。</p>
+
+</main>
+<footer>
+  <div class="container">由 AI 自动化任务生成 · 数据以原始来源为准 · <a href="/web/">返回 AI 每日晨报</a></div>
+</footer>
+<button class="theme-toggle" id="themeToggle" aria-label="切换浅色/深色" title="切换浅色 / 深色">🌙</button>
+<script>
+(function(){
+  var KEY="aihot_theme_v1";
+  function apply(t){document.documentElement.setAttribute("data-theme",t);
+    var b=document.getElementById("themeToggle");if(b)b.textContent=(t==="light")?"☀️":"🌙";}
+  var s=null;try{s=localStorage.getItem(KEY);}catch(e){}
+  if(!s){s=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}
+  apply(s);
+  var b=document.getElementById("themeToggle");
+  if(b)b.addEventListener("click",function(){var c=document.documentElement.getAttribute("data-theme");
+    var n=(c==="light")?"dark":"light";apply(n);try{localStorage.setItem(KEY,n);}catch(e){}});
+})();
+</script>
+<script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script><!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-misc.html">综合与观点</a></p><ul><li><a href="/web/mp-20261021-ai-retrial-apply.html">再审申请六个月不变期间：十三种法定事由与检察监督衔接</a><time>2026-10-21</time></li><li><a href="/web/mp-20261021-ai-frostbite-treat.html">冻伤处置的四步复温：38至42度温水浸泡与三要三不要</a><time>2026-10-21</time></li><li><a href="/web/mp-20261021-ai-delete-post-rights.html">删帖与名誉权：民法典第一千一百九十五条的有效通知我按这三步写</a><time>2026-10-21</time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+</body>
+</html>

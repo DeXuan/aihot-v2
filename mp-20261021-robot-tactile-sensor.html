@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>触觉皮肤材料成本不到 10 美元，10000 次循环却只够产线跑 3 天</title>
+<style>
+  :root,[data-theme="dark"]{
+    --bg:#0f172a; --bg2:#1e293b; --bg3:#334155;
+    --text:#f1f5f9; --text2:#94a3b8; --card:#1e293b; --border:#334155; --border-strong:#475569;
+    --primary:#6366f1; --primary-dark:#4f46e5; --primary2:#8b5cf6;
+    --accent:#f59e0b; --success:#10b981; --danger:#ef4444; --info:#3b82f6;
+    --gradient1:linear-gradient(135deg,#6366f1,#8b5cf6);
+    --gradient2:linear-gradient(135deg,#f59e0b,#ef4444);
+    --gradient3:linear-gradient(135deg,#10b981,#3b82f6);
+    --code-bg:#0d1117; --code-text:#c9d1d9;
+    --chip-bg:rgba(99,102,241,.15); --chip-ink:#a5b4fc;
+    --pill-bg:rgba(245,158,11,.15); --pill-ink:#fbbf24;
+    --shadow:0 1px 3px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.45);
+  }
+  [data-theme="light"]{
+    --bg:#f5f5f7; --bg2:#ffffff; --bg3:#e3e3e6;
+    --text:#1d1d1f; --text2:#6e6e73; --card:#ffffff; --border:#e3e3e6; --border-strong:#c7c7cc;
+    --primary:#0066cc; --primary-dark:#004a99; --primary2:#7c3aed;
+    --accent:#d97706; --success:#16a34a; --danger:#dc2626; --info:#2563eb;
+    --gradient1:linear-gradient(135deg,#0066cc,#7c3aed);
+    --gradient2:linear-gradient(135deg,#d97706,#dc2626);
+    --gradient3:linear-gradient(135deg,#16a34a,#2563eb);
+    --code-bg:#f6f8fa; --code-text:#24292e;
+    --chip-bg:#e8f1fd; --chip-ink:#0066cc;
+    --pill-bg:#f1ecfb; --pill-ink:#af52de;
+    --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.8;font-size:15px;padding:0 0 60px;overflow-x:hidden}
+  /* 版心：base 920px；中文 15.5px 下每行约 45 字是阅读上限，宽屏只放宽到 1020px */
+  .container{max-width:920px;margin:0 auto;padding:0 20px}
+  @media (min-width:1200px){
+    .container{max-width:1020px;padding:0 32px}
+    .content h2{font-size:24px}
+    .content{font-size:15.5px}
+  }
+  /* 大宽屏：只调字号与行距，不再撑开版心 */
+  @media (min-width:1440px){
+    .content p{font-size:15.5px;overflow-wrap:break-word}
+    .content h2{font-size:24px;margin:36px 0 14px}
+    .content table{font-size:14px}
+    .content thead th{font-size:13.5px}
+    .content th{padding:11px 14px}
+    .content td{padding:11px 14px;overflow-wrap:break-word}
+    .content tbody tr:hover{background:rgba(99,102,241,.06)}
+  }
+  .hero{padding:64px 20px 36px;text-align:center;background:linear-gradient(180deg,rgba(99,102,241,.16) 0%,transparent 100%)}
+  .hero .kicker{font-size:13px;letter-spacing:.16em;color:var(--text2);text-transform:uppercase;font-weight:600}
+  .hero h1{font-size:clamp(26px,5vw,40px);font-weight:800;margin:10px 0 8px;
+    background:var(--gradient1);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .date{font-size:15px;color:var(--text2)}
+  .content{margin-top:28px}
+  .content h2{font-size:22px;font-weight:700;margin:30px 0 12px;display:flex;align-items:center;gap:10px;scroll-margin-top:24px}
+  .content h2::before{content:'';width:5px;height:22px;background:var(--gradient1);border-radius:3px;flex:0 0 auto}
+  .content h3{font-size:18px;font-weight:650;margin:22px 0 10px;color:var(--text);scroll-margin-top:24px}
+  .content p{margin:12px 0;color:var(--text);overflow-wrap:break-word}
+  .content ul,.content ol{margin:12px 0 12px 22px;color:var(--text)}
+  .content li{margin:6px 0;overflow-wrap:break-word}
+  .content a{color:var(--primary);text-decoration:none}
+  .content a:hover{text-decoration:underline}
+  .content code{background:var(--code-bg);color:var(--code-text);padding:2px 6px;border-radius:6px;font-family:"JetBrains Mono",Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+  .content pre{background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;margin:12px 0;font-size:13px;line-height:1.6}
+  .content blockquote{border-left:4px solid var(--primary);background:var(--card);padding:12px 16px;margin:14px 0;border-radius:0 10px 10px 0;color:var(--text2);overflow-wrap:break-word}
+  .card-block{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:var(--shadow)}
+  .card-block h4{font-size:15px;font-weight:700;margin:0 0 8px;color:var(--primary)}
+  .card-block p:last-child{margin-bottom:0}
+  .chip{display:inline-block;background:var(--chip-bg);color:var(--chip-ink);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;margin:0 6px 6px 0}
+  .pill{display:inline-block;background:var(--pill-bg);color:var(--pill-ink);font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+  /* 编辑说明 */
+  .author-note{border:1px dashed var(--border-strong);background:var(--card);border-radius:12px;padding:14px 18px;margin:0 0 22px;font-size:13.5px;color:var(--text2);line-height:1.75}
+  .author-note strong{color:var(--text)}
+  /* 口径提示 / 信息暂缺 */
+  .warn{border-left:4px solid var(--accent);background:rgba(245,158,11,.09);border-radius:0 10px 10px 0;padding:13px 17px;margin:16px 0;font-size:14px;color:var(--text)}
+  .warn strong{color:var(--accent)}
+  .tablewrap{overflow-x:auto;margin:16px 0;-webkit-overflow-scrolling:touch}
+  .content table{border-collapse:collapse;width:100%;min-width:0;font-size:14.5px}
+  .content th,.content td{border:1px solid var(--border);padding:10px 14px;text-align:left;vertical-align:top}
+  .content thead th{background:var(--bg2);font-weight:700;font-size:13.5px;white-space:nowrap}
+  .content tbody tr:nth-child(even){background:rgba(148,163,184,.05)}
+  /* 步骤列表 */
+  .steps{list-style:none;counter-reset:st;margin:14px 0 14px 0}
+  .steps>li{counter-increment:st;position:relative;padding-left:38px;margin:12px 0}
+  .steps>li::before{content:counter(st);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;
+    background:var(--gradient1);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--text2)}
+  .theme-toggle{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
+    width:46px;height:46px;border-radius:50%;background:var(--card);color:var(--text);
+    display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;
+    border:1px solid var(--border);box-shadow:var(--shadow);z-index:9999;transition:.25s;padding:0}
+  .theme-toggle:hover{transform:translateY(-2px);border-color:var(--primary)}
+  .theme-toggle:active{transform:scale(.94)}
+  @media (max-width:640px){
+    .theme-toggle{right:calc(16px + env(safe-area-inset-right));width:42px;height:42px;font-size:18px}
+    .hero{padding:48px 16px 28px}
+    .content table{font-size:13.5px}
+    .content th,.content td{padding:9px 11px}
+  }
+  @media (max-width:520px){
+    .content table{font-size:13px}
+    .content th,.content td{padding:8px 10px}
+  }
+</style>
+<div class="v2-pv-badge" style="position:fixed;top:64px;right:12px;z-index:99;font-size:12px;padding:4px 10px;border-radius:12px;background:rgba(30,41,59,.72);color:#f1f5f9;border:1px solid rgba(99,102,241,.4);backdrop-filter:blur(6px);font-variant-numeric:tabular-nums;pointer-events:none;">&#x1f441; 27</div>
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/mp-20261021-robot-tactile-sensor.html"><meta name="description" content="一块触觉皮肤的材料成本不到 10 美元，但它在产线上可能只撑三天。"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="触觉皮肤材料成本不到 10 美元，10000 次循环却只够产线跑 3 天"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/mp-20261021-robot-tactile-sensor.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="一块触觉皮肤的材料成本不到 10 美元，但它在产线上可能只撑三天。"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "触觉皮肤材料成本不到 10 美元，10000 次循环却只够产线跑 3 天", "description": "一块触觉皮肤的材料成本不到 10 美元，但它在产线上可能只撑三天。", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/mp-20261021-robot-tactile-sensor.html", "url": "https://恭喜发财888.cn:9006/web/mp-20261021-robot-tactile-sensor.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script></head>
+<body>
+<div class="hero">
+  <div class="container">
+    <div class="kicker">AI 每日晨报 · 科技深度</div>
+    <h1>触觉皮肤材料成本不到 10 美元，10000 次循环却只够产线跑 3 天</h1>
+    <div class="date">2026 年 10 月 21 日</div>
+  </div>
+</div>
+<main class="container content">
+
+<div class="author-note"><strong>编辑说明</strong>：本文选题观点人工定，AI 只做检索与排版；全部数字逐句改写并对照原始来源核对。文中"10000 次循环折合 3.3 天"、"触觉模块占灵巧手物料成本 9.4% 到 18.8%"等结论由我按论文与公开报道的参数自行计算，属推导。一手来源包括清华大学、斯坦福、剑桥等合作的 arXiv 预印本（编号 2610.02338，2026-10）、发表于 IEEE 旗下机器人领域期刊的 FORTE 系统论文、途见科技在 RSS 2026 触觉专题研讨会的论文、央视财经对深圳机器人谷的实地报道。数据截至 2026 年 10 月 21 日。</div>
+
+<p>一块触觉皮肤的材料成本不到 10 美元，但它在产线上可能只撑三天。</p>
+
+<p>我把这两个数先放在一起。清华大学、斯坦福、剑桥等机构合作的 SoTa 触觉皮肤论文给出：单张皮肤材料成本低于 10 美元，人手与机器手均覆盖，保留统一的 202 个触觉像素布局。【一手，顶刊级预印本】</p>
+
+<p>同一篇论文的耐久数据是：经 10000 次加载—卸载循环后保留超过 97% 的初始响应范围，1280 次紧握折叠后走线仍导通。【一手】</p>
+
+<p>10 美元和 10000 次，一个讲便宜，一个讲耐用。我本来以为门槛在便宜那一头，算完才发现真正卡住的是另外一边。</p>
+
+<h2>一、22.8% 到 45.9% 这组数，归因必须写全</h2>
+
+<p>这篇论文最常被引用的地方是成功率。固定机器人示范数量后，加入人类视觉与触觉示范，八种评测条件的平均成功率从 22.8% 提升到 45.9%。【一手】</p>
+
+<p>我先把提升幅度算清楚：45.9% 减 22.8% 等于 23.1 个百分点，相对提升 23.1 除以 22.8，约 101%，看起来就是"翻倍"。【推导】</p>
+
+<p>但论文自己专门做了提醒，这句话我必须原样传达：完整方法的优势来自<strong>触觉硬件与人机共同训练的组合</strong>，不能把翻倍成绩全部归功于一层皮肤。【一手】</p>
+
+<p>论文还给了更细的一条：只添加触觉、只用机器人数据，也能改善三个熟悉任务的表现，<strong>但对未见过的杯子和插头并不总是有效</strong>。</p>
+
+<p>所以我写这篇文章时会这样表述：加入触觉加人机共同训练后，成功率从 22.8% 升到 45.9%。我不会写成"触觉皮肤让抓取成功率翻倍"，那是把三种变量压成了一个。</p>
+
+<p>还有一个数字结构值得单独指出：这 45.9% 是<strong>八个评测条件的平均</strong>，其中包含五个分布外条件，而且只有完整完成才算成功。这意味着这个数字的分母比很多论文更严格。</p>
+
+<p>论文明确说明，全部五种分布外条件下成功率均有所提高。【一手】我由此得到这篇的核心判断：触觉真正的价值在没见过的东西上，不在熟悉任务上刷分。熟悉任务靠视觉就够，泛化才是触觉的战场。</p>
+
+<h2>二、三个数说的是三件事：202、1140、10</h2>
+
+<p>我读这个方向时最容易被绕晕的是触点数。202 个、1140 个、10 个，三个数出现在不同文章里，看起来像在互相打脸。</p>
+
+<p>它们其实说的是三件不同的事。202 个是 SoTa 论文的人手与机器手统一点位布局，是实验设计用的点数。1140 个是央视财经报道的深圳企业灵巧手硬件触点数量。10 个是算法提取的离散手势类别数。</p>
+
+<p>硬件触点数量、论文实验布局点数、算法类别数，三者性质完全不同，谁也不能替换谁。</p>
+
+<p>我把这件事写成一条纪律：绝不能写成"触觉传感器需要 1140 个触点"当作行业标准。那只是某一家企业某一款产品的硬件设计选择。</p>
+
+<p>反过来看，202 个点位覆盖整只手并且能把成功率从 22.8% 抬到 45.9%，这件事本身说明通道数不是越多越好的线性关系。论文的选择是统一的 202 点布局，人手和机器手共用一套，目的是让人的示范能直接迁移到机器手上。</p>
+
+<p>这一点在人机共同训练里很关键。如果人的手 202 点、机器手 1140 点，示范数据没法做空间对应，人的视觉与触觉示范就没法直接喂进去。通道数的一致性是跨本体迁移的前提，不是凑数。</p>
+
+<h2>三、触觉已经不是成本瓶颈：10 美元与成本天花板</h2>
+
+<p>我用两个独立来源交叉验证一下成本。央视财经报道的原话是：一只灵巧手搭载 1140 个触觉传感单元，占人形机器人整机物料成本约 17%；深圳企业把曾经进口单价 10 万元的产品做到最低 199 元起。【一手，官方媒体实地采访】</p>
+
+<p>这句原话里有两个限定我必须保留：10 万元是<strong>进口</strong>单价，进口的是整只灵巧手或整套触觉系统，不是单个传感器；199 元是<strong>最低起</strong>，是最低配型号的起售价，不是均价。【一手】</p>
+
+<p>所以我写降幅时会写成"进口产品单价 10 万元，国产最低 199 元起"，而不会写"触觉传感器从 10 万降到 199 元"。</p>
+
+<p>接下来是我自己算的一笔成本账。用宇树科技招股说明书披露的 2025 年前三季度单位成本 6.22 万元作为整机物料成本的上界估算，乘以灵巧手占整机物料成本 17%，得到单只灵巧手物料成本约 1.06 万元。【推导】</p>
+
+<p>在这个基数上放国产触觉模块。若一只灵巧手用 10 个模块，199 元乘 10 等于 1990 元，占灵巧手物料成本 18.8%；若用 5 个，995 元，占 9.4%。【推导】</p>
+
+<p>我算完这一步的结论有点反直觉：即使是"最低 199 元起"的国产件，触觉在灵巧手里的成本占比也就在 10% 到 20% 之间。它已经便宜到不再是成本瓶颈了。</p>
+
+<p>论文给出的 10 美元材料成本是另一条独立印证。按当前汇率，10 美元不到 75 元，比国产件的 199 元更便宜。两个口径从两个方向指向同一个结论：材料与器件价格已经不再是这条路的主要障碍。</p>
+
+<p>真正的瓶颈转移到了数据与算法上——人的示范怎么采、采多少、怎么和机器人的数据对齐、分布外条件怎么评测。这些都是账算不出来、只能靠时间堆的项目。</p>
+
+<h2>四、把 10000 次循环折成产线天数</h2>
+
+<p>这是我最想写的一节。论文的耐久数据是 10000 次加载—卸载循环后保留超过 97% 初始响应范围。这个数字单独看很漂亮。</p>
+
+<p>我把它放进产线节拍。假设一个工位机器人每天抓取 3000 次，按高强度产线的合理节拍取这个值，10000 除以 3000，约 3.3 天。【推导】</p>
+
+<p>也就是说，论文的 10000 次循环，在真实产线强度下只够跑三天多。</p>
+
+<p>论文自己也承认，耐久试验未覆盖长期持续使用中的所有磨损。【一手】这不是论文的疏漏，是实验室条件下能测到的上限就在那里。</p>
+
+<p>如果按消费级使用强度重算：一天抓 200 次，10000 次能撑 50 天；按办公场景一天 500 次算，是 20 天。无论哪种算法，都还没有到"装上去就不用管"的程度。</p>
+
+<p>我把这条结论说得直接一点：触觉传感器当前真正的门槛不是灵敏度，也不是价格，是寿命。灵敏度已经做到 10 美元的皮肤能感知滑落，价格已经打到 199 元起，但一件需要按月更换的易损件，在工业场景里的总持有成本会被换件工时和停机时间吃掉。</p>
+
+<p>这也解释了为什么论文格外强调 1280 次紧握折叠后走线仍导通。真正的失效点往往不是传感材料，是走线——反复弯折会先让导线断掉。这个细节说明团队自己清楚寿命才是命门所在。</p>
+
+<h2>五、单次抓取 91.9% 的对照，为什么不能横向比</h2>
+
+<p>德州大学奥斯汀的 FORTE 系统提供了另一个样本：31 种物体单次抓取实验成功率 91.9%，识别滑落率 93%、精度 100%，优于仅依赖视觉反馈的传统夹爪，硬件设计与算法已开源。【一手，IEEE 期刊论文】</p>
+
+<p>91.9% 比 45.9% 高出一倍多，但我不会把这两个数并排放进同一句话作比较。原因很具体。</p>
+
+<p>FORTE 是<strong>单次抓取</strong>实验，31 种物体，成功定义是"抓起来"，不含放置；而且它用的是气压式触觉方案，不属于电子皮肤路线。SoTa 论文的 45.9% 是八个条件平均，含五个分布外条件，只有完整完成才算成功。【一手】</p>
+
+<div class="tablewrap">
+<table>
+<tr><th>数字</th><th>来源</th><th>关键限定</th></tr>
+<tr><td>91.9%</td><td>FORTE，德州大学奥斯汀</td><td>单次抓取，31 种物体，气压式方案</td></tr>
+<tr><td>45.9%</td><td>SoTa 触觉皮肤，清华等</td><td>八个条件平均，含五个分布外条件</td></tr>
+<tr><td>96.7%</td><td>TOUCHNET，途见科技</td><td>功能性抓取，含正负 10 厘米位置扰动</td></tr>
+</table>
+</div>
+
+<p>这张表里的三个数来自三套实验设定，横向相减或相除都没有意义。我在检索时看到有文章写"电子皮肤让机器人抓取成功率达到 91.9%"，那是把气压式方案的成绩记到了电子皮肤名下，两件事。</p>
+
+<p>参考价值的正确用法是分别记：FORTE 证明触觉在识别滑落这件事上明显优于纯视觉；SoTa 证明触觉对未见物体的泛化有帮助；TOUCHNET 证明在位置扰动下残差策略能稳住。</p>
+
+<p>三条结论指向不同能力，合起来才构成"触觉有用"这件事，任何一个单独的数字都不构成。</p>
+
+<h2>六、其它两个可用的证据点</h2>
+
+<p>途见科技在 RSS 2026 的论文给出了一组材料识别的数据：对六种同形状样品，仅用灵巧手本体感觉时 Macro-F1 为 0.26，加入触觉后提升至 0.51，接近翻倍。【一手，顶会专题研讨会】</p>
+
+<p>这组数据比抓取成功率更干净，因为样品形状相同、只有材质不同，视觉帮不上忙，能测出来的就是触觉的净贡献。0.26 到 0.51 这个跃升，是我看到的对"触觉不可替代"最直接的一次测量。</p>
+
+<p>另一组数据是触觉约束重定向：在具有正负 10 厘米物体位置扰动的功能性抓取任务上，仅基于单条重定向轨迹训练的残差策略达到 96.7% 成功率。【一手】</p>
+
+<p>10 厘米的扰动幅度在桌面操作里相当大，接近把物体挪到完全不同的位置。单条轨迹训练就能应对这个幅度，说明触觉读数在这里充当了实时纠偏的信号源。</p>
+
+<p>还有一组工程数据值得记：Tac-Cerebellum 模型在本地消费级 GPU 上实现超过 100 Hz 的实时推理，与纯视觉基线相比，在初始姿态扰动与动态干扰下鲁棒性显著更强。【一手，RSS 2026 口头报告】</p>
+
+<p>100 Hz 对应 10 毫秒一帧，这个频率能覆盖抓握滑落的纠正需求。它是本地推理而不是云端查询，这一点在工业部署里比绝对频率更重要。</p>
+
+<h2>七、注意事项</h2>
+
+<p>第一，"触觉传感器让抓取成功率提升到 99.2%"不能引用。这个数仅见于自媒体，查不到论文出处，信息暂缺，我把它整条排除。</p>
+
+<p>第二，"电子皮肤让机器人抓取成功率达到 91.9%"不能用，91.9% 来自气压式触觉方案，且是单次抓取实验。</p>
+
+<p>第三，"触觉传感器需要 1140 个触点"不能用，混淆了硬件触点数、论文布局点数、算法类别数三个概念。</p>
+
+<p>第四，"人手 27 个自由度、机器手 22 个自由度"这类数字出自厂商宣传材料，非独立测试，且自由度数不等于灵巧性，不引用。</p>
+
+<p>第五，跨论文比较成功率是这个领域最常被误用的数字类型。引用任何一个成功率，都要带全任务类型、是否含分布外条件、成功定义三项。</p>
+
+<p>第六，199 元是起售价，不是均价；10 万元是进口整只灵巧手或整套系统的单价，不是单颗传感器的价格，两个限定词都不能删。</p>
+
+<p>我把全篇压成两条可复核的算式：10000 次除以每天 3000 次等于 3.3 天；1.06 万元乘 9.4% 到 18.8% 得到 995 元到 1990 元。触觉这件事的门槛已经从价格挪到了寿命与数据，两个数都能被拿去重算，也是我认为别人抄不走的地方。</p>
+
+<p style="margin-top:22px">
+<span class="chip">电子皮肤</span>
+<span class="chip">触觉像素</span>
+<span class="chip">抓取成功率</span>
+<span class="chip">耐久循环</span>
+<span class="chip">分布外泛化</span>
+<span class="chip">灵巧手</span>
+</p>
+
+</main>
+<footer>
+  <div class="container">由 AI 自动化任务生成 · 数据以原始来源为准 · <a href="/web/">返回 AI 每日晨报</a></div>
+</footer>
+<button class="theme-toggle" id="themeToggle" aria-label="切换浅色/深色" title="切换浅色 / 深色">🌙</button>
+<script>
+(function(){
+  var KEY="aihot_theme_v1";
+  function apply(t){document.documentElement.setAttribute("data-theme",t);
+    var b=document.getElementById("themeToggle");if(b)b.textContent=(t==="light")?"☀️":"🌙";}
+  var s=null;try{s=localStorage.getItem(KEY);}catch(e){}
+  if(!s){s=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}
+  apply(s);
+  var b=document.getElementById("themeToggle");
+  if(b)b.addEventListener("click",function(){var c=document.documentElement.getAttribute("data-theme");
+    var n=(c==="light")?"dark":"light";apply(n);try{localStorage.setItem(KEY,n);}catch(e){}});
+})();
+</script>
+<script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script><!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-tech.html">科技产业观察</a></p><ul><li><a href="/web/mp-20261021-tech-bci.html">脑机接口商业化元年：全球首个侵入式器械获批，我在三套市场规模里看到了温差</a><time>2026-10-21</time></li><li><a href="/web/mp-20261021-ai-judicial-confirm.html">调解协议司法确认三十日：申请材料、管辖法院与强制执行衔接</a><time>2026-10-21</time></li><li><a href="/web/mp-20261021-tech-auto-chip.html">车规级芯片国产替代的结构性真相：单车芯片成本翻三倍，但国产芯片九成挤在中低端</a><time>2026-10-21</time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+</body>
+</html>

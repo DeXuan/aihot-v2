@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="WorkBuddy-DevTop 云端中文开发桌面 · CentOS 7.9 宿主部署教程：EOL 换源、Docker CE 24.0.9 安装、XFCE 桌面一键拉起">
+<title>WorkBuddy-DevTop CentOS 7.9 宿主部署版 · AI 每日晨报</title>
+<style>
+  :root{
+    --bg:#f5f5f7; --card:#ffffff; --ink:#1d1d1f; --sub:#6e6e73; --line:#e8e8ed;
+    --accent:#0071e3; --accent-d:#0060c3; --ok:#30d158; --warn:#ffd60a; --danger:#ff453a;
+    --code-bg:#161618; --code-ink:#f2f2f4; --mono:"SF Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+    --r-lg:18px; --r-md:12px; --shadow:0 2px 12px rgba(0,0,0,.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:74px}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.78;-webkit-font-smoothing:antialiased}
+
+  /* ===== 阅读进度条 ===== */
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#0071e3,#30d158);
+    z-index:999;transition:width .1s linear}
+
+  /* ===== 粘性目录 ===== */
+  #tocbar{position:sticky;top:0;z-index:900;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:8px 0}
+  .toc-inner{max-width:1120px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:6px;overflow-x:auto;
+    -webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .toc-inner::-webkit-scrollbar{height:0}
+  .toc-home{font-weight:800;font-size:14px;color:var(--ink);text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:6px}
+  .toc-home span{color:var(--accent)}
+  .toc-item{font-size:13px;color:var(--sub);text-decoration:none;white-space:nowrap;padding:6px 11px;border-radius:999px;
+    transition:all .18s;flex-shrink:0}
+  .toc-item:hover{color:var(--accent);background:#eaf4ff}
+  .toc-item.active{color:#fff;background:var(--accent)}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:26px 20px 90px}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+
+  /* ===== Hero ===== */
+  .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0a0a0a 0%,#1d1d1f 58%,#2c2c31 100%);
+    color:#fff;border-radius:var(--r-lg);padding:46px 44px 40px;margin-bottom:22px;box-shadow:0 16px 44px rgba(0,0,0,.22)}
+  .hero::after{content:"";position:absolute;right:-120px;top:-120px;width:340px;height:340px;border-radius:50%;
+    background:radial-gradient(circle,rgba(0,113,227,.28),transparent 65%);pointer-events:none}
+  .hero .badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;position:relative;z-index:1}
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 13px;border-radius:999px;font-size:12px;font-weight:700;
+    letter-spacing:.4px;background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.18)}
+  .badge.red{background:#ff453a26;color:#ff6b61;border-color:#ff453a66}
+  .badge.green{background:#30d15826;color:#3ee07a;border-color:#30d15866}
+  .hero h1{font-size:34px;font-weight:800;letter-spacing:.3px;margin-bottom:12px;position:relative;z-index:1;line-height:1.3}
+  .hero h1 em{font-style:normal;color:#3ee07a;background:linear-gradient(90deg,#30d158,#3ab7ff);-webkit-background-clip:text;
+    background-clip:text;-webkit-text-fill-color:transparent}
+  .hero .sub{font-size:15px;color:#caccd1;max-width:860px;position:relative;z-index:1}
+  .hero .sub b{color:#fff}
+  .hero .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:#98999f;position:relative;z-index:1}
+  .hero .meta b{color:#d6d7db;font-weight:600}
+
+  /* ===== 卡片 ===== */
+  .card{background:var(--card);border-radius:var(--r-lg);padding:30px 34px;margin-bottom:20px;box-shadow:var(--shadow);
+    border:1px solid var(--line);scroll-margin-top:74px}
+  .card h2{font-size:22px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:10px;letter-spacing:.2px}
+  .card .sub{color:var(--sub);font-size:13.5px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #f0f0f3}
+  .card h3{font-size:16.5px;font-weight:700;margin:24px 0 10px;display:flex;align-items:center;gap:8px}
+  .card h3 .step-num{flex-shrink:0;width:24px;height:24px;border-radius:8px;background:var(--accent);color:#fff;
+    font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+  .card h4{font-size:14px;font-weight:700;margin:16px 0 8px;color:#4a4a4f}
+  p{margin:8px 0;font-size:14.5px;color:#2b2b2e}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  strong{font-weight:700}
+  ul,ol{margin:8px 0 8px 24px;font-size:14.5px;color:#2b2b2e}
+  li{margin:5px 0}
+
+  /* ===== 表格 ===== */
+  .tbl-wrap{overflow-x:auto;margin:14px 0;border-radius:var(--r-md);border:1px solid var(--line);-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;width:100%;min-width:540px;background:#fff;font-size:13.5px}
+  th{background:#f5f5f7;color:var(--ink);font-weight:700;text-align:left;padding:11px 15px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:10px 15px;border-bottom:1px solid #f2f2f5;vertical-align:top}
+  tr:nth-child(even) td{background:#fafafc}
+  tr:hover td{background:#f2f7ff}
+  tr:last-child td{border-bottom:none}
+
+  /* ===== 代码块 ===== */
+  .codebox{margin:14px 0;border-radius:var(--r-md);overflow:hidden;background:var(--code-bg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+  .codebox .cb-head{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:#202024;
+    border-bottom:1px solid #303034;font-size:12px;color:#9a9aa2;letter-spacing:.5px}
+  .cb-copy{appearance:none;border:1px solid #3a3a40;background:#2c2c31;color:#c9c9ce;border-radius:7px;padding:3px 11px;
+    font-size:12px;cursor:pointer;transition:all .15s;font-family:inherit}
+  .cb-copy:hover{background:#3a3a40;color:#fff}
+  .cb-copy.copied{background:#30d158;color:#062;border-color:#30d158}
+  .codebox pre{padding:16px 18px;font-family:var(--mono);font-size:13px;line-height:1.7;color:var(--code-ink);white-space:pre;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tok-c{color:#8e8e93;font-style:italic}
+  .tok-k{color:#ff9f0a}
+  .tok-s{color:#30d158}
+  code{font-family:var(--mono);font-size:12.5px;background:#ececf0;padding:1px 7px;border-radius:5px;color:#1d1d1f;white-space:nowrap}
+
+  /* ===== 提示横幅 ===== */
+  .tip{border-radius:var(--r-md);padding:14px 18px;margin:14px 0;font-size:13.8px;line-height:1.7}
+  .tip b{display:block;margin-bottom:3px}
+  .tip.warn{background:#fff7e0;border:1px solid #ffd60a8c;color:#6b4e00}
+  .tip.warn b{color:#8a6400}
+  .tip.danger{background:#ffeceb;border:1px solid #ff453a77;color:#7c1d17}
+  .tip.danger b{color:#a52820}
+  .tip.info{background:#eaf4ff;border:1px solid #0071e380;color:#0b4776}
+  .tip.info b{color:#0056a8}
+  .tip.ok{background:#e9f9ee;border:1px solid #30d1588c;color:#0d4f22}
+  .tip.ok b{color:#147a33}
+
+  /* ===== 步骤条 ===== */
+  .steps{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:18px 0}
+  .step{background:#fafafc;border:1px solid var(--line);border-radius:var(--r-md);padding:12px 10px;text-align:center;position:relative}
+  .step .n{width:26px;height:26px;margin:0 auto 8px;border-radius:50%;background:#e8e8ee;color:#6e6e73;font-weight:800;
+    font-size:13px;display:flex;align-items:center;justify-content:center}
+  .step.done .n{background:var(--accent);color:#fff}
+  .step .t{font-size:12px;font-weight:600;color:var(--ink)}
+  .step .d{font-size:12px;color:var(--sub);margin-top:3px;line-height:1.4}
+
+  /* ===== 检查清单 ===== */
+  .checklist{list-style:none;margin:12px 0 6px}
+  .checklist li{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border:1px solid var(--line);
+    border-radius:10px;margin:7px 0;cursor:pointer;transition:all .15s;font-size:14px;background:#fff}
+  .checklist li:hover{border-color:var(--accent)}
+  .checklist li input{margin-top:3px;accent-color:var(--accent);width:15px;height:15px;flex-shrink:0;cursor:pointer}
+  .checklist li.checked{background:#f0faf4;border-color:#30d15888}
+  .checklist li.checked .txt{color:#0d4f22;text-decoration:line-through;text-decoration-color:#30d15888}
+
+  /* ===== FAQ ===== */
+  details.faq{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);margin:9px 0;overflow:hidden}
+  details.faq summary{padding:13px 17px;font-weight:600;font-size:14px;cursor:pointer;list-style:none;display:flex;
+    align-items:center;gap:10px;user-select:none}
+  details.faq summary::-webkit-details-marker{display:none}
+  details.faq summary::before{content:"Q";flex-shrink:0;width:22px;height:22px;border-radius:7px;background:var(--accent);
+    color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+  details.faq summary::after{content:"+";margin-left:auto;font-size:18px;color:var(--sub);transition:transform .2s;font-weight:400}
+  details.faq[open] summary::after{transform:rotate(45deg)}
+  details.faq[open]{box-shadow:0 0 0 1px #0071e344}
+  details.faq .a{padding:2px 17px 14px 49px;font-size:13.8px;color:#3a3a3f}
+  details.faq .a code{white-space:normal;word-break:break-all}
+
+  /* ===== 返回顶部 ===== */
+  #topbtn{position:fixed;right:22px;bottom:22px;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;
+    border:none;font-size:19px;cursor:pointer;box-shadow:0 6px 18px rgba(0,113,227,.4);opacity:0;pointer-events:none;
+    transition:all .25s;z-index:950}
+  #topbtn.show{opacity:1;pointer-events:auto}
+  #topbtn:hover{transform:translateY(-3px)}
+
+  footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:28px;padding:20px}
+  footer b{color:var(--ink)}
+
+  /* ===== 滚动渐入动画 ===== */
+  .card{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+  .card.in{opacity:1;transform:none}
+
+  /* ===== 响应式 ===== */
+  @media (max-width:860px){
+    .steps{grid-template-columns:repeat(3,1fr)}
+    .card{padding:24px 20px}
+    .hero{padding:32px 24px 30px}
+    .hero h1{font-size:26px}
+  }
+  @media (max-width:560px){
+    .wrap{padding:16px 12px 80px}
+    .steps{grid-template-columns:repeat(2,1fr)}
+    .card{padding:20px 16px;border-radius:14px}
+    .card h2{font-size:18px}
+    .toc-home{display:none}
+    pre{font-size:12px;padding:13px 14px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .card{opacity:1;transform:none;transition:none}
+  }
+  @media print{
+    #progress,#tocbar,#topbtn,.cb-copy{display:none !important}
+    body{background:#fff}
+    .card{box-shadow:none;border:1px solid #ddd;opacity:1;transform:none}
+    .hero{background:#1d1d1f !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+
+/* overflow fix 2026-10-20 */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:768px){table:not(.no-wrap){max-width:100%!important}}
+
+</style>
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/devtop-centos79.html"><meta property="og:title" content="WorkBuddy-DevTop CentOS 7.9 宿主部署版 · AI 每日晨报"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/devtop-centos79.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="在 CentOS 7.9 服务器上一键拉起的云端中文开发桌面 —— 浏览器访问即得完整 XFCE 桌面，自带密码保护、中文输入法、开发工具链与 Docker-in-Docker。基于官方原版（cnb.cool/aican"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "WorkBuddy-DevTop CentOS 7.9 宿主部署版 · AI 每日晨报", "description": "在 CentOS 7.9 服务器上一键拉起的云端中文开发桌面 —— 浏览器访问即得完整 XFCE 桌面，自带密码保护、中文输入法、开发工具链与 Docker-in-Docker。基于官方原版（cnb.cool/aican", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/devtop-centos79.html", "url": "https://恭喜发财888.cn:9006/web/devtop-centos79.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"></head>
+<body><main style="display:contents">
+<div id="progress"></div>
+
+<nav id="tocbar">
+  <div class="toc-inner">
+    <a class="toc-home" href="#top"><span>◤</span> DevTop · CentOS 7.9</a>
+    <a class="toc-item" href="#readme">先读</a>
+    <a class="toc-item" href="#features">特性</a>
+    <a class="toc-item" href="#checklist">前置</a>
+    <a class="toc-item" href="#quickstart">快速开始</a>
+    <a class="toc-item" href="#config">配置</a>
+    <a class="toc-item" href="#fix">自动修复</a>
+    <a class="toc-item" href="#ops">运维</a>
+    <a class="toc-item" href="#cloudstudio">CloudStudio</a>
+    <a class="toc-item" href="#ime">输入法</a>
+    <a class="toc-item" href="#image">镜像</a>
+    <a class="toc-item" href="#faq">FAQ</a>
+    <a class="toc-item" href="#docs">文档</a>
+  </div>
+</nav>
+
+<div class="wrap" id="top">
+
+  <div class="hero">
+    <div class="badges">
+      <span class="badge">🖥️ XFCE 桌面</span>
+      <span class="badge red">宿主 CentOS 7.9</span>
+      <span class="badge green">Docker CE 24.0.9</span>
+      <span class="badge">🇨🇳 中文环境</span>
+      <span class="badge">🐳 DinD</span>
+    </div>
+    <h1>WorkBuddy-DevTop<em> · CentOS 7.9 宿主部署版</em></h1>
+    <p class="sub">在 CentOS 7.9 服务器上一键拉起的<b>云端中文开发桌面</b> —— 浏览器访问即得完整 XFCE 桌面，自带密码保护、中文输入法、开发工具链与 Docker-in-Docker。<br>基于官方原版（cnb.cool/aican.do/workbuddy-devtop）<b>补全 CentOS 7.9 适配</b>：EOL 换源、Docker 安装、SELinux/防火墙、内核驱动检查。</p>
+    <div class="meta">
+      <span><b>版本</b> v1.0 · CentOS 适配版</span>
+      <span><b>更新</b> 2026-09-24</span>
+      <span><b>镜像</b> devtop/base:1.8（Ubuntu 26.04）</span>
+      <span><b>耗时</b> 约 15 分钟</span>
+    </div>
+  </div>
+
+  <!-- 0. 先读 -->
+  <section class="card" id="readme">
+    <h2>⚠️ 先读：CentOS 7.9 版 ≠ 换掉容器系统</h2>
+    <p class="sub">90% 的疑问集中在「系统」两个字上，这里一次说清。</p>
+    <div class="tip danger"><b>关键事实</b>devtop/base 镜像本身就是 Ubuntu 26.04 桌面，官方仓库<b>没有也不会有</b>「CentOS 版 devtop」镜像（linuxserver/webtop 仅有 ubuntu / debian / alpine / fedora / arch 变体）。Docker 容器内是什么系统，由<b>镜像</b>决定，与宿主系统无关。<br><br>因此本教程的定位是：<b>宿主系统换成 CentOS 7.9</b>（继续拉取同一个 devtop/base:1.8 镜像，容器内保持 Ubuntu 26.04 桌面），并补齐 CentOS 7.9 这一老系统才需要的全部部署前准备。</div>
+    <div class="tip info"><b>如果你确实需要「容器内也 CentOS」</b>：要自己写 Dockerfile 重建整个桌面（XFCE + fcitx5 + 全套工具链），工程量大且 CentOS 7 的 glibc 2.17 装不了 Node 22 / Python 3.14。除非合规硬性要求，否则强烈不建议。</div>
+  </section>
+
+  <!-- 1. 特性 -->
+  <section class="card" id="features">
+    <h2>✨ 核心特性</h2>
+    <p class="sub">原版全部能力不变，新增 CentOS 7.9 宿主适配项。</p>
+    <div class="tbl-wrap">
+      <div class="scroll"><table tabindex="0">
+        <tr><th style="width:26%">特性</th><th>说明</th></tr>
+        <tr><td>🖥️ 完整桌面</td><td>XFCE 4.20 + Wayland，浏览器直接访问，体验接近本地</td></tr>
+        <tr><td>🇨🇳 中文优先</td><td><code>zh_CN.UTF-8</code> + Noto CJK 字体 + fcitx5 拼音输入法自启动</td></tr>
+        <tr><td>🔐 密码保护</td><td>nginx HTTP 基础认证，公网暴露也不裸奔</td></tr>
+        <tr><td>🐳 Docker-in-Docker</td><td>共享宿主 <code>docker.sock</code>，容器内直接操作宿主 Docker</td></tr>
+        <tr><td>📁 目录互通</td><td>宿主工作目录挂载进桌面，文件双向可见</td></tr>
+        <tr><td>🔧 自动修复</td><td>启动脚本自动处理环境兼容问题</td></tr>
+        <tr><td>⚡ 中国镜像加速</td><td>APT / pip / npm / Go / Cargo / Docker 全部换源</td></tr>
+        <tr><td>🛠️ 开发全家桶</td><td>Python 3.14 + Node 22 + Go + Rust + Bun + code-server + Git + 完整编译链</td></tr>
+        <tr><td>📌 CentOS 7.9 适配</td><td><strong>本版新增</strong>：vault 换源、Docker CE 24.0.9、overlay2 校验、SELinux/firewalld 放行（见快速开始）</td></tr>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- 2. 前置检查 -->
+  <section class="card" id="checklist">
+    <h2>✅ 部署前检查清单</h2>
+    <p class="sub">逐项确认（可勾选，勾选状态本地保存）。</p>
+    <ul class="checklist" id="cl">
+      <li><input type="checkbox" id="c1" autocomplete="off"><label class="txt" for="c1"><strong>硬件</strong>：内存 ≥ 4GB（推荐 8GB）、磁盘 ≥ 10GB、一线程 x86_64 CPU</label></li>
+      <li><input type="checkbox" id="c2" autocomplete="off"><label class="txt" for="c2"><strong>系统</strong>：CentOS 7.9（<code>cat /etc/redhat-release</code> 确认）</label></li>
+      <li><input type="checkbox" id="c3" autocomplete="off"><label class="txt" for="c3"><strong>权限</strong>：拥有 root 或 sudo 权限</label></li>
+      <li><input type="checkbox" id="c4" autocomplete="off"><label class="txt" for="c4"><strong>网络</strong>：可访问 3000/3001 端口（云服务器需安全组放行）</label></li>
+      <li><input type="checkbox" id="c5" autocomplete="off"><label class="txt" for="c5"><strong>域名/浏览器</strong>：使用 Chrome / Edge / Safari 最新版访问</label></li>
+      <li><input type="checkbox" id="c6" autocomplete="off"><label class="txt" for="c6"><strong>网络</strong>：可访问 <code>docker.cnb.cool</code> 镜像仓库（<code>curl -sI https://docker.cnb.cool/v2/ | head -1</code> 返回 401 属正常，说明仓库可达）</label></li>
+    </ul>
+    <div class="tip warn"><b>硬盘占用预估</b>镜像约 2~3GB，加编译缓存总计约 4~5GB —— 磁盘低于 10GB 请先清理。</div>
+  </section>
+
+  <!-- 3. 部署总览 -->
+  <section class="card" id="overview">
+    <h2>🗺️ 部署总览</h2>
+    <p class="sub">从零到桌面共 6 步，全程约 15 分钟。</p>
+    <div class="steps">
+      <div class="step done"><div class="n">1</div><div class="t">换源</div><div class="d">EOL vault 源</div></div>
+      <div class="step done"><div class="n">2</div><div class="t">装 Docker</div><div class="d">CE 24.0.9</div></div>
+      <div class="step done"><div class="n">3</div><div class="t">环境检查</div><div class="d">overlay/SELinux</div></div>
+      <div class="step"><div class="n">4</div><div class="t">克隆仓库</div><div class="d">devtop 项目</div></div>
+      <div class="step"><div class="n">5</div><div class="t">部署启动</div><div class="d">compose up</div></div>
+      <div class="step"><div class="n">6</div><div class="t">访问桌面</div><div class="d">浏览器 :3000</div></div>
+    </div>
+  </section>
+
+  <!-- 4. 快速开始 -->
+  <section class="card" id="quickstart">
+    <h2>🚀 快速开始（CentOS 7.9）</h2>
+    <p class="sub">第 0 步系统准备为 CentOS 7.9 专属；AI 部署与手动部署二选一。</p>
+
+    <h3><span class="step-num">0</span> 系统准备：换源 + Docker + 内核检查</h3>
+
+    <h4>① 确认系统版本</h4>
+    <div class="codebox"><div class="cb-head"><span>bash · 版本确认</span><button class="cb-copy" type="button">复制</button></div><pre>cat /etc/redhat-release
+<span class="tok-c"># 预期：CentOS Linux release 7.9.2009 (Core)</span></pre></div>
+
+    <h4>② 换源（EOL 必做，否则 yum 全 404）</h4>
+    <div class="codebox"><div class="cb-head"><span>bash · 阿里云 vault 源</span><button class="cb-copy" type="button">复制</button></div><pre><span class="tok-c"># 备份原 repo</span>
+cp -a /etc/yum.repos.d /etc/yum.repos.d.bak
+
+<span class="tok-c"># 切换到阿里云 vault 镜像（国内最快）</span>
+<span class="tok-c"># 关键：必须把 \$releasever 一并吃掉（CentOS 7 中展开为 7，会拼出 404 路径）</span>
+sed -i 's|^mirrorlist=|#mirrorlist=|g; s|^#baseurl=http://mirror.centos.org/centos/\$releasever|baseurl=https://mirrors.aliyun.com/centos-vault/7.9.2009|g' /etc/yum.repos.d/CentOS-*.repo
+
+yum clean all && yum makecache
+<span class="tok-c"># 验证：yum repolist 应显示已启用 repo</span></pre></div>
+    <div class="tip danger"><b>为什么必须替换 \$releasever</b>CentOS 7 中 <code>$releasever</code> 展开为 <code>7</code>，若保留，URL 会变成 <code>.../centos-vault/7.9.2009/7/os/...</code> 直接 404。上面的 sed 已把 <code>mirror.centos.org/centos/$releasever</code> 整体替换掉，产物为 <code>https://mirrors.aliyun.com/centos-vault/7.9.2009/os/&lt;basearch&gt;/</code>（已实测 200）。换源后用 <code>yum repolist</code> 确认 base 仓库为 enabled 状态。</div>
+    <div class="tip info"><b>备选</b>也可用官方 vault：<code>baseurl=http://vault.centos.org/7.9.2009/&lt;repo&gt;/x86_64</code>，但国内访问慢，推荐阿里云。</div>
+
+    <h4>③ 安装 Docker CE 24.0.9 + compose v2</h4>
+    <div class="codebox"><div class="cb-head"><span>bash · Docker 安装</span><button class="cb-copy" type="button">复制</button></div><pre><span class="tok-c"># 依赖与 yum-config-manager</span>
+yum install -y yum-utils device-mapper-persistent-data lvm2
+
+<span class="tok-c"># 加阿里云 Docker 源（el7 仓库保留完整版本历史）</span>
+yum-config-manager --add-repo https://mirrors.aliyun.com/docker-ce/linux/centos/docker-ce.repo
+
+<span class="tok-c"># 安装 Docker CE 24.0.9（锁版本）+ compose v2 插件</span>
+<span class="tok-c"># containerd.io 不锁版本：el7 仓库最高只有 1.6.33，yum 自动解析</span>
+yum install -y docker-ce-24.0.9 docker-ce-cli-24.0.9 containerd.io docker-compose-plugin
+
+<span class="tok-c"># 启动并开机自启</span>
+systemctl enable --now docker
+
+<span class="tok-c"># 验证（应显示 24.0.9）</span>
+docker --version
+docker compose version</pre></div>
+    <div class="tip danger"><b>为什么锁 24.0.9</b>阿里云/官方 el7 仓库实际发布到了 <strong>26.1.4</strong>（并非"冻结在 24.0.9"），但 26.x 依赖 containerd 1.7+，而 el7 仓库 containerd 最高只有 <strong>1.6.33</strong>——直接 <code>yum install docker-ce</code> 会因依赖缺失装不上。且 26.x 需要新内核特性，CentOS 7.9 的 3.10 内核不是官方验证目标。<strong>24.0.9 是 el7 生态中依赖可满足、社区验证最充分的稳定版</strong>，务必带版本号安装。</div>
+
+    <h4>④ 内核与存储驱动检查（overlay2）</h4>
+    <div class="codebox"><div class="cb-head"><span>bash · overlay 检查</span><button class="cb-copy" type="button">复制</button></div><pre><span class="tok-c"># 确认 overlay 模块已加载（CentOS 7.9 默认已内置）</span>
+lsmod | grep overlay
+<span class="tok-c"># 无输出则手动加载并持久化</span>
+modprobe overlay
+echo overlay | tee /etc/modules-load.d/overlay.conf</pre></div>
+
+    <h4>⑤ SELinux 与防火墙放行</h4>
+    <div class="codebox"><div class="cb-head"><span>bash · SELinux / firewalld</span><button class="cb-copy" type="button">复制</button></div><pre><span class="tok-c"># SELinux：桌面容器 + docker.sock 直通建议放行（生产可按需收紧）</span>
+setenforce 0
+<span class="tok-c"># 持久化（重启后仍生效）：/etc/selinux/config 中 SELINUX=enforcing 改为 permissive</span>
+sed -i 's/^SELINUX=enforcing/SELINUX=permissive/' /etc/selinux/config
+
+<span class="tok-c"># 放行 3000/3001（HTTP/HTTPS 桌面端口）</span>
+<span class="tok-c"># 若提示 FirewallD is not running：systemctl start firewalld 或 systemctl enable --now firewalld；未装则 yum install -y firewalld</span>
+firewall-cmd --permanent --add-port=3000/tcp --add-port=3001/tcp
+firewall-cmd --reload</pre></div>
+
+    <h3><span class="step-num">1</span> 方式一：AI / WorkBuddy 环境一键部署</h3>
+    <p>在 WorkBuddy <strong>【项目】会话</strong>中，直接告诉 AI：</p>
+    <div class="codebox"><div class="cb-head"><span>提示语</span><button class="cb-copy" type="button">复制</button></div><pre>&gt; 帮我部署 https://cnb.cool/aican.do/workbuddy-devtop，用里面的 DEPLOY.md 来部署。</pre></div>
+    <p>AI 会读取 DEPLOY.md 自动完成：克隆仓库 → 生成随机密码 → <code>docker compose up -d</code> → 健康检查 → 生成访问链接。</p>
+
+    <h3><span class="step-num">2</span> 方式二：CentOS 7.9 服务器手动部署</h3>
+    <div class="codebox"><div class="cb-head"><span>bash · 手动部署</span><button class="cb-copy" type="button">复制</button></div><pre><span class="tok-c"># 1. 克隆仓库</span>
+cd /workspace   <span class="tok-c"># 无 /workspace 则用任意工作目录，如 /opt</span>
+git clone https://cnb.cool/aican.do/workbuddy-devtop.git
+cd workbuddy-devtop
+
+<span class="tok-c"># 2. 一键部署（自动生成随机密码 + 启动 + 健康检查）</span>
+bash deploy.sh
+
+<span class="tok-c"># 3. 查看部署信息（含访问地址与密码）</span>
+cat deploy-info.txt</pre></div>
+    <div class="tip ok"><b>提示</b>等 15-30 秒让桌面就绪；健康检查轮询的是 HTTP 3000 端口。</div>
+
+    <h3><span class="step-num">3</span> 访问地址与登录凭据</h3>
+    <div class="tbl-wrap">
+      <div class="scroll"><table tabindex="0">
+        <tr><th>环境</th><th>URL</th></tr>
+        <tr><td>本机 / 局域网</td><td><code>http://localhost:3000</code> 或 <code>http://&lt;服务器IP&gt;:3000</code></td></tr>
+        <tr><td>CloudStudio 沙箱</td><td><code>https://webview.e2b.${X_IDE_PREVIEW_DOMAIN}/?x-cs-sandbox-id=${X_IDE_SPACE_KEY}&amp;x-cs-sandbox-port=3000</code></td></tr>
+      </table></div>
+    </div>
+    <div class="tip info"><b>⚠️ 推荐 HTTP (3000) 而非 HTTPS (3001)</b>避免自签名证书问题。</div>
+    <div class="tbl-wrap">
+      <div class="scroll"><table tabindex="0">
+        <tr><th>项目</th><th>值</th></tr>
+        <tr><td>用户名</td><td><code>admin</code></td></tr>
+        <tr><td>密码</td><td>首次部署由 <code>deploy.sh</code> 随机生成，保存在 <code>.env</code> 文件</td></tr>
+      </table></div>
+    </div>
+    <div class="codebox"><div class="cb-head"><span>bash · 查看/改密码</span><button class="cb-copy" type="button">复制</button></div><pre><span class="tok-c"># 查看已部署的密码</span>
+cat .env
+cat deploy-info.txt
+
+<span class="tok-c"># 如需手动指定：编辑 .env 的 PASSWORD=xxx，然后</span>
+docker compose down && docker compose up -d</pre></div>
+  </section>
+
+  <!-- 5. 配置说明 -->
+  <section class="card" id="config">
+    <h2>⚙️ 配置说明</h2>
+    <p class="sub">compose 关键参数与卷挂载，改前先读。</p>
+
+    <h3>docker-compose.yml 关键配置项</h3>
+    <div class="tbl-wrap">
+      <div class="scroll"><table tabindex="0">
+        <tr><th>配置</th><th>说明</th><th>默认值</th></tr>
+        <tr><td><code>image</code></td><td>镜像地址（Ubuntu 26.04 桌面底座）</td><td><code>docker.cnb.cool/fuliai/devtop/base:1.8</code></td></tr>
+        <tr><td><code>CUSTOM_USER</code></td><td>登录用户名</td><td><code>admin</code></td></tr>
+        <tr><td><code>PASSWORD</code></td><td>登录密码</td><td>由 deploy.sh 随机生成</td></tr>
+        <tr><td><code>PUID</code> / <code>PGID</code></td><td>容器内用户 UID/GID</td><td><code>1000</code> / <code>1000</code></td></tr>
+        <tr><td><code>TZ</code></td><td>时区</td><td><code>Asia/Shanghai</code></td></tr>
+        <tr><td><code>LC_ALL</code></td><td>语言环境</td><td><code>zh_CN.UTF-8</code></td></tr>
+        <tr><td><code>shm_size</code></td><td>共享内存大小（桌面稳定性关键）</td><td><code>5gb</code></td></tr>
+        <tr><td><code>seccomp:unconfined</code></td><td>关闭 seccomp 限制（GUI 兼容需要）</td><td>—</td></tr>
+      </table></div>
+    </div>
+    <div class="tip warn"><b>CentOS 7.9 特别注意</b>默认 <code>shm_size: 5gb</code> 对 4GB 内存的服务器过大，会导致桌面 OOM。改为 <code>1gb</code>：<code>sed -i 's/shm_size: 5gb/shm_size: 1gb/' docker-compose.yml</code>，再 <code>docker compose up -d</code>。</div>
+
+    <h3>卷挂载</h3>
+    <div class="tbl-wrap">
+      <div class="scroll"><table tabindex="0">
+        <tr><th>挂载路径</th><th>用途</th></tr>
+        <tr><td><code>./config:/config</code></td><td>用户配置持久化</td></tr>
+        <tr><td><code>/workspace:/workspace</code></td><td>宿主工作目录互通（按需修改）</td></tr>
+        <tr><td><code>/var/run/docker.sock:/var/run/docker.sock</code></td><td>共享宿主 Docker（按需修改）</td></tr>
+        <tr><td><code>./devtop-init-fix.sh:/custom-cont-init.d/...</code></td><td>启动修复脚本</td></tr>
+        <tr><td><code>./assets/config.toml:/defaults/devtop-config/config.toml:ro</code></td><td>Codex 默认配置模板（启动时按需复制到 /config/.codex）</td></tr>
+      </table></div>
+    </div>
+    <div class="tip warn"><b>/workspace 宿主目录属主</b>容器内用户 UID/GID 固定为 <code>1000:1000</code>（PUID/PGID）。若宿主 <code>/workspace</code> 属主不是 1000，容器内读写会 <code>Permission denied</code>。解决：<code>chown -R 1000:1000 /workspace</code>（或 <code>chmod 777 /workspace</code> 临时方案），重新 <code>docker compose up -d</code> 生效。</div>
+    <div class="tip danger"><b>docker.sock 直通权限</b>宿主 /var/run/docker.sock 属主通常是 root:docker。容器内要正常操作 Docker，宿主需保证 docker 组可读写，或直接将用户加入 docker 组：<code>usermod -aG docker $USER</code>（重新登录生效）。</div>
+  </section>
+
+  <!-- 6. 自动修复脚本 -->
+  <section class="card" id="fix">
+    <h2>🔧 自动修复脚本</h2>
+    <p class="sub"><code>devtop-init-fix.sh</code> 通过 linuxserver 的 <code>/custom-cont-init.d/</code> 机制在容器<strong>每次启动时</strong>自动执行（仅针对容器内 Ubuntu 环境，与宿主系统无关）。</p>
+    <div class="tbl-wrap">
+      <div class="scroll"><table tabindex="0">
+        <tr><th>#</th><th>修复项</th><th>说明</th><th>影响平台</th></tr>
+        <tr><td>1</td><td>dockremap 用户冲突</td><td>宿主 userns-remap 导致 uid=1000 冲突</td><td>CloudStudio</td></tr>
+        <tr><td>2</td><td>zsh/oh-my-zsh 配置</td><td>空目录挂载时自动生成 .zshrc 覆盖默认配置</td><td>所有平台</td></tr>
+        <tr><td>3</td><td>hardinfo2 缺失依赖</td><td>安装 mesa-utils + dmidecode，消除「未正确打包」警告</td><td>所有平台</td></tr>
+        <tr><td>4</td><td>fcitx5 自启动</td><td>确保中文输入法随桌面启动</td><td>所有平台</td></tr>
+      </table></div>
+    </div>
+    <div class="tip ok"><b>CentOS 7.9 宿主</b>不受以上修复影响（修复 1 为 no-op，2/3/4 只在容器内缺失时才执行），可放心使用。</div>
+  </section>
+
+  <!-- 7. 运维命令 -->
+  <section class="card" id="ops">
+    <h2>🛠️ 运维命令</h2>
+    <p class="sub">日常启动停止、日志与更新。</p>
+    <div class="codebox"><div class="cb-head"><span>bash · 运维</span><button class="cb-copy" type="button">复制</button></div><pre><span class="tok-c"># 启动 / 停止 / 重启</span>
+docker compose up -d
+docker compose down
+docker compose restart workbuddy-devtop
+
+<span class="tok-c"># 查看状态和日志</span>
+docker compose ps
+docker compose logs -f workbuddy-devtop
+
+<span class="tok-c"># 进入容器（root 或桌面用户）</span>
+docker exec -it workbuddy-devtop /bin/bash
+docker exec -it workbuddy-devtop bash -c "su - aican.do"
+
+<span class="tok-c"># 更新镜像（会重建容器，/config 与 /workspace 数据保留）</span>
+docker compose pull && docker compose up -d</pre></div>
+    <div class="tip info"><b>CentOS 7.9 宿主特别提醒</b>如果 <code>docker compose</code> 提示 command not found，请确认安装的是 <code>docker-compose-plugin</code> 包（compose v2 插件），并确认 <code>docker compose version</code> 正常输出。</div>
+  </section>
+
+  <!-- 8. CloudStudio -->
+  <section class="card" id="cloudstudio">
+    <h2>🌐 CloudStudio 沙箱部署</h2>
+    <p class="sub">在 CloudStudio 沙箱环境部署时需注意以下 5 点（CentOS 7.9 版同样适用）。</p>
+    <ol>
+      <li><strong>端口绑定</strong>：必须使用 <code>0.0.0.0:3000:3000</code>（非默认的 <code>127.0.0.1</code>），沙箱反向代理才能到达容器</li>
+      <li><strong>shm_size</strong>：默认 1gb 会导致桌面崩溃，需设为 <code>5gb</code></li>
+      <li><strong>seccomp</strong>：需设为 <code>unconfined</code>，否则 GUI 程序可能异常</li>
+      <li><strong>docker.sock</strong>：沙箱宿主的 Docker 可通过挂载 <code>/var/run/docker.sock</code> 直接使用</li>
+      <li><strong>userns-remap</strong>：沙箱宿主启用了用户重映射，init 脚本会自动处理</li>
+    </ol>
+  </section>
+
+  <!-- 9. 中文输入法 -->
+  <section class="card" id="ime">
+    <h2>🇨🇳 中文输入法</h2>
+    <p class="sub">桌面启动后，fcitx5 拼音输入法会自动启动（容器内自带，与宿主是否安装无关）。</p>
+    <div class="tbl-wrap">
+      <div class="scroll"><table tabindex="0">
+        <tr><th>快捷键</th><th>功能</th></tr>
+        <tr><td><code>Ctrl+Space</code></td><td>切换中英文</td></tr>
+        <tr><td><code>Shift</code></td><td>临时切换英文（中文模式下）</td></tr>
+        <tr><td><code>Ctrl+.</code></td><td>切换全角/半角标点</td></tr>
+      </table></div>
+    </div>
+    <p>如输入法未启动，终端执行：</p>
+    <div class="codebox"><div class="cb-head"><span>bash · 手动启动 fcitx5</span><button class="cb-copy" type="button">复制</button></div><pre>fcitx5 -d --replace</pre></div>
+  </section>
+
+  <!-- 10. 镜像内容 -->
+  <section class="card" id="image">
+    <h2>📋 镜像内容</h2>
+    <p class="sub">容器基于 <code>devtop/base:1.8</code>（<strong>Ubuntu 26.04 LTS 桌面</strong>，非宿主系统），预装（版本号以上游 README 声明为准）：</p>
+    <h3>开发语言</h3>
+    <div class="tbl-wrap">
+      <div class="scroll"><table tabindex="0">
+        <tr><th>语言</th><th>版本</th></tr>
+        <tr><td>Python</td><td>3.14.4（uv 管理）</td></tr>
+        <tr><td>Node.js</td><td>22.22.3（LTS）</td></tr>
+        <tr><td>Go</td><td>1.24.4</td></tr>
+        <tr><td>Rust</td><td>1.95.0</td></tr>
+        <tr><td>Bun</td><td>1.3.13</td></tr>
+      </table></div>
+    </div>
+    <h3>开发工具</h3>
+    <div class="tbl-wrap">
+      <div class="scroll"><table tabindex="0">
+        <tr><th>工具</th><th>说明</th></tr>
+        <tr><td>Docker</td><td>29.5.3 + compose + buildx</td></tr>
+        <tr><td>Git</td><td>2.53.0 + git-lfs</td></tr>
+        <tr><td>code-server</td><td>已安装 + 16 个扩展（含中文语言包）</td></tr>
+        <tr><td>Codex CLI</td><td>@openai/codex AI 编程助手</td></tr>
+        <tr><td>编译工具链</td><td>gcc 15.2, g++, clang, lldb, cmake 4.2, meson, ninja, ccache</td></tr>
+      </table></div>
+    </div>
+    <h3>CLI 增强 &amp; 数据库客户端</h3>
+    <p>fzf, bat(eza), ripgrep, fd, jq, yq, direnv, tmux, tldr, btop, htop · sqlite3, postgresql-client, mariadb-client, redis-tools</p>
+    <h3>中文环境</h3>
+    <ul>
+      <li>Locale: <code>zh_CN.UTF-8</code></li>
+      <li>字体: Noto Sans/Serif CJK SC + 文泉驿微米黑/正黑</li>
+      <li>输入法: fcitx5 5.1.19 + chinese-addons + pinyin</li>
+      <li>桌面语言: 中文</li>
+    </ul>
+  </section>
+
+  <!-- 11. FAQ -->
+  <section class="card" id="faq">
+    <h2>❓ CentOS 7.9 宿主常见问题</h2>
+    <p class="sub">部署中最高频的 6 个问题，展开即答。</p>
+    <details class="faq"><summary>yum install 报 404 / Could not resolve host</summary><div class="a">CentOS 7 已 EOL，必须换源（见快速开始 ②）。若已换仍报错，执行 <code>yum clean all &amp;&amp; yum makecache</code> 重建缓存；若个别 repo 仍 404，检查该 repo 的 <code>baseurl</code> 是否残留 <code>$releasever</code>（会拼出 <code>.../7.9.2009/7/os/...</code> 错误路径），应整体替换为 <code>https://mirrors.aliyun.com/centos-vault/7.9.2009/os/&lt;basearch&gt;/</code>。</div></details>
+    <details class="faq"><summary>docker compose 命令不存在</summary><div class="a">确认安装了 <code>docker-compose-plugin</code> 包（compose v2）：<code>yum install -y docker-compose-plugin</code>。不要使用旧版独立 <code>docker-compose</code>（v1）二进制。</div></details>
+    <details class="faq"><summary>容器启动后桌面 OOM / 黑屏</summary><div class="a">内存不足。4GB 服务器需将 compose 中 <code>shm_size</code> 从 <code>5gb</code> 改为 <code>1gb</code>，重启即可。</div></details>
+    <details class="faq"><summary>容器内 docker 命令无权限 / permission denied</summary><div class="a">宿主 docker.sock 权限问题：<code>chmod 666 /var/run/docker.sock</code>（测试环境）或将用户加入 docker 组。</div></details>
+    <details class="faq"><summary>浏览器无法访问 3000 端口</summary><div class="a">检查防火墙：<code>firewall-cmd --permanent --add-port=3000/tcp --add-port=3001/tcp; firewall-cmd --reload</code>；云服务器还需在安全组放行对应端口。</div></details>
+    <details class="faq"><summary>CentOS 7 上装 24.0.9 够用吗？</summary><div class="a">够。devtop/base:1.8 是独立镜像，宿主 Docker 仅负责拉取与运行，24.0.9 可正常运行 Ubuntu 26.04 桌面容器。注意 el7 仓库实际已发布到 26.x，但 26.x 依赖 containerd 1.7+（el7 仓库最高 1.6.33）装不上，锁 24.0.9 是正确选择。</div></details>
+    <details class="faq"><summary>镜像标签 devtop/base:1.8 还是 v1.8？</summary><div class="a">实际生效的是 <code>devtop/base:1.8</code>（无 v 前缀）。仓库 README 曾写作 v1.8 属笔误，Registry 实测 v1.8 标签不存在（404）。若手改 <code>docker-compose.yml</code> 的 image 字段，务必用 <code>docker.cnb.cool/fuliai/devtop/base:1.8</code>。</div></details>
+    <details class="faq"><summary>浏览器能开页面但桌面白屏 / 一直加载</summary><div class="a">多为 WebSocket 被网络中间层阻断或容器尚未就绪。排查顺序：① <code>docker compose logs -f workbuddy-devtop</code> 看启动是否完成（出现 ready 类日志）；② 确认访问的是 <b>HTTP 3000</b> 而非 HTTPS 3001（自签证书会导致浏览器拦截 WebSocket）；③ 公网环境确认安全组/防火墙放行 3000 且未被反向代理改路径；④ 4GB 内存服务器确认已执行 <code>shm_size</code> 降 1gb 步骤。</div></details>
+  </section>
+
+  <!-- 12. 文档 -->
+  <section class="card" id="docs">
+    <h2>📄 相关文档与许可</h2>
+    <p class="sub">原版参考、镜像来源与协议。</p>
+    <ul>
+      <li>原版项目：<a href="https://cnb.cool/aican.do/workbuddy-devtop" target="_blank" rel="noopener">cnb.cool/aican.do/workbuddy-devtop</a>（Ubuntu 26.04 底座版）</li>
+      <li><code>webtop-env.md</code> — 中文输入法使用说明（容器内自带）</li>
+      <li><code>DEPLOY.md</code> — AI Agent 部署指南</li>
+      <li><a href="https://github.com/linuxserver/docker-webtop" target="_blank" rel="noopener">linuxserver/docker-webtop</a> — Webtop 基础架构</li>
+    </ul>
+    <h3>📜 License</h3>
+    <p>MIT License —— 详见原仓库 <code>LICENSE</code>。</p>
+    <h3>🙏 鸣谢</h3>
+    <p>linuxserver/docker-webtop（Webtop 基础架构）、devtop/base（基础镜像）、ChatGPT Linux 桌面版、fcitx5（中文输入法框架）、oh-my-zsh（Shell 体验增强）。</p>
+  </section>
+
+  <footer>
+    <b>WorkBuddy-DevTop · CentOS 7.9 宿主部署版</b> —— 参考官方原版适配 CentOS 7.9 部署环境<br>
+    生成于 2026-09-23 · 与官方原版镜像保持兼容
+  </footer>
+
+</div>
+
+<button id="topbtn" type="button" title="回到顶部">↑</button>
+
+<script>
+(function(){
+  // ===== 阅读进度条 =====
+  var prog = document.getElementById('progress');
+  function onScr(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    prog.style.width = (max > 0 ? (h.scrollTop / max * 100) : 0) + '%';
+  }
+  document.addEventListener('scroll', onScr, {passive:true}); onScr();
+
+  // ===== 目录滚动高亮 =====
+  var items = document.querySelectorAll('.toc-item');
+  var map = {};
+  items.forEach(function(a){ var id = a.getAttribute('href').slice(1); if(id) map[id]=a; });
+  var secs = Object.keys(map).filter(function(id){ return document.getElementById(id); });
+  function spy(){
+    var pos = document.documentElement.scrollTop + 96;
+    var cur = null;
+    secs.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el.offsetTop <= pos) cur = id;
+    });
+    items.forEach(function(a){ a.classList.remove('active'); });
+    if(cur && map[cur]) map[cur].classList.add('active');
+  }
+  document.addEventListener('scroll', spy, {passive:true}); spy();
+
+  // ===== 返回顶部 =====
+  var topBtn = document.getElementById('topbtn');
+  document.addEventListener('scroll', function(){
+    topBtn.classList.toggle('show', document.documentElement.scrollTop > 600);
+  }, {passive:true});
+  topBtn.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+
+  // ===== 代码块复制按钮 =====
+  document.querySelectorAll('.cb-copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var pre = btn.closest('.codebox').querySelector('pre');
+      var txt = pre.innerHTML.replace(/<span[^>]*>.*?<\/span>/g, function(m){
+        return m.replace(/<[^>]+>/g, '');
+      }).replace(/<[^>]+>/g, '');
+      txt = txt.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+      var done = function(){
+        btn.textContent = '已复制 ✓'; btn.classList.add('copied');
+        setTimeout(function(){ btn.textContent = '复制'; btn.classList.remove('copied'); }, 1600);
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(done, function(){ fallback(txt, done); });
+      } else { fallback(txt, done); }
+      function fallback(t, cb){
+        var ta = document.createElement('textarea');
+        ta.value = t; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); }catch(e){}
+        document.body.removeChild(ta); cb();
+      }
+    });
+  });
+
+  // ===== 检查清单本地记忆 =====
+  (function(){
+    var KEY = 'devtop-centos-checklist';
+    try{
+      var saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+      saved.forEach(function(id){
+        var cb = document.getElementById(id);
+        if(cb){ cb.checked = true; cb.closest('li').classList.add('checked'); }
+      });
+    }catch(e){}
+    document.querySelectorAll('#cl input').forEach(function(cb){
+      cb.addEventListener('change', function(){
+        cb.closest('li').classList.toggle('checked', cb.checked);
+        try{
+          var arr = [];
+          document.querySelectorAll('#cl input').forEach(function(c){ if(c.checked) arr.push(c.id); });
+          localStorage.setItem(KEY, JSON.stringify(arr));
+        }catch(e){}
+      });
+    });
+  })();
+
+  // ===== 卡片滚动渐入 =====
+  if('IntersectionObserver' in window){
+    var obs = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); obs.unobserve(e.target); } });
+    }, {threshold:.05});
+    document.querySelectorAll('.card').forEach(function(c){ obs.observe(c); });
+  } else {
+    document.querySelectorAll('.card').forEach(function(c){ c.classList.add('in'); });
+  }
+
+  // ===== 移动端目录横向滚动跟随 =====
+  var tocInner = document.querySelector('.toc-inner');
+  if(tocInner){
+    document.addEventListener('scroll', function(){
+      var a = document.querySelector('.toc-item.active');
+      if(a && a.scrollIntoView && window.innerWidth <= 860){
+        try{ a.scrollIntoView({block:'nearest', inline:'center', behavior:'smooth'}); }catch(e){}
+      }
+    }, {passive:true});
+  }
+})();
+</script>
+</main><!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-tech.html">科技产业观察</a></p><ul><li><a href="/web/armbian-tv-box-compare.html">30 款 Armbian 电视盒子 · 可排序对比表</a><time></time></li><li><a href="/web/mp-coremark-bench-report.html">四机 CoreMark 基准</a><time></time></li><li><a href="/web/server-diy/coremark-bench-report.html">四机 CoreMark 基准</a><time></time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+
+/* overflow fix 2026-10-20 */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:768px){table:not(.no-wrap){max-width:100%!important}}
+
+</style><!--/v2related-->
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a"><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

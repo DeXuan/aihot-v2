@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="PACTS 协定：人际契约审计仪。把借的钱、帮的忙、随的份子、发过的誓记成可追踪账本，用双向清算与洛伦兹 Gini 判断公正与稳定。">
+<title>PACTS 协定 · 人际契约审计仪</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%273%27 y=%273%27 width=%2718%27 height=%2718%27 rx=%274%27 fill=%27%23451a03%27/%3E%3Cg fill=%27none%27 stroke=%27%23f59e0b%27 stroke-width=%271.5%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M12 5v12%27/%3E%3Cpath d=%27M6.5 8.5h11%27/%3E%3Cpath d=%27M6.5 8.5L4 14h5z%27/%3E%3Cpath d=%27M17.5 8.5L15 14h5z%27/%3E%3Cpath d=%27M8 19h8%27/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0805;--panel:#15100b;--panel2:#1d1610;--panel3:#2a2118;--line:#ffffff14;--tx:#eadfc9;--tx2:#a89476;--accent:#f59e0b;--red:#fb7185;--green:#4ade80;--amber:#f59e0b;--orange:#fb923c;--ff:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--shadow:0 8px 28px #0009}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font-family:var(--ff);font-size:12px;line-height:1.6;-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#451a03,#7c2d12);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo svg{width:26px;height:26px}
+h1{font-size:18px;letter-spacing:2px}
+h1 small{display:block;font-size:12px;color:var(--tx2);letter-spacing:1px;font-weight:400;margin-top:2px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.toolbar button,.toolbar .btn{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:6px 12px;font-size:12px;font-family:var(--ff);cursor:pointer;white-space:nowrap}
+.toolbar button:hover{border-color:var(--accent);color:var(--accent)}
+.toolbar button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--panel3)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto;scrollbar-width:thin}
+.tab{background:none;border:none;color:var(--tx2);padding:9px 16px;font-size:12px;border-bottom:2px solid transparent;cursor:pointer;font-family:var(--ff);white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab:hover{color:var(--tx)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{font-size:13px;color:var(--tx2);letter-spacing:1.5px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h2::before{content:'';width:3px;height:13px;background:var(--accent);border-radius:2px;display:inline-block;flex-shrink:0}
+.card h2 .cnt{margin-left:auto;font-size:12px;font-weight:400;color:var(--tx2);letter-spacing:0}
+.sub-h{font-size:12px;color:var(--tx2);letter-spacing:1px;margin:18px 0 10px;display:flex;align-items:center;gap:6px}
+.sub-h::before{content:'';width:2px;height:11px;background:var(--accent);border-radius:1px;flex-shrink:0}
+
+/* hero KPI */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:14px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:20px;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.3}
+.kpi span{font-size:12px;color:var(--tx2)}
+.kpi.pos b{color:var(--green)}
+.kpi.neg b{color:var(--red)}
+.verdict{border-left:3px solid var(--accent);padding:10px 14px;background:var(--panel2);border-radius:0 8px 8px 0;font-size:12px;line-height:1.7;margin-bottom:12px}
+.verdict b{color:var(--accent)}
+
+/* balance scale */
+.scale-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 2px}
+.scale-svg{width:100%;max-width:460px;height:auto}
+.scale-legend{display:flex;gap:18px;font-size:12px;color:var(--tx2);flex-wrap:wrap;justify-content:center}
+.scale-legend b{font-variant-numeric:tabular-nums}
+.sl-out{color:var(--orange)}
+.sl-in{color:var(--green)}
+
+/* relation cards */
+.rels{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.rel{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;text-align:left;font-family:var(--ff);color:var(--tx);width:100%}
+.rel:hover{border-color:var(--accent)}
+.rel[aria-expanded="true"]{border-color:var(--accent)}
+.rel-h{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.rel-name{font-size:14px;font-weight:600;color:var(--tx)}
+.rel-layer{font-size:12px;color:var(--tx2)}
+.rel-n{margin-left:auto;font-size:12px;color:var(--tx2)}
+.rel-meta{display:flex;gap:12px;font-size:12px;color:var(--tx2);flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.rel-meta b{color:var(--tx)}
+.health{height:5px;background:#ffffff10;border-radius:3px;overflow:hidden;margin:8px 0 6px}
+.health div{height:100%;border-radius:3px}
+.flags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.flag{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid}
+.fl-warn{color:var(--amber);border-color:var(--amber)}
+.fl-bad{color:var(--red);border-color:var(--red)}
+.fl-ok{color:var(--green);border-color:var(--green)}
+.fl-info{color:var(--tx2);border-color:var(--line)}
+.rel-detail{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+
+/* table */
+.dtbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dtbl{width:100%;border-collapse:collapse;font-size:12px}
+.dtbl th,.dtbl td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.dtbl th{color:var(--tx2);font-weight:400}
+.td-t{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.td-act{text-align:right;position:sticky;right:0;background:var(--panel);box-shadow:-6px 0 8px -6px #0005}
+[data-theme="light"] .td-act{box-shadow:-6px 0 8px -6px #0002}
+.btn-xs{background:var(--panel3);border:1px solid var(--line);color:var(--tx);border-radius:5px;padding:3px 9px;font-size:12px;font-family:var(--ff);cursor:pointer;white-space:nowrap}
+.btn-xs:hover{border-color:var(--accent);color:var(--accent)}
+.btn-xs.danger{color:var(--red)}
+.btn-xs.danger:hover{border-color:var(--red);background:#fb718522}
+.td-act .btn-xs + .btn-xs{margin-left:4px}
+.q-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.dir-out{color:var(--orange)}
+.dir-in{color:var(--green)}
+.st{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid;white-space:nowrap}
+.st-open{color:var(--amber);border-color:var(--amber)}
+.st-fulfilled{color:var(--green);border-color:var(--green)}
+.st-broken{color:var(--red);border-color:var(--red)}
+.st-contested{color:var(--orange);border-color:var(--orange)}
+
+/* forms */
+.f-row{display:flex;gap:10px;align-items:center;font-size:12px;margin-bottom:10px;color:var(--tx2);flex-wrap:wrap}
+.f-row>label{min-width:64px;flex-shrink:0}
+input[type=number],input[type=text],input[type=search],input[type=date],select,textarea{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:6px 8px;font:inherit;font-size:12px}
+input[type=number]{width:90px}
+input[type=text],input[type=search]{width:100%;max-width:420px}
+input[type=date]{width:130px}
+textarea{width:100%;max-width:520px;resize:vertical;min-height:56px;font-family:var(--ff)}
+select{padding:6px 8px}
+.primary{background:linear-gradient(135deg,#451a03,#7c2d12);color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:12px;font-family:var(--ff);cursor:pointer;letter-spacing:1px}
+.primary:hover{filter:brightness(1.15)}
+.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:8px 18px;font-size:12px;font-family:var(--ff);cursor:pointer}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.submit-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+
+/* direction toggle */
+.dir-row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.dir-btn{flex:1;min-width:130px;background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:10px;font-size:12px;font-family:var(--ff);cursor:pointer;text-align:center}
+.dir-btn small{display:block;color:var(--tx2);font-size:12px;margin-top:2px}
+.dir-btn[aria-pressed="true"][data-d="out"]{background:#fb923c22;border-color:var(--orange);color:var(--orange)}
+.dir-btn[aria-pressed="true"][data-d="in"]{background:#4ade8022;border-color:var(--green);color:var(--green)}
+.dir-btn[aria-pressed="true"] small{color:inherit;opacity:1}
+
+/* enj slider */
+.enj-row{display:flex;gap:10px;align-items:center;margin:6px 0}
+.enj-row input[type=range]{flex:1;accent-color:var(--accent)}
+.enj-val{width:44px;text-align:right;color:var(--accent);font-variant-numeric:tabular-nums}
+.enj-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin-top:2px}
+.enj-name{font-size:12px;color:var(--amber);margin-left:8px}
+
+/* bars / meters */
+.meter{height:10px;background:#ffffff10;border-radius:5px;overflow:hidden;position:relative;margin:6px 0}
+.meter div{position:absolute;top:0;bottom:0;border-radius:5px}
+.gini-bar{height:14px;background:linear-gradient(90deg,var(--green),var(--amber),var(--red));border-radius:7px;position:relative;margin:8px 0 4px}
+.gini-mark{position:absolute;top:-4px;width:3px;height:22px;background:var(--tx);border-radius:2px;transform:translateX(-50%)}
+.gini-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--tx2)}
+
+/* insight layout */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.stack-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--tx2);margin-bottom:6px}
+.stack-row b{color:var(--tx);min-width:64px;font-variant-numeric:tabular-nums}
+.stack-bar{flex:1;height:12px;background:#ffffff10;border-radius:6px;overflow:hidden}
+.stack-bar div{height:100%;border-radius:6px}
+.rank-row{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:12px}
+.rank-row .r-name{font-weight:600;color:var(--tx);min-width:72px}
+.rank-row .r-val{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--tx)}
+.rank-row .r-val.neg{color:var(--red)}
+.rank-row .r-val.pos{color:var(--green)}
+
+/* dialog */
+dialog{background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:0;max-width:560px;width:calc(100% - 32px);box-shadow:var(--shadow)}
+dialog::backdrop{background:#000a}
+.dlg-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dlg-h h3{font-size:14px;letter-spacing:1px;flex:1}
+.dlg-b{padding:16px;max-height:65vh;overflow-y:auto}
+.dlg-f{display:flex;gap:10px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.dlg-x{background:none;border:none;color:var(--tx2);font-size:18px;cursor:pointer;line-height:1;padding:2px 6px}
+.dlg-x:hover{color:var(--tx)}
+
+.empty{color:var(--tx2);padding:24px;text-align:center}
+.hint{font-size:12px;color:var(--tx2);background:var(--panel2);border:1px dashed var(--line);border-radius:8px;padding:12px}
+.hint b{color:var(--tx)}
+.mini-log{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.mini-row{display:flex;gap:10px;align-items:baseline;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12px}
+.mini-row .m-t{color:var(--tx);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-row .m-m{color:var(--tx2);font-variant-numeric:tabular-nums;white-space:nowrap}
+footer{margin-top:26px;color:var(--tx2);font-size:12px;border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--panel3);color:var(--tx);border:1px solid var(--accent);padding:9px 18px;border-radius:8px;font-size:12px;opacity:0;visibility:hidden;transition:transform .25s,opacity .25s,visibility .25s;pointer-events:none;z-index:50;max-width:calc(100% - 32px)}
+#toast.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+.sr-only{position:absolute;left:-9999px;top:0;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+[data-theme="light"]{--bg:#f6f2ea;--panel:#fffdf8;--panel2:#f3ece0;--panel3:#e8ddc9;--line:#00000018;--tx:#2b2115;--tx2:#6b5b43;--accent:#92400e;--red:#b91c1c;--green:#166534;--amber:#92400e;--orange:#9a3605;--shadow:0 8px 28px #0002}
+:root{--k-money:#f59e0b;--k-favor:#60a5fa;--k-gift:#f472b6;--k-promise:#4ade80;--k-secret:#a78bfa;--k-custom:#94a5bd;--l1:#94a5bd;--l2:#60a5fa;--l3:#f59e0b;--l4:#f472b6}
+[data-theme="light"]{--k-money:#92400e;--k-favor:#1e40af;--k-gift:#9d174d;--k-promise:#166534;--k-secret:#5b21b6;--k-custom:#49596f;--l1:#49596f;--l2:#1e40af;--l3:#92400e;--l4:#9d174d}
+[data-theme="light"] .meter,[data-theme="light"] .stack-bar,[data-theme="light"] .health{background:#00000014}
+@media (max-width:520px){
+  .toolbar{width:100%;margin-left:0}
+  .td-act{position:static;box-shadow:none}
+  .rel-detail{overflow-x:auto}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v12"/><path d="M6.5 8.5h11"/><path d="M6.5 8.5L4 14h5z"/><path d="M17.5 8.5L15 14h5z"/><path d="M8 19h8"/></svg></div>
+    <h1>PACTS 协定<small>人际关系契约审计仪 · 把人情账算明白</small></h1>
+    <div class="toolbar">
+      <button id="btn-theme" aria-pressed="false" title="切换深浅主题">☀ 浅色</button>
+      <button id="btn-add" style="border-color:var(--accent);color:var(--accent)">＋ 记一笔</button>
+      <button id="btn-demo">示例数据</button>
+      <button id="btn-export">导出</button>
+      <button id="btn-import">导入</button>
+      <button id="btn-clear" style="color:var(--red)">清空</button>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="协定视图">
+    <button class="tab" id="tab-overview" role="tab" aria-selected="true" aria-controls="view-overview" data-tab="overview">总览</button>
+    <button class="tab" id="tab-relations" role="tab" aria-selected="false" aria-controls="view-relations" data-tab="relations">关系</button>
+    <button class="tab" id="tab-log" role="tab" aria-selected="false" aria-controls="view-log" data-tab="log">契约清单</button>
+    <button class="tab" id="tab-insights" role="tab" aria-selected="false" aria-controls="view-insights" data-tab="insights">洞察</button>
+    <button class="tab" id="tab-add" role="tab" aria-selected="false" aria-controls="view-add" data-tab="add">记一笔</button>
+  </div>
+
+  <div id="view-overview" role="tabpanel" aria-labelledby="tab-overview">
+    <div id="overviewBox">
+    <div class="card"><h2>净账 · 双向清算</h2><div id="kpisBox"></div></div>
+    <div class="card"><h2>天平 · 我付出 vs 我收受</h2><div id="balanceViz"></div></div>
+    <div class="card"><h2>一句话结论</h2><div id="verdictBox"></div></div>
+    <div class="card"><h2>失衡关系 · 最该修补的几端</h2><div id="topBox"></div></div>
+    <div class="card"><h2>状态分布</h2><div id="statusBox"></div></div>
+    </div>
+  </div>
+
+  <div id="view-relations" role="tabpanel" aria-labelledby="tab-relations" style="display:none">
+    <div class="card"><h2>按对方聚合 · 每段关系的健康度</h2><div id="relationsBox"></div></div>
+  </div>
+
+  <div id="view-log" role="tabpanel" aria-labelledby="tab-log" style="display:none">
+    <div class="card"><h2>契约清单 · 全部口头账</h2><div id="logBox"></div></div>
+  </div>
+
+  <div id="view-insights" role="tabpanel" aria-labelledby="tab-insights" style="display:none">
+    <div id="insightsBox">
+    <div class="card"><h2>互惠圈 · 给予与收受的半径</h2><div id="recipBox"></div></div>
+    <div class="grid2">
+      <div class="card"><h2>洛伦兹 Gini · 分配不均程度</h2><div id="giniBox"></div></div>
+      <div class="card"><h2>证据等级 · 口头还是有据</h2><div id="evidenceBox"></div></div>
+      <div class="card"><h2>悬而未决 · 待兑现与已过期</h2><div id="pendingBox"></div></div>
+      <div class="card"><h2>亲密度分层 · 哪一层承载最多</h2><div id="layerBox"></div></div>
+    </div>
+    <div class="card"><h2>失衡排行榜</h2><div id="rankBox"></div></div>
+    </div>
+  </div>
+
+  <div id="view-add" role="tabpanel" aria-labelledby="tab-add" style="display:none">
+    <div class="card"><h2>记一笔契约</h2><div id="addBox"></div></div>
+    <div class="card"><h2>最近 5 条</h2><div id="recentBox"></div></div>
+  </div>
+
+  <footer>
+    <span>本地优先 · 数据存于浏览器 · 零外链 · 零依赖</span>
+    <span id="version"></span>
+  </footer>
+</div>
+
+<dialog id="pactDlg" aria-labelledby="pactDlgTitle">
+  <div class="dlg-h">
+    <h3 id="pactDlgTitle">记一笔契约</h3>
+    <button class="dlg-x" id="dlgClose" aria-label="关闭">×</button>
+  </div>
+  <div class="dlg-b">
+    <div class="dir-row" role="group" aria-label="方向">
+      <button class="dir-btn" data-d="out" aria-pressed="false">↑ 我向对方付出<small>借出的钱、帮的忙、随的份子</small></button>
+      <button class="dir-btn" data-d="in" aria-pressed="false">↓ 对方向我付出<small>欠我的钱、收的人情、许的诺</small></button>
+    </div>
+    <div class="f-row"><label for="f-kind">类型</label><select id="f-kind"></select>
+      <label for="f-rel">亲密度层</label><select id="f-rel"></select></div>
+    <div class="f-row"><label for="f-title">事项</label><input type="text" id="f-title" placeholder="借出 5000 元周转 / 帮搬次家 / 结婚份子…" maxlength="120"></div>
+    <div class="f-row"><label for="f-party">对方</label><input type="text" id="f-party" placeholder="老王 / 张姐 / 同事小李" maxlength="40"></div>
+    <div class="f-row" style="margin-bottom:0">
+      <label for="f-enj">价值 ENJ</label>
+      <div style="flex:1;min-width:200px">
+        <div class="enj-row">
+          <input type="range" id="f-enj" min="0" max="24" step="1" value="8" aria-describedby="enjHint">
+          <span class="enj-val" id="f-enj-val">8</span>
+          <span class="enj-name" id="f-enj-name"></span>
+        </div>
+        <div class="enj-scale"><span>0 客套</span><span>12</span><span>24 深恩</span></div>
+      </div>
+    </div>
+    <div class="f-row" style="margin-top:10px"><label for="f-val">金额</label><input type="number" id="f-val" min="0" step="1" placeholder="可选，金钱类填数字">
+      <label for="f-evid">证据</label><select id="f-evid"></select></div>
+    <div class="f-row"><label for="f-at">日期</label><input type="date" id="f-at">
+      <label for="f-status">状态</label><select id="f-status"></select></div>
+    <div class="f-row"><label for="f-note">备注</label><textarea id="f-note" placeholder="当时的情境、有没有证人、还款约定…" maxlength="400"></textarea></div>
+    <div class="hint" id="enjHint" style="margin-top:4px">ENJ 是 0–24 感恩/情感价值量表：0 客套，24 深恩。不知道填多少就凭直觉，之后可改。</div>
+  </div>
+  <div class="dlg-f">
+    <button class="ghost" id="dlgCancel">取消</button>
+    <button class="primary" id="dlgSave">保存契约</button>
+  </div>
+</dialog>
+
+<input type="file" id="importFile" accept=".json,application/json" style="display:none">
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+
+// PACTS · 协定 — 人际契约统计内核
+// 把人际关系中的口头契约（借钱/帮忙/随礼/承诺/秘密）当作可追踪的契约账本。
+// 输入: store.pacts = [{id, kind, direction, title, party, relLayer, enj, val, evidence, at, status, note}]
+// 输出: 双向清算、互惠度、证据强度、证据时效衰减、关系健康度、失衡监测、协议稳定度评分
+
+/* ── 常量 ── */
+
+// 感激/情感价值量表 0..24（基于感恩量表 PRS-6 的 6 级量表 × 4 扩展量程，表达「这笔人情值多少」）
+const ENJ_LEVELS = [
+  { v: 0,  name: '无偿',   hint: '不求回报，纯粹的赠予' },
+  { v: 3,  name: '客套',   hint: '例行公事，顺手之劳' },
+  { v: 6,  name: '微恩',   hint: '一点小忙，记得就行' },
+  { v: 9,  name: '人情',   hint: '需要专门还的那种' },
+  { v: 12, name: '重情',   hint: '出了大力，必须记牢' },
+  { v: 15, name: '患难',   hint: '关键时刻伸出援手' },
+  { v: 18, name: '恩情',   hint: '改变境遇的大恩' },
+  { v: 24, name: '托付',   hint: '生死相托级别' },
+];
+
+// 契约类型
+const KINDS = [
+  { id: 'money',   name: '金钱',  color: '#fbbf24', hint: '借款、垫付、还款' },
+  { id: 'favor',   name: '帮忙',  color: '#38bdf8', hint: '办事、搭把手、引荐' },
+  { id: 'gift',    name: '礼物',  color: '#f472b6', hint: '随礼、赠礼、心意' },
+  { id: 'promise', name: '承诺',  color: '#a78bfa', hint: '答应的事、誓言' },
+  { id: 'secret',  name: '秘密',  color: '#2dd4bf', hint: '保守秘密、互相兜底' },
+  { id: 'custom',  name: '自创',  color: '#60a5fa', hint: '你自己定义的契约' },
+];
+const KIND_BY_ID = Object.fromEntries(KINDS.map(k => [k.id, k]));
+const KIND_IDS = KINDS.map(k => k.id);
+
+// 证据强度：口头 < 有见证 < 白纸黑字 < 已履约行为
+const EVIDENCE_LEVELS = [
+  { id: 'verbal',   name: '口头',   weight: 1.0, hint: '只是说说，没有第三人知道' },
+  { id: 'witness',  name: '有见证', weight: 1.5, hint: '有第三方在场或知晓' },
+  { id: 'written',  name: '白纸黑字', weight: 2.0, hint: '聊天记录、字据、借条' },
+  { id: 'action',   name: '已履约', weight: 2.5, hint: '已经实际发生了行为' },
+];
+const EVIDENCE_BY_ID = Object.fromEntries(EVIDENCE_LEVELS.map(e => [e.id, e]));
+
+// 关系亲密度层（1 最亲密）
+const REL_LAYERS = [
+  { layer: 1, name: '至亲', color: '#fb7185' },
+  { layer: 2, name: '密友', color: '#fbbf24' },
+  { layer: 3, name: '熟识', color: '#38bdf8' },
+  { layer: 4, name: '泛交', color: '#94a3b8' },
+];
+
+// 状态
+const STATUSES = [
+  { id: 'open',      name: '待履行', color: '#fbbf24' },
+  { id: 'fulfilled', name: '已兑现', color: '#4ade80' },
+  { id: 'broken',    name: '已破裂', color: '#fb7185' },
+  { id: 'contested', name: '有争议', color: '#fb923c' },
+];
+const STATUS_BY_ID = Object.fromEntries(STATUSES.map(s => [s.id, s]));
+
+const DAY = 86400000;
+
+/* ── 工具 ── */
+
+const num = v => {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+};
+const clamp = (v, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
+const round1 = v => Math.round(v * 10) / 10;
+
+// 距今天数（at 为 'YYYY-MM-DD'；非法返回 null）
+function daysAgo(at, now = new Date()) {
+  if (!at || typeof at !== 'string') return null;
+  const t = Date.parse(at + 'T00:00:00');
+  if (!Number.isFinite(t)) return null;
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  return Math.floor((today - t) / DAY);
+}
+
+// 标准化日期
+function todayStr(now = new Date()) {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+/* ── 单条契约的清算 ── */
+
+// 方向：'out' = 我向对方付出（我的应收），'in' = 对方向我付出（我的应付）。
+// signed: 有符号情感价值 → out 为正（我收债），in 为负（我欠债）。
+// 金额方向同理。
+function navPacts(store) {
+  const pacts = sanitize(store).pacts;
+  const rows = pacts.map(p => {
+    const evWeight = (EVIDENCE_BY_ID[p.evidence] || EVIDENCE_LEVELS[0]).weight;
+    const direction = p.direction === 'out' ? 1 : -1;
+    return {
+      pact: p,
+      direction,
+      amountEnj: p.enj * direction,
+      amountVal: (num(p.val) === null ? 0 : num(p.val)) * direction,
+      signed: p.enj * direction * evWeight,
+    };
+  });
+  const totals = rows.reduce((a, r) => {
+    a.enjOut += r.direction > 0 ? r.pact.enj : 0;
+    a.enjIn += r.direction < 0 ? r.pact.enj : 0;
+    a.valOut += r.direction > 0 ? (num(r.pact.val) === null ? 0 : num(r.pact.val)) : 0;
+    a.valIn += r.direction < 0 ? (num(r.pact.val) === null ? 0 : num(r.pact.val)) : 0;
+    return a;
+  }, { enjOut: 0, enjIn: 0, valOut: 0, valIn: 0 });
+  const cnt = rows.reduce((a, r) => {
+    a[(r.direction > 0 ? 'out' : 'in') + 'N']++;
+    return a;
+  }, { outN: 0, inN: 0 });
+  return { rows, totals, ...cnt };
+}
+
+/* ── 互惠度 ── */
+// 互惠度衡量「双向性」：单向关系（全是 out 或全是 in）= 0，双向平衡 = 100。
+// 分别在条数和价值两个维度取较小者，避免「一次大额抵多次小额」的假平衡。
+function reciprocity(byRel) {
+  const nIn = byRel.nIn, nOut = byRel.nOut;
+  const ratio = nIn + nOut === 0 ? 0 : Math.min(nIn, nOut) / Math.max(nIn, nOut, 1);
+  const eIn = byRel.enjIn, eOut = byRel.enjOut;
+  const eRatio = eIn + eOut === 0 ? 0 : Math.min(eIn, eOut) / Math.max(eIn, eOut, 1);
+  const vIn = byRel.valIn, vOut = byRel.valOut;
+  const vRatio = vIn + vOut === 0 ? 0 : Math.min(vIn, vOut) / Math.max(vIn, vOut, 1);
+  // 价值维度只在有金额数据时启用
+  const hasVal = (vIn + vOut) > 0;
+  const score = hasVal
+    ? round1(ratio * 40 + eRatio * 30 + vRatio * 30)
+    : round1(ratio * 55 + eRatio * 45);
+  return { score: clamp(score), ratio: round1(ratio * 100), eRatio: round1(eRatio * 100), vRatio: round1(vRatio * 100), hasVal };
+}
+
+/* ── 关系层结构 ── */
+// 按 1..4 亲密度层聚合：层内契约占比、层内净额、层失衡贡献。
+function trustLayers(rows) {
+  return REL_LAYERS.map(L => {
+    const rs = rows.filter(r => (r.pact.relLayer || 3) === L.layer);
+    const n = rs.length;
+    const enj = rs.reduce((s, r) => s + r.amountEnj, 0);
+    const val = rs.reduce((s, r) => s + r.amountVal, 0);
+    return { layer: L.layer, name: L.name, color: L.color, n, enj: round1(enj), val: Math.round(val) };
+  });
+}
+
+/* ── Gini 系数（失衡度） ── */
+// 对「每个关系的未清算净额绝对值」算 Gini：越接近 1，人情债越集中在少数关系。
+function gini(values) {
+  const v = values.filter(x => x > 0).sort((a, b) => a - b);
+  const n = v.length;
+  if (n < 2) return 0;
+  const sum = v.reduce((s, x) => s + x, 0);
+  if (sum === 0) return 0;
+  let cum = 0;
+  for (let i = 0; i < n; i++) cum += (i + 1) * v[i];
+  return Math.max(0, (2 * cum) / (n * sum) - (n + 1) / n);
+}
+
+/* ── 证据时效衰减 ── */
+// 口头契约随时间衰减：90 天内全分，一年衰到 0.85，三年 0.7，五年 0.55。
+// 保持敬畏：老账不是不存在，只是举证更难。
+function evidenceDecay(p, now = new Date()) {
+  const d = daysAgo(p.at, now);
+  if (d === null || d < 0) return 1;
+  if (d <= 90) return 1;
+  if (d <= 365) return 0.95 - (d - 90) / (365 - 90) * 0.10;
+  if (d <= 1095) return 0.85 - (d - 365) / (1095 - 365) * 0.15;
+  if (d <= 1825) return 0.70 - (d - 1095) / (1825 - 1095) * 0.15;
+  return Math.max(0.4, 0.55 - (d - 1825) / 1825 * 0.15);
+}
+
+/* ── 关系健康度（单方） ── */
+function relHealth(store, party, now = new Date()) {
+  const pacts = sanitize(store).pacts.filter(p => p.party === party);
+  if (!pacts.length) return null;
+  const rows = pacts.map(p => {
+    const evWeight = (EVIDENCE_BY_ID[p.evidence] || EVIDENCE_LEVELS[0]).weight;
+    return { pact: p, direction: p.direction === 'out' ? 1 : -1, signed: p.enj * (p.direction === 'out' ? 1 : -1) * evWeight };
+  });
+  const n = pacts.length;
+  const nOut = pacts.filter(p => p.direction === 'out').length;
+  const nIn = n - nOut;
+  const enjOut = pacts.filter(p => p.direction === 'out').reduce((s, p) => s + p.enj, 0);
+  const enjIn = n === nOut ? 0 : pacts.filter(p => p.direction === 'in').reduce((s, p) => s + p.enj, 0);
+  const byRel = { nIn, nOut, enjIn, enjOut, valIn: 0, valOut: 0 };
+  const rec = reciprocity(byRel);
+  const broken = pacts.filter(p => p.status === 'broken').length;
+  const contested = pacts.filter(p => p.status === 'contested').length;
+  const fulfilled = pacts.filter(p => p.status === 'fulfilled').length;
+  const open = pacts.filter(p => p.status === 'open').length;
+  const balance = round1(enjOut - enjIn);
+  const net = rows.reduce((s, r) => s + r.signed, 0);
+
+  // 健康度 = 双向性 50% + 履约质量 30% + 活跃生机 20%
+  const fulfillRate = (n - open) === 0 ? 0.5 : fulfilled / (n - open);
+  const quality = clamp(fulfillRate * 100 - broken * 12 - contested * 6, 0, 100);
+  const lastD = daysAgo(pacts.map(p => p.at).filter(Boolean).sort().pop(), now);
+  let vitality;
+  if (lastD === null) vitality = 0.5;
+  else if (lastD <= 30) vitality = 1;
+  else if (lastD <= 90) vitality = 0.85;
+  else if (lastD <= 180) vitality = 0.7;
+  else if (lastD <= 365) vitality = 0.55;
+  else vitality = Math.max(0.25, 0.55 - (lastD - 365) / 365 * 0.15);
+  const score = clamp(round1(rec.score * 0.5 + quality * 0.3 + vitality * 100 * 0.2));
+
+  const flags = [];
+  if (broken >= 1) flags.push({ level: 'red', text: `${broken} 笔破裂` });
+  if (contested >= 1) flags.push({ level: 'amber', text: `${contested} 笔争议` });
+  if (n >= 3 && balance > 12) flags.push({ level: 'amber', text: `你欠对方 ${balance} 人情` });
+  if (n >= 3 && balance < -12) flags.push({ level: 'amber', text: `对方欠你 ${-balance} 人情` });
+  if (n >= 5 && rec.score < 30) flags.push({ level: 'amber', text: '单向输出，快变成提款机了' });
+  if (open >= 3) flags.push({ level: 'amber', text: `${open} 笔待履行` });
+
+  const level = score >= 75 ? { key: 'thriving', name: '生机勃勃', color: '#4ade80' }
+    : score >= 55 ? { key: 'ok', name: '尚可', color: '#38bdf8' }
+    : score >= 35 ? { key: 'strained', name: '紧张', color: '#fbbf24' }
+    : { key: 'dying', name: '失序', color: '#fb7185' };
+
+  return { party, n, score, level, balance, net, reciprocity: rec,
+    broken, contested, fulfilled, open, lastD, flags, pacts };
+}
+
+/* ── 主分析 ── */
+function analyze(store, now = new Date()) {
+  const s = sanitize(store);
+  const pacts = s.pacts;
+  const { rows } = navPacts(s);
+  const n = pacts.length;
+  const empty = n === 0;
+
+  const netEnj = round1(rows.reduce((a, r) => a + r.amountEnj, 0));
+  const netVal = Math.round(rows.reduce((a, r) => a + r.amountVal, 0));
+  const fulfilledN = pacts.filter(p => p.status === 'fulfilled').length;
+  const brokenN = pacts.filter(p => p.status === 'broken').length;
+  const contestedN = pacts.filter(p => p.status === 'contested').length;
+  const openN = pacts.filter(p => p.status === 'open').length;
+  const fulfilledRate = n === 0 ? null : Math.round(fulfilledN / n * 100);
+
+  // 按对方聚合
+  const parties = [...new Set(pacts.map(p => p.party).filter(Boolean))];
+  const byParty = parties.map(party => {
+    const rs = rows.filter(r => r.pact.party === party);
+    const ps = rs.map(r => r.pact);
+    const kindCount = {};
+    for (const p of ps) kindCount[p.kind] = (kindCount[p.kind] || 0) + p.enj;
+    const dominantKind = Object.entries(kindCount).sort((a, b) => b[1] - a[1])[0][0];
+    const layerCount = {};
+    for (const p of ps) layerCount[p.relLayer] = (layerCount[p.relLayer] || 0) + 1;
+    const modalLayer = +Object.entries(layerCount).sort((a, b) => b[1] - a[1])[0][0];
+    const enjOut = ps.filter(p => p.direction === 'out').reduce((s, p) => s + p.enj, 0);
+    const enjIn = ps.filter(p => p.direction === 'in').reduce((s, p) => s + p.enj, 0);
+    const valOut = ps.filter(p => p.direction === 'out').reduce((s, p) => s + (num(p.val) ?? 0), 0);
+    const valIn = ps.filter(p => p.direction === 'in').reduce((s, p) => s + (num(p.val) ?? 0), 0);
+    const h = relHealth(s, party, now) || {};
+    return {
+      party, n: ps.length,
+      enjOut: round1(enjOut), enjIn: round1(enjIn),
+      valOut: Math.round(valOut), valIn: Math.round(valIn),
+      netEnj: round1(enjOut - enjIn), netVal: Math.round(valOut - valIn),
+      health: h.score ?? null, level: h.level ?? null, flags: h.flags ?? [],
+      lastAt: ps.map(p => p.at).filter(Boolean).sort().pop() || '',
+      kind: dominantKind, relLayer: modalLayer,
+    };
+  }).sort((a, b) => Math.abs(b.netEnj) - Math.abs(a.netEnj));
+  const byRel = Object.fromEntries(byParty.map(p => [p.party, p]));
+  const pactsByStatus = { open: openN, fulfilled: fulfilledN, broken: brokenN, contested: contestedN };
+
+  // 全局互惠度
+  const nIn = pacts.filter(p => p.direction === 'in').length;
+  const nOut = n - nIn;
+  const enjOutAll = pacts.filter(p => p.direction === 'out').reduce((s, p) => s + p.enj, 0);
+  const enjInAll = enjOutAll === 0 ? 0 : pacts.filter(p => p.direction === 'in').reduce((s, p) => s + p.enj, 0);
+  const valOutAll = pacts.filter(p => p.direction === 'out').reduce((s, p) => s + (num(p.val) ?? 0), 0);
+  const valInAll = pacts.filter(p => p.direction === 'in').reduce((s, p) => s + (num(p.val) ?? 0), 0);
+  const rec = reciprocity({ nIn, nOut, enjIn: enjInAll, enjOut: enjOutAll, valIn: valInAll, valOut: valOutAll });
+
+  // 失衡集中度：对每方未清算净额绝对值算 Gini
+  // 量纲 0..1（0 绝对平均，1 绝对集中）；UI 自行转百分比
+  const g = Math.round(gini(byParty.map(p => Math.abs(p.netEnj))) * 1000) / 1000;
+
+  // Top 失衡
+  const topImbalances = byParty.filter(p => Math.abs(p.netEnj) >= 3).slice(0, 5)
+    .map(p => ({ party: p.party, netEnj: p.netEnj, netVal: p.netVal, n: p.n, kind: p.kind }));
+
+  // 待清算 / 过期（待履行且超 180 天）
+  const pending = rows.filter(r => r.pact.status === 'open');
+  const expired = pending.filter(r => {
+    const d = daysAgo(r.pact.at, now);
+    return d !== null && d > 180;
+  });
+
+  // 证据等级分布（按契约数）
+  const evidenceDist = EVIDENCE_LEVELS.map(e => ({
+    ...e, n: pacts.filter(p => p.evidence === e.id).length,
+  }));
+
+  // 关系层结构
+  const layers = trustLayers(rows);
+  const layerMeta = { 1: '家人、伴侣、生死之交', 2: '能说心里话的人', 3: '常来往的朋友、远亲', 4: '点头之交、同事、熟人' };
+  const trustLayersAgg = layers.map(l => ({ layer: l.layer, name: l.name, hint: layerMeta[l.layer], n: l.n, enj: l.enj, val: l.val }));
+
+  // 单向契约占比：属于「完全单方向」关系的契约比例（该方所有契约同向）
+  const oneWayParties = new Set(byParty.filter(p => p.n > 0 && (p.enjIn === 0 || p.enjOut === 0)).map(p => p.party));
+  const lopsidedness = n === 0 ? 0 : round1(pacts.filter(p => oneWayParties.has(p.party)).length / n * 100) / 100;
+  // 未结金额：待履行契约的金额合计
+  const outstanding = Math.round(pacts.filter(p => p.status === 'open').reduce((s, p) => s + (num(p.val) ?? 0), 0));
+  const reciprocityHint = rec.score >= 70 ? '双向流动健康，付出与收受基本对称。'
+    : rec.score >= 40 ? '有来有往但不够对称，留意一直单向的那几段关系。'
+    : '明显单向——要么你在持续付出，要么你在持续收受。';
+  const reciprocityScore = rec.score;
+
+  // 综合稳定度评分
+  // 双向性 40% + 履约质量 35% + 证据强度 15% + 活跃生机 10%
+  const avgEvWeight = n === 0 ? 0 : pacts.reduce((s, p) => s + (EVIDENCE_BY_ID[p.evidence] || EVIDENCE_LEVELS[0]).weight, 0) / n;
+  const evScore = clamp((avgEvWeight - 1) / 1.5 * 100);
+  const qualityScore = n === 0 ? 0 : clamp(fulfilledRate - brokenN / n * 60 - contestedN / n * 30);
+  const recentN = pacts.filter(p => { const d = daysAgo(p.at, now); return d !== null && d <= 90; }).length;
+  const vitalityScore = clamp(recentN / Math.max(1, n) * 100);
+  const stability = n === 0 ? null : clamp(round1(rec.score * 0.4 + qualityScore * 0.35 + evScore * 0.15 + vitalityScore * 0.1));
+
+  return {
+    empty, n, rows, netEnj, netVal,
+    fulfilledN, brokenN, contestedN, openN, fulfilledRate,
+    byParty, reciprocity: rec, gini: g, topImbalances,
+    pending, expired, evidenceDist, layers,
+    evidenceWeightAvg: round1(avgEvWeight * 10) / 10,
+    stability, verdict: summarize({ netEnj, n, fulfilledRate, rec, brokenN, openN }),
+    byRel, pactsByStatus, trustLayers: trustLayersAgg,
+    reciprocityScore, reciprocityHint, lopsidedness, outstanding,
+  };
+}
+
+function summarize(d) {
+  if (d.n === 0) return '还没有契约。把你借钱、帮忙、随礼时达成的口头约定记下来，看看关系到底平不平衡。';
+  const parts = [];
+  if (d.netEnj > 2) parts.push(`你净付出 ${d.netEnj} 人情——这段日子你在给予`);
+  else if (d.netEnj < -2) parts.push(`你净收受 ${-d.netEnj} 人情——你在被给予`);
+  else parts.push('人情收支基本平衡');
+  if (d.fulfilledRate !== null) parts.push(`履约率 ${d.fulfilledRate}%`);
+  if (d.brokenN > 0) parts.push(`${d.brokenN} 笔破裂`);
+  if (d.rec.score < 40 && d.n >= 4) parts.push('互惠度偏低，注意单向消耗');
+  return parts.join('，') + '。';
+}
+
+/* ── 规整 ── */
+function sanitize(store) {
+  const src = store && typeof store === 'object' ? store : {};
+  const pacts = (Array.isArray(src.pacts) ? src.pacts : [])
+    .filter(p => p && typeof p === 'object')
+    .map((p, i) => ({
+      id: String(p.id || `p${i}`),
+      kind: KIND_BY_ID[p.kind] ? p.kind : 'custom',
+      direction: p.direction === 'in' ? 'in' : 'out',
+      title: String(p.title || '').slice(0, 120),
+      party: String(p.party || '未署名').slice(0, 60),
+      relLayer: [1, 2, 3, 4].includes(Number(p.relLayer)) ? Number(p.relLayer) : 3,
+      enj: clamp(num(p.enj) === null ? 6 : num(p.enj), 0, 24),
+      val: num(p.val) === null || num(p.val) < 0 ? null : num(p.val),
+      evidence: EVIDENCE_BY_ID[p.evidence] ? p.evidence : 'verbal',
+      at: /^\d{4}-\d{2}-\d{2}$/.test(String(p.at || '')) ? String(p.at) : todayStr(),
+      status: STATUS_BY_ID[p.status] ? p.status : 'open',
+      note: String(p.note || '').slice(0, 300),
+    }));
+  return { pacts };
+}
+
+function emptyStore() {
+  return { pacts: [] };
+}
+
+// PACTS 协定 · 人际契约审计仪 — 视觉与交互层
+// 依赖 engine.js 导出的: ENJ_LEVELS, KINDS, EVIDENCE_LEVELS, navPacts, analyze, relHealth, sanitize, emptyStore
+
+const MAIN_KEY = 'pacts.v1';
+const DEMO_KEY = 'pacts.demo';
+// 从引擎导入 REL_LAYERS（1 最亲密）
+
+const S = { store: null, isDemo: false, tab: 'overview', logFilter: { kind: '', status: '', party: '', dir: '' }, expandedRel: null, editingId: null, dlgDir: 'out' };
+let toastTimer = null;
+
+/* ---------- utils ---------- */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtEnj = (v) => (Math.round(v * 10) / 10).toFixed(1);
+const fmtVal = (v) => (v == null || v === '' || isNaN(+v)) ? '—' : Math.round(+v).toLocaleString('en-US');
+const kindColor = (id) => `var(--k-${id})`;
+const kindName = (id) => (KINDS.find((k) => k.id === id) || { name: id }).name;
+const evName = (id) => (EVIDENCE_LEVELS.find((e) => e.id === id) || { name: id }).name;
+const stName = (id) => (STATUSES.find((s) => s.id === id) || { name: id }).name;
+const layerName = (l) => (REL_LAYERS[l - 1] || { name: `L${l}` }).name;
+function enjLevel(v) { let m = ENJ_LEVELS[0]; for (const lv of ENJ_LEVELS) if (v >= lv.v) m = lv; return m; }
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function uid() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+/* ---------- store io ---------- */
+function persist() {
+  try { localStorage.setItem(S.isDemo ? DEMO_KEY : MAIN_KEY, JSON.stringify(S.store)); } catch (e) { /* quota */ }
+}
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(MAIN_KEY);
+    if (raw) return sanitize(JSON.parse(raw));
+  } catch (e) { /* corrupt */ }
+  return emptyStore();
+}
+
+/* ---------- demo data ---------- */
+function demoStore() {
+  const d = (off) => { const t = new Date(Date.now() - off * 86400000); return t.toISOString().slice(0, 10); };
+  const p = (kind, dir, title, party, rel, enj, val, ev, at, status, note) =>
+    ({ id: uid(), kind, direction: dir, title, party, relLayer: rel, enj, val, evidence: ev, at: d(at), status, note });
+  const s = emptyStore();
+  s.pacts = [
+    p('money', 'out', '借给老王 5000 元周转', '老王', 3, 14, 5000, 'witness', 120, 'open', '说好三个月还，微信提过一句'),
+    p('money', 'in', '张姐垫付机票钱', '张姐', 3, 10, 3200, 'written', 90, 'open', '转账记录在，一直没好意思催'),
+    p('favor', 'out', '帮小李搬了次家', '同事小李', 2, 9, '', 'action', 60, 'fulfilled', '累个半死，他说请吃饭还没兑现'),
+    p('favor', 'in', '生病时阿珍送了三天饭', '阿珍', 4, 20, '', 'action', 200, 'open', '这份情很重，得找机会还'),
+    p('gift', 'out', '表弟结婚份子 1000', '表弟', 2, 7, 1000, 'witness', 400, 'fulfilled', '我妈盯着记的账'),
+    p('gift', 'in', '老王女儿满月红包 600', '老王', 3, 6, 600, 'witness', 40, 'fulfilled', ''),
+    p('promise', 'out', '答应陪阿珍去复诊', '阿珍', 4, 16, '', 'verbal', 30, 'open', '口头答应，怎么都要挤出时间'),
+    p('promise', 'in', '兄弟说介绍工作机会', '兄弟大刘', 4, 18, '', 'verbal', 80, 'broken', '话说了三次没下文，当没发生过'),
+    p('promise', 'out', '说好请部门吃饭', '同事小李', 2, 8, 800, 'verbal', 25, 'contested', '改了两次期，他们说我放鸽子'),
+    p('secret', 'in', '大刘告诉我他离职的真相', '兄弟大刘', 4, 15, '', 'verbal', 150, 'open', '只告诉我一个人，背着很沉'),
+    p('favor', 'out', '替张姐代了一周班', '张姐', 3, 12, '', 'action', 15, 'open', '她说下个月还我两天'),
+    p('money', 'out', '堂哥借钱不催第二次', '堂哥', 2, 11, 8000, 'verbal', 500, 'contested', '第三次延期，今晚必须谈清楚'),
+    p('gift', 'out', '邻居乔迁送了套茶具', '邻居陈姐', 1, 5, 380, 'written', 70, 'fulfilled', '')
+  ];
+  return s;
+}
+
+/* ---------- scale viz ---------- */
+function scaleSvg(a) {
+  const nav = navPacts(S.store);
+  const outEnj = nav.rows.filter((r) => r.direction > 0).reduce((s, r) => s + (r.amountEnj || 0), 0);
+  const inEnj = nav.rows.filter((r) => r.direction < 0).reduce((s, r) => s + (r.amountEnj || 0), 0);
+  const net = (a.netEnj == null ? 0 : a.netEnj);
+  // 我净付出 → 左盘沉。SVG y 轴向下，正角顺时针会抬左盘，故取负。
+  const tilt = -Math.max(-12, Math.min(12, net / Math.max(1, a.n || 1) * 2.4));
+  const blocks = (sum, color) => {
+    const n = Math.max(1, Math.round(Math.abs(sum) / 4));
+    let out = '';
+    for (let i = 0; i < Math.min(n, 10); i++) {
+      const w = 26 - i * 2, y = 86 - i * 6;
+      out += `<rect x="${(-w / 2).toFixed(1)}" y="${y}" width="${w}" height="5" rx="2" fill="${color}" opacity="${(0.95 - i * 0.06).toFixed(2)}"/>`;
+    }
+    return out;
+  };
+  const leftX = 70, rightX = 230, beamY = 60;
+  return `<div class="scale-wrap">
+  <svg class="scale-svg" viewBox="0 0 300 120" role="img" aria-label="双向天平：我付出价值 ${fmtEnj(outEnj)} ENJ，我收受 ${fmtEnj(inEnj)} ENJ，净额 ${fmtEnj(net)}，倾斜 ${tilt.toFixed(1)} 度">
+    <g transform="rotate(${tilt.toFixed(2)} 150 60)">
+      <line x1="150" y1="42" x2="150" y2="104" stroke="var(--tx2)" stroke-width="3" stroke-linecap="round"/>
+      <line x1="${leftX}" y1="${beamY}" x2="${rightX}" y2="${beamY}" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+      <line x1="${leftX}" y1="${beamY}" x2="${leftX}" y2="92" stroke="var(--tx2)" stroke-width="1.5"/>
+      <line x1="${rightX}" y1="${beamY}" x2="${rightX}" y2="92" stroke="var(--tx2)" stroke-width="1.5"/>
+      <path d="M${leftX - 22} 92 Q${leftX} 106 ${leftX + 22} 92" fill="none" stroke="var(--tx2)" stroke-width="1.5"/>
+      <path d="M${rightX - 22} 92 Q${rightX} 106 ${rightX + 22} 92" fill="none" stroke="var(--tx2)" stroke-width="1.5"/>
+      <g transform="translate(${leftX} 0)">${blocks(outEnj, 'var(--orange)')}</g>
+      <g transform="translate(${rightX} 0)">${blocks(inEnj, 'var(--green)')}</g>
+      <circle cx="150" cy="${beamY}" r="6" fill="var(--accent)"/>
+    </g>
+    <line x1="120" y1="112" x2="180" y2="112" stroke="var(--tx2)" stroke-width="3" stroke-linecap="round"/>
+    <text x="${leftX}" y="34" text-anchor="middle" fill="var(--orange)" font-size="12" font-family="var(--ff)">我付出 ${fmtEnj(outEnj)}</text>
+    <text x="${rightX}" y="34" text-anchor="middle" fill="var(--green)" font-size="12" font-family="var(--ff)">我收受 ${fmtEnj(inEnj)}</text>
+  </svg>
+  <div class="scale-legend">
+    <span class="sl-out">左盘 · 我付出 <b>${fmtEnj(outEnj)}</b> ENJ</span>
+    <span>净额 <b>${net >= 0 ? '+' : ''}${fmtEnj(net)}</b> ENJ</span>
+    <span class="sl-in">右盘 · 我收受 <b>${fmtEnj(inEnj)}</b> ENJ</span>
+  </div></div>`;
+}
+
+/* ---------- overview ---------- */
+function renderOverview(a) {
+  if (!a || !a.n) {
+    $('kpisBox').innerHTML = emptyHint('还没有契约。去「记一笔」把借出的钱、帮过的忙、发过的誓先记下来——人情账不记，清算时就只剩感觉。');
+    $('balanceViz').innerHTML = '';
+    $('verdictBox').innerHTML = '';
+    $('topBox').innerHTML = '';
+    $('statusBox').innerHTML = '';
+    return;
+  }
+  const fr = a.pactsByStatus || {};
+  const rate = a.n ? Math.round(((fr.fulfilled || 0) / a.n) * 100) : 0;
+  const net = a.netEnj || 0;
+  const netCls = net >= 0 ? 'pos' : 'neg';
+  const netLbl = net >= 0 ? '我净付出' : '我净收受';
+  $('kpisBox').innerHTML = `<div class="kpis">
+    <div class="kpi ${netCls}"><b>${net >= 0 ? '+' : ''}${fmtEnj(net)}</b><span>净额 ENJ · ${netLbl}</span></div>
+    <div class="kpi"><b>${(a.netVal || 0) >= 0 ? '+' : ''}${fmtVal(a.netVal)}</b><span>净额价值 · 元</span></div>
+    <div class="kpi"><b>${a.n}</b><span>契约总数</span></div>
+    <div class="kpi"><b>${rate}%</b><span>履行率</span></div>
+  </div>`;
+  $('balanceViz').innerHTML = scaleSvg(a);
+
+  const v = a.verdict;
+  $('verdictBox').innerHTML = v
+    ? `<div class="verdict">${esc(v.text || v)}</div>`
+    : `<div class="verdict">收支大体相抵。继续记录，失衡会自己浮出来。</div>`;
+
+  const tops = Array.isArray(a.topImbalances) ? a.topImbalances : [];
+  if (!tops.length) {
+    $('topBox').innerHTML = `<div class="empty">目前没有明显失衡的关系——要么你们两清，要么你还没记够。</div>`;
+  } else {
+    $('topBox').innerHTML = tops.slice(0, 5).map((t) => {
+      const val = t.netEnj != null ? t.netEnj : (t.delta != null ? t.delta : 0);
+      return `<div class="rank-row"><span class="q-dot" style="background:${kindColor(t.kind || 'custom')}"></span>
+        <span class="r-name">${esc(t.party)}</span>
+        <span style="color:var(--tx2)">${esc(t.title || t.hint || '')}</span>
+        <span class="r-val ${val >= 0 ? 'pos' : 'neg'}">${val >= 0 ? '+' : ''}${fmtEnj(val)} ENJ</span></div>`;
+    }).join('');
+  }
+
+  const order = STATUSES.map((s) => s.id);
+  const rows = order.filter((k) => fr[k]).map((k) => {
+    const n = fr[k] || 0, pct = Math.round((n / a.n) * 100);
+    const color = { open: 'var(--amber)', fulfilled: 'var(--green)', broken: 'var(--red)', contested: 'var(--orange)' }[k];
+    return `<div class="stack-row"><b style="min-width:56px;color:${color}">${stName(k)}</b>
+      <div class="stack-bar"><div style="width:${pct}%;background:${color}"></div></div>
+      <b style="min-width:52px;text-align:right">${n} · ${pct}%</b></div>`;
+  }).join('');
+  $('statusBox').innerHTML = rows || `<div class="empty">暂无状态数据</div>`;
+}
+
+/* ---------- relations ---------- */
+function renderRelations(a) {
+  if (!a || !a.n) { $('relationsBox').innerHTML = emptyHint('还没有关系。记几笔契约，这里会按对方聚合出每段关系的健康度。'); return; }
+  const byRel = a.byRel || {};
+  const parties = Object.keys(byRel).sort((x, y) => (Math.abs((byRel[y].netEnj || 0)) - Math.abs((byRel[x].netEnj || 0))) || byRel[y].n - byRel[x].n);
+  if (!parties.length) { $('relationsBox').innerHTML = emptyHint('引擎没有给出关系聚合。'); return; }
+  $('relationsBox').innerHTML = `<div class="rels">` + parties.map((p) => {
+    const agg = byRel[p] || {};
+    const h = safeRelHealth(S.store, p);
+    const score = h.score != null ? h.score : 0;
+    const hColor = score >= 70 ? 'var(--green)' : score >= 40 ? 'var(--amber)' : 'var(--red)';
+    // 引擎的 level 是 {key,name,color} 对象；历史版本按字符串渲染会输出 [object Object]。
+    const level = (h.level && h.level.name) || (score >= 70 ? '健康' : score >= 40 ? '需维护' : '失衡');
+    const flagCls = { red: 'fl-bad', amber: 'fl-warn', green: 'fl-ok' };
+    const flagsHtml = (h.flags || []).length
+      ? (h.flags || []).map((f) => {
+          // flags 是 {level,text} 对象；兼容老式字符串。
+          if (typeof f === 'string') {
+            const bad = /破裂|争议|失衡|欠|冷/i.test(f);
+            return `<span class="flag ${bad ? 'fl-bad' : 'fl-ok'}">${esc(f)}</span>`;
+          }
+          return `<span class="flag ${flagCls[f.level] || 'fl-info'}">${esc(f.text || '')}</span>`;
+        }).join('')
+      : `<span class="flag fl-info">无明显异常</span>`;
+    const open = S.expandedRel === p;
+    const detail = open ? `<div class="rel-detail">${pactMiniRows(S.store, p)}</div>` : '';
+    const rl = agg.relLayer || agg.layer || agg.avgLayer || 2;
+    return `<div class="rel" role="button" tabindex="0" data-rel="${esc(p)}" aria-expanded="${open}">
+      <span class="rel-h"><span class="rel-name">${esc(p)}</span><span class="rel-layer">L${rl} ${layerName(rl)}</span><span class="rel-n">${agg.n || 0} 条</span></span>
+      <span class="rel-meta"><span>净 ENJ <b style="color:${(agg.netEnj || 0) >= 0 ? 'var(--green)' : 'var(--red)'}">${(agg.netEnj || 0) >= 0 ? '+' : ''}${fmtEnj(agg.netEnj || 0)}</b></span>
+      <span>健康度 <b style="color:${hColor}">${score} · ${esc(level)}</b></span>
+      <span>最近 <b>${esc(agg.lastAt || h.lastAt || '—')}</b></span></span>
+      <span class="health"><div style="width:${Math.max(2, Math.min(100, score))}%;background:${hColor}"></div></span>
+      <span class="flags">${flagsHtml}</span>
+      ${detail}
+    </div>`;
+  }).join('') + `</div>`;
+}
+
+function safeRelHealth(store, party) {
+  try { const r = relHealth(store, party); return r || {}; } catch (e) { return {}; }
+}
+function pactMiniRows(store, party) {
+  const nav = navPacts(store);
+  const rows = (nav.rows || []).filter((r) => (r.pact && r.pact.party) === party);
+  if (!rows.length) return `<div class="empty" style="padding:10px">无契约</div>`;
+  return `<div style="display:flex;flex-direction:column;gap:4px">` + rows.map((r) => {
+    const p = r.pact;
+    const d = r.direction > 0 ? `<span class="dir-out">↑我付出</span>` : `<span class="dir-in">↓我收受</span>`;
+    return `<div class="mini-row"><span class="q-dot" style="background:${kindColor(p.kind)}"></span>${d}
+      <span class="m-t">${esc(p.title)}</span><span class="m-m">${fmtEnj(r.amountEnj || p.enj)} ENJ · ${fmtVal(p.val)}</span>
+      <span class="st st-${p.status}">${stName(p.status)}</span></div>`;
+  }).join('') + `</div>`;
+}
+
+/* ---------- log ---------- */
+function renderLog(a) {
+  if (!a || !a.n) { $('logBox').innerHTML = emptyHint('契约清单是空的。去「记一笔」录入第一笔人情账。'); return; }
+  const f = S.logFilter;
+  const parties = uniqueParties();
+  const filterBar = `<div class="f-row" role="group" aria-label="筛选">
+    <label for="lf-kind">类型</label><select id="lf-kind"><option value="">全部</option>${KINDS.map((k) => `<option value="${k.id}" ${f.kind === k.id ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</select>
+    <label for="lf-status">状态</label><select id="lf-status"><option value="">全部</option>${STATUSES.map((s) => `<option value="${s.id}" ${f.status === s.id ? 'selected' : ''}>${s.name}</option>`).join('')}</select>
+    <label for="lf-party">对方</label><select id="lf-party"><option value="">全部</option>${parties.map((p) => `<option ${f.party === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+    <label for="lf-dir">方向</label><select id="lf-dir"><option value="">全部</option><option value="out" ${f.dir === 'out' ? 'selected' : ''}>↑ 我付出</option><option value="in" ${f.dir === 'in' ? 'selected' : ''}>↓ 我收受</option></select>
+    <button class="btn-xs" type="button" id="lf-reset">清除筛选</button>
+  </div>`;
+  const nav = navPacts(S.store);
+  let rows = nav.rows || [];
+  if (f.kind) rows = rows.filter((r) => r.pact.kind === f.kind);
+  if (f.status) rows = rows.filter((r) => r.pact.status === f.status);
+  if (f.party) rows = rows.filter((r) => r.pact.party === f.party);
+  if (f.dir) rows = rows.filter((r) => (r.pact.direction || '') === f.dir);
+  rows = rows.slice().sort((x, y) => (y.pact.at || '').localeCompare(x.pact.at || ''));
+  if (!rows.length) {
+    $('logBox').innerHTML = filterBar + `<div class="empty">当前筛选下没有契约。<button class="btn-xs" type="button" id="lf-reset2" style="margin-left:8px">清除筛选</button></div>`;
+    return;
+  }
+  $('logBox').innerHTML = filterBar + `<div class="dtbl-scroll"><table class="dtbl">
+    <thead><tr><th>类型</th><th>方向</th><th>事项</th><th>对方</th><th>ENJ</th><th>金额</th><th>日期</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>${rows.map((r) => {
+      const p = r.pact;
+      const d = p.direction === 'out'
+        ? `<span class="dir-out" title="我向对方付出">↑ 我付出</span>`
+        : `<span class="dir-in" title="对方向我付出">↓ 我收受</span>`;
+      return `<tr>
+        <td><span class="q-dot" style="background:${kindColor(p.kind)}"></span>${esc(kindName(p.kind))}</td>
+        <td>${d}</td>
+        <td class="td-t" title="${esc(p.title)}">${esc(p.title)}</td>
+        <td>${esc(p.party)} <span style="color:var(--tx2)">L${p.relLayer}</span></td>
+        <td style="font-variant-numeric:tabular-nums">${fmtEnj(r.amountEnj != null ? r.amountEnj : p.enj)}</td>
+        <td style="font-variant-numeric:tabular-nums">${fmtVal(p.val)}</td>
+        <td style="color:var(--tx2)">${esc(p.at)}</td>
+        <td><span class="st st-${p.status}">${stName(p.status)}</span></td>
+        <td class="td-act">
+          <button class="btn-xs" type="button" data-act="fulfilled" data-id="${p.id}">兑现</button>
+          <button class="btn-xs" type="button" data-act="broken" data-id="${p.id}">破裂</button>
+          <button class="btn-xs" type="button" data-act="contested" data-id="${p.id}">争议</button>
+          <button class="btn-xs danger" type="button" data-act="del" data-id="${p.id}" aria-label="删除契约 ${esc(p.title)}">删</button>
+        </td></tr>`;
+    }).join('')}</tbody></table></div>
+    <div class="hint" style="margin-top:10px">共 ${rows.length} 条（全部 ${a.n} 条）。状态可随时改：兑现过的不再计入悬置，破裂的会拉低该关系健康度。</div>`;
+}
+function uniqueParties() {
+  const s = new Set(); (S.store && S.store.pacts || []).forEach((p) => p.party && s.add(p.party));
+  return [...s].sort();
+}
+
+/* ---------- insights ---------- */
+// a.reciprocity 是 {score,ratio,eRatio,vRatio,hasVal} 对象，直接插值会渲染成 [object Object]。
+// 文案只从字符串字段（reciprocityHint / reciprocity.hint）取，对象一律不当文案用。
+function recipHintText(a) {
+  const hint = a && a.reciprocityHint;
+  if (typeof hint === 'string' && hint) return hint;
+  const rec = a && a.reciprocity;
+  if (typeof rec === 'string' && rec) return rec;
+  if (rec && typeof rec.hint === 'string' && rec.hint) return rec.hint;
+  return '收支半径越接近，关系越稳。';
+}
+function renderInsights(a) {
+  if (!a || !a.n) {
+    ['recipBox', 'giniBox', 'evidenceBox', 'pendingBox', 'layerBox', 'rankBox'].forEach((id) => $(id).innerHTML = emptyHint('数据还不够。多记几笔双向契约，洞察才有意义。'));
+    return;
+  }
+  // reciprocity donut
+  const nav = navPacts(S.store);
+  // amountEnj 带方向符号（in 为负）；画圈与占比都要用绝对量，否则会出现负占比与负 dasharray。
+  const outE = nav.rows.filter((r) => r.direction > 0).reduce((s, r) => s + Math.abs(r.amountEnj || 0), 0);
+  const inE = nav.rows.filter((r) => r.direction < 0).reduce((s, r) => s + Math.abs(r.amountEnj || 0), 0);
+  const tot = Math.max(0.001, outE + inE);
+  const pIn = Math.round((inE / tot) * 100);
+  const R = 42, C = 2 * Math.PI * R;
+  const dashIn = (C * inE / tot).toFixed(2);
+  const rs = Math.round(a.reciprocityScore || 0);
+  $('recipBox').innerHTML = `<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+    <svg viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="互惠圈：我付出 ${fmtEnj(outE)} ENJ，我收受 ${fmtEnj(inE)} ENJ，互惠指数 ${rs}">
+      <circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--orange)" stroke-width="16" opacity=".85"/>
+      <circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--green)" stroke-width="16" stroke-dasharray="${dashIn} ${(C - dashIn).toFixed(2)}" transform="rotate(-90 60 60)"/>
+      <text x="60" y="57" text-anchor="middle" fill="var(--tx)" font-size="18" font-family="var(--ff)">${rs}</text>
+      <text x="60" y="74" text-anchor="middle" fill="var(--tx2)" font-size="12" font-family="var(--ff)">互惠指数</text>
+    </svg>
+    <div style="flex:1;min-width:180px;font-size:12px;color:var(--tx2);line-height:1.8">
+      <div><span class="q-dot" style="background:var(--orange)"></span>我付出 <b style="color:var(--tx)">${fmtEnj(outE)}</b> ENJ</div>
+      <div><span class="q-dot" style="background:var(--green)"></span>我收受 <b style="color:var(--tx)">${fmtEnj(inE)}</b> ENJ（占 ${pIn}%）</div>
+      <div style="margin-top:4px">${esc(recipHintText(a))}</div>
+    </div></div>`;
+
+  // gini
+  const g = a.gini != null ? a.gini : 0;
+  const gpct = Math.max(0, Math.min(100, Math.round(g * 100)));
+  const gLbl = g >= 0.5 ? '高度集中：人情压在少数几段关系上，一处破裂伤筋动骨' : g >= 0.3 ? '中度集中：有几段关系明显超载' : '分散良好：风险没有被少数人绑架';
+  $('giniBox').innerHTML = `<div style="font-size:26px;color:var(--accent);font-variant-numeric:tabular-nums">${(Math.round(g * 100) / 100).toFixed(2)}</div>
+    <div class="gini-bar" role="img" aria-label="Gini ${g.toFixed(2)}"><div class="gini-mark" style="left:${gpct}%"></div></div>
+    <div class="gini-scale"><span>0 绝对平均</span><span>1 绝对集中</span></div>
+    <div class="hint" style="margin-top:8px">${gLbl}${a.lopsidedness != null ? `<br>失衡度（单向合同占比）：${Math.round((a.lopsidedness || 0) * 100)}%` : ''}</div>`;
+
+  // evidence
+  const evRows = (EVIDENCE_LEVELS || []).map((e) => {
+    const list = S.store.pacts.filter((p) => p.evidence === e.id);
+    if (!list.length) return '';
+    const pct = Math.round((list.length / a.n) * 100);
+    return `<div class="stack-row"><b style="min-width:56px">${esc(e.name)}</b>
+      <div class="stack-bar"><div style="width:${pct}%;background:var(--accent);opacity:${0.4 + e.weight * 0.5}"></div></div>
+      <b style="min-width:52px;text-align:right">${list.length} · ${pct}%</b></div>`;
+  }).join('');
+  $('evidenceBox').innerHTML = evRows || `<div class="empty">无证据等级数据</div>`;
+
+  // pending / expired
+  const pend = Array.isArray(a.pending) ? a.pending : [];
+  const exp = Array.isArray(a.expired) ? a.expired : [];
+  const rowOf = (r) => {
+    const p = r.pact || r;
+    return `<div class="mini-row"><span class="q-dot" style="background:${kindColor(p.kind)}"></span>
+      <span class="m-t">${esc(p.title)}</span><span class="m-m">${esc(p.party)} · ${esc(p.at)}</span></div>`;
+  };
+  $('pendingBox').innerHTML =
+    `<div class="sub-h">待兑现 · ${pend.length}</div>` + (pend.length ? `<div class="mini-log">${pend.slice(0, 6).map(rowOf).join('')}</div>` : `<div class="empty" style="padding:8px">没有悬置契约</div>`) +
+    `<div class="sub-h">已过期未结 · ${exp.length}</div>` + (exp.length ? `<div class="mini-log">${exp.slice(0, 6).map(rowOf).join('')}</div>` : `<div class="empty" style="padding:8px">没有过期未结</div>`) +
+    (a.outstanding != null ? `<div class="hint" style="margin-top:8px">未结金额：${fmtVal(a.outstanding)}</div>` : '');
+
+  // layers（REL_LAYERS 的字段是 layer，不是 id）
+  const layerRows = REL_LAYERS.map((l) => {
+    const list = S.store.pacts.filter((p) => p.relLayer === l.layer);
+    if (!list.length) return '';
+    const enj = list.reduce((s, p) => s + (p.direction === 'out' ? 1 : -1) * (p.enj || 0), 0);
+    const pct = Math.round((list.length / a.n) * 100);
+    return `<div class="stack-row"><b style="min-width:56px;color:var(--l${l.layer})">L${l.layer} ${l.name}</b>
+      <div class="stack-bar"><div style="width:${pct}%;background:var(--l${l.layer})"></div></div>
+      <b style="min-width:76px;text-align:right">${list.length} 条 · 净 ${enj >= 0 ? '+' : ''}${fmtEnj(enj)}</b></div>`;
+  }).join('');
+  const trust = Array.isArray(a.trustLayers) ? a.trustLayers : [];
+  $('layerBox').innerHTML = layerRows || `<div class="empty">无分层数据</div>` +
+    (trust.length ? `<div class="sub-h">信任层透视</div>` + trust.map((t) => `<div class="stack-row"><b style="min-width:56px">${esc(t.name || ('L' + t.layer))}</b><div style="flex:1;color:var(--tx2)">${esc(t.hint || t.note || '')}</div></div>`).join('') : '');
+
+  // rank
+  const byRel = a.byRel || {};
+  const ranked = Object.keys(byRel).map((p) => ({ party: p, netEnj: byRel[p].netEnj || 0, n: byRel[p].n || 0 }))
+    .sort((x, y) => Math.abs(y.netEnj) - Math.abs(x.netEnj));
+  $('rankBox').innerHTML = ranked.length ? ranked.map((r) => `<div class="rank-row">
+    <span class="r-name">${esc(r.party)}</span><span style="color:var(--tx2)">${r.n} 条契约</span>
+    <span class="r-val ${r.netEnj >= 0 ? 'pos' : 'neg'}">${r.netEnj >= 0 ? '我净付出 +' : '我净收受 '}${fmtEnj(Math.abs(r.netEnj))} ENJ</span></div>`).join('')
+    : `<div class="empty">暂无</div>`;
+}
+
+/* ---------- add form / recent ---------- */
+function renderAdd() {
+  $('addBox').innerHTML = `<button class="primary" type="button" data-open="new" style="width:100%;padding:12px">＋ 记一笔契约</button>
+    <div class="hint" style="margin-top:10px">把口头的事落到纸上：借的钱、帮的忙、随的份子、发过的誓。方向选「我付出」或「我收受」，双向清算自动算公正。</div>`;
+  const recent = (S.store.pacts || []).slice().sort((x, y) => (y.at || '').localeCompare(x.at || '')).slice(0, 5);
+  $('recentBox').innerHTML = recent.length
+    ? `<div class="mini-log">${recent.map((p) => `<div class="mini-row">
+        <span class="q-dot" style="background:${kindColor(p.kind)}"></span>
+        <span class="m-t">${esc(p.title)}</span>
+        <span class="m-m">${esc(p.party)} · ${fmtEnj(p.enj)} ENJ · ${fmtVal(p.val)}</span>
+        <span class="st st-${p.status}">${stName(p.status)}</span></div>`).join('')}</div>`
+    : emptyHint('最近一条也没有。');
+}
+
+/* ---------- dialog ---------- */
+function fillSelect(sel, items, nameKey) {
+  sel.innerHTML = items.map((it, i) => `<option value="${esc(it.id != null ? it.id : i)}">${esc(it[nameKey] || it.name)}</option>`).join('');
+}
+function openDlg(pact) {
+  const dlg = $('pactDlg');
+  fillSelect($('f-kind'), KINDS, 'name');
+  fillSelect($('f-rel'), REL_LAYERS, 'name');
+  fillSelect($('f-evid'), EVIDENCE_LEVELS, 'name');
+  $('f-status').innerHTML = STATUSES.map((s) => `<option value="${s.id}">${s.name}</option>`).join('');
+  const p = pact || {};
+  S.editingId = p.id || null;
+  S.dlgDir = p.direction || 'out';
+  $('f-kind').value = p.kind || 'money';
+  $('f-rel').value = String(p.relLayer || 2);
+  $('f-evid').value = p.evidence || 'verbal';
+  $('f-status').value = p.status || 'open';
+  $('f-title').value = p.title || '';
+  $('f-party').value = p.party || '';
+  $('f-val').value = p.val != null && p.val !== '' ? p.val : '';
+  $('f-at').value = p.at || todayStr();
+  $('f-note').value = p.note || '';
+  $('f-enj').value = p.enj != null ? p.enj : 8;
+  syncEnj();
+  syncDirBtns();
+  $('pactDlgTitle').textContent = pact ? '修改这笔契约' : '记一笔契约';
+  dlg.showModal();
+  setTimeout(() => $('f-title').focus(), 30);
+}
+function syncDirBtns() {
+  document.querySelectorAll('#pactDlg .dir-btn').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.d === S.dlgDir));
+  });
+}
+function syncEnj() {
+  const v = +$('f-enj').value;
+  $('f-enj-val').textContent = v;
+  $('f-enj-name').textContent = (enjLevel(v) || {}).name || '';
+}
+function readDlg() {
+  const title = $('f-title').value.trim();
+  const party = $('f-party').value.trim();
+  if (!title) { toast('请填写事项'); $('f-title').focus(); return null; }
+  if (!party) { toast('请填写对方名字'); $('f-party').focus(); return null; }
+  const val = $('f-val').value.trim();
+  return {
+    id: S.editingId || uid(),
+    kind: $('f-kind').value,
+    direction: S.dlgDir,
+    title, party,
+    relLayer: Math.max(1, Math.min(4, +$('f-rel').value || 2)),
+    enj: Math.max(0, Math.min(24, +$('f-enj').value || 0)),
+    val: val === '' ? '' : Math.max(0, +val),
+    evidence: $('f-evid').value,
+    at: $('f-at').value || todayStr(),
+    status: $('f-status').value,
+    note: $('f-note').value.trim()
+  };
+}
+function closeDlg() { const d = $('pactDlg'); if (d.open) d.close(); }
+
+/* ---------- empty ---------- */
+function emptyHint(msg) {
+  return `<div class="empty">${esc(msg)}<br><button class="primary" type="button" data-jump="add" style="margin-top:14px">去记一笔</button></div>`;
+}
+
+/* ---------- render all ---------- */
+function renderAll() {
+  let a = null;
+  try { a = analyze(S.store) || null; } catch (e) { a = null; }
+  renderOverview(a);
+  renderRelations(a);
+  renderLog(a);
+  renderInsights(a);
+  renderAdd();
+}
+
+/* ---------- tabs ---------- */
+function switchTab(t) {
+  S.tab = t;
+  document.querySelectorAll('.tab').forEach((b) => {
+    const on = b.dataset.tab === t;
+    b.setAttribute('aria-selected', String(on));
+    const v = $(b.getAttribute('aria-controls'));
+    if (v) v.style.display = on ? '' : 'none';
+  });
+}
+
+/* ---------- theme ---------- */
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const dark = theme === 'dark';
+  $('btn-theme').textContent = dark ? '☀ 浅色' : '☾ 深色';
+  $('btn-theme').setAttribute('aria-pressed', String(!dark));
+  $('btn-theme').setAttribute('aria-label', `切换到${dark ? '浅' : '深'}色主题`);
+  try { localStorage.setItem('pacts.theme', theme); } catch (e) { /* */ }
+}
+
+/* ---------- export / import ---------- */
+function doExport() {
+  const blob = new Blob([JSON.stringify(S.store, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `pacts-${todayStr()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 800);
+  toast('已导出 JSON');
+}
+function bindImport() {
+  $('importFile').addEventListener('change', () => {
+    const file = $('importFile').files && $('importFile').files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result));
+        S.store = sanitize(data);
+        S.isDemo = false;
+        persist(); renderAll(); toast(`导入成功：${(S.store.pacts || []).length} 条契约`);
+      } catch (e) { toast('导入失败：JSON 解析出错'); }
+      $('importFile').value = '';
+    };
+    reader.readAsText(file);
+  });
+}
+
+/* ---------- mutations ---------- */
+function mutatePact(id, fn, msg) {
+  const p = (S.store.pacts || []).find((x) => x.id === id);
+  if (!p) return;
+  fn(p);
+  persist(); renderAll(); toast(msg || '已更新');
+}
+function setStatus(id, status) {
+  mutatePact(id, (p) => { p.status = status; }, `已标记为${stName(status)}`);
+}
+function delPact(id) {
+  const p = (S.store.pacts || []).find((x) => x.id === id);
+  if (!p) return;
+  if (!window.confirm(`删除这笔契约？「${p.title}」删除后不可恢复。`)) return;
+  S.store.pacts = S.store.pacts.filter((x) => x.id !== id);
+  persist(); renderAll(); toast('已删除');
+}
+function goToTabFromCard(party) {
+  S.logFilter = { kind: '', status: '', party, dir: '' };
+  switchTab('log');
+  renderAll();
+}
+
+/* ---------- init ---------- */
+function init() {
+  S.store = loadStore();
+
+  // theme
+  let theme = 'dark';
+  try { theme = localStorage.getItem('pacts.theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); } catch (e) { /* */ }
+  applyTheme(theme);
+  $('btn-theme').addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+  // toolbar
+  $('btn-demo').addEventListener('click', () => {
+    S.isDemo = true; S.store = demoStore(); persist(); S.expandedRel = null; renderAll();
+    toast('已载入示例数据（独立保存，不动真账）');
+  });
+  $('btn-export').addEventListener('click', doExport);
+  $('btn-import').addEventListener('click', () => $('importFile').click());
+  bindImport();
+  $('btn-clear').addEventListener('click', () => {
+    if (!window.confirm('清空全部契约？此操作不可恢复。')) return;
+    S.isDemo = false; S.store = emptyStore(); S.expandedRel = null;
+    try { localStorage.removeItem(MAIN_KEY); localStorage.removeItem(DEMO_KEY); } catch (e) { /* */ }
+    renderAll(); toast('已清空');
+  });
+  $('btn-add').addEventListener('click', () => openDlg());
+
+  // tabs
+  document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  // dialog
+  document.querySelectorAll('#pactDlg .dir-btn').forEach((b) => b.addEventListener('click', () => { S.dlgDir = b.dataset.d; syncDirBtns(); }));
+  $('f-enj').addEventListener('input', syncEnj);
+  $('dlgClose').addEventListener('click', closeDlg);
+  $('dlgCancel').addEventListener('click', closeDlg);
+  $('dlgSave').addEventListener('click', () => {
+    const p = readDlg();
+    if (!p) return;
+    if (S.editingId) {
+      S.store.pacts = S.store.pacts.map((x) => x.id === S.editingId ? p : x);
+    } else {
+      S.store.pacts = S.store.pacts || [];
+      S.store.pacts.push(p);
+    }
+    persist(); closeDlg(); renderAll();
+    toast(S.editingId ? '契约已更新' : '契约已记下');
+  });
+
+  // global delegated events
+  document.body.addEventListener('click', (e) => {
+    const t = e.target;
+    const jump = t.closest('[data-jump]');
+    if (jump) { switchTab(jump.dataset.jump); return; }
+    const openNew = t.closest('[data-open="new"]');
+    if (openNew) { openDlg(); return; }
+    const rel = t.closest('[data-rel]');
+    if (rel && !t.closest('[data-act]')) {
+      const name = rel.dataset.rel;
+      S.expandedRel = S.expandedRel === name ? null : name;
+      renderAll();
+      return;
+    }
+    const act = t.closest('[data-act]');
+    if (act) {
+      const id = act.dataset.id;
+      if (act.dataset.act === 'del') delPact(id);
+      else setStatus(id, act.dataset.act);
+      return;
+    }
+    const edit = t.closest('[data-edit]');
+    if (edit) {
+      const p = (S.store.pacts || []).find((x) => x.id === edit.dataset.edit);
+      if (p) openDlg(p);
+      return;
+    }
+  });
+  // 键盘支持：rel 卡 role=button 需 Enter/空格触发
+  document.body.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const rel = e.target.closest && e.target.closest('[data-rel]');
+    if (rel) { e.preventDefault(); rel.click(); }
+  });
+
+  // filters (delegated change)
+  $('logBox').addEventListener('change', (e) => {
+    const el = e.target;
+    if (el.id === 'lf-kind') S.logFilter.kind = el.value;
+    else if (el.id === 'lf-status') S.logFilter.status = el.value;
+    else if (el.id === 'lf-party') S.logFilter.party = el.value;
+    else if (el.id === 'lf-dir') S.logFilter.dir = el.value;
+    if (el.id && el.id.startsWith('lf-')) renderAll();
+  });
+  $('logBox').addEventListener('click', (e) => {
+    if (e.target.closest('#lf-reset') || e.target.closest('#lf-reset2')) {
+      S.logFilter = { kind: '', status: '', party: '', dir: '' }; renderAll();
+    }
+  });
+
+  // ESC closes dialog natively (dialog cancel); keyboard hint
+  $('pactDlg').addEventListener('cancel', closeDlg);
+
+  // version
+  $('version').textContent = typeof pactsVersion !== 'undefined' ? ('v' + pactsVersion) : 'v1.0.0';
+
+  renderAll();
+}
+
+init();
+</script>
+</body>
+</html>

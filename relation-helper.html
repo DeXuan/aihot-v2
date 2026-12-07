@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+
+<meta charset="UTF-8">
+<meta name="description" content="WorkBuddy 1024 造物挑战 · 本地优先的 AI 应用原型，数据不出本机。">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>关系助手：把「怎么开口」变成三个可改的版本 · AI 每日晨报</title>
+<style>
+/* 关系助手 MVP 样式 */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --ink: #22262b;
+  --muted: #767f8a;
+  --brand: #c86b85;
+  --brand-dark: #a84f68;
+  --line: #e6e8ee;
+  --ok: #2f8f5b;
+  --warn: #c77d2f;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  line-height: 1.55;
+  padding-bottom: 60px;
+}
+h2 { font-size: 20px; margin: 8px 0 14px; }
+h3 { font-size: 16px; margin: 22px 0 10px; }
+
+/* 顶部常驻栏 */
+.topbar { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+.topbar-inner {
+  max-width: 900px; margin: 0 auto; padding: 10px 16px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+}
+.brand { font-weight: 700; font-size: 18px; color: var(--brand-dark); }
+.brand .sub { font-weight: 400; font-size: 12px; color: var(--muted); margin-left: 6px; }
+.ai-banner { font-size: 13px; color: var(--brand-dark); background: #fceef0; border: 1px solid #f3cdd4; padding: 3px 10px; border-radius: 999px; }
+.quota-badge { margin-left: auto; font-size: 13px; color: var(--warn); font-weight: 600; }
+
+/* 标签页 */
+.tabs { max-width: 900px; margin: 12px auto 0; display: flex; gap: 6px; padding: 0 16px; flex-wrap: wrap; }
+.tab {
+  border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  padding: 7px 16px; border-radius: 999px; cursor: pointer; font-size: 14px;
+}
+.tab.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+main { max-width: 900px; margin: 16px auto; padding: 0 16px; }
+.view { display: none; }
+.view.active { display: block; }
+
+/* 卡片 */
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 16px 18px; margin-bottom: 14px;
+}
+.card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 640px) { .card-grid { grid-template-columns: 1fr; } }
+.card-title { font-weight: 700; margin-bottom: 8px; }
+.notice { border-left: 4px solid var(--brand); }
+.notice ul { margin-left: 18px; }
+.referral { border-left: 4px solid var(--ok); }
+.help { border-left: 4px solid var(--warn); }
+.compact { padding: 10px 14px; }
+
+.big-num { font-size: 26px; font-weight: 700; }
+.bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 8px 0 6px; }
+.bar-fill { height: 100%; background: var(--brand); width: 0%; }
+
+.muted { color: var(--muted); font-size: 13px; }
+.input-sm { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+input, select, textarea {
+  display: block; width: 100%; margin: 6px 0 12px; padding: 9px 12px;
+  border: 1px solid var(--line); border-radius: 8px; font-size: 14px;
+  font-family: inherit; background: var(--card); color: var(--ink);
+}
+textarea { resize: vertical; }
+
+button {
+  background: #eef0f4; border: 1px solid var(--line); color: var(--ink);
+  padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px;
+  font-family: inherit; margin: 4px 6px 4px 0;
+}
+button:hover { filter: brightness(0.97); }
+button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+button.danger { background: #fff0f0; border-color: #e5b4b4; color: #a33; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+.linklike { background: none; border: none; color: var(--brand-dark); text-decoration: underline; padding: 0; margin: 0; cursor: pointer; font-size: inherit; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+/* 文件导入用 label 伪装成按钮，视觉与相邻 button 一致 */
+.btn-like {
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px;
+  background: var(--card); color: var(--ink); font-size: 14px; min-height: 40px;
+}
+.btn-like:hover { background: #f2f4f7; }
+
+.view-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.view-head h2 { margin: 0; }
+
+/* 档案列表 */
+.profile-row {
+  border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;
+  background: var(--card);
+}
+.profile-row .name { font-weight: 700; font-size: 16px; }
+.profile-row .tag { display: inline-block; background: #f4eef0; color: var(--brand-dark); border-radius: 99px; padding: 1px 9px; font-size: 12px; margin: 4px 4px 0 0; }
+.profile-row .meta { font-size: 13px; color: var(--muted); margin-top: 5px; }
+
+/* 标签 */
+.pill { display: inline-block; background: #eef0f4; border-radius: 99px; padding: 2px 10px; font-size: 12px; margin: 2px 4px 2px 0; }
+
+/* 生成结果 */
+.gen-card { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
+.gen-card .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.gen-card .variant { font-size: 13px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 8px; }
+.copy-text {
+  background: #fafbfc; border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px 12px; white-space: pre-wrap; font-size: 14px; margin-top: 8px;
+}
+.feedback-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+.feedback-row button { font-size: 13px; margin: 0; }
+
+/* 弹层 */
+.modal {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.35);
+  display: flex; align-items: center; justify-content: center; z-index: 50; padding: 20px;
+}
+.modal.hidden { display: none; }
+.modal-box {
+  background: var(--card); border-radius: 14px; padding: 18px 20px;
+  width: 100%; max-width: 440px; max-height: 85vh; overflow-y: auto;
+}
+
+/* 提示 */
+.toast {
+  position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%);
+  background: #2c3138; color: #fff; border-radius: 999px; padding: 9px 18px;
+  font-size: 13px; z-index: 60; max-width: 90vw;
+}
+.toast.hidden { display: none; }
+
+.hidden { display: none !important; }
+
+/* 提醒列表项 */
+.rem-row { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: var(--card); }
+.rem-row .lvl { font-size: 12px; border-radius: 99px; padding: 1px 8px; margin-right: 6px; }
+.lvl-0 { background: #feecec; color: #b33; }
+.lvl-1 { background: #fff3e2; color: #b56f19; }
+.lvl-2 { background: #eaf5ee; color: #2f8f5b; }
+.dim { opacity: 0.55; }
+
+a.dial-btn {
+  display: inline-block; background: var(--ok); color: #fff; border-radius: 8px;
+  padding: 9px 16px; text-decoration: none; font-weight: 700; margin: 6px 0;
+}
+</style>
+<style>
+
+/* ===== polish: 视觉一致性 / 可访问性 / 动效克制 ===== */
+*,*::before,*::after{box-sizing:border-box}
+:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+button:not(:disabled),a{-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.55;cursor:not-allowed}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media (max-width:640px){
+  body{-webkit-text-size-adjust:100%}
+  .btn{min-height:44px}
+  input,select,textarea{font-size:16px} /* 防 iOS 聚焦缩放 */
+}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#toast[role="status"]{pointer-events:none}
+.loading,.hidden{transition:opacity .18s ease}
+/* 站内浮动按钮（主题/分享/返回）避让：给内容区留出安全区，避免遮挡右下角 */
+@media (max-width:900px){
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+  main,#app,footer{margin-bottom:72px}
+  .toast{bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}
+}
+/* 触屏友好：复选框/单选框扩大点击热区（视觉不变） */
+input[type=checkbox],input[type=radio]{min-width:18px;min-height:18px}
+label:has(> input[type=checkbox]),label:has(> input[type=radio]){min-height:40px;display:flex;align-items:center;gap:8px}
+/* 站内双主题兼容：站点注入 data-theme="dark" 时保持可读。
+   注意站点 v2darkfix 只在切主题时跑一次，动态渲染的新 DOM 不会被修正，
+   因此这里除了按类名给规则，还由 POLISH_JS 做动态兜底。 */
+html[data-theme="dark"] body{background:#0f1115;color:#e6e8ee}
+html[data-theme="dark"] .card,html[data-theme="dark"] .modal{background:#171a21;border-color:#2a2f3a;color:#e6e8ee}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#0f1115;color:#e6e8ee;border-color:#2a2f3a}
+html[data-theme="dark"] .hint,html[data-theme="dark"] .sub,html[data-theme="dark"] .muted{color:#9aa4b2}
+/* 动态兜底用：被脚本判定为"浅底深字"的元素打上该标记 */
+html[data-theme="dark"] [data-polish-dark="1"]{background-color:#171c22!important;color:#e8ecf1!important;border-color:#2a2f3a!important}
+
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/relation-helper.html"><meta property="og:title" content="关系助手：把「怎么开口」变成三个可改的版本 · AI 每日晨报"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/relation-helper.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="想说的话，也可以直接和 TA 说。话术永远只是参考，说出口的真诚比模板珍贵。"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "关系助手：把「怎么开口」变成三个可改的版本 · AI 每日晨报", "description": "想说的话，也可以直接和 TA 说。话术永远只是参考，说出口的真诚比模板珍贵。", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/relation-helper.html", "url": "https://恭喜发财888.cn:9006/web/relation-helper.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"></head>
+<body>
+
+<!-- 顶部常驻：AI 声明（红线1）+ 防沉迷配额（红线3） -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">关系助手 <span class="sub">陪伴与关系辅助 · MVP 原型</span></div>
+    <div class="ai-banner">我是 AI 助手，参考内容不替代真人沟通。</div>
+    <div class="quota-badge" id="quotaBadge">本日已用 0 / 20</div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="home">首页</button>
+  <button class="tab" data-tab="profiles">关系档案</button>
+  <button class="tab" data-tab="reminders">提醒</button>
+  <button class="tab" data-tab="copy">话术生成</button>
+  <button class="tab" data-tab="usage">使用与设置</button>
+</nav>
+
+<main>
+
+  <!-- ============ 首页 ============ -->
+  <section id="view-home" class="view active">
+    <h2>首页</h2>
+
+    <!-- 使用提示：引导减少对关系套路的依赖（红线3） -->
+    <div class="card notice">
+      <div class="card-title">使用提示</div>
+      <ul>
+        <li>本工具是<b>润滑真实关系</b>的参考，不是替代真人沟通。</li>
+        <li>建议：AI 建议最多作 <b>3 次</b>参考，第 <b>1 次</b>自己发挥（3:1）。</li>
+        <li>重要沟通前先问自己：我真正想表达什么？——再决定要不要看话术。</li>
+        <li>若发现自己越来越依赖模板开口，请优先<button class="linklike" onclick="jump('home-human')">找真人倾诉</button>。</li>
+      </ul>
+    </div>
+
+    <div class="card-grid">
+      <!-- 今日生成配额（红线3） -->
+      <div class="card" id="quotaCard">
+        <div class="card-title">今日生成配额（防沉迷）</div>
+        <div class="big-num" id="quotaNum">0 / 20</div>
+        <div class="bar"><div class="bar-fill" id="quotaBar"></div></div>
+        <p class="muted" id="quotaHint">每天最多生成 20 次话术，用完请明日再来。</p>
+      </div>
+
+      <!-- AI 介入 : 用户自主 比例（主线5） -->
+      <div class="card" id="ratioCard">
+        <div class="card-title">AI 介入 : 用户自主</div>
+        <div class="big-num" id="ratioNum">0 : 0</div>
+        <p class="muted" id="ratioHint">建议保持 3 次 AI 建议搭配 1 次自己发挥。</p>
+        <div class="actions">
+          <button onclick="recordSelf()">记一次"自己发挥"</button>
+          <button onclick="jump('copy')">去生成话术</button>
+        </div>
+      </div>
+
+      <!-- 真人倾诉 转介（红线4） -->
+      <div class="card referral" id="home-human">
+        <div class="card-title">真人倾诉</div>
+        <p>想说的话，也可以直接和 TA 说。话术永远只是参考，<b>说出口的真诚</b>比模板珍贵。</p>
+        <p class="muted">找家人、朋友，或一位你信任的人聊聊；倾听是人的能力，AI 只做辅助。</p>
+      </div>
+
+      <!-- 心理援助 转介（红线4） -->
+      <div class="card referral help" id="home-help">
+        <div class="card-title">心理援助（紧急转介）</div>
+        <p>如果你或身边的人正感到很难受、甚至有伤害自己的想法，<b>请优先求助专业渠道</b>。本工具不做诊断。</p>
+        <p>
+          <a class="dial-btn" href="tel:12356">一键拨打 12356 心理援助热线</a>
+          <span class="muted">（热线号码上线前须人工核实，此为例示信息）</span>
+        </p>
+        <p class="muted">也可前往所在地三甲医院 <b>心理科 / 精神科门诊</b> 就诊。紧急情况请拨打 120 或到就近急诊。</p>
+      </div>
+    </div>
+
+    <div class="card quicklinks">
+      <div class="card-title">快速入口</div>
+      <div class="actions">
+        <button onclick="jump('profiles')">录入关系档案</button>
+        <button onclick="jump('reminders')">配置提醒</button>
+        <button onclick="jump('copy')">生成话术</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 关系档案 ============ -->
+  <section id="view-profiles" class="view">
+    <div class="view-head">
+      <h2>关系档案</h2>
+      <button id="btnAddProfile">+ 添加关系</button>
+    </div>
+    <div id="profileList"></div>
+
+    <!-- 编辑/新增弹层 -->
+    <div id="profileModal" class="modal hidden">
+      <div class="modal-box">
+        <div class="card-title" id="profileModalTitle">添加关系</div>
+        <input id="pfName" placeholder="称呼（如：小婉 / 妈）" maxlength="20">
+        <select id="pfRelation">
+          <option value="恋人">恋人</option>
+          <option value="伴侣">伴侣</option>
+          <option value="父母">父母</option>
+          <option value="朋友">朋友</option>
+          <option value="子女">子女</option>
+          <option value="其他">其他</option>
+        </select>
+        <input id="pfTags" placeholder="性格关键词，逗号分隔（如：细腻, 内敛, 爱吃辣）" maxlength="80">
+        <input id="pfDayLabel" placeholder="重要纪念日名称（如：恋爱纪念日 / 生日）" maxlength="30">
+        <input id="pfDayDate" type="date" placeholder="纪念日日期">
+        <textarea id="pfNews" placeholder="最近动态（如：最近在准备考研，压力大）" rows="2"></textarea>
+        <div class="actions">
+          <button class="primary" id="btnSaveProfile">保存</button>
+          <button onclick="closeProfileModal()">取消</button>
+        </div>
+        <p class="muted" id="profileModalHint"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 提醒 ============ -->
+  <section id="view-reminders" class="view">
+    <div class="view-head">
+      <h2>提醒</h2>
+      <p class="muted">三级提醒：重要节日 / 纪念日 / 日常联系。原型用 setTimeout 模拟到点弹出，也可点"测试触发"立即演示。</p>
+    </div>
+    <div id="reminderConfigList"></div>
+    <h3>提醒记录</h3>
+    <div id="reminderRecordList"></div>
+  </section>
+
+  <!-- ============ 话术生成 ============ -->
+  <section id="view-copy" class="view">
+    <h2>话术生成</h2>
+
+    <!-- 参考文案免责（红线2）：生成前提示 -->
+    <div class="card notice compact">
+      <b>话术为参考建议，请结合对方性格与实际情况使用。</b>
+      <span class="muted">本功能不替你发送，发送权永远在你手里。</span>
+    </div>
+
+    <div class="card">
+      <div class="card-title">选择场景与档案</div>
+      <div class="form-row">
+        <label>场景</label>
+        <select id="cpScene">
+          <option value="blessing">祝福</option>
+          <option value="apology">道歉</option>
+          <option value="gift">送礼</option>
+          <option value="review">复盘</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>对象档案</label>
+        <select id="cpProfile"></select>
+      </div>
+      <div class="form-row" id="rowTone">
+        <label>语气档</label>
+        <select id="cpTone">
+          <option value="自然">自然</option>
+          <option value="活泼">活泼</option>
+          <option value="深情">深情</option>
+          <option value="正式">正式</option>
+        </select>
+      </div>
+      <div class="form-row hidden" id="rowBudget">
+        <label>预算区间</label>
+        <select id="cpBudget">
+          <option value="30">30 元内</option>
+          <option value="100">100 元内</option>
+          <option value="300">300 元内</option>
+          <option value="1000">1000 元内</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>补充信息</label>
+        <textarea id="cpDetails" placeholder="场合 / 矛盾情况 / 送礼对象偏好 / 复盘事件等" rows="2"></textarea>
+      </div>
+      <div class="actions">
+        <button class="primary" id="btnGenerate">生成话术（消耗 1 次配额）</button>
+      </div>
+      <p class="muted" id="copyQuotaHint"></p>
+    </div>
+
+    <!-- 生成结果 -->
+    <div id="copyResult"></div>
+  </section>
+
+  <!-- ============ 使用与设置 ============ -->
+  <section id="view-usage" class="view">
+    <h2>使用与设置</h2>
+
+    <div class="card">
+      <div class="card-title">AI 介入 : 用户自主 记录</div>
+      <div class="big-num" id="usageRatio">0 : 0</div>
+      <p class="muted">3 次 AI 建议 + 1 次自己发挥，让关系练习回归你自己的语言。</p>
+      <div class="actions">
+        <button onclick="recordSelf()">记一次"自己发挥"</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">生成历史</div>
+      <div id="genHistory"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">数据与隐私（红线：一键清空）</div>
+      <p class="muted">所有数据仅存于本浏览器 localStorage，不上传。可一键清空（含档案、提醒记录、生成历史）。</p>
+      <div class="actions">
+        <button onclick="polishExportData()">导出备份（JSON）</button>
+        <label class="btn-like" style="cursor:pointer">
+          导入备份
+          <input type="file" accept="application/json,.json" style="display:none"
+                 onchange="polishImportData(this.files[0]);this.value=''">
+        </label>
+        <button class="danger" onclick="clearAll()">一键清空全部数据</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">合规红线（本原型已落实）</div>
+      <ul>
+        <li>全程声明"我是 AI 助手，参考内容不替代真人沟通"（顶部常驻 + 生成结果下方）。</li>
+        <li>生成前提示"话术为参考建议，请结合对方性格与实际情况使用"。</li>
+        <li>每日生成配额 20 次，用完显示"明日再来"并计数。</li>
+        <li>首页常驻"真人倾诉"与"心理援助"转介入口（12356 一键拨打）。</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<!-- 全局弹层 -->
+<div id="reminderPopup" class="modal hidden">
+  <div class="modal-box">
+    <div class="card-title" id="rpTitle">提醒</div>
+    <p id="rpMessage"></p>
+    <div class="actions">
+      <button class="primary" onclick="handleReminder(true)">标记已处理</button>
+      <button onclick="handleReminder(false)">稍后再说</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+ * 关系助手 MVP —— 纯静态原型，零依赖
+ * 本地运行：python3 -m http.server，浏览器打开 index.html
+ * 数据全部存 localStorage（键前缀 ch_）
+ *
+ * 【替换为真实 API 的位置】
+ *   - generateCopy(scene, profile, opts) 注释处：替换为 LLM 调用（系统提示=规则说明，
+ *     前缀注入 = 关系档案摘要；策划书 7.2：敏感任务走高价值路由，日常走高频路由）。
+ *   - makePrompt()：目前是规则化 mock 话术模板，可替换为真实 prompt 组装 + 网络请求。
+ *   - 配额计数：真实版应在服务端强制（策划书 7.4 防沉迷配额引擎），本原型为前端 mock。
+ * ===================================================================== */
+
+/* ---------------- 常量：红线与配额 ---------------- */
+const AI_DECLARATION = '我是 AI 助手，参考内容不替代真人沟通。';      // 红线1
+const COPY_DISCLAIMER = '话术为参考建议，请结合对方性格与实际情况使用。'; // 红线2
+const DAILY_QUOTA = 20;                                              // 红线3：每日生成上限（mock）
+const HELP_HOTLINE = '12356';                                        // 红线4：心理援助热线（示例，须人工核实）
+
+const LS = {
+  profiles: 'ch_profiles',
+  genLog: 'ch_genLog',
+  quota: 'ch_quota',
+  selfCount: 'ch_selfCount',
+  simOffset: 'ch_simOffset',
+  reminderLog: 'ch_reminderLog',
+  reminderConfig: 'ch_reminderConfig',
+};
+
+/* ---------------- 工具函数 ---------------- */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+
+function load(key, fallback) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key));
+    return v === null || v === undefined ? fallback : v;
+  } catch (e) { return fallback; }
+}
+function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+function now() { return new Date(); }
+/* 模拟时钟：真实日期 + simOffset 天，用于本地演示"到点触发" */
+function simToday() {
+  const d = new Date();
+  d.setDate(d.getDate() + load(LS.simOffset, 0));
+  return d;
+}
+function fmtDate(d) {
+  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + dd;
+}
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function dateFromStr(s) { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function todayStr() { return fmtDate(simToday()); }
+
+/* ---------------- 状态装配 ---------------- */
+function getProfiles() { return load(LS.profiles, []); }
+function setProfiles(list) { save(LS.profiles, list); }
+function getGenLog() { return load(LS.genLog, []); }
+function setGenLog(list) { save(LS.genLog, list); }
+function getSelfCount() { return load(LS.selfCount, 0); }
+function setSelfCount(n) { save(LS.selfCount, n); }
+
+function getQuota() {
+  let q = load(LS.quota, { date: todayStr(), used: 0 });
+  if (q.date !== todayStr()) q = { date: todayStr(), used: 0 };
+  return q;
+}
+function setQuota(q) { save(LS.quota, q); }
+
+function getReminderConfig() {
+  return Object.assign({
+    festival:  { enabled: true,  daysAhead: 3 },
+    anniversary: { enabled: true,  daysAhead: 3 },
+    daily:     { enabled: true,  cadenceDays: 7 },
+  }, load(LS.reminderConfig, {}));
+}
+function setReminderConfig(c) { save(LS.reminderConfig, c); }
+function getReminderLog() { return load(LS.reminderLog, []); }
+function setReminderLog(l) { save(LS.reminderLog, l); }
+
+function aiCount() { return getGenLog().length; }
+function ratio() { return { ai: aiCount(), self: getSelfCount() }; }
+function quotaRemaining() { return Math.max(0, DAILY_QUOTA - getQuota().used); }
+
+/* =====================================================================
+ * 提醒调度（模拟）：
+ * 事件源 = 1) 重要节日（内置公历近似表） 2) 纪念日（档案 dayLabel/dayDate）
+ *         3) 日常联系（按 cadenceDays 周期间隔）
+ * 每个事件映射为一条"提醒任务"：triggerDate = 事件日期 - daysAhead
+ * 定时(setInterval)检查是否有到期未处理任务 → 弹窗 + 写入 reminderLog。
+ * ===================================================================== */
+function buildEvents() {
+  const cfg = getReminderConfig();
+  const today = simToday();
+  const todayFmt = todayStr();
+  const events = []; // {eventName, kind, eventDate(Date), profileId?, profileName?, ahead}
+
+  // 1) 重要节日：公历近似的固定/可算节日（农历节日为演示近似，ponytail: 接入农历库后精确）
+  const year = today.getFullYear();
+  // 母亲节 = 5月第2个周日，父亲节 = 6月第3个周日
+  const secondSunday = (month, nth) => {
+    const d = new Date(year, month, 1);
+    while (d.getDay() !== 0) d.setDate(d.getDate() + 1);   // 第1个周日
+    d.setDate(d.getDate() + 7 * (nth - 1));
+    return d;
+  };
+  const mothersDay = secondSunday(4, 2);
+  const fathersDay = secondSunday(5, 3);
+
+  const fixedFestivals = [
+    { name: '元旦', date: new Date(year, 0, 1) },
+    { name: '情人节', date: new Date(year, 1, 14) },
+    { name: '妇女节', date: new Date(year, 2, 8) },
+    { name: '五一劳动节', date: new Date(year, 4, 1) },
+    { name: '520', date: new Date(year, 4, 20) },
+    { name: '母亲节(近似公历)', date: mothersDay },
+    { name: '儿童节', date: new Date(year, 5, 1) },
+    { name: '父亲节(近似公历)', date: fathersDay },
+    { name: '中秋节(公历近似)', date: new Date(year, 8, 15) },
+    { name: '国庆节', date: new Date(year, 9, 1) },
+    { name: '圣诞节', date: new Date(year, 11, 25) },
+  ];
+  const nxt = (d) => { const x = new Date(d); if (x < addDays(today, -1)) x.setFullYear(year + 1); return x; };
+
+  if (cfg.festival.enabled) {
+    fixedFestivals.forEach((f) => {
+      events.push({ eventName: f.name, kind: 'festival', eventDate: nxt(f.date), profileId: null, profileName: null, ahead: cfg.festival.daysAhead });
+    });
+  }
+
+  // 2) 纪念日：每个档案的 dayLabel/dayDate
+  if (cfg.anniversary.enabled) {
+    getProfiles().forEach((p) => {
+      if (!p.dayDate) return;
+      const base = dateFromStr(p.dayDate);
+      if (isNaN(base.getTime())) return;
+      events.push({ eventName: p.dayLabel || '纪念日', kind: 'anniversary', eventDate: nxt(base), profileId: p.id, profileName: p.name, ahead: cfg.anniversary.daysAhead });
+    });
+  }
+
+  // 3) 日常联系：按档案循环
+  if (cfg.daily.enabled) {
+    getProfiles().forEach((p) => {
+      // 从最近一次记录（约等于/距今天倍数周期）推下一次
+      let last = null;
+      (getReminderLog()).forEach((r) => { if (r.profileId === p.id && r.kind === 'daily') { const ld = dateFromStr(r.triggerDate); if (!last || ld > last) last = ld; } });
+      let base = last || today;
+      while (base <= today) base = addDays(base, cfg.daily.cadenceDays);
+      events.push({ eventName: '日常联系 ' + (p.name || ''), kind: 'daily', eventDate: base, profileId: p.id, profileName: p.name, ahead: 0 });
+    });
+  }
+
+  return events;
+}
+
+/* 找出所有"到期未处理"的提醒任务 */
+function dueReminders() {
+  const cfg = getReminderConfig();
+  const todayFmt = todayStr();
+  // 只把「已处理」的记录视为完成；「稍后再说」的记录不屏蔽，下次检查仍会再提醒（与文案承诺一致）
+  const done = new Set(getReminderLog().filter((r) => r.processed).map((r) => r.taskId));
+  const due = [];
+  buildEvents().forEach((e) => {
+    const trigger = addDays(e.eventDate, -e.ahead);
+    if (trigger > simToday()) return;
+    const triggerFmt = fmtDate(trigger);
+    if (done.has(e.kind + ':' + (e.profileId || 'G') + ':' + e.eventName + ':' + fmtDate(e.eventDate))) return;
+    due.push({
+      taskId: e.kind + ':' + (e.profileId || 'G') + ':' + e.eventName + ':' + fmtDate(e.eventDate),
+      eventName: e.eventName, kind: e.kind, triggerDate: triggerFmt, eventDate: fmtDate(e.eventDate),
+      profileId: e.profileId, profileName: e.profileName, ahead: e.ahead,
+    });
+  });
+  // 按触发时间排序，旧的在前
+  due.sort((a, b) => a.triggerDate.localeCompare(b.triggerDate));
+  return due;
+}
+
+function reminderHint(e) {
+  // 提醒文案带"该做什么"而非只报日子（策划书 5.1）
+  const D = { festival: '重要节日', anniversary: '纪念日', daily: '日常联系' };
+  let action = '';
+  if (e.kind === 'festival') action = '发一条带具体回忆的祝福，比群发模板更打动人。';
+  else if (e.kind === 'anniversary') action = '提一个你记得的细节：当时你们一起做了什么、说过什么。';
+  else action = '简单一句"最近怎么样"，让对方知道你在惦记。';
+  return '『' + e.eventName + '』到了（' + e.eventDate + '）。' + action;
+}
+function handleReminder(doneFlag) {
+  $('#reminderPopup').classList.add('hidden');
+  const cur = window._pendingReminder;
+  if (!cur) return;
+  const log = getReminderLog();
+  const hit = log.find((r) => r.taskId === cur.taskId);
+  if (!hit) {
+    log.push({ taskId: cur.taskId, eventName: cur.eventName, kind: cur.kind, triggerDate: cur.triggerDate, eventDate: cur.eventDate, profileId: cur.profileId, profileName: cur.profileName, processed: !!doneFlag, processedAt: now().toISOString() });
+    setReminderLog(log);
+  } else if (doneFlag && !hit.processed) {
+    // 之前点过「稍后再说」，这次才真正处理完 → 升级该条记录
+    hit.processed = true;
+    hit.processedAt = now().toISOString();
+    setReminderLog(log);
+  }
+  window._pendingReminder = null;
+  toast(doneFlag ? '已记录处理 ✅（数据存于本机）' : '稍后再提醒，明天会再出现');
+  renderReminders();
+}
+function fireReminderPopup(e) {
+  window._pendingReminder = e;
+  $('#rpTitle').textContent = '⏰ 提醒 · ' + e.eventName;
+  $('#rpMessage').textContent = reminderHint(e) + '（模拟触达提示，真实版走站内/推送）';
+  toast('到点提醒：' + e.eventName);
+  setTimeout(() => { $('#reminderPopup').classList.remove('hidden'); }, 300);
+}
+
+function checkReminders() {
+  const due = dueReminders();
+  if (due.length) {
+    fireReminderPopup(due[0]);
+    renderReminders();
+  }
+}
+/* 模拟快进一天：方便本地演示"到点提醒" */
+function simulateAdvanceDay() {
+  const n = load(LS.simOffset, 0) + 1;
+  save(LS.simOffset, n);
+  const d = simToday();
+  toast('模拟时钟推进到 ' + fmtDate(d) + '，正在检查到期提醒…');
+  checkReminders();
+  renderAll();
+}
+function testReminderNow() {
+  // 直接挑选最近的一个未到期事件强制触发，方便验收"到点弹出"
+  const cfg = getReminderConfig();
+  const today = simToday();
+  const candidates = buildEvents().filter((e) => addDays(e.eventDate, -e.ahead) > today);
+  if (!candidates.length) { toast('暂无可演示的未到期提醒'); return; }
+  candidates.sort((a, b) => a.eventDate - b.eventDate);
+  const e = candidates[0];
+  fireReminderPopup({
+    taskId: 'test:' + Date.now(), eventName: e.eventName, kind: e.kind,
+    triggerDate: todayStr(), eventDate: fmtDate(e.eventDate),
+    profileId: e.profileId, profileName: e.profileName, ahead: e.ahead,
+  });
+}
+
+/* ---------------- 话术生成（规则化 mock，替换为 LLM 调用） ----------------
+ * 真实实现：async function generateCopy(scene, profile, opts) {
+ *   const prompt = makePrompt(scene, profile, opts);
+ *   const resp = await fetch('/api/copy', { method: 'POST', body: JSON.stringify({ prompt }) });
+ *   return resp.json(); // {texts:[{variant,text}], tips:[]}
+ * }
+ */
+function makePrompt(scene, profile, opts) {
+  // prompt 包含：场景、对象档案摘要、补充信息、语气/预算。真实版以此组装系统提示并走 API。
+  return [
+    '场景:' + scene,
+    '对象:' + (profile.name || '无') + ' 关系:' + (profile.relation || '') + ' 性格:' + (profile.tags || []).join('/'),
+    '补充:' + (opts.details || '无'),
+    '语气:' + (opts.tone || '自然') + ' 预算:' + (opts.budget || ''),
+    '最近反馈:' + (profile.lastFeedback || '无'),
+  ].join('\n');
+}
+
+function generateCopy(scene, profile, opts) {
+  // ================= 替换为LLM调用点 START =================
+  // const prompt = makePrompt(scene, profile, opts); // 组装 prompt（前缀注入关系档案）
+  // const resp = await callLLM(prompt); return resp;    // 真实 API 调用
+  // ================= 替换为LLM调用点 END =================
+
+  const name = profile.name || 'TA';
+  const relation = profile.relation || '朋友';
+  const tags = profile.tags || [];
+  const tone = opts.tone || '自然';
+  const details = (opts.details || '').trim();
+  const last = profile.lastFeedback; // 上次反馈闭环回写的结果
+  const feedbackLine = last && last !== '未使用' ? ('本次生成已参考你上次的回填反馈（"对方反应："' + last + '），基于上次反馈调整建议。') : '';
+
+  // 用 ta 的性格关键词生成"适配对方性格的变体说明"
+  let adapt = '无性格变体';
+  if (tags.length && scene !== 'gift') {
+    const map = {
+      细腻: '对方细腻敏感，话术宜委婉、给足安全感，避免玩笑。',
+      内敛: '对方内敛，少用夸张形容词，留白比填满更真诚。',
+      活泼: '对方活泼，可用轻松俏皮的口吻，多带具体细节。',
+      理性: '对方理性直接，说重点、少堆砌情感词。',
+      浪漫: '对方偏好仪式感，可以呼应纪念细节与情绪表达。',
+      焦虑: '对方易焦虑，先安抚再表达，语气放软。',
+      务实: '对方务实，少煽情、多落到具体行动和安排。',
+    };
+    adapt = tags.filter((t) => map[t]).map((t) => map[t]).join('；');
+    adapt = adapt ? ('适配性格变体：' + adapt) : ('适配性格变体：结合档案性格关键词「' + tags.join('、') + '」微调语气，避免踩到对方雷区。');
+  }
+
+  let texts = []; let tips = [];
+  if (scene === 'blessing') {
+    const occasion = details || '这个特别的日子';
+    texts = [
+      { variant: '主打版·' + tone, text: name + '，' + occasion + '真好。认识你之后，很多普通日子都变得不一样了。愿你今天的每个瞬间都被温柔对待，也谢谢你这段时间' + (profile.news ? '的' + profile.news : '一直在我身边') + '。\n' + '（心里话）等你忙完，想听你多说说。' },
+      { variant: '轻量版·自然', text: '节日快乐呀，' + name + '！愿今天和接下来的每一天，都顺着心意。' + (profile.news ? '看你最近' + profile.news + '，记得照顾好自己。' : '') },
+      { variant: '走心版·深情', text: name + '，逢着这样的日子总会想起，我们之间有那么多具体的记忆。' + occasion + '，想跟你说，你对我来说很重要。不是只有日子值得庆祝，你本身就是。' },
+    ];
+    tips = ['点题：提一个你们之间的具体细节，比满屏祝福更有记忆点。', '句式：祝福 + 一句具体的心意 + 一个未来的小邀约。', '时机：当天上午发出比晚上刷屏更有存在感。'];
+  } else if (scene === 'apology') {
+    texts = [
+      { variant: '开口版·先安情绪', text: name + '，今晚/刚才的事，我想认真跟你道个歉。你恼的不是事情本身，是被我忽略的感受，这个我看见了。\n对不起。（给台阶）你方便的时候，想好好听你说说。' },
+      { variant: '复盘版·给台阶', text: '想和你聊聊刚才的事。先不辩解对错，你当时的感受，我很想听懂。如果你愿意说，我会听完再开口。（观察对方反应再继续）' },
+      { variant: '行动版·落到事情', text: '我为刚才的话道歉。除了认错，我更想做点什么让你好受些：' + (details || '把这次矛盾当做一次好好沟通的契机') + '。你看这样可以吗？' },
+    ];
+    tips = ['顺序：先接情绪，再认错，最后才谈事情本身；不要用"但是"开头。', '给台阶：道歉后留白，等对方回应，别急着解释。', '观察：如果对方还在情绪里，先只道歉不给建议。'];
+  } else if (scene === 'gift') {
+    const budget = +(opts.budget || 100);
+    const items = giftSuggestions(tags, budget);
+    texts = [
+      { variant: '首选·预算¥' + budget, text: '推荐①：' + items[0] + '。\n心意文案：' + name + '，' + items[0] + '是我挑的，因为想到' + (details || '你最近') + '。\n不用谢我，你喜欢我才开心。' },
+      { variant: '备选·预算¥' + budget, text: '推荐②：' + items[1] + '。\n附一句话心意：' + name + '，送给最近' + (details || '认真生活的你') + '的。小小心意，盼你喜欢。' },
+      { variant: '低风险·预算¥' + budget, text: '推荐③：' + items[2] + '（偏稳妥）\n文案：' + name + '，没别的事，就是想给你买点什么。节日快乐。' },
+    ];
+    tips = ['匹配档案偏好比价格更重要：优先选对方提过/念叨过的东西。', '送礼附带一句"为什么买"，比礼物本身更显用心。', '预算只是参考，关键在小票后面藏的那句"我想着你"。'];
+  } else { // review
+    const what = details || '最近发生的这件小事';
+    texts = [
+      { variant: '复盘开启版', text: '想跟你一起复盘一下' + what + '。我先说我的感受，也特别想听你眼里的版本。两个人视角拼起来，才能看见全貌。' },
+      { variant: '温和倾听版', text: '回头看' + what + '，我想知道当时你是什么感觉。我尽量只听着，不急着争论——你的感受不需要被反驳。' },
+      { variant: '整理版·下一步', text: '复盘' + what + '有三点想和你对齐：①你当时在意的点；②我做的不到位的地方；③以后我们可以约好的沟通方式。你愿意先说说①②吗？' },
+    ];
+    tips = ['复盘不是翻旧账：定时间、只谈一件事、不扩散到人。', '先让对方说，再表达自己，避免"复盘=说服对方"。', '收尾给一个具体改进方案，让复盘变建设性。'];
+  }
+
+  return {
+    texts,
+    tips,
+    adapt,                       // 适配对方性格的变体说明
+    feedbackLine,                // 基于上次反馈调整建议的提示
+    disclaimer: COPY_DISCLAIMER, // 红线2
+    ai: AI_DECLARATION,          // 红线1
+  };
+}
+
+/* 送礼建议：结合性格标签 + 预算返回 3 个可执行选项（mock） */
+function giftSuggestions(tags, budget) {
+  const t = tags.join('');
+  const low = budget <= 30, mid = budget <= 100, high = budget <= 300;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const pref = t.indexOf('吃') >= 0 ? ['对方爱吃的零食礼盒', '小众咸甜点心组合', '本地特色小吃盲盒']
+    : t.indexOf('书') >= 0 ? ['一本书（按 TA 最近动向选题材）', '手账本 + 钢笔', '文创手办']
+    : t.indexOf('宠') >= 0 ? ['宠物小玩具', '宠物零食', '宠物专属项圈']
+    : ['对方念叨过的小物件', '按 TA 喜好挑的香薰/餐具', '一束花 + 手写卡片'];
+  const generic = low ? ['一支有质感的笔', '小盆栽', 'XX店铺的招牌甜点']
+    : mid ? ['一束小花 + 卡片', '保温杯/围巾类实用小物', '电影票两张 + 爆米花']
+    : high ? ['轻量香薰/桌面好物', '品牌小皮具', '按档位挑的配饰']
+    : ['一次短途小安排', '实用家电升级', '按 TA 最近的愿望清单挑一件'];
+  const a = pick(pref), b = pick(generic), c = pick(generic);
+  if (b === c) { generic.splice(generic.indexOf(c), 1); const c2 = pick(generic); return [a, b, c2].filter((v) => v); }
+  return [a, b, c];
+}
+
+/* ---------------- 配额（红线3） ---------------- */
+function canGenerate() { return getQuota().used < DAILY_QUOTA; }
+function consumeQuota() {
+  const q = getQuota();
+  q.used += 1;
+  if (q.date !== todayStr()) q.date = todayStr();
+  setQuota(q);
+  return q.used;
+}
+function quotaReachedText() {
+  return '今日生成次数已达上限（' + DAILY_QUOTA + '/日）。已为您计数：本日已用 ' + getQuota().used + ' 次。请明日再来。';
+}
+
+/* ---------------- 反馈闭环（主线4） ---------------- */
+function recordFeedback(genId, fb) {
+  let log = getGenLog();
+  const item = log.find((g) => g.id === genId);
+  if (!item) return;
+  item.feedback = fb;
+  setGenLog(log);
+
+  // 回写档案：更新最近动态 / 性格标签 + 记入最后反馈，供下次生成参考
+  if (fb === '很好' || fb === '一般') {
+    const ps = getProfiles();
+    const p = ps.find((x) => x.id === item.profileId);
+    if (p) {
+      p.lastFeedback = fb;
+      p.news = ('「' + fb + '」上次送出后对方反应 · 反馈于 ' + todayStr()).slice(0, 100);
+      // 轻度性格标签修正（mock：很好→"关系融洽"，一般→"需多沟通"）
+      if (fb === '很好' && !p.tags.includes('关系融洽')) p.tags.push('关系融洽');
+      if (fb === '一般' && !p.tags.includes('需多沟通')) p.tags.push('需多沟通');
+      if (p.tags.length > 6) p.tags = p.tags.slice(-6);
+      setProfiles(ps);
+    }
+  }
+  renderProfiles();
+  renderGenHistory();
+  toast('已记录对方反馈："' + fb + '"，已回写档案，下次生成会参考');
+}
+
+/* ---------------- 渲染：配额 + 比例 + 提示 ---------------- */
+function renderQuota() {
+  const q = getQuota();
+  const used = q.used;
+  const left = DAILY_QUOTA - used;
+  $('#quotaNum').textContent = used + ' / ' + DAILY_QUOTA;
+  $('#quotaBadge').textContent = '本日已用 ' + used + ' / ' + DAILY_QUOTA;
+  const pct = Math.min(100, Math.round(used / DAILY_QUOTA * 100));
+  $('#quotaBar').style.width = pct + '%';
+  $('#quotaHint').textContent = left > 0
+    ? '本日剩 ' + left + ' 次生成机会。用完显示"明日再来"并计数，0 点自动重置。'
+    : quotaReachedText();
+  $('#copyQuotaHint').textContent = left > 0 ? '本日剩余 ' + left + ' / ' + DAILY_QUOTA + ' 次' : quotaReachedText();
+}
+
+function renderRatio() {
+  const r = ratio();
+  $('#ratioNum').textContent = r.ai + ' : ' + r.self;
+  $('#usageRatio').textContent = r.ai + ' : ' + r.self;
+  const total = r.ai + r.self;
+  $('#ratioHint').textContent = total === 0
+    ? '你还没生成过话术。3 次 AI 建议搭配 1 次自己发挥，让关系练习回归你自己的语言。'
+    : (r.self === 0
+      ? '目前全是 AI 建议。试试"自己发挥"一次——你的语气比模板更打动人。'
+      : '当前 ' + r.ai + ' : ' + r.self + '，接近 3:1 的建议搭配。');
+}
+
+/* ---------------- 渲染：档案 ---------------- */
+function renderProfiles() {
+  const list = getProfiles();
+  const box = $('#profileList');
+  if (!list.length) {
+    box.innerHTML = '<div class="card muted">还没有关系档案，点击左上角「+ 添加关系」，3 分钟内完成录入。</div>';
+    return;
+  }
+  box.innerHTML = list.map((p) => `
+    <div class="profile-row">
+      <div class="name">${esc(p.name)} <span class="muted">· ${esc(p.relation || '')}</span></div>
+      <div>${(p.tags || []).map((t) => '<span class="tag">' + esc(t) + '</span>').join('')}</div>
+      <div class="meta">
+        ${p.dayLabel ? '纪念日：' + esc(p.dayLabel) + '（' + esc(p.dayDate) + '）' : '未设置纪念日'}
+        ${p.news ? '<br>最近动态：' + esc(p.news) : ''}
+        ${p.lastFeedback ? '<br><b>上次反馈：' + esc(p.lastFeedback) + '</b>' : ''}
+      </div>
+      <div class="actions">
+        <button class="input-sm" onclick="editProfile('${p.id}')">编辑</button>
+        <button class="input-sm danger" onclick="deleteProfile('${p.id}')">删除</button>
+      </div>
+    </div>`).join('');
+  refreshProfileSelect();
+}
+
+function openProfileModal(p) {
+  $('#profileModalTitle').textContent = p ? '编辑关系' : '添加关系';
+  $('#pfName').value = p ? p.name : '';
+  $('#pfRelation').value = p ? (p.relation || '朋友') : '朋友';
+  $('#pfTags').value = p ? (p.tags || []).join(', ') : '';
+  $('#pfDayLabel').value = p ? (p.dayLabel || '') : '';
+  $('#pfDayDate').value = p ? (p.dayDate || '') : '';
+  $('#pfNews').value = p ? (p.news || '') : '';
+  $('#profileModalHint').textContent = '数据存于本机浏览器，不上传。纪念日将用于"二级提醒"。';
+  window._editProfileId = p ? p.id : null;
+  $('#profileModal').classList.remove('hidden');
+}
+function closeProfileModal() { $('#profileModal').classList.add('hidden'); }
+
+function saveProfileForm() {
+  const name = $('#pfName').value.trim();
+  if (!name) { toast('请填写称呼'); return; }
+  const tags = $('#pfTags').value.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+  const id = window._editProfileId || uid();
+  const ps = getProfiles();
+  const idx = ps.findIndex((x) => x.id === id);
+  const data = {
+    id, name,
+    relation: $('#pfRelation').value,
+    tags,
+    dayLabel: $('#pfDayLabel').value.trim(),
+    dayDate: $('#pfDayDate').value,
+    news: $('#pfNews').value.trim(),
+  };
+  if (idx >= 0) Object.assign(ps[idx], data); else ps.push(data);
+  setProfiles(ps);
+  closeProfileModal();
+  renderProfiles(); renderReminders();
+  toast(id === window._editProfileId && idx >= 0 ? '档案已更新' : '关系档案已添加');
+}
+function editProfile(id) { const p = getProfiles().find((x) => x.id === id); if (p) openProfileModal(p); }
+function deleteProfile(id) {
+  const p = getProfiles().find((x) => x.id === id);
+  if (!confirm('确认删除「' + p.name + '」的档案？这也会移除它的提醒。')) return;
+  setProfiles(getProfiles().filter((x) => x.id !== id));
+  // 清理提醒日志
+  setReminderLog(getReminderLog().filter((r) => r.profileId !== id));
+  renderProfiles(); renderReminders();
+  toast('已删除档案');
+}
+
+function refreshProfileSelect() {
+  const ps = getProfiles();
+  const sel = $('#cpProfile');
+  const prev = sel.value;
+  sel.innerHTML = ps.length
+    ? ps.map((p) => '<option value="' + p.id + '">' + esc(p.name) + '（' + esc(p.relation || '') + '）</option>').join('')
+    : '<option value="">（暂无档案，请先到"关系档案"添加）</option>';
+  if (prev && ps.find((p) => p.id === prev)) sel.value = prev;
+  // 空档案引导：避免新用户停在"请先选择一段关系档案"无从下手
+  var empty = $('#copyEmptyHint');
+  if (!empty && !ps.length) {
+    var box = $('#copyResult');
+    if (box && !box.dataset.seeded) {
+      box.dataset.seeded = '1';
+      box.insertAdjacentHTML('afterbegin',
+        '<div class="notice compact" id="copyEmptyHint">还没有关系档案。' +
+        '<button class="linklike" onclick="jump(\'profiles\')">去添加</button> 或 ' +
+        '<button class="linklike" onclick="seedSampleProfile()">一键创建示例档案</button></div>');
+    }
+  } else if (empty && ps.length) { empty.remove(); }
+}
+
+/** 一键创建示例档案（仅本地，用户主动触发，可随时删除） */
+function seedSampleProfile() {
+  var ps = getProfiles();
+  if (ps.length) { refreshProfileSelect(); return; }
+  ps.push({
+    id: uid(), name: '小婉', relation: '恋人', tags: ['细腻', '内敛', '爱吃辣'],
+    dayLabel: '恋爱纪念日', dayDate: '2026-05-20', news: '最近在准备考试，压力有点大',
+  });
+  setProfiles(ps);
+  refreshProfileSelect(); renderProfiles(); renderReminders();
+  var h = $('#copyEmptyHint'); if (h) h.remove();
+  var box = $('#copyResult'); if (box) delete box.dataset.seeded;
+  toast('已创建示例档案，可到「关系档案」修改或删除');
+}
+
+function onSceneChange() {
+  const s = $('#cpScene').value;
+  $('#rowTone').classList.toggle('hidden', s === 'gift');
+  $('#rowBudget').classList.toggle('hidden', s !== 'gift');
+}
+
+/* ---------------- 生成主流程 ---------------- */
+function btnGenerate() {
+  if (!canGenerate()) { toast(quotaReachedText()); renderQuota(); return; }
+  const scene = $('#cpScene').value;
+  const pid = $('#cpProfile').value;
+  const profile = getProfiles().find((x) => x.id === pid);
+  if (!profile) { toast('请先选择一段关系档案'); refreshProfileSelect(); return; }
+
+  const opts = {
+    tone: $('#cpTone').value,
+    budget: $('#cpBudget').value,
+    details: $('#cpDetails').value,
+  };
+  const res = generateCopy(scene, profile, opts); // → 替换为 await callLLM(...)
+
+  consumeQuota();
+  const genId = uid();
+  const log = getGenLog();
+  log.unshift({ id: genId, scene, profileId: pid, profileName: profile.name, at: now().toISOString(), tone: opts.tone, budget: opts.budget });
+  setGenLog(log);
+  $('#cpDetails').value = '';
+  renderGenHistory();
+  renderQuota(); renderRatio();
+  renderResult(genId, res);
+  toast('已生成 ' + res.texts.length + ' 版话术（消耗 1 次配额，今日剩余 ' + quotaRemaining() + ' 次）');
+}
+
+function renderResult(genId, res) {
+  const box = $('#copyResult');
+  box.innerHTML = `
+    <div class="gen-card">
+      ${res.feedbackLine ? '<div class="notice compact muted" style="margin-bottom:8px">✔ ' + esc(res.feedbackLine) + '</div>' : ''}
+      ${res.texts.map((t, i) => `
+        <div class="variant" style="border:none;padding-top:0">第 ${i + 1} 版 · ${esc(t.variant)}</div>
+        <div class="copy-text" id="gt-${genId}-${i}">${esc(t.text)}</div>
+        <div class="actions">
+          <button onclick="copyText('gt-${genId}-${i}')">复制</button>
+        </div>
+      `).join('')}
+      <div class="variant">💡 建议：</div>
+      <div class="muted">${res.tips.map((t) => '· ' + esc(t)).join('<br>')}</div>
+      ${res.adapt ? '<div class="variant">' + esc(res.adapt) + '</div>' : ''}
+      <div class="feedback-row">
+        <span class="muted">对方反馈如何？（回写档案，驱动下次生成）</span>
+        <button onclick="recordFeedback('${genId}', '很好')">很好</button>
+        <button onclick="recordFeedback('${genId}', '一般')">一般</button>
+        <button onclick="recordFeedback('${genId}', '未使用')">未使用</button>
+      </div>
+      <div class="muted" style="margin-top:10px;color:#a84f68">⚠ ${AI_DECLARATION} ${res.disclaimer}</div>
+    </div>`;
+}
+
+function copyText(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const text = el.textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast('已复制第一句，发送权在你手上')).catch(() => fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('已复制'); } catch (e) { toast('复制失败，请手动选择复制'); }
+  ta.remove();
+}
+
+/* ---------------- 渲染：生成历史 ---------------- */
+function renderGenHistory() {
+  const log = getGenLog();
+  const box = $('#genHistory');
+  if (!log.length) { box.innerHTML = '<p class="muted">暂无生成记录。</p>'; return; }
+  const sceneName = { blessing: '祝福', apology: '道歉', gift: '送礼', review: '复盘' };
+  box.innerHTML = log.slice(0, 50).map((g) => `
+    <div class="profile-row">
+      <b>${sceneName[g.scene] || g.scene} · ${esc(g.profileName || '')}</b>
+      <span class="muted">${new Date(g.at).toLocaleString('zh-CN')}</span>
+      <div class="muted">${g.feedback ? '反馈：' + esc(g.feedback) : '未填写反馈'}</div>
+    </div>`).join('');
+}
+
+/* ---------------- 渲染：提醒 ---------------- */
+function renderReminders() {
+  const cfg = getReminderConfig();
+  const box = $('#reminderConfigList');
+  const todayFmt = todayStr();
+  const levelName = { festival: '重要节日', anniversary: '纪念日', daily: '日常联系' };
+
+  box.innerHTML = `
+    <div class="rem-row">
+      <b>重要节日</b>（一级：内置公历节日，如春节/情人节/母亲节等）
+      <div class="muted">提前天数：<select id="cfg-festival-ahead" class="input-sm" style="width:120px">
+        <option ${cfg.festival.daysAhead === 0 ? 'selected' : ''}>0</option>
+        <option ${cfg.festival.daysAhead === 1 ? 'selected' : ''}>1</option>
+        <option ${cfg.festival.daysAhead === 3 ? 'selected' : ''}>3</option>
+      </select> 天　启用：<input type="checkbox" id="cfg-festival-en" ${cfg.festival.enabled ? 'checked' : ''}></div>
+    </div>
+    <div class="rem-row">
+      <b>纪念日</b>（二级：来自关系档案的重要纪念日）
+      <div class="muted">提前天数：<select id="cfg-anniversary-ahead" class="input-sm" style="width:120px">
+        <option ${cfg.anniversary.daysAhead === 0 ? 'selected' : ''}>0</option>
+        <option ${cfg.anniversary.daysAhead === 1 ? 'selected' : ''}>1</option>
+        <option ${cfg.anniversary.daysAhead === 3 ? 'selected' : ''}>3</option>
+      </select> 天　启用：<input type="checkbox" id="cfg-anniversary-en" ${cfg.anniversary.enabled ? 'checked' : ''}></div>
+    </div>
+    <div class="rem-row">
+      <b>日常联系</b>（三级：周期性保持联络）
+      <div class="muted">间隔：<select id="cfg-daily-cadence" class="input-sm" style="width:120px">
+        <option ${cfg.daily.cadenceDays === 3 ? 'selected' : ''}>3</option>
+        <option ${cfg.daily.cadenceDays === 7 ? 'selected' : ''}>7</option>
+        <option ${cfg.daily.cadenceDays === 14 ? 'selected' : ''}>14</option>
+      </select> 天　启用：<input type="checkbox" id="cfg-daily-en" ${cfg.daily.enabled ? 'checked' : ''}></div>
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="saveReminderConfig()">保存提醒配置</button>
+      <button onclick="testReminderNow()">测试触发：立即弹一条提醒</button>
+      <button onclick="simulateAdvanceDay()">模拟快进 1 天</button>
+    </div>
+    <p class="muted">真实版提醒：服务端定时任务 / 订阅消息 push；原型用 setTimeout 模拟到点弹出（见 app.js 的 checkReminders / simulateAdvanceDay）。</p>`;
+
+  // 提醒记录
+  const rl = getReminderLog();
+  const lb = $('#reminderRecordList');
+  if (!rl.length) { lb.innerHTML = '<p class="muted">暂无提醒记录。可点「测试触发」或「模拟快进」体验。</p>'; return; }
+  lb.innerHTML = rl.slice().reverse().slice(0, 30).map((r) => `
+    <div class="rem-row ${r.processed ? 'dim' : ''}">
+      <span class="lvl lvl-${r.kind === 'festival' ? 0 : r.kind === 'anniversary' ? 1 : 2}">${r.kind === 'festival' ? '节日' : r.kind === 'anniversary' ? '纪念' : '日常'}</span>
+      <b>${esc(r.eventName)}</b>
+      <span class="muted">触发：${esc(r.triggerDate)}　事件：${esc(r.eventDate)}　${r.processed ? '✅ 已处理' : '待处理'}</span>
+    </div>`).join('');
+}
+
+function saveReminderConfig() {
+  setReminderConfig({
+    festival: { enabled: $('#cfg-festival-en').checked, daysAhead: +$('#cfg-festival-ahead').value },
+    anniversary: { enabled: $('#cfg-anniversary-en').checked, daysAhead: +$('#cfg-anniversary-ahead').value },
+    daily: { enabled: $('#cfg-daily-en').checked, cadenceDays: +$('#cfg-daily-cadence').value },
+  });
+  toast('提醒配置已保存');
+  checkReminders();
+  renderReminders();
+}
+
+/* ---------------- 其它交互 ---------------- */
+function recordSelf() {
+  setSelfCount(getSelfCount() + 1);
+  renderRatio(); renderQuota();
+  toast('已记一次"自己发挥" 👍 继续保持 3:1');
+}
+function jump(tab) { switchTab(tab === 'home-human' || tab === 'home-help' ? 'home' : tab); }
+function switchTab(t) {
+  $$('.tab').forEach((el) => el.classList.toggle('active', el.dataset.tab === t));
+  $$('.view').forEach((el) => el.classList.toggle('active', el.id === 'view-' + t));
+  if (t === 'profiles') renderProfiles();
+  if (t === 'reminders') renderReminders();
+  if (t === 'copy') { refreshProfileSelect(); renderQuota(); }
+  if (t === 'usage') { renderGenHistory(); renderQuota(); }
+  if (t === 'home') renderQuota();
+}
+function clearAll() {
+  if (!confirm('确认清空本机全部数据？档案、提醒记录、生成历史、配额计数都会被删除（30 天宽限期概念见策划书 7.3，原型内直接删除）。')) return;
+  Object.values(LS).forEach((k) => localStorage.removeItem(k));
+  toast('已一键清空本机数据');
+  renderAll();
+}
+let _toastTimer = null;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+}
+
+/* ---------------- 事件绑定 & 启动 ---------------- */
+function bind() {
+  $$('.tab').forEach((el) => el.addEventListener('click', () => switchTab(el.dataset.tab)));
+  $('#btnAddProfile').addEventListener('click', () => openProfileModal(null));
+  $('#btnSaveProfile').addEventListener('click', saveProfileForm);
+  $('#pfName').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveProfileForm(); });
+  $('#cpScene').addEventListener('change', onSceneChange);
+  $('#btnGenerate').addEventListener('click', btnGenerate);
+  document.querySelectorAll('#profileModal input, #profileModal select, #profileModal textarea')
+    .forEach((el) => el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') e.stopPropagation(); }));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      $('#reminderPopup').classList.add('hidden');
+      closeProfileModal();
+    }
+  });
+}
+function renderAll() { renderQuota(); renderRatio(); renderProfiles(); renderReminders(); renderGenHistory(); refreshProfileSelect(); }
+
+function init() {
+  bind();
+  onSceneChange();
+  switchTab('home');
+  renderAll();
+  // 定时器模拟"到点触发"：真实版是服务端 push，这里是 setTimeout/setInterval mock
+  setInterval(checkReminders, 30000);   // 每 30 秒检查一次到期提醒（原型模拟）
+  setTimeout(checkReminders, 2000);     // 进站 2 秒后首查
+  console.log('[关系助手] 本地运行中。mock 日期 = ' + fmtDate(simToday()) + '。');
+}
+init();
+</script>
+<script>
+
+/* ===== polish: 稳定性 / 交互 / 可访问性（不改变业务逻辑） ===== */
+(function(){
+  'use strict';
+  // 1) localStorage 写入保护
+  //    存储写满 / 隐私模式下 setItem 会抛异常。静默吞掉是最坏的失败模式——
+  //    用户看到"已保存"，刷新后数据却没了。这里降级为：不中断交互，但明确告知，
+  //    并提示导出/清理路径，避免"看起来成功实则丢数据"。
+  var _storageWarned = 0;
+  function storageFullNotice() {
+    var nowTs = Date.now();
+    if (nowTs - _storageWarned < 15000) return;   // 15 秒内只提醒一次，避免刷屏
+    _storageWarned = nowTs;
+    var msg = '⚠️ 本地存储已满，本次修改可能无法保存。请导出备份或清理旧数据后重试。';
+    if (typeof window.toast === 'function') { try { window.toast(msg); return; } catch (e) {} }
+    var bar = document.getElementById('polish-storage-warn');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'polish-storage-warn';
+      bar.setAttribute('role', 'alert');
+      bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:96px;z-index:9999;' +
+        'background:#b42318;color:#fff;padding:12px 16px;border-radius:10px;' +
+        'font-size:14px;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.28)';
+      document.body.appendChild(bar);
+    }
+    bar.textContent = msg;
+    clearTimeout(bar._t);
+    bar._t = setTimeout(function(){ if (bar.parentNode) bar.parentNode.removeChild(bar); }, 8000);
+  }
+  try {
+    var _set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(k, v){
+      try { return _set.call(this, k, v); }
+      catch (e) {
+        console.warn('[polish] 本地存储写入失败（可能已满或隐私模式）', e);
+        try { storageFullNotice(); } catch (e2) {}
+        return undefined;
+      }
+    };
+  } catch (e) {}
+
+  // 2) 全局错误兜底：单个 onclick 抛错不再阻断其余交互
+  window.addEventListener('error', function(ev){
+    if (ev && ev.message) console.warn('[polish] 已捕获运行时错误:', ev.message);
+  });
+  window.addEventListener('unhandledrejection', function(ev){
+    console.warn('[polish] 未处理的 Promise 拒绝:', ev && ev.reason);
+  });
+
+  // 3) Esc 关闭弹层（各原型弹层结构不同，按已知选择器兼容）
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape') return;
+    if (typeof window.closeModal === 'function' && document.getElementById('modalRoot') && document.getElementById('modalRoot').innerHTML) {
+      window.closeModal(); return;
+    }
+    if (typeof window.closeProfileModal === 'function') {
+      var m = document.getElementById('profileModal');
+      if (m && !m.classList.contains('hidden')) { window.closeProfileModal(); return; }
+    }
+    if (typeof window.handleReminder === 'function') {
+      var rp = document.getElementById('reminderPopup');
+      if (rp && !rp.classList.contains('hidden')) { window.handleReminder(false); return; }
+    }
+  });
+
+  // 4) 弹层焦点管理：打开后把焦点移到弹层内第一个可交互元素
+  var lastFocus = null;
+  var observer = new MutationObserver(function(){
+    var mask = document.querySelector('.modal-mask, .modal:not(.hidden)');
+    if (mask) {
+      if (!lastFocus) lastFocus = document.activeElement;
+      var focusable = mask.querySelector('input:not([type=hidden]),select,textarea,button');
+      if (focusable && document.activeElement !== focusable) {
+        try { focusable.focus({ preventScroll: true }); } catch (e) {}
+      }
+    } else if (lastFocus) {
+      try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+      lastFocus = null;
+    }
+  });
+  document.addEventListener('DOMContentLoaded', function(){
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+
+  // 5) 轻提示无障碍：toast 挂 role=status，屏幕阅读器可播报
+  document.addEventListener('DOMContentLoaded', function(){
+    var t = document.getElementById('toast');
+    if (t) { t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); }
+    // 6) 主内容区加 skip-link 落点，键盘用户可跳过顶栏
+    var main = document.querySelector('main');
+    if (main && !main.id) main.id = 'main-content';
+  });
+
+  // 7) 离线/恢复提示（不打断业务）
+  window.addEventListener('offline', function(){
+    if (typeof window.toast === 'function') window.toast('网络已断开，本地数据仍可用');
+  });
+  window.addEventListener('online', function(){
+    if (typeof window.toast === 'function') window.toast('网络已恢复');
+  });
+
+  // 8) 暗色模式动态兜底
+  //    站点 v2darkfix 只在 data-theme 变化时修一次浅底元素；本应用大量内容由 JS
+  //    渲染（生成结果、列表、弹层），新节点不会被修正 → 暗色下出现白底刺眼块。
+  //    这里监听子树变化，给"浅底深字"的节点打 data-polish-dark 标记，由 CSS 接管。
+  function isDark() {
+    return document.documentElement.getAttribute('data-theme') === 'dark';
+  }
+  function lum(c) {
+    var m = /rgba?\(([^)]+)\)/.exec(c || '');
+    if (!m) return null;
+    var p = m[1].split(',').map(Number);
+    var a = p.length > 3 ? p[3] : 1;
+    if (a < 0.5) return null;            // 透明背景不处理
+    return (p[0] || 0) * 0.299 + (p[1] || 0) * 0.587 + (p[2] || 0) * 0.114;
+  }
+  function paintDark(root) {
+    if (!isDark()) return;
+    var nodes = (root || document.body).querySelectorAll('*');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      // 跳过站点注入层与已处理过的节点
+      if (el.id && el.id.indexOf('v2-') === 0) continue;
+      if (el.closest && el.closest('.v2-toast,.v2-share-fb,.v2-diy,[data-polish-skip]')) continue;
+      if (el.getAttribute('data-polish-dark') === '1') continue;
+      var cs = getComputedStyle(el);
+      var l = lum(cs.backgroundColor);
+      if (l === null || l <= 200) continue;   // 已经是深底，跳过
+      el.setAttribute('data-polish-dark', '1');
+    }
+  }
+  function unpaint() {
+    document.querySelectorAll('[data-polish-dark]').forEach(function(el){
+      el.removeAttribute('data-polish-dark');
+    });
+  }
+  var darkTimer = null;
+  function schedulePaint(root) {
+    clearTimeout(darkTimer);
+    darkTimer = setTimeout(function(){ paintDark(root); }, 60);
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    schedulePaint();
+    new MutationObserver(function(records){
+      if (!isDark()) return;
+      var hasNew = records.some(function(r){ return r.addedNodes && r.addedNodes.length; });
+      if (hasNew) schedulePaint();
+    }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function(){
+      if (isDark()) schedulePaint(); else unpaint();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  });
+
+  // 9) 数据备份：导出 / 导入本应用的 localStorage
+  //    单文件本地应用的唯一数据载体就是 localStorage，存储写满或换设备时
+  //    没有备份路径等于数据无法迁移。这里提供通用的 JSON 导出/导入。
+  var APP_KEY_RE = /^(med_reminder_db_v1|parent_bound|listingai_db_v1|contract-review:input|ch_)/;
+  function collectData() {
+    var out = {};
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (APP_KEY_RE.test(k)) out[k] = localStorage.getItem(k);
+    }
+    return out;
+  }
+  window.polishExportData = function () {
+    var data = { app: document.title, exportedAt: new Date().toISOString(), data: collectData() };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    if (typeof window.toast === 'function') window.toast('已导出备份文件');
+  };
+  window.polishImportData = function (file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var payload = JSON.parse(reader.result);
+        var data = payload && payload.data ? payload.data : payload;
+        var n = 0;
+        Object.keys(data).forEach(function (k) {
+          if (!APP_KEY_RE.test(k)) return;
+          try { localStorage.setItem(k, data[k]); n++; } catch (e) {}
+        });
+        if (typeof window.toast === 'function') window.toast('已导入 ' + n + ' 项数据，即将刷新');
+        setTimeout(function(){ location.reload(); }, 900);
+      } catch (e) {
+        if (typeof window.toast === 'function') window.toast('导入失败：文件格式不正确');
+      }
+    };
+    reader.readAsText(file);
+  };
+  // 键盘可达的备份入口：Alt+B 导出（不占用页面空间，也不与站点 FAB 冲突）
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey && (e.key === 'b' || e.key === 'B')) {
+      e.preventDefault();
+      window.polishExportData();
+    }
+  });
+})();
+
+</script>
+<script>
+
+/* 站内双主题兼容：避免与站点注入的主题按钮冲突 */
+(function(){
+  function hideLegacyFab(){
+    if (!document.getElementById('v2-theme-fab')) return;
+    ['v2fab','theme-fab','themeToggle','theme-toggle'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hideLegacyFab);
+  else hideLegacyFab();
+  new MutationObserver(hideLegacyFab).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
+</script>
+
+<!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-life.html">生活实用</a></p><ul><li><a href="/web/sonic.html">声命</a><time></time></li><li><a href="/web/mp-20260828-gaoqian-kuaibao.html">独立开发者的收入数字怎么核：自报数占多数，能查的是自家页面、平台侧、支付侧三处</a><time>2026-08-28</time></li><li><a href="/web/mp-20260917-shanghai-weekend.html">上海周末行动清单 · 常驻市民版</a><time>2026-09-17</time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a"><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>
