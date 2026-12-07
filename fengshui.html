@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>九宫玄筑：赛博风水罗盘，AI 批吉凶 · AI 每日晨报</title>
+<style>
+:root {
+  --bg-0: #0a0e14; --bg-1: #141a24; --bg-2: #1c2434;
+  --text: #e8e0d0; --text-dim: #b0a394;
+  --accent: #c8a96a; --accent-soft: rgba(200,169,106,.18);
+  --panel-bg: rgba(14,20,30,.85); --panel-border: rgba(200,180,140,.20);
+  --good: #6cc788; --bad: #e08070;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--bg-0); color: var(--text); font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+body { display: flex; flex-direction: column; }
+.app-header { padding: 10px 16px; border-bottom: 1px solid var(--panel-border); display: flex; align-items: center; gap: 12px; }
+.app-title { font-size: 18px; font-weight: 600; color: var(--accent); }
+.app-sub { font-size: 12px; color: var(--text-dim); }
+.year-tag { margin-left: auto; padding: 4px 10px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 4px; font-size: 12px; color: var(--accent); }
+.main { flex: 1; display: flex; position: relative; overflow: hidden; }
+.canvas-wrap { flex: 1; position: relative; background: radial-gradient(ellipse at center, var(--bg-1) 0%, var(--bg-0) 70%); }
+canvas#stage { display: block; width: 100%; height: 100%; }
+.sidebar { width: 280px; border-left: 1px solid var(--panel-border); background: var(--panel-bg); padding: 12px; overflow-y: auto; }
+.sidebar h3 { font-size: 13px; color: var(--text-dim); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+.palette { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px; }
+.palette-btn { padding: 8px 4px; background: var(--bg-2); border: 1px solid var(--panel-border); border-radius: 4px; color: var(--text); font-size: 12px; cursor: pointer; transition: all .15s; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.palette-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.palette-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+.palette-icon { width: 20px; height: 20px; border-radius: 50%; }
+.scores { margin-bottom: 16px; }
+.score-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+.score-label { width: 36px; color: var(--text-dim); }
+.score-bar { flex: 1; height: 6px; background: var(--bg-2); border-radius: 3px; overflow: hidden; }
+.score-fill { height: 100%; background: var(--accent); transition: width .4s; }
+.score-val { width: 28px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-dim); }
+.report-box { padding: 10px; background: var(--bg-2); border-radius: 4px; font-size: 12px; line-height: 1.6; color: var(--text); min-height: 80px; }
+.report-box .motto { margin-top: 8px; color: var(--accent); font-style: italic; }
+.btn-row { display: flex; gap: 6px; margin-top: 10px; }
+.btn { flex: 1; padding: 8px; background: var(--bg-2); border: 1px solid var(--panel-border); border-radius: 4px; color: var(--text); font-size: 12px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #0a0e14; font-weight: 600; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 8px 16px; background: var(--panel-bg); border: 1px solid var(--accent); border-radius: 4px; font-size: 13px; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.toast.show { opacity: 1; }
+.controls-hint { position: absolute; top: 10px; left: 10px; font-size:12px; color: var(--text-dim); pointer-events: none; }
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/fengshui.html"><meta name="description" content="九宫玄筑 · 赛博风水沙盘"><meta property="og:title" content="九宫玄筑：赛博风水罗盘，AI 批吉凶 · AI 每日晨报"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/fengshui.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="九宫玄筑 · 赛博风水沙盘"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "九宫玄筑：赛博风水罗盘，AI 批吉凶 · AI 每日晨报", "description": "九宫玄筑 · 赛博风水沙盘", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/fengshui.html", "url": "https://恭喜发财888.cn:9006/web/fengshui.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"></head>
+<body><main style="display:contents">
+<div class="app-header">
+  <div class="app-title">九宫玄筑</div>
+  <div class="app-sub">赛博风水沙盘 · 玄空飞星 + 五行生克</div>
+  <div class="year-tag" id="year-tag">—</div>
+</div>
+<div class="main">
+  <div class="canvas-wrap">
+    <canvas id="stage"></canvas>
+    <div class="controls-hint">左侧选物 → 画布点击放置 · 拖拽移动 · 右键删除</div>
+  </div>
+  <div class="sidebar">
+    <h3>物品库</h3>
+    <div class="palette" id="palette"></div>
+    <h3>五维运势</h3>
+    <div class="scores" id="scores"></div>
+    <h3>AI 风水解读</h3>
+    <div class="report-box" id="report">放置物品后点击「解读」，AI 将分析吉凶</div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-interpret">解读</button>
+      <button class="btn" id="btn-reset">重置</button>
+      <button class="btn" id="btn-voice">语音</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/*
+ * 赛博风水 · 核心引擎（fengshui_core.js）
+ *
+ * 复用 Ziling v2 的空间网格 O(n) + 力场，语义层换成风水规则：
+ *   - 九宫飞星（洛书九星 1~9 入中宫顺/逆飞）
+ *   - 五行生克（金木水火土，生/克关系映射气场相吸/相斥）
+ *   - 八卦方位（乾兑离震巽坎艮坤 → 8 方位属性）
+ *
+ * 设计原则（与 ziling_core 一致）：
+ *   - 纯逻辑，无 DOM / Canvas / fetch
+ *   - 无 Math.random（mulberry32 同种子可复现，便于测试）
+ *   - 每个机制可单独调用、可 node 单测
+ *   - 力场分阶段降频（stage1 五行近场 / stage2 飞星长程）
+ *
+ * 用法: const F = require('./fengshui_core.js');
+ *       const w = F.createWorld({ seed: 1 });
+ *       F.placeItem(w, 'water', 5, 5);
+ *       F.tickWorld(w, 1);
+ */
+'use strict';
+
+// ---------- 工具 ----------
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+// ---------- 五行 ----------
+const ELEMENTS = ['metal', 'wood', 'water', 'fire', 'earth'];
+const ELEMENT_CN = { metal: '金', wood: '木', water: '水', fire: '火', earth: '土' };
+// 相生：金生水、水生木、木生火、火生土、土生金
+const GEN = { metal: 'water', water: 'wood', wood: 'fire', fire: 'earth', earth: 'metal' };
+// 相克：金克木、木克土、土克水、水克火、火克金
+const OVE = { metal: 'wood', wood: 'earth', earth: 'water', water: 'fire', fire: 'metal' };
+
+/** 两元素关系：同/生/克/中性 */
+function elementRelation(e1, e2) {
+  if (!e1 || !e2) return { kind: 'neutral', force: 0 };
+  if (e1 === e2) return { kind: 'same', force: 0.05 };
+  if (GEN[e1] === e2 || GEN[e2] === e1) return { kind: 'gen', force: 0.12 };
+  if (OVE[e1] === e2 || OVE[e2] === e1) return { kind: 'ove', force: 0.16 };
+  return { kind: 'neutral', force: 0 };
+}
+
+// ---------- 八卦 ----------
+// 后天八卦方位（南离北坎东震西兑，东南巽东北艮西南坤西北乾）
+const BAGUA = [
+  { name: '离', cn: '离', dir: 'S',  element: 'fire', trigram: '☲', attrib: '中女·明' },
+  { name: '坤', cn: '坤', dir: 'SW', element: 'earth', trigram: '☷', attrib: '母·顺' },
+  { name: '兑', cn: '兑', dir: 'W',  element: 'metal', trigram: '☱', attrib: '少女·悦' },
+  { name: '乾', cn: '乾', dir: 'NW', element: 'metal', trigram: '☰', attrib: '父·健' },
+  { name: '坎', cn: '坎', dir: 'N',  element: 'water', trigram: '☵', attrib: '中男·陷' },
+  { name: '艮', cn: '艮', dir: 'NE', element: 'earth', trigram: '☶', attrib: '少男·止' },
+  { name: '震', cn: '震', dir: 'E',  element: 'wood', trigram: '☳', attrib: '长男·动' },
+  { name: '巽', cn: '巽', dir: 'SE', element: 'wood', trigram: '☴', attrib: '长女·入' },
+];
+const BAGUA_BY_NAME = Object.create(null);
+for (const b of BAGUA) BAGUA_BY_NAME[b.name] = b;
+
+// ---------- 九宫飞星 ----------
+// 洛书九星（1~9），中宫为 5
+const FLYING_STARS = [
+  { num: 1, cn: '一白', name: '贪狼', element: 'water', nature: '官·桃花', good: true },
+  { num: 2, cn: '二黑', name: '巨门', element: 'earth', nature: '病符',     good: false },
+  { num: 3, cn: '三碧', name: '禄存', element: 'wood',  nature: '蚩尤·是非', good: false },
+  { num: 4, cn: '四绿', name: '文曲', element: 'wood',  nature: '文曲·学业', good: true },
+  { num: 5, cn: '五黄', name: '廉贞', element: 'earth', nature: '五黄大煞', good: false },
+  { num: 6, cn: '六白', name: '武曲', element: 'metal', nature: '武曲·官',  good: true },
+  { num: 7, cn: '七赤', name: '破军', element: 'metal', nature: '口舌·盗', good: false },
+  { num: 8, cn: '八白', name: '左辅', element: 'earth', nature: '财星',     good: true },
+  { num: 9, cn: '九紫', name: '右弼', element: 'fire',  nature: '喜庆·姻缘', good: true },
+];
+
+// 九宫索引（行优先，y向下，y小=南）
+//   0=东南巽  1=正南离  2=西南坤
+//   3=正东震  4=中宫    5=正西兑
+//   6=东北艮  7=正北坎  8=西北乾
+// 标准顺飞顺序：中(4)→乾(8)→兑(5)→艮(6)→离(1)→坎(7)→坤(2)→震(3)→巽(0)
+const FLY_ORDER = [4, 8, 5, 6, 1, 7, 2, 3, 0];
+
+/**
+ * 计算某年飞星盘（年星入中宫）
+ * 公式（简化）：(11 - (year - 1864) % 9) % 9，0 视为 9
+ * @param {number} year 公元年
+ * @returns {number} 中宫星数 1~9
+ */
+function centralStarOfYear(year) {
+  const r = (11 - ((year - 1864) % 9 + 9) % 9) % 9;
+  return r === 0 ? 9 : r;
+}
+
+/**
+ * 由中宫星数推出九宫飞星盘
+ * 九宫索引（3×3 行优先，y 小 = 南）：
+ *   0=东南巽  1=正南离  2=西南坤
+ *   3=正东震  4=中宫    5=正西兑
+ *   6=东北艮  7=正北坎  8=西北乾
+ * @param {number} central 中宫星数 1~9
+ * @returns {number[9]} 九宫星数（索引 0~8 对应九宫）
+ */
+function flyChart(central) {
+  // 飞星从入中宫起，按 FLY_ORDER 依次填入（星数每次 +1，9→1）
+  const chart = new Array(9);
+  let star = central;
+  for (let i = 0; i < 9; i++) {
+    chart[FLY_ORDER[i]] = star;
+    star = star % 9 + 1;
+  }
+  return chart;
+}
+
+// ---------- 物品库 ----------
+// 用户可放置的风水物品/建筑，每种带五行属性与气场强度
+const ITEM_TYPES = [
+  { id: 'house',   cn: '住宅', element: 'earth', field: 1.0, r: 18, desc: '人之所居，土性稳固' },
+  { id: 'water',   cn: '水体', element: 'water', field: 1.2, r: 14, desc: '池塘/河流，水主财' },
+  { id: 'tree',    cn: '乔木', element: 'wood',  field: 0.8, r: 10, desc: '木气生发，调和东方' },
+  { id: 'mountain',cn: '山石', element: 'earth', field: 1.5, r: 22, desc: '靠山，土气厚重' },
+  { id: 'road',    cn: '道路', element: 'metal', field: 0.6, r: 8,  desc: '金气流转，引气之脉' },
+  { id: 'fire',    cn: '炉灶', element: 'fire',  field: 1.1, r: 12, desc: '火性炎上，旺南方' },
+  { id: 'metal',   cn: '金器', element: 'metal', field: 0.9, r: 10, desc: '金属装饰，金气肃敛' },
+  { id: 'garden',  cn: '园林', element: 'wood',  field: 0.7, r: 16, desc: '木气聚簇，生机盎然' },
+];
+const ITEM_BY_ID = Object.create(null);
+for (const it of ITEM_TYPES) ITEM_BY_ID[it.id] = it;
+
+// ---------- 世界 ----------
+/**
+ * 创建风水世界
+ * @param {object} opts { seed, gridCols, gridRows, cellSize, year }
+ */
+function createWorld(opts) {
+  opts = opts || {};
+  const seed = opts.seed !== undefined ? opts.seed : 1;
+  const cols = opts.gridCols || 9;   // 九宫默认 9×9 网格
+  const rows = opts.gridRows || 9;
+  const cellSize = opts.cellSize || 64;
+  const year = opts.year || 2026;
+  const w = Math.max(1, cols * cellSize);
+  const h = Math.max(1, rows * cellSize);
+
+  const central = centralStarOfYear(year);
+  const chart = flyChart(central);
+
+  return {
+    seed, rng: mulberry32(seed),
+    gridCols: cols, gridRows: rows, cellSize,
+    width: w, height: h,
+    year, centralStar: central, flyChart: chart,
+
+    tick: 0,
+    uid: 0,
+    items: [],            // 放置的物品 {id, type, x, y, vx, vy, element, field, r, alive}
+    qi: [],               // 气场粒子 {x, y, vx, vy, element, life}
+    events: [],           // 编年史
+    score: { wealth: 50, health: 50, career: 50, relations: 50, study: 50 }, // 五维运势 0~100
+
+    // 空间网格（复用 ziling 思路）：cells Map "cx,cy" → [item refs]
+    grid: { cells: new Map(), cellSize },
+    // 飞星气场专用粗网格
+    _starGrid: { cells: new Map(), cellSize: cellSize * 2 },
+    _inTickWorld: false,
+  };
+}
+
+function nextId(w, p) { w.uid = (w.uid || 0) + 1; return p + w.uid; }
+
+/** 放置一个物品到世界 */
+function placeItem(world, typeId, gx, gy) {
+  const t = ITEM_BY_ID[typeId];
+  if (!t) throw new Error('未知物品类型: ' + typeId);
+  const cs = world.cellSize;
+  const item = {
+    id: nextId(world, 'i'),
+    type: typeId,
+    cn: t.cn,
+    element: t.element,
+    field: t.field,
+    r: t.r,
+    x: gx * cs + cs / 2,
+    y: gy * cs + cs / 2,
+    vx: 0, vy: 0,
+    alive: true,
+  };
+  world.items.push(item);
+  return item;
+}
+
+/** 删除物品 */
+function removeItem(world, itemId) {
+  const idx = world.items.findIndex(i => i.id === itemId);
+  if (idx >= 0) {
+    world.items[idx].alive = false;
+    world.items.splice(idx, 1);
+    return true;
+  }
+  return false;
+}
+
+// ---------- 空间网格 ----------
+function cellKey(x, y, cs) {
+  return Math.floor(x / cs) + ',' + Math.floor(y / cs);
+}
+function refreshGrid(world) {
+  world.grid.cells.clear();
+  const cs = world.grid.cellSize;
+  for (const it of world.items) {
+    if (!it.alive) continue;
+    const k = cellKey(it.x, it.y, cs);
+    let arr = world.grid.cells.get(k);
+    if (!arr) { arr = []; world.grid.cells.set(k, arr); }
+    arr.push(it);
+  }
+}
+
+// ---------- 气场力场 ----------
+const QI_REACH = 96;       // 五行近场作用半径
+const STAR_REACH = 200;    // 飞星长程作用半径
+
+/**
+ * 气场推力：物品间的五行生克 → 相吸/相斥
+ * 每个物品受同/相邻 cell 内其他物品的五行力影响
+ */
+function applyQiField(world, dt) {
+  if (!world.grid.cells.size) refreshGrid(world);
+  const cells = world.grid.cells;
+  const cs = world.grid.cellSize;
+  const MAX_REACH = QI_REACH;
+  const NEIGHBORS = [[0, 0], [1, 0], [0, 1], [1, 1], [1, -1]];
+
+  // 降频：每 2 tick 计算一次（力度 ×2 补偿）
+  if (world._inTickWorld && (world.tick | 0) % 2 !== 0) return;
+
+  const fieldDt = world._inTickWorld ? dt * 2 : dt;
+  for (const [key, arr] of cells) {
+    if (!arr || arr.length < 1) continue;
+    const comma = key.indexOf(',');
+    const cx = parseInt(key.slice(0, comma), 10);
+    const cy = parseInt(key.slice(comma + 1), 10);
+    for (const [dx, dy] of NEIGHBORS) {
+      const narr = (dx === 0 && dy === 0) ? arr : cells.get((cx + dx) + ',' + (cy + dy));
+      if (!narr) continue;
+      for (const a of arr) {
+        if (!a.alive) continue;
+        const ax = a.x, ay = a.y;
+        for (const b of narr) {
+          if (!b.alive || a.id >= b.id) continue;
+          const dxb = b.x - ax, dyb = b.y - ay;
+          if (dxb > MAX_REACH || dxb < -MAX_REACH || dyb > MAX_REACH || dyb < -MAX_REACH) continue;
+          const d2 = dxb * dxb + dyb * dyb;
+          const reach = a.r + b.r + QI_REACH;
+          if (d2 > reach * reach) continue;
+          const rel = elementRelation(a.element, b.element);
+          if (!rel.force) continue;
+          const dir = rel.kind === 'ove' ? -1 : 1; // 相克相斥，其余相吸
+          const d = Math.sqrt(d2) || 0.001;
+          const f = rel.force * a.field * b.field * dir * fieldDt * 0.3;
+          const nx = dxb / d, ny = dyb / d;
+          a.vx += nx * f; a.vy += ny * f;
+          b.vx -= nx * f; b.vy -= ny * f;
+        }
+      }
+    }
+  }
+}
+
+/**
+ * 飞星气场：九宫飞星对各位置物品的长程影响
+ * 每宫有一颗飞星，其五行属性影响该区域的物品
+ */
+function applyStarField(world, dt) {
+  if (world._inTickWorld && (world.tick | 0) % 4 !== 0) return;
+  const starDt = world._inTickWorld ? dt * 4 : dt;
+  const chart = world.flyChart;
+  const cs = world.cellSize;
+  const cols = world.gridCols, rows = world.gridRows;
+
+  // 每宫中心坐标
+  const palaces = [];
+  for (let i = 0; i < 9; i++) {
+    const star = chart[i];
+    const starInfo = FLYING_STARS[star - 1];
+    // 九宫方位映射（i=0 中宫，1=NW...8=SE，与 BAGUA 顺序对应）
+    // 简化：九宫按 3×3 排布
+    const px = (i % 3) * cols / 3 * cs + cs;
+    const py = Math.floor(i / 3) * rows / 3 * cs + cs;
+    palaces.push({ star, element: starInfo.element, good: starInfo.good, x: px, y: py });
+  }
+
+  for (const it of world.items) {
+    if (!it.alive) continue;
+    for (const p of palaces) {
+      const dx = p.x - it.x, dy = p.y - it.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 > STAR_REACH * STAR_REACH) continue;
+      const rel = elementRelation(it.element, p.element);
+      if (!rel.force) continue;
+      // 吉星生扶为正，凶星克泄为负
+      const sign = p.good ? 1 : -0.7;
+      const d = Math.sqrt(d2) || 0.001;
+      const falloff = 1 - d / STAR_REACH;
+      const f = rel.force * it.field * sign * falloff * starDt * 0.1;
+      it.vx += (dx / d) * f;
+      it.vy += (dy / d) * f;
+    }
+  }
+}
+
+// ---------- 积分 ----------
+const PHYS = { damping: 0.9, maxSpeed: 1.5, restitution: 0.6 };
+function integrate(world, dt) {
+  for (const it of world.items) {
+    if (!it.alive) continue;
+    it.vx *= PHYS.damping; it.vy *= PHYS.damping;
+    const sp2 = it.vx * it.vx + it.vy * it.vy;
+    if (sp2 > PHYS.maxSpeed * PHYS.maxSpeed) {
+      const inv = PHYS.maxSpeed / Math.sqrt(sp2);
+      it.vx *= inv; it.vy *= inv;
+    }
+    it.x += it.vx * dt; it.y += it.vy * dt;
+    const pad = it.r;
+    if (it.x < pad) { it.x = pad; it.vx = Math.abs(it.vx) * PHYS.restitution; }
+    if (it.x > world.width - pad) { it.x = world.width - pad; it.vx = -Math.abs(it.vx) * PHYS.restitution; }
+    if (it.y < pad) { it.y = pad; it.vy = Math.abs(it.vy) * PHYS.restitution; }
+    if (it.y > world.height - pad) { it.y = world.height - pad; it.vy = -Math.abs(it.vy) * PHYS.restitution; }
+  }
+}
+
+// ---------- 评分 ----------
+/** 根据物品布局 + 飞星盘计算五维运势 */
+function computeScore(world) {
+  const chart = world.flyChart;
+  const cs = world.cellSize;
+  const cols = world.gridCols, rows = world.gridRows;
+  const s = { wealth: 50, health: 50, career: 50, relations: 50, study: 50 };
+
+  for (const it of world.items) {
+    if (!it.alive) continue;
+    // 物品落在哪个九宫？
+    const gx = clamp(Math.floor(it.x / (cols / 3 * cs)), 0, 2);
+    const gy = clamp(Math.floor(it.y / (rows / 3 * cs)), 0, 2);
+    const palace = gy * 3 + gx;
+    const star = chart[palace];
+    const starInfo = FLYING_STARS[star - 1];
+    const rel = elementRelation(it.element, starInfo.element);
+    const sign = starInfo.good ? 1 : -0.6;
+
+    // 五维映射：财(8白/水)、健(1白/天医)、业(6白/官)、缘(9紫/桃花)、学(4绿/文曲)
+    if (star === 8 || it.element === 'water') s.wealth += rel.force * sign * 30;
+    if (star === 1) s.health += rel.force * sign * 30;
+    if (star === 6) s.career += rel.force * sign * 30;
+    if (star === 9) s.relations += rel.force * sign * 30;
+    if (star === 4) s.study += rel.force * sign * 30;
+
+    // 五行生扶：生则 +，克则 -
+    if (rel.kind === 'gen') s.wealth += 5;
+    if (rel.kind === 'ove') s.health -= 5;
+  }
+  for (const k in s) s[k] = clamp(Math.round(s[k]), 0, 100);
+  world.score = s;
+  return s;
+}
+
+// ---------- 编年 ----------
+const MAX_EVENTS = 100;
+function recordEvent(world, type, msg) {
+  const ev = { id: 'e' + (++world.uid), type, msg, tick: world.tick };
+  world.events.push(ev);
+  if (world.events.length > MAX_EVENTS) world.events.shift();
+  return ev;
+}
+
+// ---------- 主循环 ----------
+function tickWorld(world, dt) {
+  dt = dt === undefined ? 1 : dt;
+  world.tick += dt;
+  world._inTickWorld = true;
+  refreshGrid(world);
+  applyQiField(world, dt);
+  applyStarField(world, dt);
+  integrate(world, dt);
+  if ((world.tick | 0) % 6 === 0) computeScore(world);
+  world._inTickWorld = false;
+  return world;
+}
+
+// ---------- 查询 ----------
+function gridToWorld(world, gx, gy) {
+  const cs = world.cellSize;
+  return { x: gx * cs + cs / 2, y: gy * cs + cs / 2 };
+}
+function worldToGrid(world, x, y) {
+  const cs = world.cellSize;
+  return { gx: Math.floor(x / cs), gy: Math.floor(y / cs) };
+}
+
+/** 生成风水报告数据（供 AI 解读或语音播报） */
+function reportData(world) {
+  computeScore(world);
+  const s = world.score;
+  const items = world.items.filter(i => i.alive).map(i => ({
+    type: i.type, cn: i.cn, element: i.element,
+    gx: Math.floor(i.x / world.cellSize), gy: Math.floor(i.y / world.cellSize),
+  }));
+  // 找最旺/最衰的维度
+  const entries = Object.entries(s);
+  entries.sort((a, b) => b[1] - a[1]);
+  const best = entries[0], worst = entries[entries.length - 1];
+  return {
+    year: world.year,
+    centralStar: world.centralStar,
+    centralStarCn: FLYING_STARS[world.centralStar - 1].cn,
+    score: s,
+    best: { dim: best[0], val: best[1] },
+    worst: { dim: worst[0], val: worst[1] },
+    items,
+    itemCount: items.length,
+  };
+}
+
+// ---------- 导出 ----------
+const FengshuiCoreAPI = {
+  ELEMENTS, ELEMENT_CN, GEN, OVE, elementRelation,
+  BAGUA, BAGUA_BY_NAME,
+  FLYING_STARS, centralStarOfYear, flyChart,
+  ITEM_TYPES, ITEM_BY_ID,
+  mulberry32, clamp,
+  createWorld, placeItem, removeItem,
+  refreshGrid, applyQiField, applyStarField, integrate, computeScore,
+  tickWorld, recordEvent, reportData,
+  gridToWorld, worldToGrid, cellKey,
+  QI_REACH, STAR_REACH,
+};
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = FengshuiCoreAPI;
+}
+if (typeof globalThis !== 'undefined') {
+  globalThis.FengshuiCore = FengshuiCoreAPI;
+}
+
+/*
+ * 九宫玄筑 · 渲染层（fengshui_render.js）
+ * 纯 Canvas 绘制，无 DOM 依赖（数据全部从 world 读取）
+ * 绘制层级：背景罗盘 → 气场粒子 → 飞星宫位 → 物品 → 悬停信息
+ */
+'use strict';
+
+const ELEMENT_COLORS = {
+  metal: '#c8a96a',   // 金 - 鎏金
+  wood: '#5fa96b',    // 木 - 青碧
+  water: '#4a90d9',   // 水 - 黛蓝
+  fire: '#d96a5a',    // 火 - 赭红
+  earth: '#b3895a',   // 土 - 赭黄
+};
+const ELEMENT_GLOW = {
+  metal: 'rgba(200,169,106,.35)', wood: 'rgba(95,169,107,.35)',
+  water: 'rgba(74,144,217,.35)', fire: 'rgba(217,106,90,.35)',
+  earth: 'rgba(179,137,90,.35)',
+};
+// 九宫对应的罗盘节气名（后天八卦/九宫）
+const PALACE_NAMES = ['巽', '离', '坤', '震', '中', '兑', '艮', '坎', '乾'];
+
+function createRenderer(opts) {
+  opts = opts || {};
+  const state = {
+    hover: null,        // {item} 悬停的物品
+    showQi: true,       // 是否显示气场流线
+    showStars: true,    // 是否显示飞星宫位
+    time: 0,
+  };
+
+  function resize(canvas, dpr) {
+    dpr = dpr || (typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1);
+    const w = canvas.clientWidth || canvas.width || 800;
+    const h = canvas.clientHeight || canvas.height || 600;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    return { w, h, dpr };
+  }
+
+  /** 绘制罗盘背景：九宫格 + 方位字 */
+  function drawCompass(ctx, world, vw, vh) {
+    const cs = world.cellSize;
+    const cols = world.gridCols, rows = world.gridRows;
+    const ox = (vw - cols * cs) / 2;
+    const oy = (vh - rows * cs) / 2;
+
+    // 外圈罗盘环
+    ctx.save();
+    ctx.strokeStyle = 'rgba(200,180,140,.25)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(ox - 12, oy - 12, cols * cs + 24, rows * cs + 24);
+    ctx.restore();
+
+    // 九宫格线
+    ctx.save();
+    ctx.strokeStyle = 'rgba(200,180,140,.18)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= cols; i++) {
+      ctx.beginPath();
+      ctx.moveTo(ox + i * cs, oy);
+      ctx.lineTo(ox + i * cs, oy + rows * cs);
+      ctx.stroke();
+    }
+    for (let j = 0; j <= rows; j++) {
+      ctx.beginPath();
+      ctx.moveTo(ox, oy + j * cs);
+      ctx.lineTo(ox + cols * cs, oy + j * cs);
+      ctx.stroke();
+    }
+    // 中宫加粗（3×3 宫位线）
+    ctx.strokeStyle = 'rgba(200,180,140,.35)';
+    ctx.lineWidth = 1.5;
+    for (let k = 1; k < 3; k++) {
+      ctx.beginPath();
+      ctx.moveTo(ox + (cols / 3) * k * cs / cs * cs, oy);
+      ctx.lineTo(ox + (cols / 3) * k * cs / cs * cs, oy + rows * cs);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(ox, oy + (rows / 3) * k * cs);
+      ctx.lineTo(ox + cols * cs, oy + (rows / 3) * k * cs);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 方位字（外圈）
+    ctx.save();
+    ctx.fillStyle = 'rgba(210,190,150,.55)';
+    ctx.font = '14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const labels = [
+      { t: '南', x: ox + cols * cs / 2, y: oy - 26 },
+      { t: '北', x: ox + cols * cs / 2, y: oy + rows * cs + 26 },
+      { t: '东', x: ox + cols * cs + 26, y: oy + rows * cs / 2 },
+      { t: '西', x: ox - 26, y: oy + rows * cs / 2 },
+    ];
+    for (const l of labels) ctx.fillText(l.t, l.x, l.y);
+    ctx.restore();
+
+    return { ox, oy };
+  }
+
+  /** 绘制飞星宫位标注（九宫每宫的星数与吉凶） */
+  function drawStars(ctx, world, ox, oy) {
+    const cs = world.cellSize;
+    const cols = world.gridCols, rows = world.gridRows;
+    const cellW = cols * cs / 3, cellH = rows * cs / 3;
+    const chart = world.flyChart;
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < 9; i++) {
+      const star = chart[i];
+      const info = world.__starInfo ? world.__starInfo(star) : null;
+      const gx = i % 3, gy = Math.floor(i / 3);
+      const cx = ox + gx * cellW + cellW / 2;
+      const cy = oy + gy * cellH + cellH / 2;
+      const good = info ? info.good : true;
+      // 宫位角标：星数 + 宫名
+      ctx.fillStyle = good ? 'rgba(140,200,150,.75)' : 'rgba(220,140,130,.75)';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText((info ? info.cn : star) + ' ' + PALACE_NAMES[i], cx, oy + gy * cellH + 14);
+    }
+    ctx.restore();
+  }
+
+  /** 绘制气场流线（物品之间的生克力可视化） */
+  function drawQi(ctx, world, ox, oy) {
+    const items = world.items.filter(i => i.alive);
+    // 五行生克表（渲染层自足，不依赖外部注入）
+    const GEN = { metal: 'water', water: 'wood', wood: 'fire', fire: 'earth', earth: 'metal' };
+    const OVE = { metal: 'wood', wood: 'earth', earth: 'water', water: 'fire', fire: 'metal' };
+    ctx.save();
+    for (let i = 0; i < items.length; i++) {
+      const a = items[i];
+      for (let j = i + 1; j < items.length; j++) {
+        const b = items[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d2 = dx * dx + dy * dy;
+        const reach = (a.r + b.r + 96) * 1.5;
+        if (d2 > reach * reach) continue;
+        // 同五行或相生 → 暖色引力线；相克 → 冷色斥力线
+        const ea = a.element, eb = b.element;
+        let stroke, width;
+        if (ea === eb) { stroke = 'rgba(210,190,150,.16)'; width = 1; }
+        else if (GEN[ea] === eb || GEN[eb] === ea) { stroke = 'rgba(140,200,150,.20)'; width = 1.5; }
+        else if (OVE[ea] === eb || OVE[eb] === ea) { stroke = 'rgba(220,140,130,.22)'; width = 1.5; }
+        else continue;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(ox + a.x, oy + a.y);
+        ctx.lineTo(ox + b.x, oy + b.y);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  /** 绘制物品 */
+  function drawItems(ctx, world, ox, oy) {
+    const t = state.time;
+    for (const it of world.items) {
+      if (!it.alive) continue;
+      const x = ox + it.x, y = oy + it.y;
+      const col = ELEMENT_COLORS[it.element] || '#ccc';
+      const glow = ELEMENT_GLOW[it.element] || 'rgba(200,200,200,.3)';
+      ctx.save();
+      // 光晕（呼吸）
+      const pulse = 0.85 + Math.sin(t / 600 + it.x) * 0.15;
+      ctx.shadowColor = glow;
+      ctx.shadowBlur = 18 * pulse;
+      // 主体
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(x, y, it.r * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      // 内圈高光
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(255,255,255,.35)';
+      ctx.beginPath();
+      ctx.arc(x - it.r * 0.25, y - it.r * 0.25, it.r * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      // 悬停描边
+      if (state.hover === it) {
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, y, it.r * pulse + 5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  /** 主绘制入口 */
+  function render(ctx, world, canvas) {
+    const { w: vw, h: vh } = resize(canvas);
+    ctx.clearRect(0, 0, vw, vh);
+    state.time = performance.now();
+
+    const { ox, oy } = drawCompass(ctx, world, vw, vh);
+    if (state.showStars) drawStars(ctx, world, ox, oy);
+    if (state.showQi) drawQi(ctx, world, ox, oy);
+    drawItems(ctx, world, ox, oy);
+
+    return { ox, oy, vw, vh };
+  }
+
+  return {
+    state,
+    render, resize,
+    setHover: (it) => { state.hover = it; },
+    toggleQi: (v) => { state.showQi = v !== undefined ? v : !state.showQi; },
+    toggleStars: (v) => { state.showStars = v !== undefined ? v : !state.showStars; },
+  };
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { createRenderer, ELEMENT_COLORS, ELEMENT_GLOW, PALACE_NAMES };
+}
+if (typeof globalThis !== 'undefined') {
+  globalThis.FengshuiRender = { createRenderer, ELEMENT_COLORS, ELEMENT_GLOW, PALACE_NAMES };
+}
+
+/*
+ * 九宫玄筑 · AI 解读层（fengshui_ai.js）
+ * 复用 9router 网关 + sensenova-6.8-flash-lite（reasoning_effort:none）
+ * 本地降级：规则引擎解析（离线可用）
+ */
+'use strict';
+
+const GATEWAY_URL = ('public' === 'local')
+  ? 'http://127.0.0.1:20128/v1/chat/completions'
+  : (typeof location !== 'undefined' ? location.origin + '/ai/v1/chat/completions' : 'http://127.0.0.1:20128/v1/chat/completions');
+const TOKEN = typeof __NGINX_INJECTED__ !== 'undefined' ? '__NGINX_INJECTED__' : '';
+const MODEL = 'sensenova-6.8-flash-lite';
+
+const DIM_CN = { wealth: '财运', health: '健康', career: '事业', relations: '姻缘', study: '学业' };
+
+/** 构建 AI 解读 prompt */
+function buildPrompt(data) {
+  const s = data.score;
+  const items = data.items.map(i => `${i.cn}(${i.element})@${i.gx},${i.gy}`).join('、') || '（暂无）';
+  return `你是一位精通玄空风水的现代命理师，用通俗但专业的语气为用户解读风水布局。
+当前为 ${data.year} 年，流年飞星入中宫为 ${data.centralStarCn}。
+
+用户的风水布局物品：${items}
+五维运势评分：财运 ${s.wealth}、健康 ${s.health}、事业 ${s.career}、姻缘 ${s.relations}、学业 ${s.study}
+最旺维度：${DIM_CN[data.best.dim]}（${data.best.val} 分）
+最弱维度：${DIM_CN[data.worst.dim]}（${data.worst.val} 分）
+
+请给出：
+1. 布局整体点评（一句话，呼应最旺维度）
+2. 最弱维度的改善建议（具体到方位或物品调整，一句话）
+3. 一句简短的风水箴言（不超过 20 字）
+
+只返回 JSON：{"comment":"...","advice":"...","motto":"..."}，不要其他文字。总字数控制在 80 字以内。`;
+}
+
+/** 调用 AI 解读（失败返回 null，调用方降级） */
+async function interpret(data, opts) {
+  opts = opts || {};
+  const timeout = opts.timeout || 12000;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeout);
+  try {
+    const resp = await fetch(GATEWAY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + TOKEN },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: [
+          { role: 'system', content: '你是玄空风水命理师，只返回 JSON。' },
+          { role: 'user', content: buildPrompt(data) },
+        ],
+        max_tokens: 2048,
+        temperature: 0.7,
+        reasoning_effort: 'none',
+        thinking: { type: 'disabled' },
+      }),
+      signal: ctrl.signal,
+    });
+    if (!resp.ok) return null;
+    const text = await resp.text();
+    // 解析 JSON（可能带 SSE 尾部）
+    const m = text.match(/\{[\s\S]*\}/);
+    if (!m) return null;
+    const json = JSON.parse(m[0]);
+    const content = json.choices && json.choices[0] && json.choices[0].message
+      ? (json.choices[0].message.content || '') : '';
+    const out = content.match(/\{[\s\S]*\}/);
+    if (!out) return null;
+    return JSON.parse(out[0]);
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** 本地规则降级解读（离线可用，永不失败） */
+function localInterpret(data) {
+  const s = data.score;
+  const best = data.best, worst = data.worst;
+  const tips = {
+    wealth: '正东方或东南方添置水体/金器，引动财星',
+    health: '避免中宫堆杂物，保持气场流通',
+    career: '西北方放置金属摆件，助官运',
+    relations: '西南方摆放成双物件，催旺桃花',
+    study: '东南方摆绿植/文昌塔，利学业文思',
+  };
+  const bestTips = {
+    wealth: '财气初聚，宜乘胜布局', health: '元气稳固，养生为主',
+    career: '事业有靠山之象', relations: '人缘和顺，良缘可期', study: '文气聚集，利于进修',
+  };
+  return {
+    comment: `此局${bestTips[best.dim] || '气象不凡'}，${DIM_CN[best.dim]}最旺（${best.val} 分），其余四平八稳。`,
+    advice: `宜${tips[worst.dim] || '调理方位'}，以补${DIM_CN[worst.dim]}之不足。`,
+    motto: '宅以形势为体，以气运为用',
+  };
+}
+
+const FengshuiAI = { buildPrompt, interpret, localInterpret, DIM_CN, MODEL };
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = FengshuiAI;
+}
+if (typeof globalThis !== 'undefined') {
+  globalThis.FengshuiAI = FengshuiAI;
+}
+
+// 九宫玄筑 · 页面层（fengshui_page.js）
+// 编排：物品选择 → 画布放置/拖拽/删除 → tickWorld 循环 → 评分/AI 解读/语音
+;(function () {
+  'use strict';
+
+  const F = window.FengshuiCore;
+  const R = window.FengshuiRender;
+  const AI = window.FengshuiAI;
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const palette = document.getElementById('palette');
+  const scoresEl = document.getElementById('scores');
+  const reportEl = document.getElementById('report');
+  const yearTag = document.getElementById('year-tag');
+  const toast = document.getElementById('toast');
+
+  // 注入引擎需要的辅助（渲染层用 world.__gen/__ove/__starInfo）
+  const world = F.createWorld({ seed: 1, year: 2026, gridCols: 9, gridRows: 9, cellSize: 56 });
+  world.__gen = F.GEN; world.__ove = F.OVE;
+  world.__starInfo = (num) => F.FLYING_STARS[num - 1];
+
+  const renderer = R.createRenderer();
+  let selectedType = 'house';
+  let dragging = null;
+  let hoverItem = null;
+
+  // ---- 物品库面板 ----
+  const TYPE_ICONS = {
+    house: '🏠', water: '💧', tree: '🌲', mountain: '⛰', road: '🛤', fire: '🔥', metal: '⚙', garden: '🌿',
+  };
+  function buildPalette() {
+    palette.innerHTML = '';
+    for (const t of F.ITEM_TYPES) {
+      const btn = document.createElement('div');
+      btn.className = 'palette-btn' + (t.id === selectedType ? ' selected' : '');
+      btn.dataset.type = t.id;
+      const icon = document.createElement('div');
+      icon.className = 'palette-icon';
+      icon.style.background = R.ELEMENT_COLORS[t.element];
+      icon.textContent = TYPE_ICONS[t.id] || '●';
+      icon.style.fontSize = '12px';
+      icon.style.display = 'flex';
+      icon.style.alignItems = 'center';
+      icon.style.justifyContent = 'center';
+      const name = document.createElement('div');
+      name.textContent = t.cn;
+      btn.appendChild(icon);
+      btn.appendChild(name);
+      btn.onclick = () => { selectedType = t.id; buildPalette(); };
+      palette.appendChild(btn);
+    }
+  }
+
+  // ---- 评分面板 ----
+  function renderScores() {
+    const s = world.score;
+    scoresEl.innerHTML = '';
+    for (const [key, label] of [['wealth','财运'],['health','健康'],['career','事业'],['relations','姻缘'],['study','学业']]) {
+      const row = document.createElement('div');
+      row.className = 'score-row';
+      const lab = document.createElement('div'); lab.className = 'score-label'; lab.textContent = label;
+      const bar = document.createElement('div'); bar.className = 'score-bar';
+      const fill = document.createElement('div'); fill.className = 'score-fill';
+      fill.style.width = s[key] + '%';
+      fill.style.background = s[key] >= 60 ? 'var(--good)' : s[key] <= 40 ? 'var(--bad)' : 'var(--accent)';
+      bar.appendChild(fill);
+      const val = document.createElement('div'); val.className = 'score-val'; val.textContent = s[key];
+      row.appendChild(lab); row.appendChild(bar); row.appendChild(val);
+      scoresEl.appendChild(row);
+    }
+  }
+
+  // ---- 坐标转换（画布 → 世界）----
+  function canvasToWorld(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const cs = world.cellSize;
+    const cols = world.gridCols, rows = world.gridRows;
+    const ox = (rect.width - cols * cs) / 2;
+    const oy = (rect.height - rows * cs) / 2;
+    return { x: clientX - rect.left - ox, y: clientY - rect.top - oy, ox, oy };
+  }
+
+  function itemAt(wx, wy) {
+    for (let i = world.items.length - 1; i >= 0; i--) {
+      const it = world.items[i];
+      if (!it.alive) continue;
+      const dx = wx - it.x, dy = wy - it.y;
+      if (dx * dx + dy * dy <= it.r * it.r) return it;
+    }
+    return null;
+  }
+
+  // ---- 交互 ----
+  canvas.addEventListener('mousedown', (e) => {
+    const { x, y } = canvasToWorld(e.clientX, e.clientY);
+    const hit = itemAt(x, y);
+    if (e.button === 2) { // 右键删除
+      if (hit) { F.removeItem(world, hit.id); showToast('已移除「' + hit.cn + '」'); }
+      return;
+    }
+    if (hit) {
+      dragging = hit;
+    } else {
+      // 网格对齐放置
+      const gx = Math.floor(x / world.cellSize);
+      const gy = Math.floor(y / world.cellSize);
+      if (gx >= 0 && gx < world.gridCols && gy >= 0 && gy < world.gridRows) {
+        const it = F.placeItem(world, selectedType, gx, gy);
+        showToast('放置「' + it.cn + '」于 (' + gx + ',' + gy + ')');
+      }
+    }
+  });
+  canvas.addEventListener('mousemove', (e) => {
+    const { x, y } = canvasToWorld(e.clientX, e.clientY);
+    if (dragging) {
+      dragging.x = Math.max(dragging.r, Math.min(world.width - dragging.r, x));
+      dragging.y = Math.max(dragging.r, Math.min(world.height - dragging.r, y));
+    } else {
+      hoverItem = itemAt(x, y);
+      renderer.setHover(hoverItem);
+    }
+  });
+  canvas.addEventListener('mouseup', () => { dragging = null; });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // ---- 按钮 ----
+  document.getElementById('btn-interpret').onclick = async () => {
+    const data = F.reportData(world);
+    reportEl.innerHTML = '<span style="color:var(--text-dim)">解读中…</span>';
+    let result = await AI.interpret(data);
+    if (!result) result = AI.localInterpret(data);
+    reportEl.innerHTML =
+      '<div>' + (result.comment || '') + '</div>' +
+      '<div style="margin-top:6px;color:var(--text-dim)">' + (result.advice || '') + '</div>' +
+      '<div class="motto">' + (result.motto || '') + '</div>';
+    // 语音播报（全员女声，复用 Wanxiang 的 VoicePlayer 若可用）
+    if (window.VoicePlayer && result.comment) {
+      window.VoicePlayer.speak(result.comment + '。' + (result.advice || ''), { role: 'memory', rate: 0.95 });
+    }
+  };
+  document.getElementById('btn-reset').onclick = () => {
+    world.items.length = 0;
+    showToast('已重置布局');
+    renderScores();
+  };
+  document.getElementById('btn-voice').onclick = () => {
+    const data = F.reportData(world);
+    const r = AI.localInterpret(data);
+    if (window.VoicePlayer) {
+      window.VoicePlayer.speak(r.comment + '。' + r.advice, { role: 'memory' });
+    } else {
+      showToast('语音模块未加载');
+    }
+  };
+
+  // ---- Toast ----
+  let toastTimer;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+
+  // ---- 年份标签 ----
+  const starInfo = F.FLYING_STARS[world.centralStar - 1];
+  yearTag.textContent = world.year + '年 · 中宫' + starInfo.cn;
+
+  // ---- 主循环 ----
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(2, (now - lastTime) / 16.67);
+    lastTime = now;
+    F.tickWorld(world, dt);
+    renderer.render(ctx, world, canvas);
+    if ((world.tick | 0) % 30 === 0) renderScores();
+    requestAnimationFrame(loop);
+  }
+
+  // 启动
+  buildPalette();
+  renderScores();
+  // 初始示例布局
+  F.placeItem(world, 'house', 4, 4);    // 中宫住宅
+  F.placeItem(world, 'water', 1, 4);    // 东方水
+  F.placeItem(world, 'mountain', 7, 4); // 西方山
+  F.placeItem(world, 'tree', 4, 1);     // 南方树
+  requestAnimationFrame(loop);
+})();
+
+</script>
+</main>
+<!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-ai-tools.html">AI 工具与办公</a></p><ul><li><a href="/web/synergy-ai.html">Synergy AI - 协作涌现沙盒</a><time></time></li><li><a href="/web/destiny.html">命途</a><time></time></li><li><a href="/web/echo.html">回响 Echo：写下一句愿念，看它长成整个文明</a><time></time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a"><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

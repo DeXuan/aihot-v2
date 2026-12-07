@@ -1,0 +1,39 @@
+[Unit]
+Description=FORGE 铸 · 模型转发与工具库持久化服务
+Documentation=https://恭喜发财888.cn:9006/web/forge/
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# 密钥只放本机 .env（600），不入仓
+EnvironmentFile=-/opt/forge-service/.env
+WorkingDirectory=/opt/forge-service
+Environment=PORT=8099
+Environment=HOST=127.0.0.1
+Environment=FORGE_LLM=http://<YOUR_TAILSCALE_IP_B>:3067
+Environment=FORGE_DATA=/opt/forge-service/data
+# 上游（tailscale 回连本机网关）可能比本服务晚就绪：
+# 启动前最多等 60 秒，探到 401/200 即认为链路通（401 = 鉴权生效，说明可达）。
+ExecStartPre=/bin/bash -c 'for i in $(seq 1 30); do code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 3 http://<YOUR_TAILSCALE_IP_B>:3067/v1/models || true); if [ "$code" = "200" ] || [ "$code" = "401" ]; then exit 0; fi; sleep 2; done; echo "upstream unreachable after 60s, starting anyway"; exit 0'
+ExecStart=/usr/bin/node server.mjs
+Restart=always
+RestartSec=3
+# 反复崩溃时退避，避免打满日志
+StartLimitIntervalSec=60
+StartLimitBurst=10
+
+# 最小权限：只读自己的目录，数据目录可写
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/forge-service/data
+ReadOnlyPaths=/opt/forge-service
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=forge-service
+
+[Install]
+WantedBy=multi-user.target

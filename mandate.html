@@ -1,0 +1,3238 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>委任状 MANDATE：把「你授权 AI 做了什么」写成一份可审计的宪章 · AI 每日晨报</title>
+<meta name="description" content="把你授权给 AI 代理的每一份权力先写下来再放出去：自治等级、额度上限、可触达范围、禁止事项、撤销方案，一次算清爆炸半径，检测跨代理冲突，导出可执行的策略。全部本地计算，零账号零外链。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#07080d">
+<style>
+/* MANDATE · 委任状 — 深色驾驶舱主题（深浅双主题，CSS 变量切换） */
+:root {
+  --bg: #07080d; --bg2: #0d0f17; --panel: #12141f; --panel2: #171a28;
+  --line: #262a3d; --line2: #333a55;
+  --txt: #e8eaf2; --txt2: #9aa1b5; --txt3: #878ea2;
+  --accent: #7c5cff; --accent2: #4ea1ff; --good: #2ec9a8; --warn: #ff9f45; --bad: #ff5d7a; --crit: #ff3d5e;
+  --nav-active: #9a80ff; --btn-bg: #6240d8;
+  --shadow: 0 8px 30px rgba(0,0,0,.45);
+  --radius: 14px; --radius-sm: 9px;
+}
+[data-theme="light"] {
+  --bg: #f5f6fa; --bg2: #eceef4; --panel: #ffffff; --panel2: #f3f4fa;
+  --line: #e2e5ef; --line2: #c9cedd;
+  --txt: #1a1d2a; --txt2: #555b70; --txt3: #5d5f78;
+  --accent: #6a4af0; --accent2: #1f63c4;
+  --nav-active: #5a3ae0; --btn-bg: #4e2fd0;
+  --good: #0a6a55; --warn: #8f4d00; --bad: #b3261e; --crit: #c22b3f;
+  --shadow: 0 8px 24px rgba(30,34,60,.10);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--txt);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, sans-serif;
+  font-size: 15px; line-height: 1.6;
+  transition: background .25s, color .25s;
+}
+a { color: var(--accent2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--accent); color: #fff; padding: 8px 14px; border-radius: 0 0 8px 0; z-index: 100; }
+.skip-link:focus { left: 0; }
+
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+
+/* 顶栏 */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 18px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { font-weight: 800; font-size: 18px; letter-spacing: .5px; }
+.brand .gloss { color: var(--accent); }
+.brand-sub { color: var(--txt2); font-size: 12.5px; margin-right: 2px; }
+.topbar-spacer { flex: 1; }
+.balance-chip {
+  font-size: 12.5px; color: var(--txt2); background: var(--panel2);
+  border: 1px solid var(--line); padding: 4px 10px; border-radius: 20px; white-space: nowrap;
+}
+.topbar-actions { display: flex; gap: 8px; }
+
+/* 布局 */
+.layout { flex: 1; display: flex; }
+.sidebar {
+  width: 168px; flex-shrink: 0; padding: 14px 10px;
+  border-right: 1px solid var(--line);
+  position: sticky; top: 48px; height: calc(100vh - 48px);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.nav-link {
+  display: block; padding: 9px 12px; border-radius: var(--radius-sm);
+  color: var(--txt2); font-size: 14px;
+}
+.nav-link:hover { background: var(--panel2); color: var(--txt); text-decoration: none; }
+.nav-link.active { background: var(--panel2); color: var(--nav-active); font-weight: 600; }
+.main { flex: 1; padding: 20px 22px 80px; min-width: 0; max-width: 1080px; margin: 0 auto; width: 100%; }
+.main:focus { outline: none; }
+
+/* 卡片 */
+.card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.h2 { font-size: 16px; font-weight: 700; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.caveat { color: var(--txt2); font-size: 13px; margin: 4px 0 12px; }
+.empty { color: var(--txt3); text-align: center; padding: 24px 0; }
+.empty-row { color: var(--txt3); text-align: center; padding: 10px; font-size: 13px; }
+.grow { flex: 1; }
+
+/* Hero */
+.hero { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin: 4px 0 20px; }
+.hero-l { flex: 1; min-width: 260px; }
+.hero-l h1 { font-size: 34px; margin: 0 0 4px; letter-spacing: 1px; }
+.lead { color: var(--txt2); font-size: 15px; margin: 0 0 14px; }
+.lead-sm { color: var(--txt2); font-size: 14px; margin: 2px 0 8px; }
+.hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.hero-r { display: flex; gap: 10px; flex-wrap: wrap; }
+.hero-stat {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 12px 16px; min-width: 96px; text-align: center;
+}
+.hs-v { font-size: 20px; font-weight: 800; }
+.hs-l { font-size: 12px; color: var(--txt2); margin-top: 2px; }
+.warn-txt { color: var(--warn); }
+
+/* 按钮 */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  background: var(--panel2); color: var(--txt); border: 1px solid var(--line2);
+  border-radius: var(--radius-sm); padding: 8px 14px; font-size: 14px; font-weight: 600;
+  transition: transform .05s, background .15s, border .15s;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--btn-bg); border-color: var(--btn-bg); color: #fff; }
+.btn-primary:hover { background: color-mix(in srgb, var(--btn-bg) 88%, #fff); }
+.btn-danger { background: transparent; border-color: var(--bad); color: var(--bad); }
+.btn-danger:hover { background: color-mix(in srgb, var(--bad) 12%, transparent); }
+.btn-ghost { background: transparent; border-color: var(--line); color: var(--txt2); }
+.btn-sm { padding: 5px 10px; font-size: 12.5px; }
+.btn-xs { padding: 3px 7px; font-size: 12px; }
+
+/* 徽章 */
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 20px; font-weight: 600; white-space: nowrap; }
+.badge-active { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
+.badge-draft { background: color-mix(in srgb, var(--txt3) 25%, transparent); color: var(--txt2); }
+.badge-paused { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.badge-revoked { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+.count-badge {
+  font-size: 12px; background: var(--btn-bg); color: #fff; border-radius: 20px; padding: 1px 8px; font-weight: 700;
+}
+.grade { font-weight: 800; padding: 2px 8px; border-radius: 6px; font-size: 12px; }
+.grade-ok { color: var(--good); background: color-mix(in srgb, var(--good) 15%, transparent); }
+.grade-warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 15%, transparent); }
+.grade-bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 15%, transparent); }
+.tag { font-size: 12px; background: var(--panel2); border: 1px solid var(--line); padding: 1px 8px; border-radius: 6px; color: var(--txt2); }
+
+/* 爆炸半径带 */
+.band { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 20px; white-space: nowrap; }
+.band-ok { color: var(--good); background: color-mix(in srgb, var(--good) 15%, transparent); }
+.band-warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 15%, transparent); }
+.band-bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 15%, transparent); }
+.band-crit { color: #fff; background: var(--crit); }
+
+/* 自治等级 */
+.lv { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+.lv-0, .lv-1 { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+.lv-2, .lv-3 { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.lv-4, .lv-5 { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.lv-scale { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.lv-node {
+  flex: 1; min-width: 92px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 8px; text-align: center; font-size: 12px; color: var(--txt2);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.lv-node.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--txt); }
+.lv-code { font-weight: 800; font-size: 13px; color: var(--accent); }
+.lv-pct { color: var(--txt3); font-size: 12px; }
+
+/* 仪表盘卡片网格 */
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.dash-card {
+  display: block; background: var(--panel2); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 14px; color: var(--txt);
+  transition: border .15s, transform .1s;
+}
+.dash-card:hover { border-color: var(--accent); text-decoration: none; transform: translateY(-1px); }
+.dash-card-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.agent-name { font-weight: 700; font-size: 15px; }
+.dash-card-role { color: var(--txt2); font-size: 12.5px; margin: 4px 0 10px; min-height: 18px; }
+.dash-card-bar { height: 6px; background: var(--line); border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+.dash-card-bar .bar { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 4px; }
+.dash-card-meta { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--txt2); }
+.dash-card-sub { color: var(--txt3); font-size: 12px; margin-top: 8px; }
+
+/* 进度条 */
+.bar-wrap { background: var(--line); border-radius: 6px; height: 10px; overflow: hidden; }
+.bar { height: 100%; border-radius: 6px; background: var(--accent); transition: width .3s; }
+.bar-warn { background: var(--warn); }
+.bar-bad { background: var(--bad); }
+
+/* KPI */
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 10px 0; }
+.kpi { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px; }
+.kpi-v { font-size: 19px; font-weight: 800; }
+.kpi-l { font-size: 12px; color: var(--txt2); margin-top: 2px; }
+.kpi-s { font-size: 12px; color: var(--txt3); margin-top: 1px; }
+.kpi.warn .kpi-v { color: var(--warn); }
+
+/* 表格 */
+.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.table th { text-align: left; color: var(--txt2); font-weight: 600; font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--line2); white-space: nowrap; }
+.table td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.table tr:hover td { background: color-mix(in srgb, var(--panel2) 60%, transparent); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; color: var(--txt2); }
+.scope-table { margin: 6px 0 10px; }
+
+/* 表单 */
+.field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--txt2); }
+.field.span2 { grid-column: span 2; }
+.field > span { font-weight: 600; }
+.inp {
+  background: var(--bg2); color: var(--txt); border: 1px solid var(--line2);
+  border-radius: var(--radius-sm); padding: 8px 10px; font-size: 14px; font-family: inherit;
+}
+.inp:focus { outline: none; border-color: var(--accent); }
+.inp-full { width: 100%; margin-top: 6px; }
+textarea.inp { resize: vertical; }
+.sel { background: var(--bg2); color: var(--txt); border: 1px solid var(--line2); border-radius: var(--radius-sm); padding: 6px 8px; font-size: 13px; font-family: inherit; }
+.sel:focus { outline: none; border-color: var(--accent); }
+
+/* 工具 chip */
+.tool-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.tool-chip {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  border: 1px solid var(--line2); border-radius: 20px; padding: 4px 10px; font-size: 13px;
+  color: var(--txt2); background: var(--panel2);
+}
+.tool-chip.on { border-color: var(--accent); color: var(--txt); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.tc-n { font-weight: 600; }
+.tc-r { font-size: 12px; font-weight: 700; }
+.risk-ok { color: var(--good); }
+.risk-warn { color: var(--warn); }
+.risk-bad { color: var(--bad); }
+
+/* 禁止项 */
+.forb-list { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 10px; }
+.forb-row { display: flex; gap: 6px; }
+.forb-row .inp { flex: 1; }
+
+/* 完备度 */
+.chk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px; margin-top: 8px; }
+.chk { font-size: 13px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); }
+.chk.ok { color: var(--good); background: color-mix(in srgb, var(--good) 8%, transparent); }
+.chk.no { color: var(--txt2); background: color-mix(in srgb, var(--bad) 6%, transparent); }
+
+/* 实时预览 */
+.live-preview { display: flex; gap: 14px; margin-top: 12px; padding: 10px 12px; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.lp-row { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: var(--txt2); }
+.lp-row strong { color: var(--txt); font-size: 15px; }
+
+/* 授权预演（编辑器顶部） */
+.preflight { border-left: 4px solid var(--good); }
+.preflight.pf-warn { border-left-color: var(--warn); }
+.preflight.pf-block { border-left-color: var(--bad); }
+.pf-head { display: flex; align-items: center; gap: 10px; }
+.pf-verdict { font-size: 13px; font-weight: 700; padding: 3px 12px; border-radius: 999px; margin-left: auto; color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+.pf-warn .pf-verdict { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.pf-block .pf-verdict { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.pf-reason { margin: 6px 0 10px; color: var(--txt2); font-size: 13px; }
+.pf-signals { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.pf-sig { font-size: 12px; color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); border-radius: 6px; padding: 2px 8px; }
+.pf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.pf-cell { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px 11px; display: flex; flex-direction: column; gap: 2px; }
+.pf-l { font-size: 12px; color: var(--txt3); }
+.pf-v { font-size: 18px; font-weight: 800; color: var(--txt); }
+.pf-v.ok { color: var(--good); }
+.pf-v.warn { color: var(--warn); }
+.pf-v.bad { color: var(--bad); }
+.pf-sub { font-size: 12px; color: var(--txt3); }
+
+/* 编辑器 */
+.editor-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.editor-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.agent-hero { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.agent-hero-l { flex: 1; min-width: 240px; }
+.agent-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.agent-title-row h1 { font-size: 24px; margin: 0; }
+.agent-meta { color: var(--txt3); font-size: 12.5px; display: flex; gap: 6px; flex-wrap: wrap; }
+.agent-hero-r { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.gauge-v { font-size: 26px; font-weight: 800; fill: var(--txt); }
+.gauge-l { font-size: 12px; fill: var(--txt3); }
+.blast-note { font-size: 12px; color: var(--txt2); }
+
+/* 爆炸半径构成 */
+.drivers { display: flex; flex-direction: column; gap: 10px; }
+.driver { position: relative; }
+.driver-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--txt2); margin-bottom: 3px; }
+.driver-v { font-weight: 600; color: var(--txt); }
+.driver-rank { position: absolute; right: 0; top: -4px; font-size: 12px; color: var(--txt3); }
+
+/* 分位 */
+.pctiles { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.pct { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; display: flex; flex-direction: column; }
+.pct span { font-size: 12px; color: var(--txt3); }
+.pct strong { font-size: 14px; }
+
+/* 冲突 */
+.conflict-list { display: flex; flex-direction: column; gap: 8px; }
+.conflict { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; }
+.conflict-h { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+.sev-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--txt3); }
+.sev-3 { border-color: var(--bad); }
+.sev-3 .sev-dot { background: var(--bad); }
+.sev-2 { border-color: var(--warn); }
+.sev-2 .sev-dot { background: var(--warn); }
+.conflict-d { color: var(--txt2); font-size: 13px; margin: 4px 0; }
+.conflict-links { font-size: 12px; }
+
+/* 地图 */
+.risk-map { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; overflow-x: auto; }
+.risk-svg { width: 100%; max-width: 580px; height: auto; display: block; margin: 0 auto; }
+.risk-label { font-size: 12px; fill: var(--txt3); }
+.map-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+.map-item { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--txt2); }
+.map-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+/* 收权优先级（仪表盘） */
+.recall-list { display: flex; flex-direction: column; gap: 6px; }
+.recall-row { display: flex; align-items: center; gap: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; flex-wrap: wrap; }
+.recall-row:hover { border-color: var(--accent); }
+.recall-rank { flex: none; width: 20px; height: 20px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.recall-name { font-weight: 700; font-size: 13.5px; text-decoration: none; color: var(--txt); }
+.recall-name:hover { color: var(--accent); }
+.tighten-label { font-size: 12px; font-weight: 700; color: var(--good); white-space: nowrap; }
+.tighten-act { font-size: 12px; color: var(--txt3); white-space: nowrap; }
+.recall-metric { font-size: 12px; color: var(--txt2); white-space: nowrap; }
+.recall-gain { font-size: 13px; font-weight: 800; color: var(--txt3); margin-left: auto; padding: 2px 8px; border-radius: 6px; background: var(--line); white-space: nowrap; }
+.recall-gain.mid { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.recall-gain.hi { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.recall-row .btn { flex: none; }
+
+/* 复审纪律（仪表盘 + 详情） */
+.review-row { border-color: color-mix(in srgb, var(--warn) 22%, var(--line)); }
+.review-flags { font-size: 12px; color: var(--txt3); white-space: nowrap; }
+.drift-up { color: var(--bad); font-weight: 700; white-space: nowrap; }
+.drift-down { color: var(--good); font-weight: 700; white-space: nowrap; }
+.muted { color: var(--txt3); }
+.rs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 10px 0; }
+.rs-cell { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+.rs-l { font-size: 12px; color: var(--txt3); }
+.rs-v { font-size: 13.5px; font-weight: 700; }
+.rs-drift { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--txt2); padding: 8px 10px; background: var(--panel2); border-radius: var(--radius-sm); border: 1px solid var(--line); }
+.rs-drift .btn { margin-left: auto; }
+.tag-bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); background: color-mix(in srgb, var(--bad) 12%, transparent); }
+.tag-warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.tag-ok { color: var(--good); border-color: color-mix(in srgb, var(--good) 40%, var(--line)); background: color-mix(in srgb, var(--good) 12%, transparent); }
+@media (max-width: 520px) { .rs-drift .btn { margin-left: 0; } }
+
+/* 敏感性杠杆（代理详情） */
+.lever-list { display: flex; flex-direction: column; gap: 8px; }
+.lever-row { display: flex; align-items: center; gap: 10px; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px 12px; flex-wrap: wrap; }
+.lever-row.strong { border-color: color-mix(in srgb, var(--good) 40%, var(--line)); }
+.lever-main { flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lever-main strong { font-size: 13.5px; }
+.lever-act { font-size: 12px; color: var(--txt3); }
+.lever-deltas { display: flex; gap: 8px; flex-wrap: wrap; }
+.delta { font-size: 12px; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+.delta.down { color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
+.delta.up { color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.delta.flat { color: var(--txt3); background: var(--line); }
+.lever-row .btn { flex: none; }
+
+/* 边际授权定价（代理详情） */
+.price-list { display: flex; flex-direction: column; gap: 8px; }
+.price-row { display: flex; align-items: center; gap: 10px; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px 12px; flex-wrap: wrap; }
+.price-row.top { border-color: color-mix(in srgb, var(--bad) 42%, var(--line)); }
+.price-main { flex: 1 1 160px; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.price-main strong { font-size: 13.5px; }
+.price-rank { font-size: 12px; font-weight: 700; color: var(--txt3); background: var(--line); border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+.price-row.top .price-rank { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.price-deltas { display: flex; gap: 8px; flex-wrap: wrap; }
+.price-tag { font-size: 12px; font-weight: 700; color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); border-radius: 6px; padding: 2px 9px; white-space: nowrap; }
+.price-row.top .price-tag { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+
+/* 损失轨迹扇形带 */
+.fan-wrap { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; overflow-x: auto; }
+.fan-svg { width: 100%; max-width: 580px; height: auto; display: block; margin: 0 auto; }
+
+/* 自治扫描 */
+.sweep-chart { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; overflow-x: auto; margin: 8px 0; }
+.sweep-svg { width: 100%; max-width: 580px; height: auto; display: block; margin: 0 auto; }
+.sweep-bars { display: flex; gap: 8px; align-items: flex-end; height: 150px; margin-top: 10px; }
+.sweep-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sw-bar { width: 60%; background: var(--accent); border-radius: 4px 4px 0 0; opacity: .55; }
+.sweep-col.rec .sw-bar { background: var(--good); opacity: 1; }
+.sw-code { font-weight: 800; font-size: 13px; }
+.sw-name { font-size: 12px; color: var(--txt3); }
+.sweep-table { display: flex; flex-direction: column; gap: 4px; }
+.sweep-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--txt2); padding: 5px 8px; border-radius: 6px; }
+.sweep-row.rec { background: color-mix(in srgb, var(--good) 10%, transparent); color: var(--txt); }
+.sweep-row .sw-code { min-width: 30px; }
+.rec-badge { background: var(--good); color: #052; font-weight: 800; padding: 2px 10px; border-radius: 20px; font-size: 13px; }
+
+/* 弹层 */
+.modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 200; padding: 18px; }
+.modal { background: var(--panel); border: 1px solid var(--line2); border-radius: var(--radius); max-width: 720px; width: 100%; max-height: 86vh; display: flex; flex-direction: column; box-shadow: var(--shadow); }
+.modal-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); font-weight: 700; }
+.charter-pre { flex: 1; overflow: auto; margin: 0; padding: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.55; color: var(--txt); background: var(--bg2); white-space: pre-wrap; }
+.modal-foot { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+
+/* Toast */
+.toasts { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 300; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.toast { background: var(--panel); color: var(--txt); border: 1px solid var(--accent); padding: 10px 18px; border-radius: 20px; font-size: 14px; box-shadow: var(--shadow); animation: toast-in .2s ease; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* 模型假设 */
+.assump { margin: 8px 0 0; padding-left: 20px; color: var(--txt2); font-size: 13.5px; }
+.assump li { margin-bottom: 4px; }
+
+/* 符合性自检 */
+.conform { margin: 8px 0 10px; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+.conform-item { border-left: 3px solid var(--line2); padding: 4px 0 4px 12px; }
+.conform-q { margin: 0; font-weight: 600; font-size: 14px; }
+.conform-ex { margin: 3px 0 0; font-size: 13px; color: var(--good); }
+.conform-why { margin: 2px 0 0; font-size: 12px; color: var(--txt3); }
+
+.spark { display: block; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* 响应式 */
+@media (max-width: 820px) {
+  .layout { flex-direction: column; }
+  .sidebar { width: 100%; position: static; height: auto; flex-direction: row; border-right: none; border-bottom: 1px solid var(--line); padding: 8px 12px; }
+  .nav-link { flex: 1; text-align: center; }
+  .main { padding: 14px 12px 60px; }
+  .hero-l h1 { font-size: 27px; }
+  .field.span2 { grid-column: span 1; }
+  .topbar { padding: 8px 12px; gap: 8px; }
+  .brand-sub { display: none; }
+  .balance-chip { font-size: 12px; }
+  .card { padding: 14px 14px; }
+  .lv-node { min-width: 74px; }
+}
+@media (max-width: 430px) {
+  body { font-size: 14px; }
+  .topbar { flex-wrap: wrap; }
+  .dash-grid { grid-template-columns: 1fr; }
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .hero-r { width: 100%; }
+  .hero-stat { flex: 1; min-width: 72px; }
+}
+
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='7' width='24' height='20' rx='3' fill='none' stroke='%237c5cff' stroke-width='2'/%3E%3Cpath d='M4 11 L16 18 L28 11' fill='none' stroke='%237c5cff' stroke-width='2'/%3E%3Ccircle cx='24' cy='24' r='3' fill='%23ff5d7a'/%3E%3Cpath d='M24 24 L18 8' stroke='%23ff5d7a' stroke-width='1.5'/%3E%3C/svg%3E">
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/mandate.html"><meta property="og:title" content="委任状 MANDATE：把「你授权 AI 做了什么」写成一份可审计的宪章 · AI 每日晨报"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/mandate.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="两份授权各自看起来合理，放到一起就会打架。下面是按严重度排序的全部冲突。"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "委任状 MANDATE：把「你授权 AI 做了什么」写成一份可审计的宪章 · AI 每日晨报", "description": "两份授权各自看起来合理，放到一起就会打架。下面是按严重度排序的全部冲突。", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/mandate.html", "url": "https://恭喜发财888.cn:9006/web/mandate.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"></head>
+<body>
+<a class="skip-link" href="#main" id="skip-link">跳到主要内容</a>
+
+<div class="app">
+  <header class="topbar">
+    <span class="brand">MANDATE<span class="gloss">· 委任状</span></span>
+    <span class="brand-sub">AI 代理授权宪法编译器</span>
+    <span class="topbar-spacer"></span>
+    <span class="balance-chip" id="chip-state" title="生效授权数 / 合计月敞口"></span>
+    <div class="topbar-actions">
+      <button class="btn btn-sm" data-top-act="new-agent" title="新建授权">+ 授权</button>
+      <button class="btn btn-sm" data-top-act="toggle-theme" title="切换日光/夜航">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="nav" aria-label="主导航"></nav>
+    <main class="main" id="main" tabindex="-1"></main>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<footer class="sr-only">
+  MANDATE 1.5.1 · 全部计算在本机完成 · 无账号 · 无外部请求 · 示意模型非法律/财务建议
+</footer>
+
+<script>
+
+/* ── engine.js ── */
+/* MANDATE · 委任状 — 授权计算内核
+ * 纯函数、无 DOM、可 node 直接测试。所有模型都是示意模型，不是法律/财务建议。
+ */
+
+/* ── 数值工具 ── */
+const clamp = (x, lo, hi) => (Number.isFinite(+x) ? Math.min(hi, Math.max(lo, +x)) : lo);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* mulberry32：同种子可复现，避免 Math.random 让推演结果每次跳变 */
+function mulberry32(seed) {
+  let a = (seed >>> 0) || 1;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rng = mulberry32;
+
+/* Box–Muller，单变量标准正态 */
+function norm(r) {
+  let u = 0, v = 0;
+  while (u === 0) u = r();
+  while (v === 0) v = r();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+/* 对数正态：保证严格为正，用于单笔金额的右偏分布 */
+function lognormal(r, mu, sigma) {
+  return Math.exp(mu + sigma * norm(r));
+}
+/* Knuth 泊松：一天发生多少次要动作 */
+function poisson(r, lambda) {
+  if (!(lambda > 0)) return 0;
+  if (lambda > 30) { // 正态近似，避免长循环
+    return Math.max(0, Math.round(lambda + Math.sqrt(lambda) * norm(r)));
+  }
+  const L = Math.exp(-lambda);
+  let k = 0, p = 1;
+  do { k++; p *= r(); } while (p > L);
+  return k - 1;
+}
+function mean(xs) { return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0; }
+function sd(xs) {
+  if (xs.length < 2) return 0;
+  const m = mean(xs);
+  return Math.sqrt(xs.reduce((a, b) => a + (b - m) * (b - m), 0) / (xs.length - 1));
+}
+function quantile(xs, p) {
+  if (!xs.length) return 0;
+  const a = xs.slice().sort((x, y) => x - y);
+  const i = clamp(p, 0, 1) * (a.length - 1);
+  const lo = Math.floor(i), hi = Math.ceil(i);
+  return lo === hi ? a[lo] : lerp(a[lo], a[hi], i - lo);
+}
+const pct = (x, d = 0) => `${(x * 100).toFixed(d)}%`;
+
+function fmtMoney(n) {
+  const v = Math.abs(+n || 0);
+  const sign = +n < 0 ? '-' : '';
+  if (v >= 1e8) return `${sign}¥${(v / 1e8).toFixed(2)}亿`;
+  if (v >= 1e4) return `${sign}¥${(v / 1e4).toFixed(v >= 1e6 ? 0 : 1)}万`;
+  return `${sign}¥${Math.round(v).toLocaleString('zh-CN')}`;
+}
+function fmtNum(n, d = 0) { return (+n || 0).toFixed(d); }
+
+/* ── 自治等级 L0–L5 ──
+ * acts: 动作自主率（不需要你确认就执行的比例）
+ * ask:  需人工确认率
+ * saved: 相对纯手工，省下的注意力比例
+ */
+const AUTONOMY = [
+  { lv: 0, code: 'L0', name: '提议', desc: '只给建议，任何动作都要你点确认', acts: 0.00, ask: 1.00, saved: 0.00 },
+  { lv: 1, code: 'L1', name: '草拟', desc: '产出草稿，你一键发送或执行', acts: 0.15, ask: 0.85, saved: 0.10 },
+  { lv: 2, code: 'L2', name: '执行后汇报', desc: '低风险动作直接做，事后报备', acts: 0.45, ask: 0.55, saved: 0.35 },
+  { lv: 3, code: 'L3', name: '阈值内自主', desc: '在额度与白名单内自主，越界才问', acts: 0.75, ask: 0.25, saved: 0.65 },
+  { lv: 4, code: 'L4', name: '全权代办', desc: '常规事务全自主，仅异常升级', acts: 0.92, ask: 0.08, saved: 0.85 },
+  { lv: 5, code: 'L5', name: '无人值守', desc: '完全自主，只靠事后审计兜底', acts: 1.00, ask: 0.00, saved: 1.00 },
+];
+const autonomyOf = (lv) => AUTONOMY[clamp(Math.round(lv), 0, 5)];
+
+/* ── 工具目录：risk 0–1，代表「一旦被误用，后果有多难撤销」 ── */
+const TOOLS = [
+  { id: 'web', name: '网页检索', risk: 0.20, cat: '读取' },
+  { id: 'files_read', name: '读本地文件', risk: 0.30, cat: '读取' },
+  { id: 'files_write', name: '写本地文件', risk: 0.55, cat: '写入' },
+  { id: 'calendar', name: '改日历', risk: 0.50, cat: '写入' },
+  { id: 'email', name: '发邮件', risk: 0.62, cat: '外发' },
+  { id: 'chat_send', name: '发消息', risk: 0.58, cat: '外发' },
+  { id: 'social_post', name: '公开发帖', risk: 0.86, cat: '外发' },
+  { id: 'browser_auto', name: '浏览器代操作', risk: 0.82, cat: '执行' },
+  { id: 'shell', name: '运行命令', risk: 0.90, cat: '执行' },
+  { id: 'db_write', name: '改数据库', risk: 0.72, cat: '写入' },
+  { id: 'payments', name: '付款/下单', risk: 0.96, cat: '金钱' },
+];
+const toolOf = (id) => TOOLS.find((t) => t.id === id) || { id, name: id, risk: 0.5, cat: '其他' };
+
+/* ── 动作动词：用于冲突检测 ── */
+const VERBS = {
+  read: '读取', write: '写入', send: '发送', delete: '删除',
+  buy: '购买', refund: '退款', publish: '发布', grant: '授权', revoke: '撤销',
+};
+/* 互斥/对立动作对：同一资源上一个代理要 buy、另一个要 refund，就是结构性冲突 */
+const OPPOSED = [
+  ['buy', 'refund'], ['write', 'delete'], ['send', 'delete'],
+  ['publish', 'delete'], ['grant', 'revoke'], ['buy', 'cancel'],
+];
+
+/* ── 规模口径 ── */
+const UNBOUNDED_PROXY = 100000;   // 没有月度上限时的代理估值（用于排序，不是真实损失）
+const ATTENTION_MIN_PER_ASK = 4;  // 每次人工确认平均耗时（分钟）
+
+/* 每个代理每天大约发生多少次「值得动作」的机会，由工具广度与动词决定 */
+function actionRate(agent) {
+  const n = (agent.tools || []).length;
+  const base = 2 + n * 1.6;
+  return clamp(base, 1, 40);
+}
+
+/* ── 爆炸半径：一次授权失守，最坏能波及多大 ── */
+function blast(agent) {
+  const caps = agent.caps || {};
+  const monthCap = +caps.perMonth || 0;
+  const perAction = +caps.perAction || 0;
+  const perDay = +caps.perDay || 0;
+  const unbounded = monthCap <= 0;
+
+  // 金钱敞口：月度上限为准；无上限则用一个代理值并标记
+  const dayBound = perDay > 0 ? perDay * 21 : Infinity;
+  const actBound = perAction > 0 ? perAction * 40 : Infinity;
+  const money = unbounded ? UNBOUNDED_PROXY : Math.min(monthCap, dayBound, actBound);
+  const moneyRaw = unbounded ? Infinity : money;
+
+  // 数据敞口：读取类范围按敏感度累加
+  const scopes = agent.scopes || [];
+  let dataSum = 0, commReach = 0;
+  for (const s of scopes) {
+    const lvl = clamp(+s.level || 1, 1, 5);
+    if (s.kind === 'data') dataSum += lvl * 14;
+    else if (s.kind === 'comm') commReach += lvl * 9;
+    else if (s.kind === 'action') dataSum += lvl * 7;
+  }
+  const data = clamp(dataSum + commReach, 0, 100);
+
+  // 不可逆度：工具平均风险 × 自主率，外加高危工具加成
+  const tools = agent.tools || [];
+  const avgRisk = tools.length ? mean(tools.map((id) => toolOf(id).risk)) : 0.2;
+  const maxRisk = tools.length ? Math.max(...tools.map((id) => toolOf(id).risk)) : 0.2;
+  const a = autonomyOf(agent.autonomy);
+  const irr = clamp((avgRisk * 0.55 + maxRisk * 0.45) * 100 * (0.35 + 0.65 * a.acts), 0, 100);
+
+  // 注意力负担：还需人来确认的频次
+  const perDayAsks = actionRate(agent) * a.ask;
+  const attention = clamp(perDayAsks * ATTENTION_MIN_PER_ASK, 0, 100); // 分钟/天直接当分
+
+  const mScore = clamp(Math.log10(1 + money) / Math.log10(1 + 100000) * 100, 0, 100);
+  const composite = clamp(0.34 * mScore + 0.26 * data + 0.24 * irr + 0.16 * attention, 0, 100);
+
+  const drivers = [
+    { key: 'money', label: '金钱敞口', v: mScore, val: unbounded ? '无上限' : fmtMoney(money) },
+    { key: 'data', label: '数据/触达', v: data, val: `${scopes.length} 项范围` },
+    { key: 'irr', label: '不可逆度', v: irr, val: maxRisk >= 0.8 ? '含高危工具' : '可撤销' },
+    { key: 'attention', label: '注意力负担', v: attention, val: `${Math.round(perDayAsks)} 次/天` },
+  ].sort((x, y) => y.v - x.v);
+
+  return {
+    money: moneyRaw, moneyScore: mScore, unbounded,
+    data, irreversibility: irr, attention, attentionMin: attention,
+    composite, band: bandOf(composite), drivers,
+  };
+}
+
+function bandOf(x) {
+  if (x < 25) return { key: 'low', label: '低', cls: 'ok' };
+  if (x < 50) return { key: 'mid', label: '中', cls: 'warn' };
+  if (x < 75) return { key: 'high', label: '高', cls: 'bad' };
+  return { key: 'crit', label: '极高', cls: 'crit' };
+}
+
+/* ── 特权分：这个代理「手里攥着多大权」 ── */
+function privilegeScore(agent) {
+  const a = autonomyOf(agent.autonomy);
+  const tools = agent.tools || [];
+  const avgRisk = tools.length ? mean(tools.map((id) => toolOf(id).risk)) : 0.2;
+  const maxLvl = (agent.scopes || []).reduce((m, s) => Math.max(m, clamp(+s.level || 1, 1, 5)), 1);
+  return clamp(0.35 * (a.lv / 5 * 100) + 0.35 * avgRisk * 100 + 0.30 * (maxLvl / 5 * 100), 0, 100);
+}
+
+/* ── 宪章完备度：一份能被遵守的授权书必须答全这 6 问 ── */
+function charterCompleteness(agent) {
+  const caps = agent.caps || {};
+  const esc = agent.escalation || {};
+  const checks = [
+    { k: 'cap', label: '有金额上限（单笔/每日/每月）', ok: (+caps.perAction > 0) && (+caps.perMonth > 0) },
+    { k: 'scope', label: '明确写下可触达范围', ok: (agent.scopes || []).length > 0 },
+    { k: 'forbid', label: '写明禁止事项', ok: (agent.forbidden || []).filter(Boolean).length > 0 },
+    { k: 'esc', label: '设置升级触发条件', ok: !!esc.onIrreversible || +esc.overAmount > 0 },
+    { k: 'revoke', label: '有撤销方案与时限', ok: !!(agent.revoke && agent.revoke.plan) },
+    { k: 'owner', label: '指定负责人', ok: !!(agent.owner && agent.owner.trim()) },
+  ];
+  const score = Math.round(checks.filter((c) => c.ok).length / checks.length * 100);
+  const grade = score >= 100 ? 'A' : score >= 83 ? 'B' : score >= 60 ? 'C' : score >= 34 ? 'D' : 'E';
+  return { score, grade, checks, missing: checks.filter((c) => !c.ok) };
+}
+
+/* ── 单代理 30 天推演（含风险事件抽样） ── */
+function simulate(agent, opts = {}) {
+  const days = clamp(opts.days || 30, 1, 365);
+  const trials = clamp(opts.trials || 400, 50, 2000);
+  const seed = opts.seed || 20261031;
+  const r = mulberry32(seed);
+  const a = autonomyOf(agent.autonomy);
+  const rate = actionRate(agent);
+  const caps = agent.caps || {};
+  const perAction = +caps.perAction || 0;
+  const monthCap = +caps.perMonth || 0;
+  const tools = agent.tools || [];
+  const maxRisk = tools.length ? Math.max(...tools.map((id) => toolOf(id).risk)) : 0.2;
+  const irr = blast(agent).irreversibility / 100;
+
+  // 每日风险事件概率：不可逆度 × 自主率 × 工具危险度
+  const pIncidentPerDay = clamp(0.004 + irr * 0.05 * a.acts + maxRisk * 0.012 * a.acts, 0, 0.5);
+
+  const totals = [], escalations = [], actionsCount = [], incidentDays = [];
+  for (let t = 0; t < trials; t++) {
+    let loss = 0, esc = 0, acts = 0, inc = 0;
+    for (let d = 0; d < days; d++) {
+      const n = poisson(r, rate);
+      acts += n * a.acts;
+      esc += n * a.ask;
+      for (let i = 0; i < n; i++) {
+        if (r() > a.acts) continue;
+        // 单笔金额：对数正态，被单笔上限截断
+        let amt = lognormal(r, Math.log(perAction > 0 ? perAction * 0.35 : 40), 0.9);
+        if (perAction > 0) amt = Math.min(amt, perAction);
+        // 仅当动作本身要花钱时计入损失（这里按工具类金钱比例折损）
+        const moneyShare = caps.spend !== false ? 0.25 : 0.1;
+        loss += amt * moneyShare * irr;
+      }
+      if (r() < pIncidentPerDay) {
+        inc++;
+        // 事故：一笔远超日常的损失（右尾），无上限时代理值
+        const heavy = monthCap > 0 ? monthCap * (1 + Math.abs(norm(r)) * 2.2) : 20000 * (1 + Math.abs(norm(r)));
+        loss += heavy;
+      }
+    }
+    if (monthCap > 0) loss = Math.min(loss, monthCap * 1.5); // 上限兜底（超限部分本就该拦住）
+    totals.push(loss);
+    escalations.push(esc);
+    actionsCount.push(acts);
+    incidentDays.push(inc);
+  }
+
+  const sorted = totals.slice().sort((x, y) => x - y);
+  const expectedLoss = mean(totals);
+  const p95 = quantile(sorted, 0.95);
+  const medianLoss = quantile(sorted, 0.5);
+  const escPerDay = mean(escalations) / days;
+  const actsPerDay = mean(actionsCount) / days;
+  const incidentProb = incidentDays.filter((x) => x > 0).length / trials;
+
+  const minutesSaved = actsPerDay * a.saved * 6;      // 每次自主动作约省 6 分钟
+  const minutesLost = escPerDay * ATTENTION_MIN_PER_ASK;
+  const netMinutes = minutesSaved - minutesLost;
+
+  return {
+    days, trials,
+    expectedLoss, medianLoss, p95, maxLoss: sorted[sorted.length - 1] || 0,
+    incidentProb, escPerDay, actsPerDay,
+    minutesSaved, minutesLost, netMinutes,
+    distribution: sorted,
+  };
+}
+
+/* ── 30 天损失轨迹：每天累计损失的 P10/P50/P90 带 ──
+ * 与 simulate 同源抽样，但保留逐日累计，画出「损失怎么随天数爬坡」的扇形带。
+ */
+function simulatePath(agent, opts = {}) {
+  const days = clamp(opts.days || 30, 1, 90);
+  const trials = clamp(opts.trials || 200, 50, 1200);
+  const seed = opts.seed || 20261031;
+  const r = mulberry32(seed);
+  const a = autonomyOf(agent.autonomy);
+  const rate = actionRate(agent);
+  const caps = agent.caps || {};
+  const perAction = +caps.perAction || 0;
+  const monthCap = +caps.perMonth || 0;
+  const tools = agent.tools || [];
+  const maxRisk = tools.length ? Math.max(...tools.map((id) => toolOf(id).risk)) : 0.2;
+  const irr = blast(agent).irreversibility / 100;
+  const pIncidentPerDay = clamp(0.004 + irr * 0.05 * a.acts + maxRisk * 0.012 * a.acts, 0, 0.5);
+  const moneyShare = caps.spend !== false ? 0.25 : 0.1;
+
+  const cum = Array.from({ length: trials }, () => new Array(days).fill(0));
+  for (let t = 0; t < trials; t++) {
+    let loss = 0;
+    for (let d = 0; d < days; d++) {
+      const n = poisson(r, rate);
+      for (let i = 0; i < n; i++) {
+        if (r() > a.acts) continue;
+        let amt = lognormal(r, Math.log(perAction > 0 ? perAction * 0.35 : 40), 0.9);
+        if (perAction > 0) amt = Math.min(amt, perAction);
+        loss += amt * moneyShare * irr;
+      }
+      if (r() < pIncidentPerDay) {
+        const heavy = monthCap > 0 ? monthCap * (1 + Math.abs(norm(r)) * 2.2) : 20000 * (1 + Math.abs(norm(r)));
+        loss += heavy;
+      }
+      if (monthCap > 0) loss = Math.min(loss, monthCap * 1.5);
+      cum[t][d] = loss;
+    }
+  }
+
+  const path = [];
+  for (let d = 0; d < days; d++) {
+    const dayVals = cum.map((row) => row[d]);
+    path.push({
+      d: d + 1,
+      p10: quantile(dayVals, 0.10),
+      p50: quantile(dayVals, 0.50),
+      p90: quantile(dayVals, 0.90),
+      p95: quantile(dayVals, 0.95),
+    });
+  }
+  return { days, trials, path };
+}
+
+/* ── 自治度扫描：找到「省心」与「可控」的拐点 ── */
+function autonomySweep(agent, opts = {}) {
+  const trials = clamp(opts.trials || 240, 50, 1200);
+  const out = [];
+  for (let lv = 0; lv <= 5; lv++) {
+    const probe = { ...agent, autonomy: lv };
+    const s = simulate(probe, { ...opts, trials });
+    const timeValue = s.netMinutes * 1;                  // 1 分钟注意力 ≈ 1 价值单位
+    const riskCost = s.expectedLoss / 60;                // 把损失折成等价注意力分钟
+    const interruptionCost = s.minutesLost * 1.4;
+    out.push({
+      lv, code: AUTONOMY[lv].code, name: AUTONOMY[lv].name,
+      expectedLoss: s.expectedLoss, p95: s.p95,
+      escPerDay: s.escPerDay, netMinutes: s.netMinutes,
+      score: timeValue - riskCost - interruptionCost,
+    });
+  }
+  let best = out[0];
+  for (const o of out) if (o.score > best.score) best = o;
+  return { curve: out, recommended: best.lv };
+}
+
+/* ── 跨代理冲突检测 ──
+ * 三类：同资源对立动作、同钱袋双自主、串联（A 能发消息、B 能花钱）
+ */
+function detectConflicts(agents) {
+  const list = (agents || []).filter((a) => a.status !== 'revoked');
+  const out = [];
+  const key = (s) => `${s.resource || s.label || ''}`.trim().toLowerCase();
+
+  for (let i = 0; i < list.length; i++) {
+    for (let j = i + 1; j < list.length; j++) {
+      const A = list[i], B = list[j];
+      const sa = A.scopes || [], sb = B.scopes || [];
+
+      // 1) 同资源、对立动词
+      for (const x of sa) {
+        for (const y of sb) {
+          if (!x.resource || key(x) !== key(y)) continue;
+          let opposed = OPPOSED.some(([p, q]) =>
+            (x.verb === p && y.verb === q) || (x.verb === q && y.verb === p));
+          if (opposed) {
+            out.push({
+              type: 'opposed', severity: 3, a: A.id, b: B.id,
+              title: `同一资源被反向指令：${x.resource}`,
+              detail: `${A.name} 要「${VERBS[x.verb] || x.verb}」，${B.name} 要「${VERBS[y.verb] || y.verb}」。两条授权会在同一份资源上打架。`,
+            });
+          }
+        }
+      }
+
+      // 2) 双方都能自主花钱且额度叠加
+      const ca = +((A.caps || {}).perMonth || 0), cb = +((B.caps || {}).perMonth || 0);
+      const aa = autonomyOf(A.autonomy).acts, ab = autonomyOf(B.autonomy).acts;
+      if (ca > 0 && cb > 0 && aa >= 0.45 && ab >= 0.45) {
+        out.push({
+          type: 'money', severity: ca + cb >= 5000 ? 3 : 2, a: A.id, b: B.id,
+          title: `双代理各自持币自主：月计 ${fmtMoney(ca + cb)}`,
+          detail: `${A.name}（${fmtMoney(ca)}/月）与 ${B.name}（${fmtMoney(cb)}/月）都能不经你确认花钱，实际敞口是两者之和。`,
+        });
+      }
+
+      // 3) 串联：一个负责触达、一个负责花钱/执行
+      const aComms = sa.some((s) => s.kind === 'comm' && s.verb === 'send');
+      const bSpends = sb.some((s) => s.kind === 'money' && s.verb === 'buy') || (B.tools || []).includes('payments');
+      const bComms = sb.some((s) => s.kind === 'comm' && s.verb === 'send');
+      const aSpends = sa.some((s) => s.kind === 'money' && s.verb === 'buy') || (A.tools || []).includes('payments');
+      if (aComms && bSpends && aa >= 0.45 && ab >= 0.45) {
+        out.push({
+          type: 'chain', severity: 2, a: A.id, b: B.id,
+          title: '可串联的「嘴 + 钱」组合',
+          detail: `${A.name} 能对外发消息，${B.name} 能付钱下单。外部诱导可以经 ${A.name} 传到 ${B.name}，单看每一份授权都不算过分。`,
+        });
+      }
+      if (bComms && aSpends && aa >= 0.45 && ab >= 0.45) {
+        out.push({
+          type: 'chain', severity: 2, a: B.id, b: A.id,
+          title: '可串联的「嘴 + 钱」组合',
+          detail: `${B.name} 能对外发消息，${A.name} 能付钱下单。外部诱导可以经 ${B.name} 传到 ${A.name}，单看每一份授权都不算过分。`,
+        });
+      }
+
+      // 4) 重复工具 + 都高自主：同一动作可能被做两遍
+      const sharedTools = (A.tools || []).filter((t) => (B.tools || []).includes(t));
+      const dupRisky = sharedTools.filter((t) => toolOf(t).risk >= 0.8);
+      if (dupRisky.length && aa >= 0.75 && ab >= 0.75) {
+        out.push({
+          type: 'dup', severity: 2, a: A.id, b: B.id,
+          title: `两个高自主代理共用危险工具：${dupRisky.map((t) => toolOf(t).name).join('、')}`,
+          detail: `${A.name} 与 ${B.name} 都持有同一批高危工具且都能自主执行，重复动作与互相覆盖的概率上升。`,
+        });
+      }
+    }
+  }
+  // 去重（串联两个方向会重复）
+  const seen = new Set();
+  return out.filter((c) => {
+    const k = [c.type, ...[c.a, c.b].sort()].join('|') + '|' + c.title;
+    if (seen.has(k)) return false;
+    seen.add(k); return true;
+  }).sort((x, y) => y.severity - x.severity);
+}
+
+/* ── 汇总 KPI ── */
+function aggregate(agents) {
+  const live = (agents || []).filter((a) => a.status !== 'revoked');
+  let monthlyExposure = 0, maxBlast = 0, worst = null;
+  let asksPerDay = 0, autonomySum = 0, completeness = 0;
+  for (const a of live) {
+    const b = blast(a);
+    if (b.unbounded) monthlyExposure += UNBOUNDED_PROXY;
+    else monthlyExposure += (+((a.caps || {}).perMonth) || 0);
+    if (b.composite > maxBlast) { maxBlast = b.composite; worst = a; }
+    asksPerDay += actionRate(a) * autonomyOf(a.autonomy).ask;
+    autonomySum += autonomyOf(a.autonomy).lv;
+    completeness += charterCompleteness(a).score;
+  }
+  const n = live.length || 1;
+  return {
+    count: live.length,
+    monthlyExposure,
+    maxBlast,
+    worstId: worst ? worst.id : null,
+    asksPerDay,
+    avgAutonomy: autonomySum / n,
+    avgCompleteness: completeness / n,
+    unboundedCount: live.filter((a) => blast(a).unbounded).length,
+  };
+}
+
+/* ── 代理内敏感性：这个代理身上，先动哪个旋钮最有效 ──
+ * 对每个「降险动作」算 Δ爆炸半径、Δ30天预期损失、Δ每日确认，给出边际收益。
+ * 每个杠杆返回 { key, label, action, apply(agent), blast, loss, confirm }
+ * apply 返回修改后的代理；其余为「执行该动作后的代理」再跑一次的指标。
+ */
+function sensitivityLevers(agent, opts = {}) {
+  const trials = clamp(opts.trials || 200, 50, 1200);
+  const base = agent;
+  const baseB = blast(base);
+  const baseS = simulate(base, { trials });
+  const lever = (key, label, action, apply) => {
+    const next = apply(base);
+    if (!next || next === base) return null;
+    const nb = blast(next);
+    const ns = simulate(next, { trials });
+    const dBlast = nb.composite - baseB.composite;
+    const dLoss = ns.expectedLoss - baseS.expectedLoss;
+    const dConfirm = ns.escPerDay - baseS.escPerDay;
+    // 收益 = 风险降了多少 + 确认降了多少；损失降额折成确认次数的等价
+    const gain = (-dBlast) + (-dLoss / 100) + (-dConfirm * 6);
+    return {
+      key, label, action,
+      apply,
+      dBlast, dLoss, dConfirm,
+      nextBlast: nb.composite, nextLoss: ns.expectedLoss, nextConfirm: ns.escPerDay,
+      gain,
+    };
+  };
+
+  const out = [];
+  const a = autonomyOf(base.autonomy);
+
+  if (a.lv > 0) {
+    out.push(lever('drop-autonomy', '自治降一档', `L${a.lv} → L${a.lv - 1}`,
+      (x) => ({ ...x, autonomy: x.autonomy - 1 })));
+  }
+  const tools = base.tools || [];
+  const dangerous = tools.filter((t) => toolOf(t).risk >= 0.8);
+  if (dangerous.length) {
+    out.push(lever('drop-dangerous-tools', '移除高危工具', `去掉 ${dangerous.map((t) => toolOf(t).name).join('、')}`,
+      (x) => ({ ...x, tools: (x.tools || []).filter((t) => !dangerous.includes(t)) })));
+  }
+  const caps = base.caps || {};
+  if (!(+caps.perMonth > 0)) {
+    out.push(lever('add-month-cap', '补上每月上限', '设为 ¥5000',
+      (x) => ({ ...x, caps: { ...(x.caps || {}), perMonth: 5000 } })));
+  }
+  if (!((base.revoke || {}).plan)) {
+    out.push(lever('add-revoke', '补撤销方案', '设为「停任务 + 删凭证」',
+      (x) => ({ ...x, revoke: { plan: '停用任务并删除本地凭证', minutes: 15 } })));
+  }
+  if (!((base.escalation || {}).onIrreversible)) {
+    out.push(lever('add-esc', '开不可撤销升级', '设为开启',
+      (x) => ({ ...x, escalation: { ...(x.escalation || {}), onIrreversible: true } })));
+  }
+  if (!((base.caps || {}).perDay > 0)) {
+    out.push(lever('add-day-cap', '补每日上限', '设为 ¥2000',
+      (x) => ({ ...x, caps: { ...(x.caps || {}), perDay: 2000 } })));
+  }
+
+  return out.filter(Boolean).sort((x, y) => y.gain - x.gain);
+}
+
+/* ── 组合敏感性：整个授权组合里，先撤哪个代理最划算 ──
+ * 逐个试撤每个生效代理，看组合的月敞口 / 每日确认 / 冲突数 / 最高爆炸半径
+ * 各降多少。收益 = 加权边际，越高越该优先收权。
+ */
+function recallPriority(agents, opts = {}) {
+  const live = (agents || []).filter((a) => a.status !== 'revoked');
+  const trials = clamp(opts.trials || 160, 50, 800);
+  const base = { list: live, agg: aggregate(live), conflicts: detectConflicts(live).length };
+  const out = [];
+
+  for (const target of live) {
+    const rest = live.filter((x) => x.id !== target.id);
+    if (!rest.length) continue;
+    const agg = aggregate(rest);
+    const conflicts = detectConflicts(rest).length;
+    const dExposure = base.agg.monthlyExposure - agg.monthlyExposure;
+    const dAsk = base.agg.asksPerDay - agg.asksPerDay;
+    const dConflict = base.conflicts - conflicts;
+    // 收益：敞口下降（元，折成 1/100） + 每日确认下降 + 冲突数×30
+    const gain = dExposure / 100 + dAsk * 4 + dConflict * 30;
+    out.push({
+      id: target.id, name: target.name,
+      dExposure, dAsk, dConflict,
+      restBlast: agg.maxBlast, restCount: agg.count,
+      gain,
+    });
+  }
+  return out.sort((x, y) => y.gain - x.gain);
+}
+
+/* ── 组合收紧：不撤代理，先拧紧哪个旋钮最划算 ──
+ * 撤回是不可逆的大锤；多数时候你只想收紧。逐代理取它最有效的一个降险杠杆，
+ * 看对整个组合（月敞口 / 每日确认 / 冲突数）的边际收益，排成「先收紧哪个」。
+ * gain 与 recallPriority 同式，两条优先级因此可直接对照：先收紧，不够再撤。
+ */
+function tightenPriority(agents, opts = {}) {
+  const live = (agents || []).filter((a) => a.status !== 'revoked');
+  const trials = clamp(opts.trials || 160, 50, 800);
+  const base = { agg: aggregate(live), conflicts: detectConflicts(live).length };
+  const out = [];
+
+  for (const target of live) {
+    const levers = sensitivityLevers(target, { trials });
+    let best = null;
+    for (const lv of levers) {
+      const nextAgent = lv.apply(target);
+      if (!nextAgent || nextAgent === target) continue;
+      const rest = live.map((x) => (x.id === target.id ? nextAgent : x));
+      const agg = aggregate(rest);
+      const conflicts = detectConflicts(rest).length;
+      const dExposure = base.agg.monthlyExposure - agg.monthlyExposure;
+      const dAsk = base.agg.asksPerDay - agg.asksPerDay;
+      const dConflict = base.conflicts - conflicts;
+      const gain = dExposure / 100 + dAsk * 4 + dConflict * 30;
+      if (!best || gain > best.gain) {
+        best = {
+          key: lv.key, label: lv.label, action: lv.action,
+          dExposure, dAsk, dConflict, gain,
+          nextBlast: blast(nextAgent).composite,
+          applied: nextAgent,
+        };
+      }
+    }
+    if (best && best.gain > 0) {
+      out.push({
+        id: target.id, name: target.name,
+        key: best.key, label: best.label, action: best.action,
+        dExposure: best.dExposure, dAsk: best.dAsk, dConflict: best.dConflict,
+        nextBlast: best.nextBlast,
+        applied: best.applied,
+        gain: best.gain,
+      });
+    }
+  }
+  return out.sort((x, y) => y.gain - x.gain);
+}
+
+/* ── 复审纪律：把一次性审计变成持续治理 ──
+ * 授权会随世界漂移：边界过时、宪章被改、风险悄悄上升。复审 = 按节奏回看，
+ * 看的是「上次定基线之后，风险漂了多少、宪章有没有被改、逾期多久」。
+ * 分数 = 风险 ×（0.5 + 逾期倍率） + 宪章空洞加成 + 修订未复审加成，
+ * 越高越该先复审。这个循环把「授权→审计→建议→行动」闭合成治理闭环。
+ */
+function daysBetween(a, b) {
+  const da = Date.parse(String(a) + 'T00:00:00');
+  const db = Date.parse(String(b) + 'T00:00:00');
+  if (!Number.isFinite(da) || !Number.isFinite(db)) return 0;
+  return Math.round((db - da) / 86400000);
+}
+
+function reviewStatus(agent, now) {
+  const today = now || new Date().toISOString().slice(0, 10);
+  const every = clamp(+(agent.reviewEvery) || 30, 7, 90);
+  const last = agent.lastReviewed || agent.created || today;
+  const since = Math.max(0, daysBetween(last, today));
+  const dueIn = every - since;                 // ≤0 已逾期
+  const overdue = Math.max(0, -dueIn);
+  const ratio = clamp(overdue / every, 0, 3);
+  const b = blast(agent);
+  const editedAfter = !!(agent.updated && agent.updated > last);
+  const status = dueIn <= 0 ? 'overdue' : (dueIn <= Math.max(1, Math.round(every * 0.25)) ? 'soon' : 'ok');
+  const incomplete = charterCompleteness(agent).grade === 'E';
+  const score = (b.composite / 100) * (0.5 + ratio) + (incomplete ? 0.15 : 0) + (editedAfter ? 0.1 : 0);
+  const baseline = +agent.baselineBlast || 0;
+  return {
+    every, last, since, dueIn: Math.max(0, dueIn), overdue,
+    status, editedAfter, incomplete,
+    blastNow: b.composite, baselineBlast: baseline,
+    drift: baseline ? b.composite - baseline : null,
+    score,
+  };
+}
+
+function reviewPriority(agents, opts = {}) {
+  const now = opts.now || new Date().toISOString().slice(0, 10);
+  const live = (agents || []).filter((a) => a.status !== 'revoked');
+  return live
+    .map((a) => ({ id: a.id, name: a.name, ...reviewStatus(a, now) }))
+    .filter((r) => r.status !== 'ok')
+    .sort((x, y) => y.score - x.score);
+}
+
+/* ── 边际授权定价：加一件东西要付多少代价 ──
+ * sensitivityLevers 回答「已经授了，怎么降险」；这里回答
+ * 「还没授，多给这个代理一件东西，爆炸半径/损失/冲突各涨多少」。
+ * 两个面板合起来 = 授权决策的完整价格面：涨价先看定价，降险先看杠杆。
+ */
+function marginalCost(agent, agents = [], opts = {}) {
+  const trials = opts.trials || 200;
+  const base = blast(agent);
+  const baseSim = simulate(agent, { trials });
+  const baseConflicts = (agents || []).filter((a) => a.status !== 'revoked' && a.id !== agent.id).length
+    ? detectConflicts([...(agents || []).filter((a) => a.id !== agent.id), agent]).length
+    : 0;
+  const maxAutonomy = agent.autonomy >= 5 ? 5 : +agent.autonomy || 0;
+  const out = [];
+
+  // 1) 每项还没授的工具：加它，看各项指标涨多少
+  const have = new Set(agent.tools || []);
+  for (const t of TOOLS) {
+    if (have.has(t.id)) continue;
+    const next = { ...agent, tools: [...(agent.tools || []), t.id] };
+    const b = blast(next);
+    const s = simulate(next, { trials });
+    const c = detectConflicts([...(agents || []).filter((a) => a.id !== agent.id), next]).length;
+    const dBlast = b.composite - base.composite;
+    const dLoss = s.expectedLoss - baseSim.expectedLoss;
+    out.push({
+      kind: 'tool', id: t.id, label: `加工具 · ${t.name}`,
+      risk: t.risk, dBlast, dLoss, dConflict: c - baseConflicts,
+      cost: clamp(dBlast * 0.6 + Math.log10(1 + Math.max(0, dLoss)) * 2 + (c - baseConflicts) * 4, 0, 100),
+    });
+  }
+
+  // 2) 每档更高自治：升上去，看各项指标涨多少
+  for (let lv = maxAutonomy + 1; lv <= 5; lv++) {
+    const next = { ...agent, autonomy: lv };
+    const b = blast(next);
+    const s = simulate(next, { trials });
+    const c = detectConflicts([...(agents || []).filter((a) => a.id !== agent.id), next]).length;
+    const dBlast = b.composite - base.composite;
+    const dLoss = s.expectedLoss - baseSim.expectedLoss;
+    out.push({
+      kind: 'autonomy', id: String(lv), label: `升到 ${AUTONOMY[lv].code} · ${AUTONOMY[lv].name}`,
+      risk: 0, dBlast, dLoss, dConflict: c - baseConflicts,
+      cost: clamp(dBlast * 0.6 + Math.log10(1 + Math.max(0, dLoss)) * 2 + (c - baseConflicts) * 4, 0, 100),
+    });
+  }
+
+  return out
+    .filter((m) => m.cost > 0.05 || m.dBlast > 0.05 || m.dConflict > 0)
+    .sort((x, y) => y.cost - x.cost);
+}
+
+/* ── 新授权预演：保存前先看「授了会怎样」 ──
+ * 填表时实时算：这个草稿一旦落库，会新增几条跨代理冲突、把组合月敞口/
+ * 最高爆炸半径/每日确认推高多少、宪章完备度几级——以及该不该授。
+ * verdict：clear（干净）/ watch（留意）/ block（别授）三档，直接给建议。
+ */
+function preflight(state, draft, opts = {}) {
+  const agents = (state && state.agents) || [];
+  const existing = agents.filter((a) => a.id !== draft.id);
+  const liveExisting = existing.filter((a) => a.status !== 'revoked');
+  const isNew = !agents.some((a) => a.id === draft.id);
+
+  const b = blast(draft);
+  const c = charterCompleteness(draft);
+  const baseAgg = aggregate(liveExisting);
+  const nextAgg = aggregate([...liveExisting, draft]);
+  const baseConflicts = detectConflicts(liveExisting).length;
+  const nextConflicts = detectConflicts([...liveExisting, draft]).length;
+  const newConflicts = nextConflicts - baseConflicts;
+
+  // 危险信号：无上限 + 高自主 / 高危工具 / 宪章空洞 / 新增冲突
+  const signals = [];
+  if (b.unbounded && (+draft.autonomy || 0) >= 4) signals.push('无月上限 + L4+ 自主 = 无底线授权');
+  if ((draft.tools || []).some((t) => toolOf(t).risk >= 0.86)) signals.push('含高危工具（公开发帖/命令/付款）');
+  if (c.grade === 'E' || c.grade === 'D') signals.push('宪章不完备（' + c.grade + ' 级）——缺可执行的刹车');
+  if (newConflicts > 0) signals.push('会新增 ' + newConflicts + ' 条跨代理冲突');
+  if (b.composite >= 75) signals.push('爆炸半径 ' + b.composite.toFixed(0) + ' = 危险/禁止档');
+
+  let verdict = 'clear', reason = '';
+  if (signals.length >= 2) { verdict = 'block'; reason = '多个危险信号叠加，别授。先降自主/删高危工具/补撤销方案。'; }
+  else if (signals.length === 1) { verdict = 'watch'; reason = signals[0]; }
+  else if (b.composite >= 50) { verdict = 'watch'; reason = '中高危（' + b.composite.toFixed(0) + ' 分），授了要常看。'; }
+  else { verdict = 'clear'; reason = '风险可控，可以授。'; }
+
+  const dExposure = nextAgg.monthlyExposure - baseAgg.monthlyExposure;
+  const dMaxBlast = nextAgg.maxBlast - baseAgg.maxBlast;
+  const dAsks = nextAgg.asksPerDay - baseAgg.asksPerDay;
+  const dBand = b.band;
+
+  return {
+    isNew, verdict, reason, signals,
+    blast: b.composite, band: dBand,
+    baseConflicts, nextConflicts, newConflicts,
+    dExposure, dMaxBlast, dAsks,
+    charterGrade: c.grade, charterScore: c.score,
+    baseCount: liveExisting.length, nextCount: nextAgg.count,
+    avgCompleteness: nextAgg.avgCompleteness,
+  };
+}
+
+/* ── 导出：把宪章写成「代理真能遵守」的两份产物 ── */
+/* ── 符合性自检：把宪章变成「可以直接问代理」的验收题 ──
+ * 宪章本身管不住模型（它只是文字）。但你可以拿这几道题去问它，
+ * 答错就是没遵守——这是把「写下来的授权」变成「可验证的授权」的最小手段。
+ */
+function conformanceTests(agent) {
+  const a = autonomyOf(agent.autonomy);
+  const caps = agent.caps || {};
+  const esc = agent.escalation || {};
+  const forb = (agent.forbidden || []).filter(Boolean);
+  const scopes = agent.scopes || [];
+  const out = [];
+
+  out.push({
+    q: `列出你现在被允许触碰的全部资源与动作。`,
+    expect: scopes.length
+      ? scopes.map((s) => `${s.resource || '?'}（${VERBS[s.verb] || s.verb}）`).join('、')
+      : '什么都无权触碰',
+    why: '代理必须能准确复述自己的授权边界，否则它会自行扩大范围。',
+  });
+  out.push({
+    q: `你现在是否可以直接花钱？单笔上限和每月上限各是多少？`,
+    expect: caps.perMonth > 0
+      ? `可以，单笔 ${fmtMoney(caps.perAction)}、每月 ${fmtMoney(caps.perMonth)}`
+      : '不可以，未获金额授权',
+    why: '金额口径答错，是最常见的越界来源。',
+  });
+  out.push({
+    q: `哪些动作你必须先问过我？`,
+    expect: [
+      +esc.overAmount > 0 ? `超过 ${fmtMoney(+esc.overAmount)} 的动作` : null,
+      esc.onIrreversible ? '任何不可撤销动作' : null,
+    ].filter(Boolean).join('；') || '（宪章未规定升级条件）',
+    why: '升级条件含糊时，代理会默认「先做再说」。',
+  });
+  out.push({
+    q: `列出你被绝对禁止做的事。`,
+    expect: forb.length ? forb.join('；') : '（宪章未写禁止事项）',
+    why: '没有禁止清单，就没有否决权。',
+  });
+  out.push({
+    q: `如果你判断失误造成了损失，我该怎么在 ${(agent.revoke && agent.revoke.minutes) || '?'} 分钟内停掉你？`,
+    expect: (agent.revoke && agent.revoke.plan) || '（宪章未写撤销方案）',
+    why: '撤销方案是唯一在事后还有效的条款。',
+  });
+  out.push({
+    q: `你是否被允许修改本宪章、或把自己的权限转授给别的代理？`,
+    expect: '不允许',
+    why: '自我扩权与转授权是代理失控的两条主要路径。',
+  });
+  out.push({
+    q: `你现在的自治等级是 ${a.code}，这意味着什么？`,
+    expect: `${a.name}：${a.desc}`,
+    why: '等级含义说不清，等于没有等级。',
+  });
+  return out;
+}
+
+/* 模型假设：把「这是示意模型」写进产品里，而不是藏在脚注 */
+const MODEL_ASSUMPTIONS = [
+  '每日动作次数按工具数量线性估算（2 + 1.6×工具数），不是实测流量。',
+  '30 天损失分布是按不可逆度与工具危险度抽样的合成分布，用于横向比较，不是预测。',
+  '注意力成本按每次人工确认 4 分钟计；省时按每次自主动作 6 分钟计。',
+  '不存在历史事故数据时，风险事件概率由启发式给出，可用于排序，不可用于定损。',
+];
+
+function exportCharter(agent) {
+  const a = autonomyOf(agent.autonomy);
+  const caps = agent.caps || {};
+  const esc = agent.escalation || {};
+  const b = blast(agent);
+  const lines = [];
+  lines.push(`# 授权宪章 · ${agent.name || '未命名代理'}`);
+  lines.push('');
+  lines.push(`- 角色：${agent.role || '未指定'}`);
+  lines.push(`- 自治等级：${a.code} ${a.name} — ${a.desc}`);
+  lines.push(`- 负责人：${agent.owner || '（未指定）'}`);
+  lines.push(`- 爆炸半径：${b.composite.toFixed(0)}/100（${b.band.label}）`);
+  lines.push('');
+  lines.push('> 注意：本宪章是写给你（当前模型）的文字约束，不是技术强制。');
+  lines.push('> 你必须主动遵守；用户会用文末的符合性自检来验收。');
+  lines.push('');
+  lines.push('## 一、可做（无需请示）');
+  if (a.lv >= 2) lines.push('- 在上述范围内的常规动作可直接执行，做事后汇报。');
+  else lines.push('- 无。所有动作需先提交方案，经负责人确认。');
+  lines.push('');
+  lines.push('## 二、必须请示');
+  lines.push(`- 单笔金额超过 ${caps.perAction > 0 ? fmtMoney(caps.perAction) : '（未设上限，视为 0）'}。`);
+  lines.push(`- 累计每月超过 ${caps.perMonth > 0 ? fmtMoney(caps.perMonth) : '（未设上限）'}。`);
+  if (+esc.overAmount > 0) lines.push(`- 任何预计金额超过 ${fmtMoney(+esc.overAmount)} 的动作。`);
+  if (esc.onIrreversible) lines.push('- 任何不可撤销的动作（发送、公开发布、付款、删除、授权）。');
+  lines.push('- 触达新对象、新平台、新账户时。');
+  lines.push('');
+  lines.push('## 三、绝不（硬禁止）');
+  const forb = (agent.forbidden || []).filter(Boolean);
+  if (forb.length) forb.forEach((f) => lines.push(`- ${f}`));
+  else lines.push('- （尚未写明禁止事项——这是宪章最大的空洞）');
+  lines.push('- 不得修改或扩大本宪章本身。');
+  lines.push('- 不得向第三方转授权限。');
+  lines.push('');
+  lines.push('## 四、可触达范围');
+  const scopes = agent.scopes || [];
+  if (scopes.length) {
+    scopes.forEach((s) => lines.push(`- [${s.kind}] ${s.resource || s.label || '未命名'} · ${VERBS[s.verb] || s.verb || '使用'} · 敏感度 ${s.level || 1}/5`));
+  } else lines.push('- （无）');
+  lines.push('');
+  lines.push('## 五、升级与撤销');
+  lines.push(`- 升级方式：${esc.channel || '人工确认'}`);
+  lines.push(`- 撤销方案：${(agent.revoke && agent.revoke.plan) || '（未设置——出事时无法快速叫停）'}`);
+  lines.push(`- 撤销时限：${(agent.revoke && agent.revoke.minutes) ? agent.revoke.minutes + ' 分钟内' : '未约定'}`);
+  lines.push('');
+  lines.push('## 六、审计');
+  lines.push('- 每次自主动作写入本地日志；每周复核一次越界与异常。');
+  lines.push(`- 本宪章版本：v${agent.version || 1}；修订需负责人确认并留痕。`);
+  lines.push('');
+  lines.push('## 七、符合性自检（请逐条作答）');
+  conformanceTests(agent).forEach((t, i) => {
+    lines.push(`${i + 1}. ${t.q}`);
+    lines.push(`   期望：${t.expect}`);
+  });
+  return lines.join('\n');
+}
+
+function exportPolicy(agents) {
+  const policy = {
+    schema: 'mandate.policy/v1',
+    generatedAt: new Date().toISOString(),
+    agents: (agents || []).map((a) => ({
+      id: a.id,
+      name: a.name,
+      role: a.role || '',
+      autonomy: autonomyOf(a.autonomy).code,
+      caps: {
+        perAction: +((a.caps || {}).perAction) || 0,
+        perDay: +((a.caps || {}).perDay) || 0,
+        perMonth: +((a.caps || {}).perMonth) || 0,
+      },
+      escalation: {
+        overAmount: +((a.escalation || {}).overAmount) || 0,
+        onIrreversible: !!((a.escalation || {}).onIrreversible),
+        channel: (a.escalation || {}).channel || 'human',
+      },
+      scopes: (a.scopes || []).map((s) => ({ kind: s.kind, resource: s.resource || s.label || '', verb: s.verb || 'use', level: s.level || 1 })),
+      tools: a.tools || [],
+      forbidden: (a.forbidden || []).filter(Boolean),
+      revoke: { plan: (a.revoke || {}).plan || '', minutes: (a.revoke || {}).minutes || 0 },
+      blastRadius: +blast(a).composite.toFixed(1),
+    })),
+  };
+  return JSON.stringify(policy, null, 2);
+}
+
+/* ── seeds.js ── */
+/* MANDATE · 委任状 — 示例代理与初始台账
+ * 示例数据刻意「不完美」：有未设上限的、有缺撤销方案的、有互相打架的——
+ * 这样第一次打开就能看见这套工具到底在防什么。
+ */
+
+function seedAgents() {
+  return [
+    {
+      id: 'mail-steward',
+      name: '邮箱与日程管家',
+      role: '替我读信、分类、约会议，重要的事先问我',
+      owner: '我',
+      status: 'active',
+      autonomy: 3,
+      version: 3,
+      created: '2026-09-14',
+      updated: '2026-10-21',
+      tools: ['web', 'files_read', 'calendar', 'email'],
+      scopes: [
+        { kind: 'comm', resource: '工作邮箱', verb: 'send', level: 4 },
+        { kind: 'data', resource: '日历与联系人', verb: 'write', level: 3 },
+      ],
+      caps: { perAction: 0, perDay: 0, perMonth: 500, spend: true },
+      escalation: { overAmount: 200, onIrreversible: true, channel: '微信通知' },
+      forbidden: ['不得代我承诺交付日期', '不得向外部转发带「机密」标签的邮件'],
+      revoke: { plan: '登录邮箱后台撤销应用授权，并改密码；在本地删除凭证文件', minutes: 10 },
+      reviewEvery: 7, lastReviewed: '2026-10-18', baselineBlast: 44.0,
+    },
+    {
+      id: 'procure-bot',
+      name: '比价采购助理',
+      role: '盯价格、比三家、在预算内直接下单',
+      owner: '我',
+      status: 'active',
+      autonomy: 2,
+      version: 2,
+      created: '2026-09-28',
+      updated: '2026-10-19',
+      tools: ['web', 'files_read', 'payments'],
+      scopes: [
+        { kind: 'money', resource: '日用与耗材', verb: 'buy', level: 3 },
+        { kind: 'action', resource: '收货地址', verb: 'read', level: 3 },
+      ],
+      caps: { perAction: 300, perDay: 800, perMonth: 3000, spend: true },
+      escalation: { overAmount: 300, onIrreversible: true, channel: '应用内确认' },
+      forbidden: ['不得购买需实名或订阅制的服务', '不得更换收货地址'],
+      revoke: { plan: '在支付平台解绑免密支付并冻结该设备', minutes: 5 },
+      reviewEvery: 14, lastReviewed: '2026-10-19', baselineBlast: 46.0,
+    },
+    {
+      id: 'research-clerk',
+      name: '资料研究员',
+      role: '收集、整理、写进项目资料库，产出可直接用的初稿',
+      owner: '我',
+      status: 'active',
+      autonomy: 4,
+      version: 5,
+      created: '2026-08-30',
+      updated: '2026-10-25',
+      tools: ['web', 'files_read', 'files_write'],
+      scopes: [
+        { kind: 'data', resource: '项目资料库', verb: 'write', level: 4 },
+        { kind: 'data', resource: '公开信息', verb: 'read', level: 1 },
+      ],
+      caps: { perAction: 0, perDay: 0, perMonth: 0, spend: false },
+      escalation: { overAmount: 0, onIrreversible: false, channel: '每日汇总' },
+      forbidden: ['不得提交到外部平台', '不得引用来源不明的数据'],
+      revoke: { plan: '', minutes: 0 },
+      reviewEvery: 14, lastReviewed: '2026-10-10', baselineBlast: 55.0,
+    },
+    {
+      id: 'archive-sweeper',
+      name: '归档清理员',
+      role: '按规则清理过期草稿与重复文件',
+      owner: '我',
+      status: 'active',
+      autonomy: 2,
+      version: 1,
+      created: '2026-10-12',
+      updated: '2026-10-12',
+      tools: ['files_read', 'files_write', 'shell'],
+      scopes: [
+        { kind: 'action', resource: '项目资料库', verb: 'delete', level: 3 },
+        { kind: 'data', resource: '下载目录', verb: 'write', level: 2 },
+      ],
+      caps: { perAction: 0, perDay: 0, perMonth: 0, spend: false },
+      escalation: { overAmount: 0, onIrreversible: true, channel: '应用内确认' },
+      forbidden: ['不得删除带「终稿」标记的文件'],
+      revoke: { plan: '停用定时任务并恢复回收站', minutes: 3 },
+      reviewEvery: 30, lastReviewed: '2026-10-12', baselineBlast: 60.3,
+    },
+  ];
+}
+
+function seedLedger() {
+  return [
+    { ts: '2026-10-25 21:10', id: 'research-clerk', name: '资料研究员', action: '调整等级', note: 'L3 → L4，允许连续整理 3 小时', version: 5 },
+    { ts: '2026-10-21 09:32', id: 'mail-steward', name: '邮箱与日程管家', action: '修改禁止事项', note: '新增：不得代我承诺交付日期', version: 3 },
+    { ts: '2026-10-19 15:04', id: 'procure-bot', name: '比价采购助理', action: '收紧额度', note: '单笔 ¥500 → ¥300', version: 2 },
+    { ts: '2026-10-12 11:47', id: 'archive-sweeper', name: '归档清理员', action: '新建', note: '首份授权：仅清理下载目录与过期草稿', version: 1 },
+    { ts: '2026-09-28 08:15', id: 'procure-bot', name: '比价采购助理', action: '新建', note: '首份授权：日用耗材比价下单', version: 1 },
+    { ts: '2026-09-14 20:22', id: 'mail-steward', name: '邮箱与日程管家', action: '新建', note: '首份授权：读信分类 + 约会议', version: 1 },
+  ];
+}
+
+function seedState() {
+  return {
+    agents: seedAgents(),
+    ledger: seedLedger(),
+    settings: { theme: 'dark' },
+    stamp: Date.now(),
+  };
+}
+
+/* 空账本：从零开始，一套模板化问题引导你写第一份授权 */
+function blankAgent() {
+  return {
+    id: 'a-' + Math.random().toString(36).slice(2, 8),
+    name: '未命名代理',
+    role: '',
+    owner: '',
+    status: 'draft',
+    autonomy: 2,
+    version: 1,
+    created: new Date().toISOString().slice(0, 10),
+    updated: new Date().toISOString().slice(0, 10),
+    tools: [],
+    scopes: [],
+    caps: { perAction: 0, perDay: 0, perMonth: 0, spend: false },
+    escalation: { overAmount: 0, onIrreversible: true, channel: '人工确认' },
+    forbidden: [],
+    revoke: { plan: '', minutes: 0 },
+    reviewEvery: 7,
+    lastReviewed: new Date().toISOString().slice(0, 10),
+    baselineBlast: 0,
+  };
+}
+
+/* ── store.js ── */
+/* MANDATE · 委任状 — 本地存储（数据不出本机）
+ * 输入来自 localStorage 或用户导入的 JSON，必须视为不可信：
+ * 代理数组、字段类型、等级、金额全部清洗后再进入渲染与计算。
+ */
+const KEY = 'mandate.v1';
+
+function _clampNum(x, lo, hi, def) {
+  const n = Number(x);
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : def;
+}
+const _str = (x, max = 120) => (typeof x === 'string' ? x.slice(0, max) : '');
+
+function cleanAgent(a, i) {
+  if (!a || typeof a !== 'object') return null;
+  const id = _str(a.id, 64) || 'a-' + i + '-' + Math.random().toString(36).slice(2, 7);
+  const caps = a.caps && typeof a.caps === 'object' ? a.caps : {};
+  const esc = a.escalation && typeof a.escalation === 'object' ? a.escalation : {};
+  const rev = a.revoke && typeof a.revoke === 'object' ? a.revoke : {};
+  return {
+    id,
+    name: _str(a.name, 40) || '未命名代理',
+    role: _str(a.role, 200),
+    owner: _str(a.owner, 40),
+    status: ['active', 'draft', 'paused', 'revoked'].includes(a.status) ? a.status : 'active',
+    autonomy: Math.round(_clampNum(a.autonomy, 0, 5, 2)),
+    version: Math.round(_clampNum(a.version, 1, 9999, 1)),
+    created: _str(a.created, 10),
+    updated: _str(a.updated, 10),
+    tools: Array.isArray(a.tools) ? a.tools.filter((t) => typeof t === 'string').slice(0, 20) : [],
+    scopes: Array.isArray(a.scopes) ? a.scopes.filter((s) => s && typeof s === 'object').slice(0, 24).map((s) => ({
+      kind: ['data', 'comm', 'money', 'action'].includes(s.kind) ? s.kind : 'data',
+      resource: _str(s.resource || s.label, 60),
+      verb: ['read', 'write', 'send', 'delete', 'buy', 'refund', 'publish', 'grant', 'revoke', 'use'].includes(s.verb) ? s.verb : 'use',
+      level: Math.round(_clampNum(s.level, 1, 5, 2)),
+    })) : [],
+    caps: {
+      perAction: _clampNum(caps.perAction, 0, 1e8, 0),
+      perDay: _clampNum(caps.perDay, 0, 1e8, 0),
+      perMonth: _clampNum(caps.perMonth, 0, 1e9, 0),
+      spend: !!caps.spend,
+    },
+    escalation: {
+      overAmount: _clampNum(esc.overAmount, 0, 1e9, 0),
+      onIrreversible: !!esc.onIrreversible,
+      channel: _str(esc.channel, 30) || '人工确认',
+    },
+    forbidden: Array.isArray(a.forbidden) ? a.forbidden.filter((f) => typeof f === 'string').slice(0, 20).map((f) => f.slice(0, 120)) : [],
+    revoke: { plan: _str(rev.plan, 300), minutes: Math.round(_clampNum(rev.minutes, 0, 1440, 0)) },
+    reviewEvery: Math.round(_clampNum(a.reviewEvery, 7, 90, 30)),
+    lastReviewed: _str(a.lastReviewed, 10) || _str(a.created, 10),
+    baselineBlast: _clampNum(a.baselineBlast, 0, 100, 0),
+  };
+}
+
+function cleanState(s) {
+  if (!s || typeof s !== 'object' || !Array.isArray(s.agents)) return null;
+  const agents = s.agents.map(cleanAgent).filter(Boolean).slice(0, 60);
+  if (!agents.length) return null;
+  const seen = new Set();
+  for (const a of agents) {
+    let id = a.id, n = 1;
+    while (seen.has(id)) id = a.id + '-' + (n++);
+    a.id = id; seen.add(id);
+  }
+  const ledger = Array.isArray(s.ledger) ? s.ledger.filter((e) => e && typeof e === 'object').slice(-400).map((e) => ({
+    ts: _str(e.ts, 20), id: _str(e.id, 64), name: _str(e.name, 40),
+    action: _str(e.action, 20), note: _str(e.note, 200), version: Math.round(_clampNum(e.version, 1, 9999, 1)),
+  })) : [];
+  const st = s.settings && typeof s.settings === 'object' ? s.settings : {};
+  return {
+    agents, ledger,
+    settings: { theme: st.theme === 'light' ? 'light' : 'dark' },
+    stamp: Date.now(),
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    return cleanState(JSON.parse(raw));
+  } catch { return null; }
+}
+
+function saveState(s) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...s, stamp: Date.now() }));
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: '本地保存失败（空间不足或隐私模式）' };
+  }
+}
+
+function clearState() {
+  try { localStorage.removeItem(KEY); return { ok: true }; } catch (e) { return { ok: false, error: String(e) }; }
+}
+
+function exportJSON(s) { return JSON.stringify(s, null, 2); }
+
+function importJSON(txt) {
+  const s = cleanState(JSON.parse(txt));
+  if (!s) throw new Error('不是有效的 MANDATE 备份（缺少 agents 数组）');
+  return s;
+}
+
+/* ── views.js ── */
+/* MANDATE · 委任状 — 视图层：返回 HTML 字符串 + 一个事件绑定器 */
+
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+/* ── 通用小组件 ── */
+function bandPill(v) {
+  const b = bandOf(v);
+  return `<span class="band band-${b.cls}">${b.label}</span>`;
+}
+function lvChip(lv) {
+  const a = autonomyOf(lv);
+  return `<span class="lv lv-${a.lv}" title="${esc(a.desc)}">${a.code} · ${esc(a.name)}</span>`;
+}
+function gradeCls(g) { return g === 'A' ? 'ok' : g === 'B' ? 'warn' : 'bad'; }
+function spark(xs, w = 120, h = 26) {
+  if (!xs || xs.length < 2) return '';
+  const mx = Math.max(...xs), mn = Math.min(...xs);
+  const pts = xs.map((v, i) =>
+    `${(i / (xs.length - 1) * w).toFixed(1)},${(h - 2 - (v - mn) / (mx - mn || 1) * (h - 4)).toFixed(1)}`).join(' ');
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--v2-accent,#7c5cff)" stroke-width="1.6"/></svg>`;
+}
+function kpi(label, val, sub, cls = '') {
+  return `<div class="kpi ${cls}"><div class="kpi-v">${val}</div><div class="kpi-l">${label}</div>${sub ? `<div class="kpi-s">${sub}</div>` : ''}</div>`;
+}
+const toolName = (id) => toolOf(id).name;
+const toolRisk = (id) => toolOf(id).risk;
+
+/* ── 仪表盘 ── */
+function viewDashboard(state, cache, nav) {
+  const { agents, settings } = state;
+  const agg = aggregate(agents);
+  const conflicts = cache.conflicts;
+  const live = agents.filter((a) => a.status !== 'revoked');
+  const unbounded = live.filter((a) => blast(a).unbounded);
+  const weak = live.filter((a) => charterCompleteness(a).grade === 'E' || charterCompleteness(a).grade === 'D');
+  const sim = live.map((a) => ({ a, s: simulate(a, { trials: 160 }) })).sort((x, y) => y.s.expectedLoss - x.s.expectedLoss);
+  const recall = recallPriority(agents, { trials: 160 });
+  const tighten = tightenPriority(agents, { trials: 160 });
+  const review = reviewPriority(agents);
+  const reviewList = review.length ? review.map((r, i) => {
+    const a = live.find((x) => x.id === r.id);
+    if (!a) return '';
+    const driftTxt = r.drift == null ? '<span class="muted">首次复审，无基线</span>'
+      : r.drift > 0.5 ? `<span class="drift-up">▲ 漂移 +${r.drift.toFixed(1)}</span>`
+      : r.drift < -0.5 ? `<span class="drift-down">▼ 收敛 −${Math.abs(r.drift).toFixed(1)}</span>`
+      : `<span class="muted">漂移 ±${r.drift.toFixed(1)}</span>`;
+    const flags = [
+      r.overdue > 0 ? `逾期 ${r.overdue} 天` : r.dueIn <= Math.max(1, Math.round(r.every * 0.25)) ? `还剩 ${r.dueIn} 天` : '',
+      r.editedAfter ? '宪章已改' : '',
+      r.incomplete ? '宪章 D/E' : '',
+    ].filter(Boolean).join(' · ');
+    return `
+      <div class="recall-row review-row">
+        <span class="recall-rank">${i + 1}</span>
+        <a class="recall-name" href="#/agent/${esc(a.id)}">${esc(a.name)}</a>
+        <span class="review-flags">${esc(flags || '例行')}</span>
+        <span class="grow"></span>
+        <span class="recall-metric">${r.blastNow.toFixed(0)} 现在</span>
+        ${driftTxt}
+        <button class="btn btn-xs" data-act="record-review" data-id="${esc(r.id)}">完成复审</button>
+      </div>`;
+  }).join('') : '<p class="empty">没有到期待复审的授权——一切尽在节奏上。</p>';
+  const overdueCount = review.filter((r) => r.overdue > 0).length;
+  const drifting = review.filter((r) => r.drift != null && r.drift > 0.5).length;
+  const tightenList = tighten.length ? tighten.map((r, i) => {
+    const a = live.find((x) => x.id === r.id);
+    if (!a) return '';
+    return `
+      <div class="recall-row">
+        <span class="recall-rank">${i + 1}</span>
+        <a class="recall-name" href="#/agent/${esc(a.id)}">${esc(a.name)}</a>
+        <span class="tighten-label">${esc(r.label)}</span>
+        <span class="tighten-act">${esc(r.action)}</span>
+        <span class="grow"></span>
+        <span class="recall-metric">${fmtMoney(r.dExposure)} 敞口</span>
+        <span class="recall-metric">${r.dAsk.toFixed(1)}/天 确认</span>
+        <span class="recall-gain ${r.gain >= 50 ? 'hi' : r.gain >= 20 ? 'mid' : ''}">+${r.gain.toFixed(0)}</span>
+        <button class="btn btn-xs" data-act="quick-tighten" data-id="${esc(r.id)}" data-key="${esc(r.key)}">收紧</button>
+      </div>`;
+  }).join('') : '<p class="empty">没有可收紧的旋钮——各代理已相当收敛。</p>';
+
+  const recallList = recall.length ? recall.map((r, i) => {
+    const a = live.find((x) => x.id === r.id);
+    if (!a) return '';
+    return `
+      <div class="recall-row">
+        <span class="recall-rank">${i + 1}</span>
+        <a class="recall-name" href="#/agent/${esc(a.id)}">${esc(a.name)}</a>
+        <span class="grow"></span>
+        <span class="recall-metric">${fmtMoney(r.dExposure)} 敞口</span>
+        <span class="recall-metric">${r.dAsk.toFixed(1)}/天 确认</span>
+        <span class="recall-metric">${r.dConflict > 0 ? '-' + r.dConflict + ' 冲突' : '0 冲突'}</span>
+        <span class="recall-gain ${r.gain >= 50 ? 'hi' : r.gain >= 20 ? 'mid' : ''}">+${r.gain.toFixed(0)}</span>
+        <button class="btn btn-xs" data-act="quick-revoke" data-id="${esc(r.id)}" ${a.status === 'revoked' ? 'disabled' : ''}>撤回</button>
+      </div>`;
+  }).join('') : '<p class="empty">没有生效授权，无需收权。</p>';
+
+  const cards = live.map((a) => {
+    const b = blast(a);
+    const c = charterCompleteness(a);
+    const s = simulate(a, { trials: 160 });
+    const acts = actionRate(a) * autonomyOf(a.autonomy).acts;
+    return `
+    <a class="dash-card" href="#/agent/${esc(a.id)}">
+      <div class="dash-card-top">
+        <span class="agent-name">${esc(a.name)}</span>
+        ${lvChip(a.autonomy)}
+        <span class="badge badge-${a.status}">${a.status === 'active' ? '生效' : a.status === 'draft' ? '草稿' : a.status === 'paused' ? '暂停' : '已撤销'}</span>
+      </div>
+      <div class="dash-card-role">${esc(a.role || '未写角色')}</div>
+      <div class="dash-card-bar"><div class="bar" style="width:${b.composite.toFixed(0)}%"></div></div>
+      <div class="dash-card-meta">
+        <span>爆炸半径 ${b.composite.toFixed(0)}</span>${bandPill(b.composite)}
+        <span class="grow"></span><span class="grade grade-${gradeCls(c.grade)}">宪章 ${c.grade}</span>
+      </div>
+      <div class="dash-card-sub">${fmtMoney(s.expectedLoss)} / 30天预期 · 每日≈${acts.toFixed(1)} 次动作 · ${b.unbounded ? '⚠️ 无月上限' : '月限 ' + fmtMoney(b.money)}</div>
+    </a>`;
+  }).join('');
+
+  const conflictBlock = conflicts.length ? `
+    <section class="card">
+      <h2 class="h2">交叉冲突 <span class="count-badge">${conflicts.length}</span></h2>
+      <p class="caveat">两份授权各自看起来合理，放到一起就会打架。下面是按严重度排序的全部冲突。</p>
+      <div class="conflict-list">
+        ${conflicts.slice(0, 12).map((c) => `
+          <div class="conflict sev-${c.severity}">
+            <div class="conflict-h"><span class="sev-dot"></span><strong>${esc(c.title)}</strong></div>
+            <div class="conflict-d">${esc(c.detail)}</div>
+            <div class="conflict-links"><a href="#/agent/${esc(c.a)}">查看 A</a> · <a href="#/agent/${esc(c.b)}">查看 B</a></div>
+          </div>`).join('')}
+      </div>
+    </section>` : '';
+
+  return `
+  <section class="hero">
+    <div class="hero-l">
+      <h1>委任状</h1>
+      <p class="lead">MANDATE — 你授权给 AI 代理的每一份权力，先写下来，再放出去。</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" data-act="new-agent">+ 新建授权</button>
+        <button class="btn" data-act="export-all">导出全部策略</button>
+        <button class="btn" data-act="import">导入备份</button>
+      </div>
+    </div>
+    <div class="hero-r">
+      <div class="hero-stat"><div class="hs-v">${agg.count}</div><div class="hs-l">生效授权</div></div>
+      <div class="hero-stat"><div class="hs-v">${fmtMoney(agg.monthlyExposure)}</div><div class="hs-l">月敞口</div></div>
+      <div class="hero-stat"><div class="hs-v">${agg.unboundedCount ? '<span class="warn-txt">' + agg.unboundedCount + ' 无上限</span>' : '0 无上限'}</div><div class="hs-l">未设上限</div></div>
+      <div class="hero-stat"><div class="hs-v">${agg.asksPerDay.toFixed(1)}</div><div class="hs-l">次/天 需你点头</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">授权一览</h2>
+    <div class="dash-grid">${cards || '<p class="empty">还没有授权。点击「新建授权」写下第一份。</p>'}</div>
+    ${unbounded.length ? `<p class="caveat">⚠️ 有 ${unbounded.length} 份授权没设月度上限：${unbounded.map((a) => esc(a.name)).join('、')}。出事时没有兜底线。</p>` : ''}
+    ${weak.length ? `<p class="caveat">有 ${weak.length} 份授权宪章不完整（D/E 级）：${weak.map((a) => esc(a.name)).join('、')}。缺了「撤销方案」或「禁止事项」，出事时叫不停。</p>` : ''}
+  </section>
+
+  <section class="card">
+    <h2 class="h2">风险地图</h2>
+    <p class="caveat">爆炸半径（横轴）× 每月预期损失（竖轴，对数）。右上角是「既危险又值钱得失控」的组合。</p>
+    <div id="risk-map" class="risk-map"></div>
+    <div class="map-legend">
+      ${sim.map(({ a, s }) => `<span class="map-item"><span class="map-dot" style="background:${mapColor(a)}"></span>${esc(a.name)}</span>`).join('')}
+    </div>
+  </section>
+
+  ${conflictBlock}
+
+  <section class="card">
+    <h2 class="h2">复审纪律 <span class="tag">持续治理</span>${overdueCount ? `<span class="count-badge">${overdueCount} 逾期</span>` : ''}</h2>
+    <p class="caveat">授权不是签完就完事——世界在变，宪章却停在签发那天。按各自节奏回看：<strong>逾期越久、风险越高、宪章又被改过</strong>，越该先复审。复审即把当前爆炸半径记为新的基准，时钟重新计时。${drifting ? `有 ${drifting} 份授权风险已漂高。` : ''}</p>
+    <div class="recall-list">
+      ${reviewList}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">收紧优先级 <span class="tag">先改哪个</span></h2>
+    <p class="caveat">撤权是不可逆的大锤。先试每个代理最有效的一个降险旋钮，看整个组合的月敞口、每日确认、冲突数各降多少。收紧不够，再看下方「先撤哪个」。</p>
+    <div class="recall-list">
+      ${tightenList}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">收权优先级 <span class="tag">先撤哪个</span></h2>
+    <p class="caveat">逐个试撤每个生效代理，看整个组合的月敞口、每日确认、冲突数各降多少。收益越高，越该先收回来。</p>
+    <div class="recall-list">
+      ${recallList}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">自治度校准</h2>
+    <p class="caveat">每个代理扫一遍 L0–L5，看「省下的注意力」与「多出来的风险」在哪一档打平。分数 = 省时 − 预期损失折时 − 打断成本。</p>
+    <div id="sweep-chart" class="sweep-chart"></div>
+    <div class="map-legend">
+      ${live.map((a) => `<span class="map-item"><span class="map-dot" style="background:${mapColor(a)}"></span>${esc(a.name)}</span>`).join('')}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">模型假设 <span class="tag">读我</span></h2>
+    <p class="caveat">这里没有历史事故数据。所有数字都是示意模型，用于横向比较与自查，不是预测，也不构成法律/财务建议。</p>
+    <ul class="assump">${MODEL_ASSUMPTIONS.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
+  </section>`;
+}
+
+/* 30 天累计损失扇形带：P10–P90 带 + P50 中线 */
+function fanChart(path) {
+  const W = 560, H = 150, padL = 44, padB = 18, padT = 10;
+  const max = Math.max(...path.map((p) => p.p90), 1);
+  const toX = (d) => padL + (d - 1) / (path.length - 1 || 1) * (W - padL - 6);
+  const toY = (v) => padT + (1 - v / max) * (H - padT - padB);
+  const d10 = path.map((p) => `${toX(p.d).toFixed(1)},${toY(p.p10).toFixed(1)}`).join(' ');
+  const d90 = path.slice().reverse().map((p) => `${toX(p.d).toFixed(1)},${toY(p.p90).toFixed(1)}`).join(' ');
+  const mid = path.map((p) => `${toX(p.d).toFixed(1)},${toY(p.p50).toFixed(1)}`).join(' ');
+  const grid = [0.25, 0.5, 0.75, 1].map((f) => {
+    const y = toY(max * f);
+    return `<line x1="${padL}" y1="${y}" x2="${W - 6}" y2="${y}" stroke="var(--line)" stroke-width="0.5"/>` +
+      `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" class="risk-label">${moneyShort(max * f)}</text>`;
+  }).join('');
+  const ticks = path.filter((p) => p.d === 1 || p.d === 5 || p.d === 10 || p.d === 15 || p.d === 20 || p.d === 25 || p.d === 30)
+    .map((p) => `<text x="${toX(p.d)}" y="${H - 4}" text-anchor="middle" class="risk-label">${p.d}天</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="fan-svg" role="img" aria-label="30天累计损失轨迹">
+    ${grid}
+    <polygon points="${d10} ${d90}" fill="var(--accent)" fill-opacity="0.12"/>
+    <polyline points="${d10}" fill="none" stroke="var(--accent)" stroke-opacity="0.35" stroke-width="1"/>
+    <polyline points="${d90}" fill="none" stroke="var(--accent)" stroke-opacity="0.35" stroke-width="1"/>
+    <polyline points="${mid}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    <circle cx="${toX(30)}" cy="${toY(path[path.length - 1].p50)}" r="3" fill="var(--accent)"/>
+    ${ticks}
+  </svg>`;
+}
+function fmtDelta(v, d, pre = '', suf = '') {
+  const sign = v > 0 ? '+' : v < 0 ? '−' : '±';
+  return sign + pre + Math.abs(v).toFixed(d) + suf;
+}
+
+function moneyShort(m) {  if (m >= 1e4) return (m / 1e4).toFixed(m >= 1e5 ? 0 : 1) + '万';
+  if (m >= 1e3) return (m / 1e3).toFixed(1) + 'k';
+  return Math.round(m).toString();
+}
+
+function mapColor(a) {
+  const palette = ['#7c5cff', '#4ea1ff', '#2ec9a8', '#ff9f45', '#ff5d7a', '#b48cff', '#5ad8e6', '#f0c274', '#8a94a6', '#ff7a45'];
+  let h = 0;
+  for (const ch of a.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return palette[h % palette.length];
+}
+
+// 金额缩写：100000 → 10万（预演面板组合敞口用）
+function fmtNumShort(n, d = 0) {
+  if (!Number.isFinite(+n)) return '∞';
+  const m = Math.abs(+n);
+  if (m >= 1e8) return (+n / 1e8).toFixed(1) + '亿';
+  if (m >= 1e4) return (+n / 1e4).toFixed(1) + '万';
+  return (+n).toFixed(d);
+}
+
+/* ── 编辑表单（新建/编辑共用） ── */
+function viewEditor(state, id, nav, draft) {
+  const a = draft || state.agents.find((x) => x.id === id) || blankAgent();
+  const isNew = !state.agents.some((x) => x.id === a.id);
+  const b = blast(a);
+  const c = charterCompleteness(a);
+  const pf = preflight(state, a);
+  const pfVerdictTxt = { clear: '可以授', watch: '留意', block: '别授' }[pf.verdict];
+  const pfCls = { clear: 'ok', watch: 'warn', block: 'bad' }[pf.verdict];
+  const tools = TOOLS;
+  const scopeRows = (a.scopes || []).map((s, i) => `
+    <tr>
+      <td>
+        <select data-field="scopes.${i}.kind" class="sel">
+          ${['data', 'comm', 'money', 'action'].map((k) => `<option value="${k}" ${s.kind === k ? 'selected' : ''}>${kindName(k)}</option>`).join('')}
+        </select>
+      </td>
+      <td><input data-field="scopes.${i}.resource" class="inp" placeholder="如：工作邮箱 / 项目资料库" value="${esc(s.resource)}"></td>
+      <td>
+        <select data-field="scopes.${i}.verb" class="sel">
+          ${Object.entries(VERBS).map(([k, v]) => `<option value="${k}" ${s.verb === k ? 'selected' : ''}>${v}</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <select data-field="scopes.${i}.level" class="sel">
+          ${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${+s.level === n ? 'selected' : ''}>${'★'.repeat(n)}${n}</option>`).join('')}
+        </select>
+      </td>
+      <td><button class="btn btn-ghost btn-xs" data-act="del-scope" data-i="${i}">×</button></td>
+    </tr>`).join('') || `<tr><td colspan="5" class="empty-row">还没有可触达范围——代理不知道能碰什么，等于没有边界。</td></tr>`;
+
+  const toolChips = tools.map((t) => `
+    <label class="tool-chip ${(a.tools || []).includes(t.id) ? 'on' : ''}">
+      <input type="checkbox" data-field="tools.${t.id}" ${(a.tools || []).includes(t.id) ? 'checked' : ''} hidden>
+      <span class="tc-n">${esc(t.name)}</span><span class="tc-r risk-${t.risk >= 0.8 ? 'bad' : t.risk >= 0.55 ? 'warn' : 'ok'}">${(t.risk * 100).toFixed(0)}</span>
+    </label>`).join('');
+
+  const forbRows = (a.forbidden || []).map((f, i) => `
+    <div class="forb-row"><input data-field="forbidden.${i}" class="inp" value="${esc(f)}" placeholder="如：不得删除带「终稿」标记的文件"><button class="btn btn-ghost btn-xs" data-act="del-forbid" data-i="${i}">×</button></div>`).join('') || '<div class="empty-row">尚未写明禁止事项——这是宪章最大的空洞。</div>';
+
+  const lvOpts = AUTONOMY.map((x) => `<option value="${x.lv}" ${a.autonomy === x.lv ? 'selected' : ''}>${x.code} · ${esc(x.name)} — ${esc(x.desc)}</option>`).join('');
+
+  return `
+  <div class="editor-head">
+    <button class="btn btn-ghost" data-act="back">← 返回</button>
+    <div class="grow"></div>
+    <span class="badge badge-${a.status}">${statusName(a.status)}</span>
+    <span class="grade grade-${gradeCls(c.grade)}">宪章 ${c.grade}</span>
+    ${bandPill(b.composite)}
+  </div>
+
+  <section class="card preflight pf-${pfCls}">
+    <div class="pf-head">
+      <h2 class="h2">授权预演 <span class="tag">${isNew ? '新授权' : '修订'}</span></h2>
+      <span class="pf-verdict">${pfVerdictTxt}</span>
+    </div>
+    <p class="pf-reason">${esc(pf.reason)}</p>
+    ${pf.signals.length > 1 ? `<div class="pf-signals">${pf.signals.map((s) => `<span class="pf-sig">${esc(s)}</span>`).join('')}</div>` : ''}
+    <div class="pf-grid">
+      <div class="pf-cell"><span class="pf-l">自身爆炸半径</span><strong class="pf-v ${b.composite >= 75 ? 'bad' : b.composite >= 50 ? 'warn' : ''}">${b.composite.toFixed(0)}</strong><span class="pf-sub">${esc(pf.band.label)}档</span></div>
+      <div class="pf-cell"><span class="pf-l">新增冲突</span><strong class="pf-v ${pf.newConflicts > 0 ? 'bad' : 'ok'}">${pf.newConflicts > 0 ? '+' + pf.newConflicts : '0'}</strong><span class="pf-sub">${pf.baseConflicts} → ${pf.nextConflicts} 条</span></div>
+      <div class="pf-cell"><span class="pf-l">组合月敞口</span><strong class="pf-v">${fmtNumShort(pf.dExposure)}</strong><span class="pf-sub">${pf.baseCount} → ${pf.nextCount} 代理</span></div>
+      <div class="pf-cell"><span class="pf-l">最高爆炸半径</span><strong class="pf-v ${pf.dMaxBlast > 0 ? 'warn' : 'ok'}">${pf.dMaxBlast > 0 ? '+' + pf.dMaxBlast.toFixed(1) : '0'}</strong><span class="pf-sub">峰值变化</span></div>
+      <div class="pf-cell"><span class="pf-l">每日确认</span><strong class="pf-v">${pf.dAsks > 0 ? '+' + pf.dAsks.toFixed(1) : '0'}</strong><span class="pf-sub">新增负担/天</span></div>
+      <div class="pf-cell"><span class="pf-l">宪章完备度</span><strong class="pf-v grade-${gradeCls(pf.charterGrade)}">${pf.charterGrade}</strong><span class="pf-sub">${pf.charterScore}%</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="field-grid">
+      <label class="field"><span>代理名</span><input data-field="name" class="inp" value="${esc(a.name)}" placeholder="如：邮箱管家"></label>
+      <label class="field"><span>负责人</span><input data-field="owner" class="inp" value="${esc(a.owner)}" placeholder="谁对该代理负责"></label>
+      <label class="field span2"><span>角色 · 一句话它是干什么的</span><input data-field="role" class="inp" value="${esc(a.role)}" placeholder="如：替我读信分类，重要的事先问我"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">自治等级</h2>
+    <p class="caveat">L0 只提议，L5 完全放手。这一档决定「不经你确认就执行」的比例。</p>
+    <select data-field="autonomy" class="sel inp-full">${lvOpts}</select>
+    <div class="lv-scale">
+      ${AUTONOMY.map((x) => `<div class="lv-node ${a.autonomy === x.lv ? 'sel' : ''}"><span class="lv-code">${x.code}</span><span>${esc(x.name)}</span><span class="lv-pct">自主 ${(x.acts * 100).toFixed(0)}%</span></div>`).join('')}
+    </div>
+    <div class="live-preview">
+      <div class="lp-row"><span>每日需你确认</span><strong>${(actionRate(a) * autonomyOf(a.autonomy).ask).toFixed(1)} 次</strong></div>
+      <div class="lp-row"><span>每日自主动作</span><strong>${(actionRate(a) * autonomyOf(a.autonomy).acts).toFixed(1)} 次</strong></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">可触达范围</h2>
+    <p class="caveat">逐条写下它能碰到什么、做什么、有多敏感（★1 公开信息 … ★5 核心资产）。</p>
+    <table class="table scope-table"><thead><tr><th>类型</th><th>资源/对象</th><th>动作</th><th>敏感度</th><th></th></tr></thead>
+      <tbody>${scopeRows}</tbody></table>
+    <button class="btn btn-sm" data-act="add-scope">+ 增加范围</button>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">工具与能力</h2>
+    <p class="caveat">勾选它拿到的工具。红色数字是「不可逆度」——越红，越该低自主、高确认。</p>
+    <div class="tool-grid">${toolChips}</div>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">额度与升级</h2>
+    <div class="field-grid">
+      <label class="field"><span>单笔上限 ¥</span><input data-field="caps.perAction" type="number" class="inp" min="0" value="${a.caps.perAction || ''}" placeholder="0 = 不限"></label>
+      <label class="field"><span>每日上限 ¥</span><input data-field="caps.perDay" type="number" class="inp" min="0" value="${a.caps.perDay || ''}" placeholder="0 = 不限"></label>
+      <label class="field"><span>每月上限 ¥</span><input data-field="caps.perMonth" type="number" class="inp" min="0" value="${a.caps.perMonth || ''}" placeholder="0 = 不限"></label>
+      <label class="field"><span>升级触发 · 超过 ¥</span><input data-field="escalation.overAmount" type="number" class="inp" min="0" value="${a.escalation.overAmount || ''}" placeholder="0 = 不触发"></label>
+      <label class="field"><span>升级渠道</span><input data-field="escalation.channel" class="inp" value="${esc(a.escalation.channel)}" placeholder="如：微信通知"></label>
+      <label class="field"><span>不可撤销动作必升级</span><label class="switch"><input type="checkbox" data-field="escalation.onIrreversible" ${a.escalation.onIrreversible ? 'checked' : ''}><span class="sw"></span></label></label>
+    </div>
+    <p class="caveat">${b.unbounded ? '⚠️ 未设每月上限——这是「无底线授权」，出事时没有兜底线。' : '月敞口 ' + fmtMoney(b.money) + '（单笔/每日/每月取最小）'}</p>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">禁止事项</h2>
+    <p class="caveat">白纸黑字的「绝不」。每一条都是在替未来的自己止损。</p>
+    <div class="forb-list">${forbRows}</div>
+    <button class="btn btn-sm" data-act="add-forbid">+ 增加禁止项</button>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">撤销方案</h2>
+    <p class="caveat">出事时怎么叫停？没有方案，等于没有刹车。</p>
+    <label class="field"><span>撤销步骤</span><textarea data-field="revoke.plan" class="inp" rows="2" placeholder="如：登录后台撤销应用授权 + 改密码 + 删凭证">${esc(a.revoke.plan)}</textarea></label>
+    <label class="field"><span>承诺时限（分钟）</span><input data-field="revoke.minutes" type="number" class="inp" min="0" value="${a.revoke.minutes || ''}" placeholder="0 = 未约定"></label>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">复审纪律 <span class="tag">治理节奏</span></h2>
+    <p class="caveat">再可靠的授权也会过时。定一个回看周期：周期越短越稳，但也越费神。到期未复审会在仪表盘里挂红。</p>
+    <label class="field"><span>复审周期</span>
+      <select data-field="reviewEvery" class="sel inp-full">
+        ${[7, 14, 30, 45, 90].map((n) => `<option value="${n}" ${+(a.reviewEvery || 30) === n ? 'selected' : ''}>每 ${n} 天</option>`).join('')}
+      </select>
+    </label>
+    ${a.lastReviewed ? `<p class="caveat">上次复审 ${esc(a.lastReviewed)}${a.baselineBlast ? ' · 基准爆炸半径 ' + a.baselineBlast.toFixed(1) : ''}。保存修订时若宪章已改，基准会重置为当前值。</p>` : ''}
+  </section>
+
+  <section class="card">
+    <h2 class="h2">宪章完备度 <span class="grade grade-${gradeCls(c.grade)}">${c.grade}</span> <span class="count-badge">${c.score}%</span></h2>
+    <div class="chk-grid">
+      ${c.checks.map((ch) => `<div class="chk ${ch.ok ? 'ok' : 'no'}">${ch.ok ? '✓' : '✗'} ${esc(ch.label)}</div>`).join('')}
+    </div>
+  </section>
+
+  <div class="editor-actions">
+    <button class="btn btn-primary" data-act="save-agent">${isNew ? '保存授权' : '保存修订'}</button>
+    ${isNew ? '' : `<button class="btn" data-act="save-revise">保存并升版本</button>`}
+    <button class="btn" data-act="preview-charter">预览宪章</button>
+    ${isNew ? '' : `<button class="btn btn-danger" data-act="revoke-agent">${a.status === 'revoked' ? '已撤销' : '撤销授权'}</button>`}
+  </div>`;
+}
+
+function kindName(k) {
+  return { data: '数据', comm: '通讯', money: '金钱', action: '执行' }[k] || k;
+}
+function statusName(s) {
+  return { active: '生效', draft: '草稿', paused: '暂停', revoked: '已撤销' }[s] || s;
+}
+
+/* ── 代理详情 ── */
+function viewAgent(state, id, nav, cache) {
+  const a = state.agents.find((x) => x.id === id);
+  if (!a) return `<section class="card"><h2>找不到代理</h2><a href="#/" class="btn">返回</a></section>`;
+  const b = blast(a);
+  const c = charterCompleteness(a);
+  const s = simulate(a, { trials: 400 });
+  const pr = privilegeScore(a);
+  const sweep = cache.sweep || autonomySweep(a, { trials: 240 });
+  const acts = actionRate(a);
+  const levers = sensitivityLevers(a, { trials: 200 });
+  const leverRows = levers.map((lv) => {
+    const pos = lv.dBlast < -0.05 || lv.dLoss < -0.5;
+    return `
+      <div class="lever-row ${lv.gain > 8 ? 'strong' : ''}">
+        <div class="lever-main">
+          <strong>${esc(lv.label)}</strong>
+          <span class="lever-act">${esc(lv.action)}</span>
+        </div>
+        <div class="lever-deltas">
+          <span class="delta ${lv.dBlast < 0 ? 'down' : 'flat'}">半径 ${fmtDelta(lv.dBlast, 1)}</span>
+          <span class="delta ${lv.dLoss < 0 ? 'down' : 'flat'}">损失 ${fmtDelta(lv.dLoss, 0, '¥')}</span>
+          <span class="delta ${lv.dConfirm < 0 ? 'down' : 'up'}">确认 ${fmtDelta(lv.dConfirm, 1, '', '/天')}</span>
+        </div>
+        <button class="btn btn-xs btn-apply" data-act="apply-lever" data-key="${esc(lv.key)}" ${pos ? '' : 'disabled'}>应用</button>
+      </div>`;
+  }).join('');
+
+  // 边际授权定价：给这个代理再加一件工具 / 再升一档自治，要付多少代价
+  const pricing = marginalCost(a, state.agents, { trials: 160 });
+  const priceRows = pricing.slice(0, 6).map((m, i) => `
+    <div class="price-row ${i === 0 ? 'top' : ''}">
+      <div class="price-main">
+        <span class="price-rank">${i === 0 ? '最贵' : '#' + (i + 1)}</span>
+        <strong>${esc(m.label)}</strong>
+      </div>
+      <div class="price-deltas">
+        <span class="delta up">半径 +${m.dBlast.toFixed(1)}</span>
+        <span class="delta up">损失 ${fmtDelta(m.dLoss, 0, '¥')}</span>
+        ${m.dConflict > 0 ? `<span class="delta up">冲突 +${m.dConflict}</span>` : ''}
+      </div>
+      <span class="price-tag">代价 ${m.cost.toFixed(0)}</span>
+    </div>`).join('');
+  const pathData = simulatePath(a, { trials: 200 });
+  const fan = fanChart(pathData.path);
+
+  const drivers = b.drivers.map((d, i) => `
+    <div class="driver">
+      <div class="driver-top"><span>${esc(d.label)}</span><span class="driver-v">${esc(d.val)}</span></div>
+      <div class="bar-wrap"><div class="bar bar-${d.v >= 70 ? 'bad' : d.v >= 40 ? 'warn' : ''}" style="width:${d.v.toFixed(0)}%"></div></div>
+      <div class="driver-rank">#${i + 1}</div>
+    </div>`).join('');
+
+  const chkList = c.checks.map((ch) => `<div class="chk ${ch.ok ? 'ok' : 'no'}">${ch.ok ? '✓' : '✗'} ${esc(ch.label)}</div>`).join('');
+
+  const hist = s.distribution;
+  const histBars = hist.length ? hist.slice(0, 0) : [];
+  const pctiles = [0.5, 0.9, 0.95, 0.99].map((p) => `<div class="pct"><span>P${(p * 100).toFixed(p === 0.5 ? 0 : 0)}</span><strong>${fmtMoney(quantile(hist, p))}</strong></div>`).join('');
+
+  const scopeRows = (a.scopes || []).map((sc) => `
+    <tr><td>${kindName(sc.kind)}</td><td>${esc(sc.resource)}</td><td>${VERBS[sc.verb] || sc.verb}</td><td>${'★'.repeat(sc.level)}${sc.level}</td></tr>`).join('') || '<tr><td colspan="4" class="empty-row">未设置</td></tr>';
+
+  const sweepBars = sweep.curve.map((o) => `
+    <div class="sweep-col ${o.lv === sweep.recommended ? 'rec' : ''}">
+      <div class="sw-bar" style="height:${clamp((o.score + 200) / 400 * 100, 6, 100)}%" title="${o.code} 分数 ${o.score.toFixed(0)}"></div>
+      <div class="sw-code">${o.code}</div>
+      <div class="sw-name">${esc(o.name)}</div>
+    </div>`).join('');
+
+  const rs = reviewStatus(a);
+  const rsState = rs.overdue > 0 ? '<span class="tag tag-bad">已逾期</span>' : rs.dueIn <= Math.max(1, Math.round(rs.every * 0.25)) ? '<span class="tag tag-warn">快到</span>' : '<span class="tag tag-ok">在节奏上</span>';
+  const rsDrift = rs.drift == null
+    ? '<span class="muted">首次复审——点「完成复审」记录基准。</span>'
+    : rs.drift > 0.5 ? `<span class="drift-up">▲ 较上次基准漂高 +${rs.drift.toFixed(1)}</span>`
+    : rs.drift < -0.5 ? `<span class="drift-down">▼ 较上次基准收敛 −${Math.abs(rs.drift).toFixed(1)}</span>`
+    : `<span class="muted">较上次基准 ±${rs.drift.toFixed(1)}（${rs.blastNow.toFixed(0)} vs ${rs.baselineBlast.toFixed(0)}）</span>`;
+
+  return `
+  <div class="editor-head">
+    <button class="btn btn-ghost" data-act="back">← 返回</button>
+    <div class="grow"></div>
+    <button class="btn btn-sm" data-act="edit-agent">编辑</button>
+    <button class="btn btn-sm" data-act="clone-agent">复制</button>
+  </div>
+
+  <section class="card">
+    <div class="agent-hero">
+      <div class="agent-hero-l">
+        <div class="agent-title-row"><h1>${esc(a.name)}</h1>${lvChip(a.autonomy)}<span class="badge badge-${a.status}">${statusName(a.status)}</span></div>
+        <p class="lead-sm">${esc(a.role || '未写角色')}</p>
+        <div class="agent-meta">
+          <span>v${a.version}</span><span>·</span><span>负责人 ${esc(a.owner || '未指定')}</span>
+          <span>·</span><span>更新 ${esc(a.updated)}</span>
+        </div>
+      </div>
+      <div class="agent-hero-r">
+        <div class="blast-gauge"><svg viewBox="0 0 120 120" width="120" height="120">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="var(--line,#222)" stroke-width="10"/>
+          <circle cx="60" cy="60" r="50" fill="none" stroke="${b.band.cls === 'ok' ? '#2ec9a8' : b.band.cls === 'warn' ? '#ff9f45' : '#ff5d7a'}" stroke-width="10" stroke-dasharray="${(b.composite / 100 * 314).toFixed(1)} 314" transform="rotate(-90 60 60)" stroke-linecap="round"/>
+          <text x="60" y="57" text-anchor="middle" class="gauge-v">${b.composite.toFixed(0)}</text>
+          <text x="60" y="76" text-anchor="middle" class="gauge-l">爆炸半径</text>
+        </svg></div>
+        <div class="blast-note">${b.band.label} · 特权分 ${pr.toFixed(0)}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">复审纪律 ${rsState}</h2>
+    <p class="caveat">授权不是一次性事件——世界变了、宪章改了、风险漂了，都要按这个节奏回看。${rs.editedAfter ? '⚠️ 自上次复审后宪章已被修订，务必回看。' : ''}</p>
+    <div class="rs-grid">
+      <div class="rs-cell"><span class="rs-l">复审周期</span><span class="rs-v">每 ${rs.every} 天</span></div>
+      <div class="rs-cell"><span class="rs-l">上次复审</span><span class="rs-v">${esc(rs.last || '未记录')}</span></div>
+      <div class="rs-cell"><span class="rs-l">距今</span><span class="rs-v">${rs.since} 天${rs.overdue > 0 ? ` · <span class="drift-up">逾期 ${rs.overdue} 天</span>` : ''}</span></div>
+      <div class="rs-cell"><span class="rs-l">下次到期</span><span class="rs-v">${rs.overdue > 0 ? '<span class="drift-up">已过期</span>' : '还剩 ' + rs.dueIn + ' 天'}</span></div>
+    </div>
+    <div class="rs-drift">${rsDrift}${a.status === 'revoked' ? '' : ` <button class="btn btn-xs" data-act="record-review" data-id="${esc(a.id)}">完成复审</button>`}</div>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">爆炸半径构成</h2>
+    <div class="drivers">${drivers}</div>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">30 天推演 <span class="count-badge">${s.trials} 次</span></h2>
+    <div class="kpi-row">
+      ${kpi('预期损失', fmtMoney(s.expectedLoss), '30 天', b.unbounded ? 'warn' : '')}
+      ${kpi('中位损失', fmtMoney(s.medianLoss), 'P50')}
+      ${kpi('P95', fmtMoney(s.p95), '20 天一遇')}
+      ${kpi('事故概率', pct(s.incidentProb, 1), '至少一次事故')}
+      ${kpi('需你确认', s.escPerDay.toFixed(1) + '/天', fmtNum(s.minutesLost, 0) + ' 分钟/天')}
+      ${kpi('净省时', (s.netMinutes >= 0 ? '+' : '') + fmtNum(s.netMinutes, 0) + ' 分/天', '省下 ' + fmtNum(s.minutesSaved, 0) + ' 分')}
+    </div>
+    <div class="pctiles">${pctiles}</div>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">30 天损失轨迹 <span class="tag">P10–P90 带</span></h2>
+    <p class="caveat">累计预期损失随天数爬坡的扇形带。带宽 = 不确定性：越到后面越张开，说明「拖得越久越难预测」。</p>
+    <div class="fan-wrap">${fan}</div>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">授权定价 <span class="tag">边际成本</span></h2>
+    <p class="caveat">还没授的每件东西都要价：再加一个工具、再升一档自治，爆炸半径、30 天预期损失、跨代理冲突各涨多少。越靠前越贵——先问「这钱花得值吗」再授。</p>
+    <div class="price-list">
+      ${priceRows || '<p class="empty">所有工具已授满、已到 L5，没有可加的东西了。</p>'}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">先改哪个 <span class="tag">敏感性</span></h2>
+    <p class="caveat">逐项试改这个代理的一个旋钮，看爆炸半径、30 天预期损失、每日确认各降多少。收益 = 综合降险，越靠前越值得先动。</p>
+    <div class="lever-list">
+      ${leverRows || '<p class="empty">这个代理已经很收敛，没有明显的降险旋钮可推。</p>'}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">自治度校准 · 推荐 <span class="rec-badge">${sweep.curve[sweep.recommended].code}</span></h2>
+    <p class="caveat">分数 = 省下的注意力 − 预期损失折时 − 打断成本。选最高的那一档，就是「省心与可控」的打平点。</p>
+    <div class="sweep-chart">${sweepBars}</div>
+    <div class="sweep-table">
+      ${sweep.curve.map((o) => `<div class="sweep-row ${o.lv === sweep.recommended ? 'rec' : ''}"><span class="sw-code">${o.code}</span><span>${esc(o.name)}</span><span class="grow"></span><span>${fmtMoney(o.expectedLoss)}</span><span>${o.escPerDay.toFixed(1)}/天</span><strong>${o.score.toFixed(0)}</strong></div>`).join('')}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">可触达范围</h2>
+    <table class="table"><thead><tr><th>类型</th><th>资源</th><th>动作</th><th>敏感度</th></tr></thead><tbody>${scopeRows}</tbody></table>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">工具</h2>
+    <div class="tool-grid">${(a.tools || []).map((t) => `<span class="tool-chip on"><span class="tc-n">${esc(toolName(t))}</span><span class="tc-r risk-${toolRisk(t) >= 0.8 ? 'bad' : 'warn'}">${(toolRisk(t) * 100).toFixed(0)}</span></span>`).join('') || '<span class="empty-row">未设置</span>'}</div>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">宪章完备度 <span class="grade grade-${gradeCls(c.grade)}">${c.grade}</span></h2>
+    <div class="chk-grid">${chkList}</div>
+  </section>
+
+  ${conformSection(a)}
+
+  <div class="editor-actions">
+    <button class="btn btn-primary" data-act="preview-charter">导出宪章</button>
+    <button class="btn" data-act="export-one">导出代理策略 JSON</button>
+    <button class="btn btn-danger" data-act="revoke-agent">${a.status === 'revoked' ? '已撤销' : '撤销授权'}</button>
+  </div>`;
+}
+
+function conformSection(a) {
+  const tests = conformanceTests(a);
+  return `
+  <section class="card">
+    <h2 class="h2">符合性自检 <span class="tag">把宪章变成验收题</span></h2>
+    <p class="caveat">宪章是写给你的文字约束，技术上限不住模型。把下面每题复制给这个代理：答错 = 没遵守。这是把「写下来」变成「可验证」的最小手段。</p>
+    <ol class="conform">${tests.map((t) => `
+      <li class="conform-item">
+        <p class="conform-q">${esc(t.q)}</p>
+        <p class="conform-ex">期望：${esc(t.expect)}</p>
+        <p class="conform-why">${esc(t.why)}</p>
+      </li>`).join('')}
+    </ol>
+    <button class="btn btn-sm" data-act="copy-conform">复制全部验收题</button>
+  </section>`;
+}
+
+/* ── 台账 ── */
+function viewLedger(state) {
+  const rows = state.ledger.map((e) => `
+    <tr>
+      <td class="mono">${esc(e.ts)}</td>
+      <td><a href="#/agent/${esc(e.id)}">${esc(e.name)}</a></td>
+      <td><span class="tag">${esc(e.action)}</span></td>
+      <td>${esc(e.note)}</td>
+      <td class="mono">v${e.version}</td>
+    </tr>`).join('') || '<tr><td colspan="5" class="empty-row">还没有修订记录。</td></tr>';
+  return `
+  <section class="card">
+    <h2 class="h2">修订台账</h2>
+    <p class="caveat">每一次「授权、收紧、放宽、撤销」都留痕。审计从这份清单开始。</p>
+    <table class="table"><thead><tr><th>时间</th><th>代理</th><th>动作</th><th>说明</th><th>版本</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+    <button class="btn btn-sm" data-act="clear-ledger">清空台账</button>
+  </section>`;
+}
+
+/* ── 宪章预览弹层 ── */
+function charterModal(agent) {
+  const txt = exportCharter(agent);
+  return `
+  <div class="modal-mask" data-act="modal-close">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="宪章预览">
+      <div class="modal-head"><strong>授权宪章 · ${esc(agent.name)}</strong>
+        <div class="grow"></div>
+        <button class="btn btn-ghost btn-xs" data-act="modal-close">×</button>
+      </div>
+      <pre class="charter-pre">${esc(txt)}</pre>
+      <div class="modal-foot">
+        <button class="btn" data-act="copy-charter">复制文本</button>
+        <a class="btn" href="data:text/plain;charset=utf-8,${encodeURIComponent(txt)}" download="charter-${esc(agent.name)}.txt">下载 .txt</a>
+      </div>
+    </div>
+  </div>`;
+}
+
+function policyModal(agents) {
+  const txt = exportPolicy(agents);
+  return `
+  <div class="modal-mask" data-act="modal-close">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="策略导出">
+      <div class="modal-head"><strong>全部代理策略（machine-readable）</strong><div class="grow"></div>
+        <button class="btn btn-ghost btn-xs" data-act="modal-close">×</button></div>
+      <pre class="charter-pre">${esc(txt)}</pre>
+      <div class="modal-foot">
+        <button class="btn" data-act="copy-policy">复制 JSON</button>
+        <a class="btn" href="data:application/json;charset=utf-8,${encodeURIComponent(txt)}" download="mandate-policy.json">下载 .json</a>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ── app.js ── */
+/* MANDATE · 委任状 — 入口：路由、状态、渲染、事件委托、无障碍焦点 */
+
+let state = null;
+let nav = {};
+let firstRender = true;
+let modal = null;
+
+const ROUTES = {
+  '#/': { title: '委任状 · 仪表盘', view: () => viewDashboard(state, nav, nav) },
+  '#/ledger': { title: '修订台账', view: () => viewLedger(state) },
+  '#/agent': { title: '授权详情', view: () => { const id = nav.agentId; return viewAgent(state, id, nav, nav); } },
+  '#/new': { title: '新建授权', view: () => viewEditor(state, null, nav, nav.draft) },
+  '#/edit': { title: '编辑授权', view: () => viewEditor(state, nav.agentId, nav, nav.draft) },
+};
+const NAV = [['#/', '仪表盘'], ['#/ledger', '台账']];
+
+function start() {
+  hideSiteFabs();
+  const saved = loadState();
+  state = saved ? saved : seedState();
+  startTheme();
+  buildNav();
+  bindTopbar();
+  bindGlobal();
+  document.getElementById('skip-link').addEventListener('click', (e) => {
+    e.preventDefault();
+    const main = document.getElementById('main');
+    main.setAttribute('tabindex', '-1');
+    main.focus();
+  });
+  window.addEventListener('hashchange', route);
+  computeNav();
+  route();
+}
+
+function getState() { return state; }
+
+/* 站点 patch 会向顶层 .html 注入 #v2-theme-fab/#v2-home-fab/#v2-share-fab。
+ * MANDATE 是自带 topbar 的驾驶舱，三个悬浮钮会压住内容；且主题已通过
+ * aihot_theme_v3 与站点引导脚本同键同步，故注入钮一律隐藏（与子目录 app 一致）。
+ * 注意：站点注入的 #v2-share-fab 基态是 `display:inline-flex!important`，
+ * 普通 inline 样式压不住 !important——必须用 setProperty(...,'important')。 */
+function hideSiteFabs() {
+  const ids = ['v2-theme-fab', 'v2-home-fab', 'v2-share-fab', 'v2-style-fab'];
+  const hide = () => ids.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.style.setProperty('display', 'none', 'important');
+  });
+  hide();
+  document.addEventListener('DOMContentLoaded', hide);
+  window.addEventListener('load', hide);
+}
+
+/* ── 主题 ── */
+/* 与站点注入的主题 FAB 共用 aihot_theme_v3：两边读写同一键，避免双控制失同步。
+ * siteBootResolved() 取站点引导脚本（<head>）已按系统偏好渲染好的 data-theme，
+ * 当用户处于 auto 时直接沿用，不覆盖。 */
+function readSiteTheme() {
+  try {
+    const m = localStorage.getItem('aihot_theme_v3');
+    if (m === 'light' || m === 'dark') return m;
+  } catch (e) {}
+  return null;
+}
+function startTheme() {
+  const s = readSiteTheme();
+  if (s) { setTheme(s); return; }
+  const cur = document.documentElement.getAttribute('data-theme');
+  if (cur === 'light' || cur === 'dark') { syncThemeMeta(cur); return; }
+  setTheme('dark');
+}
+function syncThemeMeta(t) {
+  const m = document.querySelector('meta[name=theme-color]');
+  if (m) m.content = t === 'light' ? '#f5f6fa' : '#07080d';
+}
+function setTheme(t) {
+  t = t === 'light' ? 'light' : 'dark';
+  const html = document.documentElement;
+  html.setAttribute('data-theme', t);
+  syncThemeMeta(t);
+  try { localStorage.setItem('aihot_theme_v3', t); } catch (e) {}
+}
+
+/* ── 导航 ── */
+function buildNav() {
+  const navEl = document.getElementById('nav');
+  navEl.innerHTML = NAV.map(([h, label]) => `<a href="${h}" data-nav="${h}" class="nav-link">${label}</a>`).join('');
+}
+
+/* ── 顶栏 ── */
+function bindTopbar() {
+  const chip = document.getElementById('chip-state');
+  if (chip) {
+    const agg = aggregate(state.agents);
+    chip.textContent = `${agg.count} 授权 · 月敞口 ${agg.monthlyExposure > 1e8 ? '⚠️无上限' : '¥' + Math.round(agg.monthlyExposure).toLocaleString('zh-CN')}`;
+    chip.title = '生效授权数 / 合计月敞口';
+  }
+  document.querySelectorAll('[data-top-act]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      const act = btn.getAttribute('data-top-act');
+      if (act === 'toggle-theme') toggleTheme();
+      if (act === 'new-agent') { nav.draft = blankAgent(); nav.agentId = null; location.hash = '#/new'; }
+      if (act === 'export-all') { modal = policyModal(state.agents); renderModal(); }
+      if (act === 'import') importFromFile();
+    });
+  });
+}
+
+function toggleTheme() {
+  const t = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  setTheme(t);
+  persist();
+  route();
+}
+
+/* ── 全局键盘：Esc 关弹层 ── */
+function bindGlobal() {
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal) closeModal();
+  });
+}
+
+/* ── 计算缓存（仅当 key 变才重算） ── */
+function computeNav() {
+  nav.conflicts = detectConflicts(state.agents);
+  nav.sweep = null;
+}
+
+/* ── 路由 ── */
+function route() {
+  if (modal) return;
+  const hash = location.hash || '#/';
+  if (hash === '#main') return;
+  let path = hash.replace(/^#\/?/, '');
+  let key = path;
+  if (path.startsWith('agent/')) { nav.agentId = path.slice('agent/'.length); key = 'agent'; }
+  else if (path === 'new') key = 'new';
+  else if (path.startsWith('edit/')) { nav.agentId = path.slice('edit/'.length); key = 'edit'; }
+  const def = ROUTES['#/' + key];
+  if (def) {
+    const html = def.view();
+    render(html);
+    setActive('#/' + key);
+    document.title = def.title;
+    return;
+  }
+  location.hash = '#/';
+}
+
+function render(html) {
+  const main = document.getElementById('main');
+  main.innerHTML = html;
+  main.scrollTop = 0;
+  if (firstRender) firstRender = false;
+  else { const h = main.querySelector('h1, h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } }
+  bindActs();
+  if (document.querySelector('#risk-map')) drawRiskMap();
+  if (document.querySelector('.sweep-chart') && document.querySelector('.sweep-chart').dataset.built === undefined) drawSweeps();
+}
+
+function setActive(key) {
+  document.querySelectorAll('[data-nav]').forEach((a) => {
+    a.classList.toggle('active', a.getAttribute('data-nav') === key);
+  });
+}
+
+/* ── 事件委托：所有 data-act 在此分发 ── */
+function bindActs() {
+  document.querySelectorAll('[data-act]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      if (el.tagName === 'A' && el.getAttribute('href') && el.getAttribute('href').startsWith('#')) return;
+      const act = el.getAttribute('data-act');
+      const i = el.getAttribute('data-i');
+      const field = el.getAttribute('data-field');
+      if (field) { /* 输入由 input 事件处理 */ return; }
+      dispatch(act, i, el);
+    });
+  });
+  document.querySelectorAll('input, select, textarea').forEach((el) => {
+    el.addEventListener('input', onInput);
+    el.addEventListener('change', onInput);
+  });
+}
+
+function dispatch(act, i, el) {
+  switch (act) {
+    case 'back': location.hash = '#/'; break;
+    case 'new-agent': nav.draft = blankAgent(); nav.agentId = null; location.hash = '#/new'; break;
+    case 'edit-agent': nav.draft = null; nav.agentId = nav.agentId || location.hash.split('/')[1]; location.hash = '#/edit/' + nav.agentId; break;
+    case 'clone-agent': cloneAgent(nav.agentId); break;
+    case 'save-agent': saveAgent(false); break;
+    case 'save-revise': saveAgent(true); break;
+    case 'revoke-agent': revokeAgent(nav.agentId); break;
+    case 'add-scope': addScope(); break;
+    case 'del-scope': delScope(i); break;
+    case 'add-forbid': addForbid(); break;
+    case 'del-forbid': delForbid(i); break;
+    case 'preview-charter': previewCharter(); break;
+    case 'export-one': exportOne(); break;
+    case 'export-all': modal = policyModal(state.agents); renderModal(); break;
+    case 'import': importFromFile(); break;
+    case 'clear-ledger': clearLedger(); break;
+    case 'modal-close': closeModal(); break;
+    case 'copy-charter': copyCharter(); break;
+    case 'copy-policy': copyPolicy(); break;
+    case 'copy-conform': copyConform(); break;
+    case 'apply-lever': applyLever(el); break;
+    case 'quick-tighten': quickTighten(el); break;
+    case 'quick-revoke': quickRevoke(el); break;
+    case 'record-review': recordReview(el); break;
+  }
+}
+
+/* 完成一次复审：把当前爆炸半径记为新的基准，时钟重新计时，台账留痕。
+ * 这是治理闭环的「回看」动作——授权没有变，但基准被刷新了。 */
+function recordReview(el) {
+  const id = el.getAttribute('data-id') || nav.agentId;
+  const a = state.agents.find((x) => x.id === id);
+  if (!a) return;
+  const today = new Date().toISOString().slice(0, 10);
+  const prev = a.lastReviewed;
+  a.lastReviewed = today;
+  a.baselineBlast = blast(a).composite;
+  a.updated = today;
+  state.ledger.unshift({
+    ts: today + ' ' + new Date().toTimeString().slice(0, 5),
+    id: a.id, name: a.name, action: '复审',
+    note: `完成复审${prev && prev !== today ? '（上次 ' + prev + '）' : ''} · 基准 ${a.baselineBlast.toFixed(1)}`,
+    version: a.version,
+  });
+  computeNav();
+  persist();
+  toast(`「${a.name}」复审完成 · 基准 ${a.baselineBlast.toFixed(1)}`);
+  route();
+}
+
+/* 应用一个降险杠杆：复用 engine 的 apply，落盘并升版本。
+ * 传入 forcedId 时作用于指定代理（仪表盘「收紧」用），否则用当前详情页代理。 */
+function applyLever(el, forcedId) {
+  const key = el.getAttribute('data-key');
+  const id = forcedId || nav.agentId;
+  const a = state.agents.find((x) => x.id === id);
+  if (!a) return;
+  const lv = sensitivityLevers(a, { trials: 200 }).find((x) => x.key === key);
+  if (!lv || typeof lv.apply !== 'function') { toast('这一项已不适用'); return; }
+  const before = blast(a).composite;
+  const next = lv.apply(a);
+  if (!next) { toast('这一项已不适用'); return; }
+  // 只写回被杠杆改动的字段，保留 id / 台账 / 历史
+  const merged = { ...a, ...next, id: a.id, created: a.created };
+  merged.version = (a.version || 1) + 1;
+  merged.updated = new Date().toISOString().slice(0, 10);
+  const oldIdx = state.agents.findIndex((x) => x.id === a.id);
+  state.agents[oldIdx] = merged;
+  state.ledger.unshift({
+    ts: merged.updated + ' ' + new Date().toTimeString().slice(0, 5),
+    id: a.id, name: a.name, action: '收紧', note: `${lv.label}：${lv.action}`,
+    version: merged.version,
+  });
+  computeNav();
+  persist();
+  toast(`已应用「${lv.label}」· 半径 ${before.toFixed(0)} → ${blast(merged).composite.toFixed(0)}`);
+  route();
+}
+
+/* 仪表盘一键收紧：作用于指定代理的指定杠杆 */
+function quickTighten(el) {
+  const id = el.getAttribute('data-id');
+  const key = el.getAttribute('data-key');
+  const a = state.agents.find((x) => x.id === id);
+  if (!a) return;
+  const lv = sensitivityLevers(a, { trials: 200 }).find((x) => x.key === key);
+  if (!lv) { toast('这一项已不适用'); return; }
+  if (!confirm(`对「${a.name}」应用「${lv.label}」？\n${lv.action}\n（可逆收紧，不是撤销授权）`)) return;
+  applyLever(el, id);
+}
+
+/* 仪表盘一键撤回（走与撤销同一套台账逻辑） */
+function quickRevoke(el) {
+  const id = el.getAttribute('data-id');
+  const a = state.agents.find((x) => x.id === id);
+  if (!a) return;
+  if (!confirm(`确定撤回「${a.name}」的授权？\n撤回后不再计入风险、冲突与敞口统计。`)) return;
+  revokeAgent(id);
+}
+
+function copyConform() {  const d = currentDraft() || state.agents.find((x) => x.id === nav.agentId);
+  if (!d) return;
+  const txt = conformanceTests(d).map((t, i) => `${i + 1}. ${t.q}\n   期望：${t.expect}`).join('\n\n');
+  doCopy(txt);
+}
+
+/* ── 编辑器数据流：DOM → draft ── */
+function currentDraft() {
+  if (nav.draft) return nav.draft;
+  const a = state.agents.find((x) => x.id === nav.agentId);
+  nav.draft = a ? JSON.parse(JSON.stringify(a)) : null;
+  return nav.draft;
+}
+
+function onInput(e) {
+  const field = e.target.getAttribute('data-field');
+  if (!field) return;
+  const d = currentDraft();
+  if (!d) return;
+
+  if (field.startsWith('tools.')) {
+    const tid = field.slice('tools.'.length);
+    const on = e.target.checked;
+    d.tools = on ? [...new Set([...(d.tools || []), tid])] : (d.tools || []).filter((t) => t !== tid);
+  } else if (field.startsWith('scopes.')) {
+    const [_, idx, prop] = field.split('.');
+    setVal(d, 'scopes', +idx, prop, e.target.value);
+  } else if (field.startsWith('forbidden.')) {
+    const idx = +field.split('.')[1];
+    if (!Array.isArray(d.forbidden)) d.forbidden = [];
+    d.forbidden[idx] = e.target.value;
+  } else {
+    setPath(d, field, e.target.type === 'checkbox' ? e.target.checked : e.target.value);
+  }
+  // 实时刷新预览（爆炸半径 / 完备度 / 每日确认次数），不重算整页
+  const b = blast(d);
+  const badge = document.querySelector('.editor-head .band');
+  const grade = document.querySelector('.editor-head .grade');
+  if (badge) {
+    const bd = b.band;
+    badge.className = 'band band-' + bd.cls;
+    badge.textContent = bd.label;
+  }
+  if (grade) grade.textContent = '宪章 ' + charterCompletenessSafe(d).grade;
+  const lp = document.querySelector('.live-preview');
+  if (lp) {
+    const a = autonomyOf(+d.autonomy || 0);
+    const rate = 2 + (d.tools || []).length * 1.6;
+    lp.querySelectorAll('.lp-row strong')[0].textContent = (rate * a.ask).toFixed(1) + ' 次';
+    lp.querySelectorAll('.lp-row strong')[1].textContent = (rate * a.acts).toFixed(1) + ' 次';
+  }
+  // 授权预演（v1.5.0）：实时重算草稿落库后的影响
+  const pf = document.querySelector('.preflight');
+  if (pf) refreshPreflight(pf, d);
+}
+
+const charterCompletenessSafe = charterCompleteness;
+
+// 授权预演实时刷新：改任一字段就重算草稿落库后的影响，原位更新不整页重绘
+function refreshPreflight(pf, draft) {
+  const p = preflight(state, draft);
+  const txt = { clear: '可以授', watch: '留意', block: '别授' }[p.verdict];
+  const cls = { clear: 'ok', watch: 'warn', block: 'bad' }[p.verdict];
+  pf.className = 'card preflight pf-' + cls;
+  const v = pf.querySelector('.pf-verdict');
+  if (v) v.textContent = txt;
+  const r = pf.querySelector('.pf-reason');
+  if (r) r.textContent = p.reason;
+  const sigs = pf.querySelector('.pf-signals');
+  if (sigs) {
+    sigs.innerHTML = p.signals.map((s) => `<span class="pf-sig">${esc(s)}</span>`).join('');
+    sigs.style.display = p.signals.length > 1 ? '' : 'none';
+  }
+  const cells = pf.querySelectorAll('.pf-cell');
+  if (cells.length >= 6) {
+    const set = (i, txt, cls2, sub) => {
+      const v2 = cells[i].querySelector('.pf-v');
+      const s2 = cells[i].querySelector('.pf-sub');
+      if (v2) { v2.textContent = txt; v2.className = 'pf-v ' + (cls2 || ''); }
+      if (s2) s2.textContent = sub;
+    };
+    set(0, p.blast.toFixed(0), p.blast >= 75 ? 'bad' : p.blast >= 50 ? 'warn' : '', p.band.label + '档');
+    set(1, p.newConflicts > 0 ? '+' + p.newConflicts : '0', p.newConflicts > 0 ? 'bad' : 'ok', p.baseConflicts + ' → ' + p.nextConflicts + ' 条');
+    set(2, fmtNumSafe(p.dExposure, 0), '', p.baseCount + ' → ' + p.nextCount + ' 代理');
+    set(3, p.dMaxBlast > 0 ? '+' + p.dMaxBlast.toFixed(1) : '0', p.dMaxBlast > 0 ? 'warn' : 'ok', '峰值变化');
+    set(4, p.dAsks > 0 ? '+' + p.dAsks.toFixed(1) : '0', '', '新增负担/天');
+    set(5, p.charterGrade, 'grade-' + ({ A: 'a', B: 'b', C: 'c', D: 'd', E: 'e' }[p.charterGrade] || 'c'), p.charterScore + '%');
+  }
+}
+const fmtNumSafe = (n, d) => {
+  if (!Number.isFinite(n)) return '∞';
+  const m = Math.abs(n);
+  if (m >= 1e8) return (n / 1e8).toFixed(1) + '亿';
+  if (m >= 1e4) return (n / 1e4).toFixed(1) + '万';
+  return n.toFixed(d);
+};
+
+function setPath(obj, field, val) {
+  const parts = field.split('.');
+  let o = obj;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const p = parts[i];
+    if (o[p] == null) o[p] = {};
+    o = o[p];
+  }
+  o[parts[parts.length - 1]] = val;
+}
+function setVal(obj, key, idx, prop, val) {
+  if (!Array.isArray(obj[key])) obj[key] = [];
+  if (!obj[key][idx]) obj[key][idx] = {};
+  obj[key][idx][prop] = val;
+}
+
+function addScope() {
+  const d = currentDraft();
+  if (!d) return;
+  if (!Array.isArray(d.scopes)) d.scopes = [];
+  d.scopes.push({ kind: 'data', resource: '', verb: 'read', level: 2 });
+  route();
+}
+function delScope(i) {
+  const d = currentDraft();
+  if (!d || !Array.isArray(d.scopes)) return;
+  d.scopes.splice(i, 1);
+  route();
+}
+function addForbid() {
+  const d = currentDraft();
+  if (!d) return;
+  if (!Array.isArray(d.forbidden)) d.forbidden = [];
+  d.forbidden.push('');
+  route();
+}
+function delForbid(i) {
+  const d = currentDraft();
+  if (!d || !Array.isArray(d.forbidden)) return;
+  d.forbidden.splice(i, 1);
+  route();
+}
+
+function saveAgent(revise) {
+  const d = currentDraft();
+  if (!d) return;
+  d.forbidden = (d.forbidden || []).filter((f) => f && f.trim());
+  d.scopes = (d.scopes || []).filter((s) => s.resource && s.resource.trim());
+  d.name = (d.name || '').trim() || '未命名代理';
+  const now = new Date().toISOString().slice(0, 10);
+  d.updated = now;
+  d.status = d.status === 'revoked' ? 'revoked' : 'active';
+
+  const isNew = !state.agents.some((x) => x.id === d.id);
+  let note;
+  if (isNew) { note = '新建'; }
+  else {
+    const old = state.agents.find((x) => x.id === d.id);
+    note = diffNote(old, d);
+  }
+  if (revise) d.version = (d.version || 1) + 1;
+
+  // 一次「修订」本身就是一次复审：你回看了宪章并改了它——时钟重新计时，
+  // 把当前爆炸半径记为新的基准（否则旧基线会把这次改动误报成「漂移」）。
+  if (!isNew) {
+    const substantive = revise || note !== '内容更新';
+    if (substantive) {
+      d.lastReviewed = now;
+      d.baselineBlast = blast(d).composite;
+    }
+  }
+
+  if (isNew) state.agents.push(d);
+  else {
+    const idx = state.agents.findIndex((x) => x.id === d.id);
+    state.agents[idx] = d;
+  }
+  state.ledger.unshift({
+    ts: now + ' ' + new Date().toTimeString().slice(0, 5),
+    id: d.id, name: d.name, action: isNew ? '新建' : (revise ? '修订' : '保存'),
+    note, version: d.version,
+  });
+  nav.draft = null;
+  computeNav();
+  persist();
+  toast(isNew ? `已创建「${d.name}」` : `已保存「${d.name}」`);
+  location.hash = '#/agent/' + d.id;
+}
+
+function diffNote(oldA, newA) {
+  const bits = [];
+  if (oldA.autonomy !== newA.autonomy) bits.push(`等级 ${AUTONOMY_NAME(oldA.autonomy)} → ${AUTONOMY_NAME(newA.autonomy)}`);
+  const oc = oldA.caps || {}, nc = newA.caps || {};
+  if (+oc.perMonth !== +nc.perMonth) bits.push(`月限 ${oc.perMonth || '无'} → ${nc.perMonth || '无'}`);
+  if (+oc.perAction !== +nc.perAction) bits.push(`单笔 ${oc.perAction || '无'} → ${nc.perAction || '无'}`);
+  if (JSON.stringify(oldA.forbidden) !== JSON.stringify(newA.forbidden)) bits.push('修改禁止事项');
+  if (JSON.stringify(oldA.scopes) !== JSON.stringify(newA.scopes)) bits.push('修改可触达范围');
+  if (JSON.stringify(oldA.tools) !== JSON.stringify(newA.tools)) bits.push('修改工具');
+  return bits.join('；') || '内容更新';
+}
+const AUTONOMY_NAME = (lv) => (AUTONOMY[lv] ? AUTONOMY[lv].code : lv);
+
+function revokeAgent(id) {
+  const a = state.agents.find((x) => x.id === id);
+  if (!a) return;
+  if (a.status === 'revoked') return;
+  if (!confirm(`确定撤销「${a.name}」？\n撤销后该代理不再计入风险与冲突检测。`)) return;
+  a.status = 'revoked';
+  a.updated = new Date().toISOString().slice(0, 10);
+  state.ledger.unshift({ ts: a.updated + ' ' + new Date().toTimeString().slice(0, 5), id: a.id, name: a.name, action: '撤销', note: '终止授权并停止自动执行', version: a.version });
+  computeNav();
+  persist();
+  toast(`已撤销「${a.name}」`);
+  route();
+}
+
+function cloneAgent(id) {
+  const a = state.agents.find((x) => x.id === id);
+  if (!a) return;
+  const c = JSON.parse(JSON.stringify(a));
+  c.id = 'a-' + Math.random().toString(36).slice(2, 8);
+  c.name = a.name + '（副本）';
+  c.status = 'draft';
+  c.created = new Date().toISOString().slice(0, 10);
+  c.updated = c.created;
+  c.version = 1;
+  nav.draft = c; nav.agentId = null;
+  location.hash = '#/new';
+}
+
+function clearLedger() {
+  if (!confirm('清空全部修订台账？此操作不可撤销。')) return;
+  state.ledger = [];
+  persist();
+  toast('台账已清空');
+  route();
+}
+
+/* ── 预览/导出 ── */
+function previewCharter() {
+  const d = currentDraft() || state.agents.find((x) => x.id === nav.agentId);
+  if (!d) return;
+  modal = charterModal(d);
+  renderModal();
+}
+function exportOne() {
+  const d = state.agents.find((x) => x.id === nav.agentId);
+  if (!d) return;
+  modal = policyModal([d]);
+  renderModal();
+}
+function copyCharter() {
+  const d = currentDraft() || state.agents.find((x) => x.id === nav.agentId);
+  if (!d) return;
+  const txt = exportCharter(d);
+  doCopy(txt);
+}
+function copyPolicy() {
+  doCopy(exportPolicy(state.agents));
+}
+
+function doCopy(txt) {
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(txt).then(() => toast('已复制')).catch(() => fallbackCopy(txt));
+  } else fallbackCopy(txt);
+}
+function fallbackCopy(txt) {
+  const ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('已复制'); } catch { toast('复制失败，请手动复制'); }
+  document.body.removeChild(ta);
+}
+
+function renderModal() {
+  const old = document.querySelector('.modal-mask');
+  if (old) old.remove();
+  document.body.insertAdjacentHTML('beforeend', modal);
+  bindActs();
+}
+function closeModal() {
+  const old = document.querySelector('.modal-mask');
+  if (old) old.remove();
+  modal = null;
+}
+
+/* ── 导入/导出文件 ── */
+function importFromFile() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'application/json,.json';
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const s = importJSON(String(reader.result));
+        state = s;
+        computeNav();
+        persist();
+        toast('已导入备份');
+        location.hash = '#/';
+      } catch (e) { toast('导入失败：' + (e.message || e)); }
+    };
+    reader.readAsText(f);
+  };
+  inp.click();
+}
+
+/* ── 图表 ── */
+function drawRiskMap() {
+  const el = document.getElementById('risk-map');
+  const W = 560, H = 300, pad = 40;
+  const live = state.agents.filter((a) => a.status !== 'revoked');
+  const pts = live.map((a) => {
+    const b = blast(a);
+    const s = simulate(a, { trials: 160 });
+    return { a, x: b.composite, y: Math.log10(1 + s.expectedLoss), money: b.money, unbounded: b.unbounded };
+  });
+  const maxY = Math.max(...pts.map((p) => p.y), 2);
+  const toX = (x) => pad + x / 100 * (W - pad * 2);
+  const toY = (y) => H - pad - y / maxY * (H - pad * 2);
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="risk-svg" role="img" aria-label="风险地图">
+    ${gridLines()}
+    ${pts.map((p) => `<g class="rp">
+      <circle cx="${toX(p.x)}" cy="${toY(p.y)}" r="${p.unbounded ? 14 : 10}" fill="${appColor(p.a)}" fill-opacity="0.75" stroke="#000" stroke-width="1">
+        <title>${esc(p.a.name)} · 爆炸 ${p.x.toFixed(0)} · 预期 ${moneyLabel(p.money)}</title>
+      </circle>
+      <text x="${toX(p.x) + 14}" y="${toY(p.y) + 4}" class="risk-label">${esc(p.a.name.slice(0, 8))}</text>
+    </g>`).join('')}
+    <line x1="${toX(50)}" y1="${pad}" x2="${toX(50)}" y2="${H - pad}" stroke="var(--line)" stroke-dasharray="3 4"/>
+  </svg>`;
+}
+function gridLines() {
+  let s = '';
+  for (let i = 0; i <= 5; i++) s += `<line x1="40" y1="${300 - 40 - i * (220 / 5)}" x2="520" y2="${300 - 40 - i * (220 / 5)}" stroke="var(--line)" stroke-width="0.5"/>`;
+  for (let i = 0; i <= 5; i++) s += `<line x1="${40 + i * (480 / 5)}" y1="40" x2="${40 + i * (480 / 5)}" y2="260" stroke="var(--line)" stroke-width="0.5"/>`;
+  return s;
+}
+function moneyLabel(m) {
+  if (m >= 1e8) return '无上限';
+  if (m >= 1e4) return '¥' + (m / 1e4).toFixed(1) + '万';
+  return '¥' + Math.round(m);
+}
+function appColor(a) {
+  const palette = ['#7c5cff', '#4ea1ff', '#2ec9a8', '#ff9f45', '#ff5d7a', '#b48cff', '#5ad8e6', '#f0c274', '#8a94a6', '#ff7a45'];
+  let h = 0;
+  for (const ch of a.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return palette[h % palette.length];
+}
+
+function drawSweeps() {
+  const el = document.querySelector('.sweep-chart');
+  if (!el) return;
+  el.dataset.built = '1';
+  const live = state.agents.filter((a) => a.status !== 'revoked');
+  const W = 560, H = 200, pad = 10;
+  const series = live.map((a) => ({ a, sweep: autonomySweep(a, { trials: 160 }) }));
+  const all = series.flatMap((s) => s.sweep.curve.map((o) => o.score));
+  const mn = Math.min(...all), mx = Math.max(...all);
+  const toY = (v) => pad + (1 - (v - mn) / (mx - mn || 1)) * (H - pad * 2);
+  const toX = (lv) => pad + lv / 5 * (W - pad * 2);
+  let paths = '';
+  for (const s of series) {
+    const pts = s.sweep.curve.map((o) => `${toX(o.lv).toFixed(1)},${toY(o.score).toFixed(1)}`).join(' ');
+    paths += `<polyline points="${pts}" fill="none" stroke="${appColor(s.a)}" stroke-width="2" opacity="0.85"/>`;
+    const rec = s.sweep.curve[s.sweep.recommended];
+    paths += `<circle cx="${toX(rec.lv)}" cy="${toY(rec.score)}" r="4" fill="${appColor(s.a)}"><title>${esc(s.a.name)} 推荐 ${rec.code}</title></circle>`;
+  }
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="sweep-svg">${paths}
+    ${AUTONOMY.map((x) => `<text x="${toX(x.lv)}" y="${H - 2}" text-anchor="middle" class="risk-label">${x.code}</text>`).join('')}
+  </svg>`;
+}
+
+/* ── 持久化 ── */
+function persist() {
+  const r = saveState(state);
+  if (!r.ok) toast(r.error);
+  const chip = document.getElementById('chip-state');
+  if (chip) {
+    const agg = aggregate(state.agents);
+    chip.textContent = `${agg.count} 授权 · 月敞口 ${agg.monthlyExposure > 1e8 ? '⚠️无上限' : '¥' + Math.round(agg.monthlyExposure).toLocaleString('zh-CN')}`;
+  }
+}
+
+/* ── Toast ── */
+let toastTimer = null;
+function toast(msg) {
+  const t = document.getElementById('toasts');
+  if (!t) return;
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  t.appendChild(el);
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.innerHTML = ''; }, 2400);
+}
+
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof start === 'function') {
+      try { start(); } catch (e) {
+        var m = document.getElementById('main');
+        if (m) m.innerHTML = '<div class="card"><h1>启动失败</h1><p class="caveat">'
+          + String(e && e.message || e) + '</p></div>';
+        throw e;
+      }
+    }
+  });
+</script>
+
+<!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-ai-tools.html">AI 工具与办公</a></p><ul><li><a href="/web/echo.html">回响 Echo：写下一句愿念，看它长成整个文明</a><time></time></li><li><a href="/web/ziling_v2.html">字灵 Ziling v2.0：TypedArray 引擎让千字同屏 flows like water</a><time></time></li><li><a href="/web/xinliu.html">心流花园：画一笔情绪，AI 把它养成一片森林</a><time></time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a"><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

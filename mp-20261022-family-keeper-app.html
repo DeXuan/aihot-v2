@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-theme-mode="auto" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme:light)">
+<title>我做了一个 AI 家庭事务管家：拍照自动归档发票、药盒、体检单 · AI 每日晨报</title>
+<meta name="description" content="一个微信小程序的完整实施方案与可交互原型：共享「拍照→抽取→归档→提醒」骨架，三模块（凭证/药箱/健康档案）串行交付，附成本模型与合规红线">
+<meta name="keywords" content="AI应用,微信小程序,凭证整理,家庭药箱,健康档案,个人开发,创业方案,OCR,多模态,PMF">
+<style>
+:root{
+ --bg:#f7f8fa;--card:#fff;--card2:#fbfcfd;--ink:#1d2229;--ink2:#4b5563;--muted:#78828f;--line:#e4e8ee;
+ --ac:#2563eb;--ac2:#1d4ed8;--soft:#eef4ff;--soft2:#f4f7fb;--onac:#fff;
+ --hi-bg:#e8f5ee;--hi-tx:#137a4a;--mid-bg:#fdf3dc;--mid-tx:#8a6100;--trap-bg:#fdeceb;--trap-tx:#b4342a;--neg-bg:#f1ece7;--neg-tx:#8a5a34;
+ --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.05);
+ --mono:"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="dark"]{
+ --bg:#101418;--card:#171c22;--card2:#1b2128;--ink:#e8ecf1;--ink2:#b3bcc7;--muted:#8b95a3;--line:#2a3038;
+ --ac:#5b9bff;--ac2:#7db0ff;--soft:#16243a;--soft2:#1b232c;--onac:#0b1220;
+ --hi-bg:#123a25;--hi-tx:#4fd18b;--mid-bg:#3a2f0c;--mid-tx:#e2b552;--trap-bg:#3b1a17;--trap-tx:#f08b80;--neg-bg:#31221a;--neg-tx:#d9a077;
+ --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font-family:"MiSans VF","MiSans","HarmonyOS Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+ background:var(--bg);color:var(--ink);line-height:1.75;font-size:15.5px;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+@media (min-width:1441px){body{font-size:16.5px}}
+@media (max-width:560px){body{font-size:15px}}
+a{color:var(--ac);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4}
+h2{font-size:20px;margin:34px 0 14px;padding-left:11px;border-left:4px solid var(--ac);scroll-margin-top:72px}
+h3{font-size:16.5px;margin:24px 0 8px}
+p{margin:10px 0}
+ul,ol{padding-left:1.4em}
+li{margin:5px 0}
+code{font-family:var(--mono);font-size:.88em;background:var(--soft2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ac2);word-break:break-word}
+blockquote{margin:16px 0;padding:12px 16px;border-left:4px solid var(--ac);background:var(--soft);border-radius:0 10px 10px 0;color:var(--ink2);font-size:14.5px}
+blockquote strong{color:var(--ac)}
+/* ---- 顶栏 ---- */
+.appnav{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:6px;padding:9px 16px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.appnav .brand{font-weight:800;color:var(--ac);font-size:15.5px;letter-spacing:.06em;margin-right:12px}
+.appnav .tab{padding:7px 14px;font-size:14.5px;font-weight:600;color:var(--muted);border-radius:999px;letter-spacing:.04em}
+.appnav .tab:hover{color:var(--ink);background:var(--soft);text-decoration:none}
+.appnav .tab.on{color:var(--onac);background:var(--ac)}
+/* ---- 版心 ---- */
+main{max-width:min(980px,100%);margin:0 auto;padding:26px 20px 80px}
+.shead h1{font-size:29px;margin:6px 0 6px;letter-spacing:-.01em}
+@media (min-width:1441px){.shead h1{font-size:32px}}
+.shead .hsub{display:block;color:var(--muted);font-size:15px;font-weight:400;margin:0 0 10px;line-height:1.6}
+.meta{color:var(--muted);font-size:13px;margin:0 0 18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.meta .dot{opacity:.5}
+.lead{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:12px;padding:14px 17px;font-size:15px;margin:0 0 20px;color:var(--ink)}
+.lead strong{color:var(--ac)}
+/* ---- 目录 ---- */
+.toc{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 22px}
+.toc a{font-size:13px;color:var(--ink2);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.toc a:hover{color:var(--ac);border-color:var(--ac);text-decoration:none}
+/* ---- 段落块 ---- */
+section.pg{scroll-margin-top:74px}
+section.pg + section.pg{margin-top:10px}
+h2.pgt{font-size:21px;border-left:none;padding-left:0;margin:38px 0 12px;display:flex;align-items:baseline;gap:10px}
+h2.pgt .no{font-size:13px;font-weight:800;color:var(--onac);background:var(--ac);border-radius:7px;padding:2px 8px;flex:none}
+h2.pgt .tg{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+.desc{color:var(--ink2);font-size:14.5px;margin:0 0 12px}
+/* ---- 表格 ---- */
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--line);background:var(--card);margin:14px 0}
+.tbl table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+.tbl th{text-align:left;padding:10px 12px;background:var(--soft2);border-bottom:1px solid var(--line);font-weight:700;white-space:nowrap;color:var(--ink)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl td b{color:var(--ink)}
+/* ---- 标签 ---- */
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;font-weight:700;white-space:nowrap;background:var(--soft2);color:var(--muted)}
+.chip.high{background:var(--hi-bg);color:var(--hi-tx)}
+.chip.mid{background:var(--mid-bg);color:var(--mid-tx)}
+.chip.trap{background:var(--trap-bg);color:var(--trap-tx)}
+.chip.neg{background:var(--neg-bg);color:var(--neg-tx)}
+.chip.ac{background:var(--ac);color:var(--onac)}
+/* ---- 卡片块（用户指定类名） ---- */
+.card-block{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:12px;padding:14px 17px;margin:16px 0;font-size:14.5px;color:var(--ink2);box-shadow:var(--shadow)}
+.card-block strong,.card-block b{color:var(--ink)}
+.card-block .hd{display:block;font-size:15px;color:var(--ink);font-weight:700;margin-bottom:6px}
+/* ---- 提示块 ---- */
+.note{background:var(--soft2);border-left:4px solid var(--ac2);border-radius:10px;padding:12px 15px;font-size:14px;margin:14px 0;color:var(--ink2)}
+.note b{color:var(--ink)}
+.warn{background:var(--trap-bg);border-left:4px solid var(--trap-tx);border-radius:10px;padding:12px 15px;font-size:14px;margin:14px 0;color:var(--ink2)}
+.warn b{color:var(--trap-tx)}
+/* ---- 流程 ---- */
+.flow{display:flex;align-items:stretch;gap:9px;flex-wrap:wrap;margin:14px 0}
+.flow .box{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.flow .box strong{display:block;margin-bottom:3px;color:var(--ac);font-size:15px}
+.flow .box small{color:var(--muted);font-size:12.5px}
+.flow .arrow{align-self:center;color:var(--muted);font-size:18px;font-weight:700}
+/* ---- 网格 ---- */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px;margin:14px 0}
+.factor{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.factor strong{display:block;font-size:15.5px;margin-bottom:6px;color:var(--ink)}
+.factor .tag{font-size:12px;color:var(--onac);background:var(--ac);border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:middle}
+.factor .txt{font-size:13.5px;color:var(--ink2)}
+.factor .warn{color:var(--trap-tx);font-size:12.5px;margin-top:6px;background:none;padding:0;border:none}
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c,var(--ac));border-radius:12px;padding:14px 16px;color:inherit;display:block}
+.card strong{font-size:15.5px;display:block;color:var(--ink)}
+.card .sub{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.6}
+.card .line{font-size:12.5px;color:var(--c,var(--ac));margin-top:8px;font-weight:700}
+/* ---- 清单 ---- */
+.checks{list-style:none;margin:12px 0;padding:0}
+.checks li{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 13px;margin:7px 0;display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:var(--ink2)}
+.checks input{margin-top:4px;width:17px;height:17px;flex:none;accent-color:var(--ac)}
+.checks li.done{opacity:.5}
+.checks li.done .txt{text-decoration:line-through}
+/* ---- 快速清单 ---- */
+.quick{border:1px solid var(--ac);border-radius:13px;background:var(--soft);padding:16px 18px;margin:16px 0}
+.quick .t{font-weight:800;color:var(--ac);font-size:14px;letter-spacing:.04em;margin-bottom:8px}
+.quick ol{margin:0;padding-left:20px;font-size:14.5px}
+.quick li{margin:7px 0;color:var(--ink2)}
+.quick li b{color:var(--ink)}
+/* ---- 数据条 ---- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+.kpi .v{font-size:24px;font-weight:800;color:var(--ac);line-height:1.25;letter-spacing:-.01em}
+.kpi .k{font-size:12.5px;color:var(--muted);margin-top:2px}
+.kpi .s{font-size:12px;color:var(--ink2);margin-top:5px}
+.up{color:#c0392b}.down{color:#1e8e5a}
+html[data-theme="dark"] .up{color:#f0776a}html[data-theme="dark"] .down{color:#4fd18b}
+/* ---- 时间线 ---- */
+.tl{margin:14px 0;border-left:2px solid var(--line);padding-left:18px}
+.tl .it{position:relative;margin:0 0 16px}
+.tl .it::before{content:"";position:absolute;left:-25px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--ac);border:2px solid var(--bg)}
+.tl .it b{display:block;color:var(--ink);font-size:14.5px}
+.tl .it span{color:var(--muted);font-size:12.5px;display:block;margin-bottom:3px}
+.tl .it p{font-size:14px;color:var(--ink2);margin:3px 0 0}
+/* ---- 源注 ---- */
+.src{font-size:12.5px;color:var(--muted);background:var(--soft2);border:1px dashed var(--line);border-radius:10px;padding:11px 14px;margin:18px 0}
+.src b{color:var(--ink2)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:44px;border-top:1px solid var(--line);padding-top:18px;line-height:1.9}
+/* ---- 主题按钮 ---- */
+#v2fab{position:fixed;right:16px;bottom:16px;z-index:80;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+#v2fab:hover{transform:translateY(-2px)}
+@media (max-width:640px){#v2fab{right:12px;bottom:12px}}
+@media print{.appnav,#v2fab,.toc{display:none}main{max-width:none}body{background:#fff}}
+</style>
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/mp-20261022-family-keeper-app.html"><meta property="og:title" content="我做了一个 AI 家庭事务管家：拍照自动归档发票、药盒、体检单 · AI 每日晨报"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/mp-20261022-family-keeper-app.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="📅 2026年10月22日· AI 每日晨报 · 深度长文· 约 18 分钟"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "我做了一个 AI 家庭事务管家：拍照自动归档发票、药盒、体检单 · AI 每日晨报", "description": "📅 2026年10月22日· AI 每日晨报 · 深度长文· 约 18 分钟", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/mp-20261022-family-keeper-app.html", "url": "https://恭喜发财888.cn:9006/web/mp-20261022-family-keeper-app.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"></head>
+<body>
+<nav class="appnav">
+  <span class="brand">AI 每日晨报</span>
+  <a class="tab" href="/web/">首页</a>
+  <a class="tab on" href="#top">DIY 实战</a>
+</nav>
+<main id="top">
+<header class="shead">
+  <h1>我做了一个 AI 家庭事务管家：拍照自动归档发票、药盒、体检单<span class="hsub">一个微信小程序的完整实施方案与可交互原型：共享「拍照→抽取→归档→提醒」骨架，三模块（凭证/药箱/健康档案）串行交付，附成本模型与合规红线</span></h1>
+</header>
+<p class="meta">
+  <span>📅 2026年10月22日</span><span class="dot">·</span>
+  <span>AI 每日晨报 · 深度长文</span><span class="dot">·</span>
+  <span>约 18 分钟</span>
+</p>
+<p class="lead">上一篇《算力过剩的年代》给出八个创意金点子。这篇把它做出来：**一个 App、三个模块、共享一套「拍照→自动归档→提醒」骨架**。文中所有架构决策都经过五视角交叉验证（架构/扩展性/安全合规/性能成本/实施节奏），并在文末附带**可在浏览器里直接跑的可交互原型**——上传图片体验端侧压缩与质量判定，或直接点「模拟抽取」，看基于**内置样例**的路由、兜底、追问、确认、归档、提醒整条管线跑完；识别结果为演示数据，限流熔断与月预算护栏全部可视化。</p>
+<nav class="toc" aria-label="内容目录"><a href="#s1">1 方案 三条线并行，但串行交付</a><a href="#s2">2 验证 五视角交叉验证推翻了五条原假设</a><a href="#s3">3 架构 共享骨架：拍照 → 抽取 → 归档 → 提醒</a><a href="#s4">4 成本 单次抽取 ¥0.008，毛利 90%</a><a href="#s5">5 合规 两条红线，碰了就是生死问题</a><a href="#s6">6 原型 在浏览器里跑一遍</a><a href="#s7">7 节奏 里程碑与止损线</a><a href="#s8">8 复盘 三条最重要的教训</a></nav>
+<section class="pg">
+<h2 class="pgt" id="s1"><span class="no">1</span><span class="tg">方案</span> 三条线并行，但串行交付</h2>
+<p class="desc">先说结论：三线并行的方向是对的，但顺序和前提必须改。</p>
+
+<div class="card-block">
+<div class="hd">三个模块共享同一套骨架</div>
+<p><strong>凭证整理器</strong>：拍发票/快递/凭证截图 → 结构化归档 → 分类检索 → 报销周期提醒。目标用户：销售、自由职业者、网店店主。</p>
+<p><strong>家庭药箱</strong>：拍药盒入库 → 用法/剂量/过期日 → 吃药/补药/过期提醒。目标：慢病老人家庭，子女付费、老人使用。</p>
+<p><strong>健康档案</strong>：拍体检报告/化验单 → 指标归档 → 跨次趋势 → 复查提醒。目标：有老人/慢性病的家庭。</p>
+<p>三者技术核心完全相同——<strong>拍照 → 多模态抽取 → 结构化归档 → 提醒</strong>。一个微信小程序，一个相机入口，领域不同而已。三线不是 3× 工作量，是 <strong>1 核心 + 3 个领域配置</strong>。</p>
+</div>
+
+<div class="kpis">
+<div class="kpi"><div class="v">¥0.01-0.06</div><div class="k">单次抽取成本</div><div class="s">主力 OCR 路径 ¥0.057，VL 直出 ¥0.010</div></div>
+<div class="kpi"><div class="v">89-90%</div><div class="k">毛利率</div><div class="s">1000 活跃用户模型</div></div>
+<div class="kpi"><div class="v">1 个</div><div class="k">共享骨架</div><div class="s">新模块 = 新增一个领域配置文件</div></div>
+<div class="kpi"><div class="v">2-3 周</div><div class="k">新模块接入</div><div class="s">管线零改动</div></div>
+</div>
+
+<h3>交付顺序：05 → 03 → 06</h3>
+<p>排序逻辑是「先活下来」：凭证整理器零合规风险、报销场景付费意愿最硬；药箱第二，砍掉诊疗边界功能；健康档案最后，因为它<strong>在个人主体下根本不能上线</strong>——这是五视角验证里发现的第一个硬约束。</p>
+</section>
+
+<section class="pg">
+<h2 class="pgt" id="s2"><span class="no">2</span><span class="tg">验证</span> 五视角交叉验证推翻了五条原假设</h2>
+<p class="desc">方案不是我拍脑袋定的，是五个专家视角（架构/扩展性/安全合规/性能成本/实施节奏）逐条交叉验证出来的——同一模型分角色推演，结论以公开合规事实为准。以下五条修正，每条都直接改变了方案结构。</p>
+
+<div class="tbl">
+<table>
+<thead><tr><th>视角</th><th>原假设</th><th>验证结论</th><th>修正</th></tr></thead>
+<tbody>
+<tr><td><b>安全合规</b></td><td>健康档案可以直接做</td><td><span class="chip trap">致命</span> 个人主体无法开通「医疗健康」类目</td><td>模块 06 推迟到企业主体 + 类目预审通过后</td></tr>
+<tr><td><b>实施节奏</b></td><td>个人主体可以收 ToB 钱</td><td><span class="chip trap">致命</span> 个人主体不能开通微信支付、不能签 ToB 合同</td><td>S0 即注册个体工商户（1-2 周）</td></tr>
+<tr><td><b>整体架构</b></td><td>每次吃药都推一条提醒</td><td><span class="chip mid">硬伤</span> 微信一次性订阅消息单授权约 3 条上限</td><td>低频用订阅消息，高频改每日汇总 ≤2 条</td></tr>
+<tr><td><b>可扩展性</b></td><td>宽松 JSON 字段足够灵活</td><td><span class="chip mid">性能</span> 云开发无原生全文检索，正则不命中索引</td><td>混合 schema：查询字段顶置为列</td></tr>
+<tr><td><b>性能成本</b></td><td>Qwen-VL-Max 主力</td><td><span class="chip high">降本</span> 体检单长文档场景单次破 ¥0.15 预算</td><td>主力切豆包视觉，Qwen 降为疑难页兜底</td></tr>
+</tbody></table>
+</div>
+
+<div class="warn">
+<b>最有信息量的一条：</b>「健康档案」这个模块，付费意愿最强、频次也不算低，但<strong>它是唯一一个在个人主体下完全不成立的模块</strong>。体检报告指标属于《个保法》第 28 条敏感个人信息，「医疗健康」类目需要企业主体 + 医疗机构执业许可证等资质。这不是技术问题，是生死线。
+</div>
+</section>
+
+<section class="pg">
+<h2 class="pgt" id="s3"><span class="no">3</span><span class="tg">架构</span> 共享骨架：拍照 → 抽取 → 归档 → 提醒</h2>
+<p class="desc">整个系统的核心是一根管线，新模块接入只需新增一个领域配置文件。</p>
+
+<div class="flow">
+<div class="box"><strong>拍照上传</strong><small>端侧压缩：票据 800px / 报告 1400px</small></div>
+<div class="arrow">→</div>
+<div class="box"><strong>路由决策</strong><small>凭证走 OCR 优先；药盒/报告走 VL 直出</small></div>
+<div class="arrow">→</div>
+<div class="box"><strong>结构化抽取</strong><small>JSON schema + 规则校验 + ≤2 次追问</small></div>
+<div class="arrow">→</div>
+<div class="box"><strong>用户确认</strong><small>确认后才创建提醒，防幽灵提醒</small></div>
+<div class="arrow">→</div>
+<div class="box"><strong>归档+提醒</strong><small>低频订阅消息 / 高频每日汇总</small></div>
+</div>
+
+<h3>领域注册表：管线只认 item_type</h3>
+<p>代码组织上，<code>domains/</code> 每个领域导出 <code>{json_schema, validate, to_reminder, labels, prompts}</code>，管线只 import 注册表、按 <code>item_type</code> 路由，<strong>禁止 import 具体领域文件</strong>。新模块 = 新增一个文件 + 注册一行，管线零改动。用代码注册表而非 DB 配置——1-2 人团队无后台，DB 配置等于校验负担。</p>
+
+<div class="card-block">
+<div class="hd">为什么 receipt 走 OCR、药盒/报告走 VL 直出？</div>
+<p>腾讯云票据 OCR ¥0.04-0.05/次，成功率高、结构化稳，再花 ¥0.007 让 LLM 转 JSON，总计约 ¥0.057；纯 VL 直出约 ¥0.010 但失败率高 10 倍。<strong>路由策略是成本与稳定性的乘积最优</strong>。药盒是曲面小字、体检单是表格，OCR 识别都烂，直接上多模态 VL 反而更准更便宜。</p>
+</div>
+</section>
+
+<section class="pg">
+<h2 class="pgt" id="s4"><span class="no">4</span><span class="tg">成本</span> 单次抽取 ¥0.008，毛利 90%</h2>
+<p class="desc">性能成本专家给出的数字模型（基于公开报价，实际以控制台为准）。</p>
+
+<div class="tbl">
+<table>
+<thead><tr><th>场景</th><th>拆解</th><th>单次成本</th></tr></thead>
+<tbody>
+<tr><td><b>凭证（OCR 优先）</b></td><td>腾讯云票据 OCR + VL 结构化</td><td>≈ ¥0.057</td></tr>
+<tr><td><b>凭证（纯 VL 直出）</b></td><td>OCR 失败兜底</td><td>≈ ¥0.010</td></tr>
+<tr><td><b>药盒（VL 直出）</b></td><td>曲面小字，直接 VL</td><td>≈ ¥0.015-0.025</td></tr>
+<tr><td><b>体检单（VL 直出）</b></td><td>表格 + 多页</td><td>≈ ¥0.011-0.056</td></tr>
+<tr><td><b>体检单（高清长文档）</b></td><td>10 页 2000px</td><td>≈ ¥0.207 <span class="chip trap">破预算</span></td></tr>
+</tbody></table>
+</div>
+
+<div class="warn">
+<b>最大黑洞：</b>体检报告。用户一次拍 10-20 页、PDF 转图不控分辨率，单次可破 ¥0.3。原方案没写页数/分辨率上限——这是「毛利数字成立但依赖用户不拍高清长 PDF」这个不成立假设。修正：主力切豆包视觉（均次 ¥0.058→¥0.036）+ 强制分辨率上限 + 分页独立请求 + 异步任务化，毛利拉到 90%+。
+</div>
+
+<h3>成本护栏</h3>
+<div class="card-block">
+<p>图 SHA256 去重 + 结果缓存（目标 15-25% 命中）；单用户日上限 凭证 2-3 次 / 药箱 5 次 / 档案 5 次；同图 24h 重试 &gt;3 次熔断进人工队列；月预算硬顶 ¥1500（1000 活跃用户模型），三级告警 ¥1000/1200/1400，超限自动降级（体检单强制低清分页 + 切豆包 + 日上限砍半）。</p>
+</div>
+</section>
+
+<section class="pg">
+<h2 class="pgt" id="s5"><span class="no">5</span><span class="tg">合规</span> 两条红线，碰了就是生死问题</h2>
+<p class="desc">对个体户而言，「被下架」等于全盘清零，这不是风险偏好问题，是生存问题。</p>
+
+<div class="grid">
+<div class="factor"><span class="tag">红线 1</span><strong>药箱：只提醒，不判断</strong>
+<p class="txt">「药物相互作用」「剂量核对」「建议补/停药」——这些表述构成诊疗/药事判断，触发《广告法》16 条。落地：常驻免责声明；提醒文本只原文引用用户录入内容，AI 不生成新表述；关键提醒加人工确认页。</p>
+</div>
+<div class="factor"><span class="tag">红线 2</span><strong>档案：只记录，不解读</strong>
+<p class="txt">「指标解读」「趋势诊断」「异常判定」全部禁用。定位「指标记录与趋势查看工具」。原文才是最大泄露面：体检报告原图含姓名/证件/诊断。KMS 信封加密 + ACL 私有 + 半小时短签名，发 LLM 前剥除抬头姓名证件位。</p>
+</div>
+</div>
+
+<h3>数据出境</h3>
+<p>基本规避，但三个隐性口子：OCR 降级必须只允许国内模型；与腾讯云 OCR/国内大模型签委托处理协议明确禁训练、禁超期留存；含敏感信息出境无豁免，「不出境」是硬要求。</p>
+</section>
+
+<section class="pg">
+<h2 class="pgt" id="s6"><span class="no">6</span><span class="tg">原型</span> 在浏览器里跑一遍</h2>
+<p class="desc">这是本文的落点：分析可以反复推演，但答案只长在真实使用里。下面的原型跑的是上文同一套管线逻辑——路由兜底、≤2 次追问、确认门禁、日限流熔断与月预算护栏，全部真实生效。</p>
+
+<div class="warn">
+<b>原型边界：这是一个交互演示，不是可用的识别工具。</b> 上传图片只在本机做<strong>压缩和质量分析</strong>，<strong>不会读取图片文字，也不会发送到任何服务器</strong>；抽取结果全部是<strong>内置样例数据</strong>，按图片特征选择展示哪一组，不代表真实识别。日志里的 OCR/VL 调用、置信度与费用均为<strong>前端模拟</strong>。真实部署需后端接入 OCR/大模型 API，并完成密钥管理、限流与合规评估。
+</div>
+
+<div class="card-block">
+<div class="hd">这个原型里，什么是真的，什么是演示的</div>
+<p><strong>真实运行：</strong>浏览器端 canvas 压缩；基于原始分辨率、清晰度、亮度的质量判定；六步管线状态机；≤2 次追问；确认门禁；日限流与熔断；预算累计；纠错 diff 入库；localStorage 持久化。</p>
+<p><strong>前端模拟：</strong>OCR / VL 调用本身；置信度数值；单次费用与月累计费用；识别出的字段内容（内置样例，按图片特征选择一组展示）。</p>
+</div>
+
+<div class="card-block">
+<div class="hd">如何使用（四个视图）</div>
+<p>① <strong>采集</strong>：选领域，上传一张图片体验<strong>端侧压缩与质量判定</strong>（票据/药盒压到 800px、报告 1400px，本地 canvas 完成）；系统按实测分辨率/清晰度/亮度选择正常或低质量分支，也可勾选「强制低质量」。两条分支跑完后，<strong>识别字段都来自内置样例</strong>，仅用于演示路由、兜底与追问。② <strong>归档库</strong>：按任意字段检索、按领域筛选，确认页的每次改动都会以 diff 形式落入纠错样本库（数据飞轮）。③ <strong>提醒台</strong>：低频域走订阅消息、高频域走每日汇总 ≤2 条，文案全部原文引用并做 PII 掩码。④ <strong>成本台</strong>：日限流水位、月预算硬顶、护栏清单与样本库一屏总览，连点「模拟抽取」可亲手触发熔断。</p>
+<p>所有数据仅保存在本浏览器 localStorage（刷新不丢），不上传任何服务器；「成本台」一键清空。<strong>失败调用照常计费</strong>是方案中的成本规则，页面里的金额为模拟值，不对应真实账单。</p>
+</div>
+
+<noscript><p class="warn"><b>需要 JavaScript：</b>请启用浏览器 JS 后查看可交互原型。</p></noscript>
+
+<div id="app" class="app"></div>
+
+<style>
+#app{font-size:14.5px}
+#app .seg{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+#app .seg button{padding:7px 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:13.5px;font-weight:600;cursor:pointer}
+#app .seg button:hover{border-color:var(--ac);color:var(--ac)}
+#app .seg button.on{background:var(--ac);color:var(--onac);border-color:var(--ac)}
+#app .seg.vseg button{font-size:13px;padding:6px 14px}
+#app .strip{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;background:var(--soft2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:12.5px;color:var(--muted);margin:0 0 14px}
+#app .strip b{color:var(--ac);font-family:var(--mono)}
+#app .strip b.hot{color:var(--trap-tx)}
+#app .demobar{display:flex;gap:9px;align-items:flex-start;background:var(--mid-bg);color:var(--mid-tx);border:1px dashed var(--mid-tx);border-radius:10px;padding:9px 13px;font-size:12.5px;line-height:1.65;margin:0 0 12px}
+#app .demobar .tag{flex:none;font-weight:800;border:1px solid currentColor;border-radius:99px;padding:1px 8px;font-size:12px;line-height:1.5}
+#app .demobar b{color:inherit}
+#app .qbadge{display:inline-block;margin-top:4px;font-size:12px;padding:1px 9px;border-radius:99px;background:var(--hi-bg);color:var(--hi-tx);font-weight:700}
+#app .qbadge.low{background:var(--trap-bg);color:var(--trap-tx)}
+#app .drop,#app .pipe,#app .ask,#app .confirm{scroll-margin-top:90px}
+#app .drop{border:2px dashed var(--line);border-radius:12px;padding:20px;text-align:center;color:var(--muted);background:var(--card2);cursor:pointer;font-size:13.5px;transition:border-color .15s}
+#app .drop:hover,#app .drop.over{border-color:var(--ac);color:var(--ac)}
+#app .drop.hasimg{display:flex;gap:14px;align-items:center;text-align:left;border-style:solid;color:var(--ink2)}
+#app .drop img{max-height:110px;max-width:150px;border-radius:8px;flex:none}
+#app .drop .din{min-width:0}
+#app .drop .din b{display:block;font-size:13.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .meta{font-size:12px;color:var(--muted);font-family:var(--mono)}
+#app .sim{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--ink2);margin:12px 0;cursor:pointer}
+#app .sim input{margin-top:3px;accent-color:var(--ac)}
+#app .btn{display:inline-block;padding:9px 18px;border-radius:10px;background:var(--ac);color:var(--onac);border:0;font-size:14px;font-weight:700;cursor:pointer;margin:4px 8px 4px 0}
+#app .btn.ghost{background:var(--card);color:var(--ac);border:1px solid var(--ac)}
+#app .btn.danger{background:var(--trap-bg);color:var(--trap-tx);border:1px solid var(--trap-tx)}
+#app .btn:hover{filter:brightness(1.05)}
+#app .pipe{margin:10px 0;padding:11px 15px;background:var(--soft2);border:1px solid var(--line);border-radius:12px;font-size:13px;font-family:var(--mono);white-space:pre-wrap;line-height:1.7;color:var(--ink2)}
+#app .pipe.good{border-color:var(--hi-tx);color:var(--hi-tx);background:var(--hi-bg)}
+#app .pipe.bad{border-color:var(--trap-tx);color:var(--trap-tx);background:var(--trap-bg)}
+#app .ask{border:1px solid var(--mid-tx);background:var(--mid-bg);border-radius:12px;padding:13px 15px;margin:12px 0;font-size:13.5px;color:var(--ink2)}
+#app .ask .ain{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+#app .ask .ain input{flex:1;min-width:170px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:13.5px}
+#app .confirm{border:1px solid var(--ac);border-radius:13px;background:var(--card);padding:14px 16px;margin:14px 0}
+#app .govern{background:var(--soft);border-radius:9px;padding:9px 13px;font-size:12.5px;color:var(--ink2);margin:10px 0}
+#app .govern b{color:var(--ac)}
+#app .fld{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+#app .fld label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
+#app .fld input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card2);color:var(--ink);font-size:13.5px}
+#app .fld input:focus{outline:none;border-color:var(--ac)}
+#app .rem{background:var(--hi-bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;font-size:13.5px;color:var(--hi-tx)}
+#app .midrem{background:var(--mid-bg);color:var(--mid-tx)}
+#app .cost{font-size:12.5px;color:var(--muted)}
+#app h4{margin:20px 0 8px;font-size:15px}
+#app .search{width:100%;padding:10px 13px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font-size:13.5px;margin:4px 0 10px}
+#app .search:focus{outline:none;border-color:var(--ac)}
+#app .chips{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+#app .chips button{padding:5px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:12.5px;font-weight:600;cursor:pointer}
+#app .chips button.on{background:var(--ac);color:var(--onac);border-color:var(--ac)}
+#app .item{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:12px;padding:12px 15px;margin:10px 0}
+#app .ihd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+#app .chipx{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--soft2);color:var(--muted);white-space:nowrap}
+#app .chipx.on{background:var(--ac);color:var(--onac)}
+#app .chipx.midc{background:var(--mid-bg);color:var(--mid-tx)}
+#app .ihd .sp{flex:1}
+#app .del{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:8px;padding:4px 12px;font-size:12px;cursor:pointer}
+#app .del:hover{color:var(--trap-tx);border-color:var(--trap-tx)}
+#app .bd{margin:9px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:5px 16px;font-size:13.5px;color:var(--ink2)}
+#app .kv b{font-weight:600;color:var(--muted);font-size:12px;margin-right:7px}
+#app .rbd{margin-top:8px;font-size:13.5px;color:var(--ink2);line-height:1.7}
+#app .due{margin-top:6px;font-size:12.5px;color:var(--ac);font-family:var(--mono)}
+#app .row{display:flex;gap:12px;align-items:center;margin:9px 0;font-size:13px}
+#app .row .rl{width:64px;flex:none;color:var(--ink2)}
+#app .row .rv{width:78px;flex:none;text-align:right;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+#app .bar{flex:1;min-width:120px;height:9px;border-radius:99px;background:var(--soft2);border:1px solid var(--line);overflow:hidden}
+#app .bar i{display:block;height:100%;background:var(--ac);border-radius:99px;transition:width .3s}
+#app .bar i.mid{background:var(--mid-tx)}
+#app .bar i.hot{background:var(--trap-tx)}
+#app .empty{border:2px dashed var(--line);border-radius:12px;padding:24px;text-align:center;color:var(--muted);font-size:13.5px;margin:12px 0;line-height:2}
+#app .empty b{color:var(--ink2)}
+#app .srow{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line);border-radius:10px;margin:7px 0;font-size:13px;color:var(--ink2)}
+#app .srow .mono{font-family:var(--mono);font-size:12px;color:var(--muted)}
+#app .srow .sfield{font-family:var(--mono);font-size:12.5px;word-break:break-all}
+#app ul.grd{font-size:13.5px;color:var(--ink2);padding-left:1.3em}
+#app ul.grd li{margin:6px 0}
+</style>
+
+<script>
+(function(){
+  /* ===== 领域注册表：管线只认 item_type，新模块 = 新增一个配置对象，管线零改动 ===== */
+  var REGISTRY={
+    receipt:{label:'凭证',route:'ocr',frequency:'oneoff',dailyLimit:3,maxSide:800,
+      costFirst:0.057,costRetry:0.010,costAsk:0.010,missing:'invoiceNo',
+      schema:['amount','date','buyer','seller','taxAmount','invoiceCode','invoiceNo','items'],
+      flabel:{amount:'金额（元）',date:'开票日期',buyer:'购买方',seller:'销售方',taxAmount:'税额（元）',invoiceCode:'发票代码',invoiceNo:'发票号码',items:'明细'},
+      mocks:[
+        function(){return{amount:'1200.00',date:'2026-10-15',buyer:'张三科技有限公司',seller:'北京海淀微软授权经销商',taxAmount:'60.00',invoiceCode:'144001900111',invoiceNo:'08824473',items:'软件服务费 / 技术支持'}},
+        function(){return{amount:'328.50',date:'2026-10-09',buyer:'李四设计工作室',seller:'上海云启办公用品有限公司',taxAmount:'18.60',invoiceCode:'131002100222',invoiceNo:'09117326',items:'办公耗材 / 打印纸'}},
+        function(){return{amount:'4680.00',date:'2026-09-28',buyer:'王五传媒有限公司',seller:'深圳前海差旅服务有限公司',taxAmount:'264.91',invoiceCode:'144031900333',invoiceNo:'07745190',items:'差旅服务 / 住宿费'}}
+      ],
+      reminderLabel:'报销提醒'},
+    medicine:{label:'药箱',route:'vl',frequency:'highFreq',dailyLimit:5,maxSide:800,
+      costFirst:0.020,costAsk:0.010,missing:'expiryDate',
+      schema:['genericName','specification','usage','expiryDate','manufacturer'],
+      flabel:{genericName:'通用名',specification:'规格',usage:'用法用量',expiryDate:'有效期至',manufacturer:'生产厂家'},
+      mocks:[
+        function(){return{genericName:'阿莫西林胶囊',specification:'0.25g×24粒',usage:'口服 一次0.5g（遵医嘱）',expiryDate:'2026-12-01',manufacturer:'石药集团中诺药业'}},
+        function(){return{genericName:'布洛芬缓释胶囊',specification:'0.3g×20粒',usage:'口服 一次1粒，一日2次（遵医嘱）',expiryDate:'2027-03-15',manufacturer:'中美天津史克制药'}},
+        function(){return{genericName:'二甲双胍片',specification:'0.5g×48片',usage:'口服 一次0.5g，一日2次（遵医嘱）',expiryDate:'2027-08-31',manufacturer:'正大天晴药业'}}
+      ],
+      reminderLabel:'每日用药汇总（≤2条）'},
+    healthreport:{label:'健康档案',route:'vl',frequency:'oneoff',dailyLimit:5,maxSide:1400,
+      costFirst:0.020,costAsk:0.010,missing:'checkDate',
+      schema:['checkDate','hospital','items'],
+      flabel:{checkDate:'体检日期',hospital:'机构',items:'指标明细'},
+      mocks:[
+        function(){return{checkDate:'2026-09-20',hospital:'市第一人民医院',items:'空腹血糖 5.6 mmol/L（参考 3.9-6.1）/ 总胆固醇 4.2 mmol/L（参考 <5.2）'}},
+        function(){return{checkDate:'2026-08-12',hospital:'慈铭体检中心',items:'血压 118/76 mmHg / 低密度脂蛋白 2.8 mmol/L（参考 <3.4）'}},
+        function(){return{checkDate:'2026-06-30',hospital:'协和医院健康管理中心',items:'血红蛋白 135 g/L（参考 115-150）/ 肌酐 78 μmol/L（参考 44-97）'}}
+      ],
+      reminderLabel:'复查提醒（中性文案）'}
+  };
+  var app=document.getElementById('app');if(!app)return;
+  var LSKEY='aihot.fk.v1',MONTH_BUDGET=1500;
+  var imgData=null,lq=false,busy=false,runTok=0;
+  /* ===== 状态：仅存本浏览器 localStorage，日切自动重置限流计数 ===== */
+  function dayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+  function fresh(){return{view:'cap',cur:'receipt',flt:'all',q:'',items:[],reminders:[],samples:[],
+    calls:{receipt:0,medicine:0,healthreport:0},cost:0,seq:1,day:dayKey()}}
+  function load(){
+    try{var s=JSON.parse(localStorage.getItem(LSKEY)||'null');
+      if(s&&s.items&&s.calls){var st=fresh();for(var k in st){if(s[k]!==undefined)st[k]=s[k]}
+        st.items.forEach(function(it){if(it.demo===undefined){it.demo=true;it.source=it.source||'内置样例'}});
+        return st}
+    }catch(e){}
+    return fresh();
+  }
+  var state=load();
+  function save(){try{localStorage.setItem(LSKEY,JSON.stringify(state))}catch(e){}}
+  function resetDay(){var k=dayKey();if(state.day!==k){state.day=k;state.calls={receipt:0,medicine:0,healthreport:0};save()}}
+  /* ===== 工具 ===== */
+  function el(i){return app.querySelector('#'+i)}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
+  function pad(n){return(n<10?'0':'')+n}
+  function fmtD(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  function nowT(){var d=new Date();return fmtD(d).slice(5)+' '+pad(d.getHours())+':'+pad(d.getMinutes())}
+  function money(n){return '¥'+(+n).toFixed(3)}
+  /* 由图片像素特征派生稳定的样例序号：同一张图始终对应同一组内置样例 */
+  function pickMock(d,seed){var a=d.mocks||[];if(!a.length)return{};var i=Math.abs(seed|0)%a.length;return a[i]()}
+  function daysTo(d){return Math.ceil((d-new Date().setHours(0,0,0,0))/86400000)}
+  function parseD(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return null;var p=s.split('-');var d=new Date(+p[0],p[1]-1,p[2]);return isNaN(d)?null:d}
+  function plusMonths(d,n){var x=new Date(d);x.setMonth(x.getMonth()+n);return x}
+  function yearEnd(){var y=new Date().getFullYear(),d=new Date(y,11,31);return daysTo(d)<0?new Date(y+1,11,31):d}
+  /* PII 掩码：推送文案只保留前 2 位 */
+  function maskPii(s){if(typeof s!=='string'||s.length<=2)return s;return s.slice(0,2)+'***'}
+  function step(tok,fn,ms){setTimeout(function(){if(tok===runTok)fn()},ms)}
+  function fmtKB(b){return b>=1048576?(b/1048576).toFixed(1)+'MB':Math.max(1,Math.round(b/1024))+'KB'}
+  /* ===== 通用部件 ===== */
+  function segDom(){
+    var h='<div class="seg" aria-label="选择领域">';
+    for(var k in REGISTRY){var d=REGISTRY[k];
+      h+='<button data-k="'+k+'"'+(k===state.cur?' class="on"':'')+'>'+d.label+' · 日限'+d.dailyLimit+'</button>'}
+    return h+'</div>';
+  }
+  function segView(){
+    var vs=[['cap','📷 采集'],['arc','🗂 归档库 '+state.items.length],['rem','🔔 提醒台 '+state.reminders.length],['cst','📊 成本台']];
+    var h='<div class="seg vseg" aria-label="切换视图">';
+    for(var i=0;i<vs.length;i++){h+='<button data-v="'+vs[i][0]+'"'+(state.view===vs[i][0]?' class="on"':'')+'>'+vs[i][1]+'</button>'}
+    return h+'</div>';
+  }
+  function strip(){
+    var d=REGISTRY[state.cur],c=state.calls[state.cur]||0,hot=c>=d.dailyLimit;
+    return '<div class="strip" id="strip">今日「'+d.label+'」模拟调用 <b class="'+(hot?'hot':'')+'">'+c+'/'+d.dailyLimit+'</b>'+(hot?'（已熔断）':'')
+      +' · 模拟累计成本 <b>'+money(state.cost)+'</b> · 归档 <b>'+state.items.length+'</b> 条 · 纠错样本 <b>'+state.samples.length+'</b></div>';
+  }
+  function renderStrip(){
+    var cur=el('strip');if(!cur)return;
+    var t=document.createElement('div');t.innerHTML=strip();
+    cur.parentNode.replaceChild(t.firstChild,cur);
+  }
+  function empty(t,s){return '<div class="empty"><b>'+esc(t)+'</b><br><span>'+esc(s)+'</span></div>'}
+  function log(line,cls){
+    var out=el('out');if(!out)return;
+    var d=document.createElement('div');d.className='pipe'+(cls?' '+cls:'');
+    d.textContent=line;out.appendChild(d);
+    d.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  /* ===== 视图：采集 ===== */
+  function viewCap(){
+    var d=REGISTRY[state.cur];
+    var h=segView()+segDom()+strip();
+    h+='<div class="drop'+(imgData?' hasimg':'')+'" id="drop" role="button" tabindex="0" aria-label="点击或拖拽上传图片">';
+    if(imgData){
+      h+='<img src="'+imgData.url+'" alt="待归档图片预览"><div class="din"><b>'+esc(imgData.name)+'</b>'
+        +'<div class="meta">'+esc(imgData.meta)+'</div>'
+        +'<div class="qbadge'+(imgData.quality&&imgData.quality.low?' low':'')+'">'+esc(imgData.quality?imgData.quality.badge:'质量未判定')+'</div>'
+        +'<div class="meta">✅ 仅在本机 canvas 压缩分析，不上传任何服务器 · 抽取结果仍为内置样例 · 点击可换图</div></div>';
+    }else{
+      h+='📷 点击或拖拽上传图片（可选）<br><span class="meta">不传图将使用内置样例 · 端侧压缩目标：'+(d.maxSide===800?'票据/药盒 800px':'报告 1400px')+'</span>';
+    }
+    h+='</div><input type="file" id="f" accept="image/*" style="display:none">';
+    h+='<label class="sim"><input type="checkbox" id="lq"'+(lq?' checked':'')+'> <span>强制低质量演示 —— 跳过图片质量判定，固定走异常分支：凭证 OCR 失败→VL 兜底；药箱/档案置信度不足→≤2 次追问</span></label>';
+    h+='<p><button class="btn" id="go">▶ 模拟抽取（内置样例）</button> <span class="cost">模拟计费 预计 '+money(d.costFirst)+'/次 · 单次上限 ¥0.060 · 单项总预算 ¥0.15</span></p>';
+    h+='<div id="out" role="log" aria-live="polite"></div>';
+    return h;
+  }
+  /* ===== 视图：归档库（检索 + 领域筛选） ===== */
+  function listHtml(){
+    var q=(state.q||'').toLowerCase(),flt=state.flt||'all';
+    var list=state.items.filter(function(it){
+      if(flt!=='all'&&it.domain!==flt)return false;
+      if(!q)return true;
+      return (it.domain+' '+REGISTRY[it.domain].label+' '+JSON.stringify(it.data)).toLowerCase().indexOf(q)>=0;
+    });
+    if(!list.length)return empty(state.items.length?'没有匹配的记录':'归档库是空的',state.items.length?'换个关键词或筛选条件':'回「采集」模拟一次抽取，走完确认页即归档第一条');
+    var h='';
+    list.forEach(function(it){
+      var d=REGISTRY[it.domain];
+      h+='<div class="item"><div class="ihd"><span class="chipx on">'+d.label+'</span><span class="chipx">#'+it.id+'</span><span class="chipx">'+esc(it.at)+'</span><span class="chipx">'+esc(it.route)+'</span><span class="chipx">模拟成本 '+money(it.cost)+'</span>'
+        +(it.demo?'<span class="chipx midc">演示样例</span>':'')
+        +(it.corrected?'<span class="chipx midc">已纠错</span>':'')
+        +'<span class="sp"></span><button class="del" data-del="'+it.id+'">删除</button></div><div class="bd">';
+      d.schema.forEach(function(k){var v=it.data[k];if(v==null||v==='')return;h+='<div class="kv"><b>'+esc(d.flabel[k]||k)+'</b>'+esc(v)+'</div>'});
+      h+='</div></div>';
+    });
+    return h;
+  }
+  function viewArc(){
+    return segView()+strip()
+      +'<input class="search" id="q" type="search" placeholder="🔍 检索归档：任意字段值 / 领域 / 路由…" value="'+esc(state.q||'')+'">'
+      +function(){var fs=[['all','全部'],['receipt','凭证'],['medicine','药箱'],['healthreport','健康档案']],h='<div class="chips">';
+        for(var i=0;i<fs.length;i++){h+='<button data-flt="'+fs[i][0]+'"'+((state.flt||'all')===fs[i][0]?' class="on"':'')+'>'+fs[i][1]+'</button>'}
+        return h+'</div>'}()
+      +'<div id="ilist">'+listHtml()+'</div>';
+  }
+  /* ===== 视图：提醒台（双通道） ===== */
+  function viewRem(){
+    var h=segView()+strip();
+    h+='<div class="note" style="font-size:13px"><b>双通道规则：</b>微信一次性订阅消息单授权约 3 条上限 → 低频域（凭证 / 健康档案）走订阅消息；高频域（药箱）改走每日汇总 ≤2 条。推送文案只原文引用录入内容（PII 已掩码），AI 不生成新表述、不做任何判断。<br><span class="cost">以下提醒均由内置样例生成，仅用于演示通道规则与 PII 掩码，不会真的推送。</span></div>';
+    if(!state.reminders.length){h+=empty('提醒台是空的','归档一条记录后，这里按领域通道生成提醒')}
+    else{
+      state.reminders.forEach(function(r){
+        h+='<div class="item"><div class="ihd"><span class="chipx '+(r.t==='daily'?'midc':'on')+'">'+esc(r.type)+'</span><span class="chipx">'+esc(REGISTRY[r.domain].label)+'</span><span class="chipx">'+esc(r.at)+'</span></div>'
+          +'<div class="rbd">'+esc(r.text)+(r.due?'<div class="due">⏰ '+esc(r.due)+'</div>':'')+'</div></div>';
+      });
+    }
+    return h;
+  }
+  /* ===== 视图：成本台（护栏驾驶舱 + 样本库） ===== */
+  function viewCst(){
+    var h=segView()+strip();
+    h+='<div class="note" style="font-size:13px"><b>成本台是演示面板：</b>水位、告警与累计金额均由前端模拟，不对应真实账单；限流计数与熔断逻辑真实运行。</div>';
+    h+='<h4>模拟调用水位 · 单用户日上限</h4>';
+    for(var k in REGISTRY){var d=REGISTRY[k],c=state.calls[k]||0,p=Math.min(100,c/d.dailyLimit*100);
+      h+='<div class="row"><span class="rl">'+d.label+'</span><div class="bar"><i class="'+(p>=100?'hot':p>=60?'mid':'')+'" style="width:'+p+'%"></i></div><span class="rv">'+c+'/'+d.dailyLimit+'</span></div>'}
+    h+='<h4>模拟月预算水位 · 硬顶 ¥'+MONTH_BUDGET+'</h4>';
+    var pct=Math.min(100,state.cost/MONTH_BUDGET*100);
+    h+='<div class="row"><span class="rl">累计</span><div class="bar"><i class="'+(pct>=93?'hot':pct>=80?'mid':'')+'" style="width:'+(state.cost>0?Math.max(pct,1):0)+'%"></i></div><span class="rv">'+money(state.cost)+'</span></div>';
+    h+='<p class="cost">三级告警 ¥1000 / ¥1200 / ¥1400 · 超限自动降级：体检单强制低清分页 + 切豆包 + 日上限砍半（当前金额为前端模拟累计值，不对应真实账单）。</p>';
+    h+='<h4>纠错样本库（数据飞轮 · append-only）</h4>';
+    if(!state.samples.length){h+=empty('样本库为空','在确认页改任意字段再点确认，diff 就会落在这里')}
+    else{
+      h+='<div class="slist">';
+      state.samples.slice(0,15).forEach(function(s){
+        h+='<div class="srow"><span class="chipx">'+esc(REGISTRY[s.domain].label)+'</span><span class="mono">'+esc(s.at)+'</span><span class="sfield">'+esc(s.field)+'：'+esc(s.from)+' → '+esc(s.to)+'</span></div>';
+      });
+      h+='</div>';
+      if(state.samples.length>15)h+='<p class="cost">…共 '+state.samples.length+' 条，仅显示最近 15 条</p>';
+      h+='<p class="cost">方案：每周离线任务把纠错样本转 few-shot 优化下一轮抽取。本页只演示 diff 入库，不会真的训练模型。</p>';
+    }
+    h+='<h4>护栏清单（方案设计，非本页全部实现）</h4><ul class="grd">'
+      +'<li>图 SHA256 去重 + 结果缓存（目标 15-25% 命中，方案设计）</li>'
+      +'<li>单用户日上限：凭证 3 次 / 药箱 5 次 / 档案 5 次（「采集」页连点即可触发熔断演示）</li>'
+      +'<li>同图 24h 重试 &gt;3 次熔断进人工队列；<b>失败调用照常计费</b>（方案规则，本页金额为模拟）</li>'
+      +'<li>未确认不创建提醒（防幽灵提醒）；药箱提醒附常驻免责声明</li>'
+      +'</ul>';
+    h+='<p style="margin-top:16px"><button class="btn danger" id="wipe">🗑 清空本地数据</button> <span class="cost">归档 / 提醒 / 样本 / 成本全部仅存于本浏览器 localStorage，不上传任何服务器</span></p>';
+    return h;
+  }
+  /* ===== 管线：路由 → 调用 → 兜底/追问 → 确认 → 归档 → 提醒 ===== */
+  /* ===== 演示分支判定：有图按实测质量，无图走默认；勾选则强制低质量 ===== */
+  function demoProfile(d){
+    if(lq)return{low:true,desc:'强制低质量演示'+(imgData?'（忽略图片实测指标）':'（无图）')};
+    if(!imgData)return{low:false,desc:'无图，使用默认样例，不判定质量'};
+    var q=imgData.quality;
+    return{low:!!(q&&q.low),desc:(q?q.desc:'图片质量未判定（按正常分支演示）')};
+  }
+  function run(){
+    resetDay();
+    var o=el('out');if(o)o.innerHTML='';
+    if(busy){log('⏳ 上一轮管线尚未结束 —— 请先在确认页「确认归档」或「放弃本次」。');return}
+    var d=REGISTRY[state.cur];
+    if((state.calls[state.cur]||0)>=d.dailyLimit){
+      log('⛔ 单日上限 '+d.dailyLimit+' 次已触发熔断：不再发起调用，明日自动恢复（成本台可看水位）.','bad');
+      log('护栏复述：超限自动降级 = 体检单强制低清分页 + 切豆包 + 日上限砍半；月预算硬顶 ¥1500。');
+      return;
+    }
+    busy=true;var tok=++runTok;
+    state.calls[state.cur]=(state.calls[state.cur]||0)+1;save();renderStrip();
+    var prof=demoProfile(d);
+    var job={cost:0,route:d.route==='ocr'?'OCR':'VL',data:null,done:0,low:prof.low,seed:imgData?imgData.seed:0,
+      source:imgData?'内置样例 · 按图片特征选择':'内置样例 · 无图默认'};
+    log('[1/6] 演示管线启动 · 识别结果为内置样例；OCR/VL 调用与费用均为前端模拟');
+    log('[1/6] 领域路由：'+d.label+' → '+(d.route==='ocr'?'OCR 优先，失败 VL 兜底':'VL 直出')
+      +(imgData?' · 端侧压缩完成（最长边 '+d.maxSide+'px）':' · 无图，使用默认样例'));
+    log('[1/6] 质量判定（演示）：'+prof.desc+(prof.low?' → 走低质量异常分支':' → 走正常分支'));
+    step(tok,function(){
+      if(state.cur==='healthreport')log('[2/6] 送模型前脱敏钩子：已剥除抬头姓名/证件区 —— 原文才是最大泄露面（方案说明）');
+      job.cost+=d.costFirst;
+      if(d.route==='ocr'){
+        log(prof.low?'[2/6] 模拟调用腾讯云票据 OCR … 返回置信度 0.41 < 0.75 ✘（演示值；模拟计费 '+money(d.costFirst)+' 照常累计）'
+              :'[2/6] 模拟调用腾讯云票据 OCR … 置信度 0.93 ≥ 0.75 ✔（演示值；模拟计费 '+money(d.costFirst)+'）');
+      }else{
+        log('[2/6] 模拟调用豆包视觉（VL 直出）… '+(prof.low?'返回置信度 0.52 < 0.70 ✘':'返回置信度 0.91 ≥ 0.70 ✔')+'（演示值；模拟计费 '+money(d.costFirst)+'）');
+      }
+      step(tok,function(){
+        if(d.route==='ocr'&&!prof.low){
+          log('[3/6] 模拟 JSON 解析成功 · 规则校验通过 ✔（字段白名单外内容直接丢弃）','good');
+          confirmStep(tok,job);return;
+        }
+        if(d.route==='ocr'&&prof.low){
+          job.cost+=d.costRetry;job.route='OCR失败→VL兜底';
+          log('[3/6] 兜底路由：模拟改走豆包视觉直出（+1 次调用 '+money(d.costRetry)+'，本项累计 '+money(job.cost)+'）');
+          log('[3/6] 模拟 VL 返回置信度 0.86 ≥ 0.70 · JSON 解析成功 ✔','good');
+          confirmStep(tok,job);return;
+        }
+        if(!prof.low){
+          log('[3/6] 模拟 JSON 解析成功 · 规则校验通过 ✔','good');
+          confirmStep(tok,job);return;
+        }
+        askStep(tok,job,1);
+      },520);
+    },460);
+  }
+  function confirmStep(tok,job){
+    step(tok,function(){
+      job.data=pickMock(REGISTRY[state.cur],job.seed);
+      log('[4/6] 抽取完成 → 用户确认页（当前显示内置样例；未确认不创建提醒 —— 防幽灵提醒）');
+      showConfirm(job);
+    },460);
+  }
+  function askStep(tok,job,n){
+    step(tok,function(){
+      var d=REGISTRY[state.cur],mf=d.missing;
+      job.cost+=d.costAsk;
+      log('[3/6] 模拟规则校验：「'+d.flabel[mf]+'」缺失 / 置信度不足 ✘ → 第 '+n+'/2 次追问（每次追问 +1 次模拟调用 '+money(d.costAsk)+'）','bad');
+      busy=false; /* 挂起等输入 */
+      var out=el('out');if(!out)return;
+      var box=document.createElement('div');box.className='ask';
+      box.innerHTML='<b>追问 '+n+'/2（演示）</b>：模拟置信度不足，无法可靠采用内置样例中的「'+esc(d.flabel[mf])+'」。请人工补录，或放弃本次归档。'
+        +'<div class="ain"><input id="askv" placeholder="'+esc(mf==='expiryDate'?'如 2027-06-30':'如 2026-09-20')+'"><button class="btn" id="askok">提交</button><button class="btn ghost" id="askno">放弃</button></div>';
+      out.appendChild(box);
+      box.scrollIntoView({behavior:'smooth',block:'nearest'});
+      var inp=box.querySelector('#askv');try{inp.focus()}catch(e){}
+      box.querySelector('#askok').onclick=function(){
+        if(tok!==runTok)return;
+        var v=inp.value.trim();
+        if(!v){
+          if(n<2){box.remove();askStep(tok,job,n+1)}
+          else{abort(job,'两次追问均无有效输入')}
+          return;
+        }
+        busy=true;
+        job.data=pickMock(d,job.seed);job.data[mf]=v; /* 补录值 = 用户确认值，不进模型 */
+        log('[4/6] 补录成功 · 规则校验通过 ✔','good');
+        showConfirm(job);
+      };
+      box.querySelector('#askno').onclick=function(){
+        if(tok!==runTok)return;
+        abort(job,'用户放弃补录');
+      };
+    },460);
+  }
+  function abort(job,why){
+    if(job.done)return;
+    job.done=1;busy=false;
+    state.cost+=job.cost;save();renderStrip();
+    log('🛑 '+why+'：本次不归档、不建提醒；已消耗成本 '+money(job.cost)+' 照常计费 —— 成本模型必须按最坏用户行为算。','bad');
+  }
+  /* ===== 确认页：字段白名单内可编辑，diff 落样本库 ===== */
+  function showConfirm(job){
+    var d=REGISTRY[state.cur],out=el('out');if(!out)return;
+    var box=document.createElement('div');box.className='confirm';
+    var h='<h4>确认页 · '+d.label+'字段（内置样例，白名单内可编辑）</h4>';
+    h+='<div class="govern"><b>数据来源：'+esc(job.source||'内置样例')+'</b> —— 以下字段不是从图片识别所得，仅用于演示确认门禁与纠错入库。<br>模拟计费：本项总预算 ¥0.15 · 单次调用上限 ¥0.060 · 已消耗 <b>'+money(job.cost)+'</b> · '+(d.frequency==='highFreq'?'高频域 → 每日汇总 ≤2 条':'低频域 → 一次性订阅消息')+' · 单日上限 '+d.dailyLimit+' 次'
+      +(state.cur==='medicine'?'<br>⚠️ 常驻免责声明：本提醒仅转发您录入的内容，不构成用药建议':'')+'</div>';
+    h+='<div class="fld">';
+    d.schema.forEach(function(k){
+      var v=job.data[k];if(v==null)v='';
+      h+='<div><label>'+esc(d.flabel[k]||k)+'</label><input id="fld_'+k+'" value="'+esc(v)+'"></div>';
+    });
+    h+='</div><p><button class="btn" id="ok">✔ 确认归档</button><button class="btn ghost" id="dg">✎ 模拟纠错：改「'+esc(d.flabel[d.schema[0]]||d.schema[0])+'」后确认</button><button class="btn ghost" id="cv">✖ 放弃本次（不建提醒）</button></p><div id="res"></div>';
+    box.innerHTML=h;out.appendChild(box);
+    box.scrollIntoView({behavior:'smooth',block:'nearest'});
+    box.querySelector('#ok').onclick=function(){finish(job)};
+    box.querySelector('#dg').onclick=function(){
+      var f=box.querySelector('#fld_'+d.schema[0]);
+      f.value=f.value+'（已修改）';
+      finish(job);
+    };
+    box.querySelector('#cv').onclick=function(){
+      if(job.done)return;
+      box.remove();abort(job,'用户放弃确认');
+    };
+  }
+  function finish(job){
+    if(job.done)return;
+    job.done=1;
+    var d=REGISTRY[state.cur];
+    if(!el('res'))return;
+    var data={},diffs=[];
+    d.schema.forEach(function(k){
+      var node=el('fld_'+k),v=node?node.value:'';
+      data[k]=v;
+      if(String(job.data[k]==null?'':job.data[k])!==v)diffs.push({k:k,from:job.data[k],to:v});
+    });
+    diffs.forEach(function(df){state.samples.push({domain:state.cur,field:d.flabel[df.k]||df.k,from:String(df.from==null?'':df.from),to:String(df.to),at:nowT()})});
+    var it={id:state.seq++,domain:state.cur,data:data,at:nowT(),cost:job.cost,route:job.route,corrected:diffs.length>0,demo:true,source:job.source||'内置样例'};
+    state.items.unshift(it);
+    state.cost+=job.cost;
+    var r=makeReminder(it);
+    state.reminders.unshift(r);
+    save();
+    busy=false;
+    log('[5/6] 已归档 #'+it.id+'（'+d.label+' · 演示样例）· 模拟成本 '+money(job.cost)+(diffs.length?' · 纠错 diff ×'+diffs.length+' → 样本库（append-only）':''),'good');
+    log('[6/6] 演示提醒已生成 → '+r.type+'：'+r.text,'good');
+    var res=el('res');
+    res.innerHTML='<div class="rem">🔔 演示提醒（不会真的推送）<br>'+esc(r.type)+'<br>'+esc(r.text)+(r.due?'<br><span class="cost">⏰ '+esc(r.due)+'</span>':'')+'</div>'
+      +(diffs.length?'<div class="rem midrem">纠错样本 +'+diffs.length+' —— 确认页 diff 落样本库；方案中每周离线任务转 few-shot 优化下一轮抽取（本页不会真的训练）。</div>':'')
+      +'<p class="cost">模拟累计 '+money(job.cost)+' · 今日「'+d.label+'」'+(state.calls[state.cur]||0)+'/'+d.dailyLimit+' · 数据存于本浏览器 localStorage</p>'
+      +'<p><button class="btn ghost" id="again">↺ 再来一张</button></p>';
+    renderStrip();
+  }
+  /* ===== 提醒生成：领域自带 to_reminder，文案只引用录入内容 ===== */
+  function makeReminder(it){
+    var v=it.data,type,txt,due='';
+    if(it.domain==='receipt'){
+      type='订阅消息（低频）';
+      var yd=yearEnd();
+      txt='凭证已归档：'+maskPii(v.seller||'')+' · ¥'+(v.amount||'')+'（'+maskPii(v.buyer||'')+'）';
+      due='报销截止 '+fmtD(yd)+'（还剩 '+daysTo(yd)+' 天）· 截止前 7 天再推一条';
+    }else if(it.domain==='medicine'){
+      type='每日汇总（高频 ≤2 条/日）';
+      txt='今日用药：'+(v.genericName||'')+' · '+(v.usage||'')+' —— 仅原文引用，不做任何判断';
+      var e=parseD(v.expiryDate);
+      due=e?('「'+(v.genericName||'')+'」有效期至 '+v.expiryDate+'（还剩 '+daysTo(e)+' 天）'):'有效期字段待补录，暂无法计算过期提醒';
+    }else{
+      type='订阅消息（低频）';
+      var c=parseD(v.checkDate);
+      txt='您有一条健康记录已归档（'+(c?fmtD(c):'日期待补')+' · '+maskPii(v.hospital||'')+'）—— 中性文案，不含指标值、不做解读';
+      due=c?('复查时间由您自行设定（示例：'+fmtD(plusMonths(c,6))+'），系统只提醒、不判定'):'';
+    }
+    return{domain:it.domain,type:type,text:txt,due:due,at:nowT(),t:d_freq(it.domain)};
+  }
+  function d_freq(k){return REGISTRY[k].frequency==='highFreq'?'daily':'sub'}
+  /* ===== 端侧质量分析：只在本地 canvas 采样亮度/对比度/拉普拉斯方差，不上传 ===== */
+  function analyzeCanvas(cv){
+    var ctx=cv.getContext('2d'),w=cv.width,h=cv.height,d;
+    try{d=ctx.getImageData(0,0,w,h).data}catch(e){return null}
+    var n=w*h,g=new Float32Array(n),sum=0,sum2=0;
+    for(var i=0;i<n;i++){
+      var j=i*4,l=0.299*d[j]+0.587*d[j+1]+0.114*d[j+2];
+      g[i]=l;sum+=l;sum2+=l*l;
+    }
+    var mean=sum/n,contrast=Math.sqrt(Math.max(0,sum2/n-mean*mean));
+    var lapSum=0,lap2=0,cn=0;
+    for(var y=1;y<h-1;y++){
+      for(var x=1;x<w-1;x++){
+        var k=y*w+x,v=4*g[k]-g[k-1]-g[k+1]-g[k-w]-g[k+w];
+        lapSum+=v;lap2+=v*v;cn++;
+      }
+    }
+    var lapVar=cn?Math.max(0,lap2/cn-(lapSum/cn)*(lapSum/cn)):0;
+    var seed=2166136261;
+    for(var s=0;s<n;s+=Math.max(1,Math.floor(n/256))){seed^=Math.round(g[s]);seed=Math.imul(seed,16777619)}
+    return{sharp:Math.min(100,Math.round(lapVar/12)),lapVar:Math.round(lapVar),mean:Math.round(mean),contrast:Math.round(contrast),seed:seed>>>0};
+  }
+  function qualityOf(im,file,d,an){
+    var maxSide=Math.max(im.width,im.height,1),ratio=maxSide/d.maxSide;
+    var reasons=[],score=100;
+    if(ratio<0.6){score-=35;reasons.push('分辨率偏低 '+maxSide+'px')}
+    else if(ratio<0.85){score-=15;reasons.push('分辨率一般 '+maxSide+'px')}
+    if(an){
+      if(an.sharp<15){score-=40;reasons.push('清晰度偏低 '+an.sharp+'/100')}
+      else if(an.sharp<28){score-=18;reasons.push('清晰度一般 '+an.sharp+'/100')}
+      if(an.mean<35||an.mean>228){score-=25;reasons.push('曝光异常 '+an.mean+'/255')}
+      if(an.contrast<14){score-=15;reasons.push('对比度偏低 '+an.contrast)}
+    }
+    if(file.size<20*1024){score-=10;reasons.push('文件过小 '+fmtKB(file.size))}
+    score=Math.max(0,Math.min(100,score));
+    var low=score<70;
+    var desc='原图 '+im.width+'×'+im.height+' · 清晰度 '+(an?an.sharp:'—')+'/100 · 亮度 '+(an?an.mean:'—')+'/255 · '+score+' 分 → '+(low?'低质量':'高质量');
+    if(reasons.length)desc+='（'+reasons.join('；')+'）';
+    return{score:score,low:low,desc:desc,badge:'演示判定：'+(low?'低质量':'高质量')+' · '+score+' 分'};
+  }
+  /* ===== 端侧压缩：canvas 按领域上限重采样（票据 800 / 报告 1400） ===== */
+  function handleFile(file){
+    if(!file||!/^image\//.test(file.type))return;
+    var r=new FileReader();
+    r.onload=function(){
+      var im=new Image();
+      im.onload=function(){
+        var d=REGISTRY[state.cur],ms=d.maxSide;
+        var k=Math.min(1,ms/Math.max(im.width,im.height,1));
+        var cw=Math.max(1,Math.round(im.width*k)),ch=Math.max(1,Math.round(im.height*k));
+        var cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+        cv.getContext('2d').drawImage(im,0,0,cw,ch);
+        var url='';
+        try{url=cv.toDataURL('image/jpeg',0.8)}catch(e){url=r.result}
+        /* 质量分析在更小的副本上做，避免大图阻塞主线程 */
+        var aw=Math.min(360,cw),ah=Math.max(1,Math.round(ch*aw/cw));
+        var ac=document.createElement('canvas');ac.width=aw;ac.height=ah;
+        ac.getContext('2d').drawImage(cv,0,0,aw,ah);
+        var an=analyzeCanvas(ac);
+        var q=qualityOf(im,file,d,an);
+        var seed=an?an.seed:0;
+        if(!seed){for(var i=0;i<file.name.length;i++)seed=(Math.imul(seed,31)+file.name.charCodeAt(i))>>>0}
+        imgData={name:file.name,url:url,seed:seed,quality:q,
+          meta:'原图 '+fmtKB(file.size)+' → 压缩 '+fmtKB(Math.round(url.length*0.75))+'（'+cw+'×'+ch+'px · JPEG 80%）'};
+        render();
+      };
+      im.onerror=function(){imgData=null;render()};
+      im.src=r.result;
+    };
+    r.readAsDataURL(file);
+  }
+  /* ===== 绑定与渲染 ===== */
+  function bind(){
+    var drop=el('drop'),f=el('f');
+    if(drop&&f){
+      drop.addEventListener('click',function(){f.click()});
+      drop.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();f.click()}});
+      ['dragover','dragenter'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over')})});
+      drop.addEventListener('dragleave',function(){drop.classList.remove('over')});
+      drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');if(e.dataTransfer&&e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0])});
+      f.onchange=function(){if(f.files&&f.files[0])handleFile(f.files[0])};
+    }
+    var lqB=el('lq');if(lqB)lqB.onchange=function(){lq=lqB.checked};
+    var q=el('q');
+    if(q)q.oninput=function(){state.q=q.value;save();var il=el('ilist');if(il)il.innerHTML=listHtml()};
+  }
+  /* 事件委托：视图/领域切换、筛选、删除、抽取、清空、再来一次（一次绑定，重渲染不丢） */
+  app.addEventListener('click',function(e){
+    var t=e.target;
+    var hit=t.closest?t.closest('[data-k],[data-v],[data-flt],[data-del],#go,#wipe,#again'):null;
+    if(!hit)return;
+    if(hit.hasAttribute('data-k')){state.cur=hit.getAttribute('data-k');imgData=null;save();render();return}
+    if(hit.hasAttribute('data-v')){state.view=hit.getAttribute('data-v');save();render();return}
+    if(hit.hasAttribute('data-flt')){state.flt=hit.getAttribute('data-flt');save();render();return}
+    if(hit.hasAttribute('data-del')){var id=+hit.getAttribute('data-del');state.items=state.items.filter(function(x){return x.id!==id});save();render();return}
+    if(hit.id==='go')run();
+    else if(hit.id==='wipe'){
+      if(window.confirm('清空本浏览器的全部演示数据（归档 / 提醒 / 样本 / 成本）？')){
+        try{localStorage.removeItem(LSKEY)}catch(e2){}
+        state=fresh();imgData=null;lq=false;save();render();
+      }
+    }else if(hit.id==='again'){render()}
+  });
+  function render(){
+    runTok++;busy=false;resetDay();
+    var h='';
+    if(state.view==='arc')h=viewArc();
+    else if(state.view==='rem')h=viewRem();
+    else if(state.view==='cst')h=viewCst();
+    else h=viewCap();
+    app.innerHTML='<div class="demobar"><span class="tag">演示</span><span><b>识别结果是内置样例。</b> 上传图片只在本机做压缩与质量分析，不读取文字、不上传服务器；OCR/VL 调用、置信度与费用均为前端模拟。</span></div>'+h;
+    bind();
+  }
+  render();
+})();
+</script>
+
+</section>
+
+<section class="pg">
+<h2 class="pgt" id="s7"><span class="no">7</span><span class="tg">节奏</span> 里程碑与止损线</h2>
+<p class="desc">验证专家的一致结论：执行假设系统性乐观，每个里程碑普遍超期。修正后的节奏如下。</p>
+
+<div class="tl">
+<div class="it"><span>第 0-6 周</span><b>S0 前置准备</b><p>注册个体工商户（1-2 周，外部依赖）；类目预审；订阅消息模板验证；API Key 开通；测试集标注（凭证核心 8 字段 100 张）。<strong>这四件全部是外部依赖，不受代码速度控制，必须最先启动。</strong></p></div>
+<div class="it"><span>第 5-12 周</span><b>S1 共享骨架 + 凭证 MVP</b><p>相机/压缩/上传 → OCR/LLM 管线 → 确认页 → 归档/检索/提醒 → 合规基线 → 内测。验收：核心 8 字段 F1 ≥ 0.90，端到端成功率 ≥ 0.85。</p></div>
+<div class="it"><span>第 10-16 周</span><b>S2 商业化与数据飞轮</b><p>3-5 个 ToB 付费试点；确认页 diff 落样本库；每周离线任务将纠错样本转 few-shot。<strong>止损线：8 周内零付费 → 降级免费工具。</strong></p></div>
+<div class="it"><span>第 12-16 周</span><b>S3 家庭药箱</b><p>新增领域配置（VL 直出）；每日汇总提醒；常驻免责声明。砍掉一切越线功能。</p></div>
+<div class="it"><span>第 24-30 周</span><b>S4 健康档案</b><p>前提：企业主体 + 类目预审通过。单独同意、PIPL 影响评估、律师签字、PDF 多页管线、去标识化。</p></div>
+</div>
+
+<div class="card-block">
+<div class="hd">本周可执行的一步</div>
+<p>今天就开始 S0.1：<strong>注册个体工商户</strong>。这是整个计划里唯一不受代码能力控制、且阻塞一切后续步骤的外部依赖。同步做 S0.5（标注凭证核心 8 字段 100 张）——这两件事并行，不占用同一只手。其余代码工作等 S0 的门禁通过再启动，否则是无效劳动。</p>
+</div>
+</section>
+
+<section class="pg">
+<h2 class="pgt" id="s8"><span class="no">8</span><span class="tg">复盘</span> 三条最重要的教训</h2>
+
+<div class="checks">
+<li><input type="checkbox" id="fk-ck-1" checked><span class="txt"><b>最致命的风险往往不是技术。</b>健康档案付费意愿最强，但卡在主体资质；ToB 模式成立，但卡在微信支付。两条生死线都与代码无关。</span></li>
+<li><input type="checkbox" id="fk-ck-2" checked><span class="txt"><b>平台的机制是设计约束，不是风险。</b>一次性订阅消息 3 条上限，不应该写在风险表里等着发生，而应该在 S0 就验证、在架构里改掉（每日汇总 ≤2 条）。</span></li>
+<li><input type="checkbox" id="fk-ck-3" checked><span class="txt"><b>成本模型必须按最坏用户行为算。</b>「用户会拍正常清晰度的单页」是不成立假设。高清长 PDF 一张破 ¥0.3，预算护栏必须写在管线里。</span></li>
+</div>
+
+<div class="note">
+<b>回到上一篇的落点：</b>原文说「AI 至今没有找到属于自己的那句话」——而这条管线的价值主张很具体：<strong>「拍一张，剩下的交给我」</strong>。它不酷，但它是普通人每周都会做三次的动作。巨头看不上这种夹缝，这正是个人开发者的机会。答案只长在真实使用里——上面那个原型，你跑了吗？
+</div>
+</section>
+
+<footer>
+  编辑说明：本文为 DIY 专栏实战分享，方案结论来自五视角交叉验证；文中成本数字基于腾讯云 OCR、豆包视觉、Qwen-VL-Max 公开报价估算，实际以控制台为准。文末原型为**纯前端交互演示**：上传图片仅在本机 canvas 压缩并做清晰度/分辨率分析，不读取图片文字、不上传服务器；OCR/VL 调用、置信度、费用与识别字段均为内置样例或模拟值，不代表真实识别能力。真实部署需后端接入 OCR/大模型 API，并完成密钥管理、限流与合规评估。<br>
+  离线单文件 · 无外部资源 · 数据以原始来源为准 · 观点仅供参考，不构成投资或医疗建议
+  <br><a href="/web/">← 返回 AI 每日晨报首页</a>
+</footer>
+</main>
+<button id="v2fab" title="切换主题" aria-label="切换主题">🌗</button>
+<script>
+(function(){
+  var K=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1'];
+  function get(){for(var i=0;i<K.length;i++){try{var v=localStorage.getItem(K[i]);if(v==='light'||v==='dark')return v;}catch(e){}}return null}
+  function set(m){for(var i=0;i<K.length;i++){try{localStorage.setItem(K[i],m);}catch(e){}}}
+  function sys(){return (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
+  function apply(m){document.documentElement.setAttribute('data-theme-mode',m);document.documentElement.setAttribute('data-theme',m==='auto'?sys():m);try{set(m==='auto'?'auto':m)}catch(e){}
+    var b=document.getElementById('v2fab');if(b)b.textContent=m==='auto'?'🌗':(m==='dark'?'🌙':'☀️');}
+  var saved=get();apply(saved||'auto');
+  document.getElementById('v2fab').addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-theme-mode');
+    var nxt=cur==='auto'?'light':(cur==='light'?'dark':'auto');
+    apply(nxt);
+  });
+  if(window.matchMedia){matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){
+    if(document.documentElement.getAttribute('data-theme-mode')==='auto')apply('auto');});}
+  /* 勾选状态本地保存 */
+  var P='aihot.';
+  document.querySelectorAll('input[type=checkbox][id]').forEach(function(c){
+    try{var v=localStorage.getItem(P+'ck.'+c.id);if(v==='1'){c.checked=true;if(c.closest('li'))c.closest('li').classList.add('done')}}catch(e){}
+    c.addEventListener('change',function(){try{localStorage.setItem(P+'ck.'+c.id,c.checked?'1':'0')}catch(e){}
+      if(c.closest('li'))c.closest('li').classList.toggle('done',c.checked);});
+  });
+})();
+</script>
+
+<!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-health.html">健康与照护</a></p><ul><li><a href="/web/mp-20261022-ai-emotion-recognition.html">情绪识别从六成到九成的准确率提升与跨人泛化鸿沟</a><time>2026-10-22</time></li><li><a href="/web/mp-20261022-ai-elderly-care.html">智慧养老 7.21 万亿口径之下：57.5 万台电梯与长护险的支付破局</a><time>2026-10-22</time></li><li><a href="/web/mp-20261022-ai-exoskeleton.html">智能外骨骼写进医保规划：十余省份试点报销，康复训练月均从40人次涨到200人次</a><time>2026-10-22</time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a"><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

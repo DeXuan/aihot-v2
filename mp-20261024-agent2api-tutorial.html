@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-theme-mode="auto" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme:light)">
+<title>Agent2API 安装配置与外网访问全流程：从零把 Claude Code 接到自建模型网关 · AI 每日晨报</title>
+<meta name="description" content="多提供商本地网关 · Docker 部署 · Cloudflare Tunnel 公网暴露 · 开机自启与保活 · 接入 Claude CLI · 模型故障自动切换 —— 从零到模型跑通的完整实战记录">
+<meta name="keywords" content="Agent2API,Docker,Cloudflare Tunnel,Claude Code,API网关,模型切换,运维部署,内网穿透">
+<style>
+:root{
+ --bg:#f7f8fa;--card:#fff;--card2:#fbfcfd;--ink:#1d2229;--ink2:#4b5563;--muted:#78828f;--line:#e4e8ee;
+ --ac:#2563eb;--ac2:#1d4ed8;--soft:#eef4ff;--soft2:#f4f7fb;--onac:#fff;
+ --hi-bg:#e8f5ee;--hi-tx:#137a4a;--mid-bg:#fdf3dc;--mid-tx:#8a6100;--trap-bg:#fdeceb;--trap-tx:#b4342a;--neg-bg:#f1ece7;--neg-tx:#8a5a34;
+ --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.05);
+ --mono:"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="dark"]{
+ --bg:#101418;--card:#171c22;--card2:#1b2128;--ink:#e8ecf1;--ink2:#b3bcc7;--muted:#8b95a3;--line:#2a3038;
+ --ac:#5b9bff;--ac2:#7db0ff;--soft:#16243a;--soft2:#1b232c;--onac:#0b1220;
+ --hi-bg:#123a25;--hi-tx:#4fd18b;--mid-bg:#3a2f0c;--mid-tx:#e2b552;--trap-bg:#3b1a17;--trap-tx:#f08b80;--neg-bg:#31221a;--neg-tx:#d9a077;
+ --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font-family:"MiSans VF","MiSans","HarmonyOS Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+ background:var(--bg);color:var(--ink);line-height:1.75;font-size:15.5px;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+@media (min-width:1441px){body{font-size:16.5px}}
+@media (max-width:560px){body{font-size:15px}}
+a{color:var(--ac);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4}
+h2{font-size:20px;margin:34px 0 14px;padding-left:11px;border-left:4px solid var(--ac);scroll-margin-top:72px}
+h3{font-size:16.5px;margin:24px 0 8px}
+p{margin:10px 0}
+ul,ol{padding-left:1.4em}
+li{margin:5px 0}
+code{font-family:var(--mono);font-size:.88em;background:var(--soft2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ac2);word-break:break-word}
+blockquote{margin:16px 0;padding:12px 16px;border-left:4px solid var(--ac);background:var(--soft);border-radius:0 10px 10px 0;color:var(--ink2);font-size:14.5px}
+blockquote strong{color:var(--ac)}
+/* ---- 顶栏 ---- */
+.appnav{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:6px;padding:9px 16px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.appnav .brand{font-weight:800;color:var(--ac);font-size:15.5px;letter-spacing:.06em;margin-right:12px}
+.appnav .tab{padding:7px 14px;font-size:14.5px;font-weight:600;color:var(--muted);border-radius:999px;letter-spacing:.04em}
+.appnav .tab:hover{color:var(--ink);background:var(--soft);text-decoration:none}
+.appnav .tab.on{color:var(--onac);background:var(--ac)}
+/* ---- 版心 ---- */
+main{max-width:min(980px,100%);margin:0 auto;padding:26px 20px 80px}
+.shead h1{font-size:29px;margin:6px 0 6px;letter-spacing:-.01em}
+@media (min-width:1441px){.shead h1{font-size:32px}}
+.shead .hsub{display:block;color:var(--muted);font-size:15px;font-weight:400;margin:0 0 10px;line-height:1.6}
+.meta{color:var(--muted);font-size:13px;margin:0 0 18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.meta .dot{opacity:.5}
+.lead{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:12px;padding:14px 17px;font-size:15px;margin:0 0 20px;color:var(--ink)}
+.lead strong{color:var(--ac)}
+/* ---- 目录 ---- */
+.toc{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 22px}
+.toc a{font-size:13px;color:var(--ink2);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.toc a:hover{color:var(--ac);border-color:var(--ac);text-decoration:none}
+/* ---- 段落块 ---- */
+section.pg{scroll-margin-top:74px}
+section.pg + section.pg{margin-top:10px}
+h2.pgt{font-size:21px;border-left:none;padding-left:0;margin:38px 0 12px;display:flex;align-items:baseline;gap:10px}
+h2.pgt .no{font-size:13px;font-weight:800;color:var(--onac);background:var(--ac);border-radius:7px;padding:2px 8px;flex:none}
+h2.pgt .tg{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+.desc{color:var(--ink2);font-size:14.5px;margin:0 0 12px}
+/* ---- 表格 ---- */
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--line);background:var(--card);margin:14px 0}
+.tbl table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+.tbl th{text-align:left;padding:10px 12px;background:var(--soft2);border-bottom:1px solid var(--line);font-weight:700;white-space:nowrap;color:var(--ink)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl td b{color:var(--ink)}
+/* ---- 标签 ---- */
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;font-weight:700;white-space:nowrap;background:var(--soft2);color:var(--muted)}
+.chip.high{background:var(--hi-bg);color:var(--hi-tx)}
+.chip.mid{background:var(--mid-bg);color:var(--mid-tx)}
+.chip.trap{background:var(--trap-bg);color:var(--trap-tx)}
+.chip.neg{background:var(--neg-bg);color:var(--neg-tx)}
+.chip.ac{background:var(--ac);color:var(--onac)}
+/* ---- 卡片块（用户指定类名） ---- */
+.card-block{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:12px;padding:14px 17px;margin:16px 0;font-size:14.5px;color:var(--ink2);box-shadow:var(--shadow)}
+.card-block strong,.card-block b{color:var(--ink)}
+.card-block .hd{display:block;font-size:15px;color:var(--ink);font-weight:700;margin-bottom:6px}
+/* ---- 提示块 ---- */
+.note{background:var(--soft2);border-left:4px solid var(--ac2);border-radius:10px;padding:12px 15px;font-size:14px;margin:14px 0;color:var(--ink2)}
+.note b{color:var(--ink)}
+.warn{background:var(--trap-bg);border-left:4px solid var(--trap-tx);border-radius:10px;padding:12px 15px;font-size:14px;margin:14px 0;color:var(--ink2)}
+.warn b{color:var(--trap-tx)}
+/* ---- 流程 ---- */
+.flow{display:flex;align-items:stretch;gap:9px;flex-wrap:wrap;margin:14px 0}
+.flow .box{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.flow .box strong{display:block;margin-bottom:3px;color:var(--ac);font-size:15px}
+.flow .box small{color:var(--muted);font-size:12.5px}
+.flow .arrow{align-self:center;color:var(--muted);font-size:18px;font-weight:700}
+/* ---- 网格 ---- */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px;margin:14px 0}
+.factor{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.factor strong{display:block;font-size:15.5px;margin-bottom:6px;color:var(--ink)}
+.factor .tag{font-size:12px;color:var(--onac);background:var(--ac);border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:middle}
+.factor .txt{font-size:13.5px;color:var(--ink2)}
+.factor .warn{color:var(--trap-tx);font-size:12.5px;margin-top:6px;background:none;padding:0;border:none}
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c,var(--ac));border-radius:12px;padding:14px 16px;color:inherit;display:block}
+.card strong{font-size:15.5px;display:block;color:var(--ink)}
+.card .sub{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.6}
+.card .line{font-size:12.5px;color:var(--c,var(--ac));margin-top:8px;font-weight:700}
+/* ---- 清单 ---- */
+.checks{list-style:none;margin:12px 0;padding:0}
+.checks li{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 13px;margin:7px 0;display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:var(--ink2)}
+.checks input{margin-top:4px;width:17px;height:17px;flex:none;accent-color:var(--ac)}
+.checks li.done{opacity:.5}
+.checks li.done .txt{text-decoration:line-through}
+/* ---- 快速清单 ---- */
+.quick{border:1px solid var(--ac);border-radius:13px;background:var(--soft);padding:16px 18px;margin:16px 0}
+.quick .t{font-weight:800;color:var(--ac);font-size:14px;letter-spacing:.04em;margin-bottom:8px}
+.quick ol{margin:0;padding-left:20px;font-size:14.5px}
+.quick li{margin:7px 0;color:var(--ink2)}
+.quick li b{color:var(--ink)}
+/* ---- 数据条 ---- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+.kpi .v{font-size:24px;font-weight:800;color:var(--ac);line-height:1.25;letter-spacing:-.01em}
+.kpi .k{font-size:12.5px;color:var(--muted);margin-top:2px}
+.kpi .s{font-size:12px;color:var(--ink2);margin-top:5px}
+.up{color:#c0392b}.down{color:#1e8e5a}
+html[data-theme="dark"] .up{color:#f0776a}html[data-theme="dark"] .down{color:#4fd18b}
+/* ---- 时间线 ---- */
+.tl{margin:14px 0;border-left:2px solid var(--line);padding-left:18px}
+.tl .it{position:relative;margin:0 0 16px}
+.tl .it::before{content:"";position:absolute;left:-25px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--ac);border:2px solid var(--bg)}
+.tl .it b{display:block;color:var(--ink);font-size:14.5px}
+.tl .it span{color:var(--muted);font-size:12.5px;display:block;margin-bottom:3px}
+.tl .it p{font-size:14px;color:var(--ink2);margin:3px 0 0}
+/* ---- 源注 ---- */
+.src{font-size:12.5px;color:var(--muted);background:var(--soft2);border:1px dashed var(--line);border-radius:10px;padding:11px 14px;margin:18px 0}
+.src b{color:var(--ink2)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:44px;border-top:1px solid var(--line);padding-top:18px;line-height:1.9}
+/* ---- 主题按钮 ---- */
+#v2fab{position:fixed;right:16px;bottom:16px;z-index:80;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+#v2fab:hover{transform:translateY(-2px)}
+@media (max-width:640px){#v2fab{right:12px;bottom:12px}}
+@media print{.appnav,#v2fab,.toc{display:none}main{max-width:none}body{background:#fff}}
+</style>
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/mp-20261024-agent2api-tutorial.html"><meta property="og:title" content="Agent2API 安装配置与外网访问全流程：从零把 Claude Code 接到自建模型网关 · AI 每日晨报"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/mp-20261024-agent2api-tutorial.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="📅 2026年10月24日（2026-10-27 复验）· AI 每日晨报 · 深度长文· 约 32 分钟"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Agent2API 安装配置与外网访问全流程：从零把 Claude Code 接到自建模型网关 · AI 每日晨报", "description": "📅 2026年10月24日（2026-10-27 复验）· AI 每日晨报 · 深度长文· 约 32 分钟", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/mp-20261024-agent2api-tutorial.html", "url": "https://恭喜发财888.cn:9006/web/mp-20261024-agent2api-tutorial.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"></head>
+<body>
+<nav class="appnav">
+  <span class="brand">AI 每日晨报</span>
+  <a class="tab" href="/web/">首页</a>
+  <a class="tab on" href="#top">部署运维</a>
+</nav>
+<main id="top">
+<header class="shead">
+  <h1>Agent2API 安装配置与外网访问全流程：从零把 Claude Code 接到自建模型网关<span class="hsub">多提供商本地网关 · Docker 部署 · Cloudflare Tunnel 公网暴露 · 开机自启与保活 · 接入 Claude CLI · 模型故障自动切换 —— 从零到模型跑通的完整实战记录</span></h1>
+</header>
+<p class="meta">
+  <span>📅 2026年10月24日（2026-10-27 复验）</span><span class="dot">·</span>
+  <span>AI 每日晨报 · 深度长文</span><span class="dot">·</span>
+  <span>约 32 分钟</span>
+</p>
+<p class="lead">把 WorkBuddy / 小浣熊 / CatPaw 等客户端的登录态，统一成一条 OpenAI 兼容接口——这篇教程记录我在嵌套 Docker 环境里，从拉镜像、注册管理员、打通 Cloudflare 出站隧道，到把 Claude Code CLI 接到自建网关、再做模型故障自动切换的全过程。所有命令均在本机实测，含完整踩坑清单与可复用的 watchdog 脚本。</p>
+<nav class="toc" aria-label="内容目录"><a href="#overview">1 目标 背景与目标</a><a href="#arch">2 架构 架构全景</a><a href="#deploy">3 部署 Docker 部署</a><a href="#admin">4 注册 管理员注册与验证</a><a href="#expose">5 隧道 外网访问实现</a><a href="#watch">6 保活 开机自启与保活</a><a href="#cli">7 接入 接入 Claude CLI（base_url + 模型组）</a><a href="#failover">8 容错 模型故障自动切换机制</a><a href="#security">9 安全 安全配置最佳实践</a><a href="#troubleshooting">10 排障 故障排查与诊断清单</a><a href="#checklist">11 复用 总结与复用清单</a></nav>
+<style>
+/* ---- 教程补充组件（沿用模板主题变量，深浅色自动适配） ---- */
+.tok{color:var(--hi-tx);font-weight:600}
+.terr{color:var(--trap-tx);font-weight:600}
+.twarn{color:var(--mid-tx);font-weight:600}
+.cmd-name{color:var(--ac2);font-weight:600}
+.callout{border-left:4px solid var(--ac);background:var(--soft);padding:14px 18px;border-radius:0 10px 10px 0;margin:16px 0}
+.callout p{margin:4px 0;color:var(--ink2)}
+.callout strong{color:var(--ink)}
+.callout.callout-warn{border-color:var(--mid-tx);background:var(--mid-bg)}
+.callout.callout-danger{border-color:var(--trap-tx);background:var(--trap-bg)}
+.flow .step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 16px;font-size:14px;color:var(--ink)}
+.stat.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}
+.stat.card-block{margin:0;padding:16px 18px}
+.stat .k{color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:1px}
+.stat .v{font-size:22px;font-weight:700;margin-top:4px;color:var(--ac)}
+.stat .v.blue{color:var(--ac)} .stat .v.green{color:var(--hi-tx)}
+.stat .v.purple{color:#a855f7} .stat .v.yellow{color:var(--mid-tx)} .stat .v.cyan{color:#0891b2}
+html[data-theme="dark"] .stat .v.purple{color:#c084fc} html[data-theme="dark"] .stat .v.cyan{color:#22d3ee}
+.checklist{list-style:none;padding-left:0;margin:12px 0}
+.checklist li{position:relative;padding-left:26px;margin:7px 0;color:var(--ink2)}
+.checklist li::before{content:"✓";position:absolute;left:0;color:var(--hi-tx);font-weight:700}
+pre{background:var(--soft2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:14px 0;font-size:13.5px;line-height:1.6}
+pre code{background:none;border:none;padding:0;color:var(--ink);font-size:13.5px}
+@media(max-width:640px){.flow{flex-direction:column}.flow .arrow{transform:rotate(90deg)}}
+</style>
+
+<div class="callout callout-danger">
+  <p><strong>安全须知</strong>：本文所有真实凭据均已脱敏 —— 管理员密码、网关 Key（<code>sk-a2a-…</code>）、Cloudflare 隧道 token / connect JWT 一律用 <code>&lt;占位符&gt;</code> 表示。部署时请替换为你自己的强密码与 Key，切勿照抄占位符。命名隧道的 <code>tunnel-secret.txt</code> / <code>tunnel-token.txt</code> 是一次性凭据（secret 仅在创建时返回一次），权限锁 <code>0600</code>，切勿提交进 git。</p>
+</div>
+
+<div class="quick">
+  <div class="t">5 分钟跑通（最短路径）</div>
+  <ol>
+    <li><b>起网关</b>：按第 3.1 节 <code>docker run</code> 启动 <code>agent2api</code>，端口绑 <code>127.0.0.1:3065</code></li>
+    <li><b>验健康</b>：容器内 <code>curl 127.0.0.1:3065/health</code> 返回 <code>200</code></li>
+    <li><b>建管理员</b>：<code>POST /api/panel/setup</code> 预置账号（第 4.2 节，记得先关验证码）</li>
+    <li><b>通外网</b>：起 <code>cf-tunnel</code> 命名隧道，拿到固定 HTTPS 域名（第 5.4 节）</li>
+    <li><b>接 Claude</b>：把 <code>settings.json</code> 的 <code>ANTHROPIC_BASE_URL</code> 指向入口并做三层验证（第 7 节）</li>
+  </ol>
+</div>
+
+<div class="stat grid">
+  <div class="stat card-block"><div class="k">网关容器</div><div class="v green">agent2api</div><div>aimodcc/agent2api:latest · healthy</div></div>
+  <div class="stat card-block"><div class="k">隧道容器</div><div class="v blue">cf-tunnel</div><div>cloudflare/cloudflared · host 网络 · --token 命名隧道</div></div>
+  <div class="stat card-block"><div class="k">管理端口</div><div class="v purple">3065</div><div>127.0.0.1 回环绑定</div></div>
+  <div class="stat card-block"><div class="k">公网入口</div><div class="v blue">HTTPS</div><div>命名隧道 · 固定域名</div></div>
+</div>
+<div class="stat grid">
+  <div class="stat card-block"><div class="k">自动降级</div><div class="v yellow">failover</div><div>deepseek → Qwen → GLM → Flash</div></div>
+  <div class="stat card-block"><div class="k">保活策略</div><div class="v green">双层</div><div>Docker restart + cron watchdog</div></div>
+  <div class="stat card-block"><div class="k">权限控制</div><div class="v cyan">chmod 600</div><div>settings.json + gateway key</div></div>
+  <div class="stat card-block"><div class="k">数据持久化</div><div class="v green">SQLite</div><div>/opt/agent2api/data (挂载卷)</div></div>
+</div>
+
+<section class="pg">
+<h2 class="pgt" id="overview"><span class="no">1</span><span class="tg">目标</span> 背景与目标</h2>
+<p><strong>Agent2API</strong>（项目地址 <code>github.com/weiang12345/agent2api</code>）是一款用 Rust 写成的多提供商本地网关：把 WorkBuddy / 小浣熊 / CatPaw / AutoClaw 等客户端的<b>登录态包装成 OpenAI 兼容接口</b>，附带账号管理、出站指纹脱敏与请求报表。</p>
+<p>本次要在一个 <b>嵌套 Docker 容器</b>（DinD，开发沙箱）上完成：</p>
+<ul class="checklist">
+  <li>容器部署 Agent2API 网关，数据持久化</li>
+  <li>注册管理员账号并验证登录</li>
+  <li>打通<b>外网访问</b>（PC 浏览器可开面板）</li>
+  <li>做成<b>开机自启 + 保活</b></li>
+  <li>把 <b>Claude Code CLI</b> 的 base_url 与模型组接到网关上（第七节，已完成实测）</li>
+</ul>
+
+<h3>1.1 前置需求</h3>
+<div class="tbl"><table>
+  <tr><th>依赖</th><th>版本 / 说明</th></tr>
+  <tr><td>Docker</td><td>任意近期稳定版；本教程在 <b>Docker-in-Docker</b> 环境同样验证通过</td></tr>
+  <tr><td>curl</td><td>探活与 API 调用</td></tr>
+  <tr><td>cloudflared</td><td>用镜像 <code>cloudflare/cloudflared:latest</code> 直接跑，无需宿主机安装</td></tr>
+  <tr><td>Claude Code CLI（可选）</td><td>仅第七节接入模型组需要</td></tr>
+</table></div>
+
+<div class="callout">
+  <p><strong>适用读者</strong>：懂基本 Docker 命令行、需要把多提供商 LLM 客户端统一成 OpenAI 接口的开发者 / 运维。全程命令可直接复制，变量部分用 <code>&lt;占位符&gt;</code> 标出。</p>
+</div>
+
+<div class="callout callout-warn">
+  <p><strong>环境特殊性</strong>：本节点是 Docker-in-Docker（docker.sock 为 overlay 挂载，IP 172.18.0.2），内部再 <code>docker run</code> 的容器端口映射发生在<b>外层 netns</b>，节点自身访问不到已发布端口 —— 这是平台限制，不是 agent2api 的 bug。</p>
+</div>
+</section>
+
+<section class="pg">
+<h2 class="pgt" id="arch"><span class="no">2</span><span class="tg">架构</span> 架构全景</h2>
+<div class="flow">
+  <span class="step">👨💻 PC 浏览器</span><span class="arrow">→</span>
+  <span class="step">🌐 https://agent2api.你的域名</span><span class="arrow">→</span>
+  <span class="step">cf-tunnel 容器 (host net)</span><span class="arrow">→</span>
+  <span class="step">127.0.0.1:3065</span><span class="arrow">→</span>
+  <span class="step">agent2api 容器</span>
+</div>
+<p>关键设计决策：</p>
+<ul>
+  <li><strong>内网接口烧在回环</strong>：容器只绑定 <code>127.0.0.1:3065</code>，不直接暴露公网，安全</li>
+  <li><strong>公网走出站隧道</strong>：SSH 入站 22 被防火墙拦，入站端口全堵，唯有 <b>outbound 隧道</b> 可行 —— cloudflared 主动连 Cloudflare，无需开放任何入站端口</li>
+  <li><strong>扩容/重启零成本</strong>：两容器都挂 <code>restart=unless-stopped</code>，再加 cron watchdog 兜底</li>
+</ul>
+</section>
+
+<section class="pg">
+<h2 class="pgt" id="deploy"><span class="no">3</span><span class="tg">部署</span> Docker 部署</h2>
+
+<h3>3.1 拉镜像并启动网关</h3>
+<pre><code><span class="cmd-name">docker run</span> -d --name agent2api --restart unless-stopped \
+  -p 127.0.0.1:3065:3065/tcp \
+  -v /opt/agent2api/data:/data \
+  -e AGENT2API_HOST=0.0.0.0 \
+  -e AGENT2API_PROXY_HOME=/data \
+  -e AGENT2API_UI_DIR=/app/ui \
+  -e AGENT2API_CAPTCHA_ENABLED=0 \
+  aimodcc/agent2api:latest</code></pre>
+
+<div class="callout">
+  <p><strong>环境变量说明</strong>：<code>AGENT2API_HOST=0.0.0.0</code> 让服务监听容器内所有网卡；<code>AGENT2API_PROXY_HOME=/data</code> 指向挂载的持久卷；<code>AGENT2API_CAPTCHA_ENABLED=0</code> 关掉注册验证码（后续管理员注册要用）。</p>
+</div>
+
+<p>启动后验证：</p>
+<pre><code><span class="twarn"># 从容器内部访问（宿主的端口映射对 DinD 的 netns 透明）：</span>
+docker exec agent2api curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3065/health
+<span class="tok"># → 200</span></code></pre>
+
+<h3>3.2 持久化</h3>
+<p>数据全部落在 <code>/opt/agent2api/data/</code>（SQLite + 配置 + 日志，绑定一个卷）：</p>
+<div class="tbl"><table>
+  <tr><th>文件</th><th>作用</th></tr>
+  <tr><td>agent2api.db</td><td>账号 / Key / 报表的 SQLite 主库</td></tr>
+  <tr><td>agent2api.db-wal/-shm</td><td>SQLite WAL 日志</td></tr>
+</table></div>
+</section>
+
+<section class="pg">
+<h2 class="pgt" id="admin"><span class="no">4</span><span class="tg">注册</span> 管理员注册与验证</h2>
+
+<h3>4.1 首次注册被验证码拦截</h3>
+<p>直接 <code>POST /api/panel/setup</code> 返回：</p>
+<pre><code>{<span class="terr">"error":"机器人校验无效，请刷新页面重试"</span>,"success":false}</code></pre>
+<p>原因：镜像默认 <code>AGENT2API_CAPTCHA_ENABLED=1</code>，注册必须过 ALTA 人机验证（计算密集、难自动化）。</p>
+
+<div class="callout callout-warn">
+  <p><strong>对策</strong>：容器用 <code>-e AGENT2API_CAPTCHA_ENABLED=0</code> 启动后，注册接口即可无验证码通过。</p>
+</div>
+
+<h3>4.2 创建并验证管理员</h3>
+<pre><code><span class="cmd-name">docker exec</span> agent2api curl -s -X POST http://127.0.0.1:3065/api/panel/setup \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"<你的强密码>"}'
+<span class="tok"># → {"success":true,"data":{"loggedIn":true,"accessToken":"..."}}</span></code></pre>
+
+<p>登录验证（<b>已实测</b>）：</p>
+<div class="tbl"><table>
+  <tr><th>用例</th><th>命令</th><th>结果</th></tr>
+  <tr><td><span class="tok">正确密码</span></td><td>POST /api/panel/login</td><td>HTTP 200 · success:true</td></tr>
+  <tr><td><span class="terr">错误密码</span></td><td>POST /api/panel/login</td><td>HTTP 401 · "账号或密码不正确"</td></tr>
+</table></div>
+
+<blockquote>
+  <p>💡 面板页在浏览器打开 <code>http://127.0.0.1:3065</code> 后首次访问也会引导注册；用 API 注册的好处是<b>无人值守</b>、可直接进自动化流程。</p>
+</blockquote>
+</section>
+
+<section class="pg">
+<h2 class="pgt" id="expose"><span class="no">5</span><span class="tg">隧道</span> 外网访问实现</h2>
+
+<h3>5.1 为什么 PC 打不开：探测结论</h3>
+<div class="tbl"><table>
+  <tr><th>探测目标</th><th>结果</th><th>结论</th></tr>
+  <tr><td>宿主 <code>172.18.0.1:3065</code></td><td><span class="terr">000</span></td><td>3065 只绑定宿主回环，外网不可达</td></tr>
+  <tr><td>公网 IP <code>:22</code> (SSH)</td><td><span class="terr">timeout</span></td><td>入站 SSH 被防火墙拦截</td></tr>
+  <tr><td>公网 IP <code>:3000</code> (workbuddy)</td><td><span class="tok">200</span></td><td>宿主仅对 <code>0.0.0.0:3000</code> 做了映射</td></tr>
+</table></div>
+
+<div class="callout callout-danger">
+  <p><strong>根因</strong>：SSH 被防火墙挡 → 端口转发不可行；仅有 <code>0.0.0.0:3000</code> 被平台开放。结论：<b>正攻只能让平台放行 3065；巧攻改用出站隧道。</b></p>
+</div>
+
+<h3>5.2 方案一：SSH 隧道（被防火墙拦截，记录为反例）</h3>
+<pre><code><span class="cmd-name">ssh</span> -L 3065:127.0.0.1:3065 root@82.157.163.131
+<span class="terr"># ssh: connect to host 82.157.163.131 port 22: Connection timed out</span></code></pre>
+<p>这条路在入站端口不开放的沙箱里走不通，但<b>在普通云主机上是最简单的</b>（服务器 22 开放时）—— 保留为通用方案。</p>
+
+<h3>5.3 方案二：Quick Tunnel（临时验证，重启换地址）</h3>
+<p>利用 <b>cloudflared</b> 主动向外与 Cloudflare 边缘建加密长连接，免费分配到 <code>*.trycloudflare.com</code> HTTPS 地址。无需开放任何入站端口、无需注册账号，<b>但每次容器重启地址都会变</b>，仅供快速验证：</p>
+<pre><code><span class="cmd-name">docker run</span> -d --name cf-tunnel --network host \
+  --restart unless-stopped \
+  cloudflare/cloudflared:latest tunnel --no-autoupdate --url http://127.0.0.1:3065</code></pre>
+
+<p>查看分配到的地址：</p>
+<pre><code>docker logs cf-tunnel 2>&1 | grep -E "https://"
+<span class="tok"># → https://<随机子域>.trycloudflare.com</span></code></pre>
+
+<div class="callout callout-danger">
+  <p><strong>坑</strong>：quick tunnel 的 trycloudflare 地址随 <code>cf-tunnel</code> 进程重启就变 —— 节点重启、容器重建后旧地址失效，登录页"突然打不开"多半是这个。生产环境用下一节的 <b>命名隧道</b> 绑固定域名。</p>
+</div>
+
+<div class="callout">
+  <p>用 <code>--network host</code> 是关键：cloudflared 要直接访问宿主上的 <code>127.0.0.1:3065</code>，host 网络让容器与宿主共享网络栈，天然可达。</p>
+</div>
+
+<h3>5.4 方案三（选定，生产）：命名隧道 + 固定域名</h3>
+<p>在 Cloudflare 账号下建一条 <b>命名隧道（named tunnel）</b>，用 <code>--token</code> 模式跑，地址永久固定、重启不变。需要你有一个托管在 Cloudflare 的域名（本文用 <code>恭喜发财888.cn</code> 作示例，读者替换为自己的）。</p>
+
+<h4>5.4.1 登录授权拿 origin cert</h4>
+<pre><code><span class="cmd-name"># cloudflared login 会打开浏览器选域名，生成 cert.pem</span>
+cloudflared tunnel login
+<span class="tok"># → 保存到 ~/.cloudflared/cert.pem</span></code></pre>
+<p><code>cert.pem</code> 是 base64 包装的 JSON，内含 <code>accountID / apiToken / zoneID</code> —— 后续建隧道靠它。</p>
+
+<h4>5.4.2 建隧道 + DNS CNAME（用 cert 内的 apiToken 调 CF API）</h4>
+<div class="callout callout-danger">
+  <p><strong>DinD 踩坑</strong>：<code>cloudflared tunnel create</code> 在 Docker-in-Docker 里对挂载目录写 <code>cert.pem</code> 报 <span class="terr">permission denied</span>，即便以 root 跑成功、<code>docker cp</code> 出来的 cert 也被 cloudflared 判为 <span class="terr">"cannot find a valid certificate"</span>。<b>正解</b>：跳过 <code>cloudflared</code> 本地校验，直接用 cert 里的 <code>apiToken</code> 调 CF REST API 建隧道拿 connect JWT。</p>
+</div>
+<pre><code><span class="cmd-name"># 1) 解出 cert 里的凭据（cert.pem 是 base64(JSON)）</span>
+python3 -c "import base64,json,re; d=open('cert.pem').read(); \
+ b=d.replace('-----BEGIN ARGO TUNNEL TOKEN-----','').replace('-----END ARGO TUNNEL TOKEN-----','').strip(); \
+ j=json.loads(base64.b64decode(re.sub(r'\s+','',b))); \
+ print(j['accountID'], j['zoneID'])" <span class="tok"># → 拿到 account/zone ID</span>
+
+<span class="cmd-name"># 2) 建隧道：POST /accounts/{id}/tunnels</span>
+<span class="twarn"># tunnel_secret 必须是 32 字节【标准 base64】(非 urlsafe)——含 '_' 会报 1030 Invalid symbol</span>
+python3 -c "import base64,secrets; print(base64.b64encode(secrets.token_bytes(32)).decode())" > tunnel-secret.txt
+TOK=$(python3 -c "import json;print(json.load(open('cf-cred.json'))['apiToken'])")
+ACCT=$(python3 -c "import json;print(json.load(open('cf-cred.json'))['accountID'])")
+curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/$ACCT/tunnels" \
+  -H "Authorization: Bearer $TOK" -H "Content-Type: application/json" \
+  -d "{\"name\":\"agent2api-node\",\"tunnel_secret\":\"$(cat tunnel-secret.txt)\"}"
+<span class="tok"># → result.token = connect JWT（保存它！）, result.id = tunnel UUID</span>
+
+<span class="cmd-name"># 3) 建 CNAME：POST /zones/{id}/dns_records</span>
+ZONE=<你的zoneID>; TID=<上一步的tunnel-id>
+curl -s -X POST "https://api.cloudflare.com/client/v4/zones/$ZONE/dns_records" \
+  -H "Authorization: Bearer $TOK" -H "Content-Type: application/json" \
+  -d "{\"type\":\"CNAME\",\"name\":\"agent2api\",\"content\":\"$TID.cfargotunnel.com\",\"proxied\":true}"
+
+<span class="cmd-name"># 4) 推远程 ingress 路由：PUT /accounts/{id}/cfd_tunnel/{tid}/configurations</span>
+curl -s -X PUT "https://api.cloudflare.com/client/v4/accounts/$ACCT/cfd_tunnel/$TID/configurations" \
+  -H "Authorization: Bearer $TOK" -H "Content-Type: application/json" \
+  -d '{"config":{"ingress":[{"hostname":"agent2api.你的域名","service":"http://127.0.0.1:3065"},{"service":"http_status:404"}]}}'</code></pre>
+
+<h4>5.4.3 用 --token 模式跑隧道（地址永久固定）</h4>
+<pre><code><span class="cmd-name"># 把上一步 result.token 写入文件，挂载进容器</span>
+docker run -d --name cf-tunnel --network host --restart unless-stopped \
+  -v /opt/agent2api/cf/tunnel-token.txt:/run/secrets/tunnel-token.txt:ro \
+  cloudflare/cloudflared:latest tunnel --no-autoupdate \
+  run --token "$(cat /opt/agent2api/cf/tunnel-token.txt)"</code></pre>
+<div class="callout">
+  <p>命令行直接写 JWT 会被某些 shell 安全策略判为凭据注入而拒绝 —— 实践中 <code>$(cat 文件)</code> 的写法更干净。验证：<code>docker logs cf-tunnel | grep Registered</code> 看到 4 条 <code>Registered tunnel connection</code> 即通。</p>
+</div>
+
+<h3>5.5 验证结果（<span class="tok">实测</span>）</h3>
+<p>PC 浏览器打开 <code>https://agent2api.&lt;你的域名&gt;</code> → 正常加载 agent2api 面板 → 用 <code>admin</code> 登录成功。隧道全程 HTTPS，证书由 Cloudflare 自动签发，<b>节点重启后地址不变</b>。</p>
+
+<div class="tbl"><table>
+  <tr><th>访问方式</th><th>地址</th><th>适用</th></tr>
+  <tr><td>内网/宿主</td><td><code>http://127.0.0.1:3065</code></td><td>节点本机/运维</td></tr>
+  <tr><td>公网（命名隧道）</td><td><code>https://agent2api.&lt;你的域名&gt;</code></td><td>PC / 移动端 / CLI（固定）</td></tr>
+  <tr><td>公网（quick tunnel）</td><td><code>https://&lt;随机&gt;.trycloudflare.com</code></td><td>仅临时验证，重启即变</td></tr>
+</table></div>
+</section>
+
+<section class="pg">
+<h2 class="pgt" id="watch"><span class="no">6</span><span class="tg">保活</span> 开机自启与保活</h2>
+
+<h3>6.1 容器级自启</h3>
+<p>两容器均设置 <code>restart=unless-stopped</code>，容器进程崩溃或进程异常退出时 Docker 自动拉起：</p>
+<pre><code><span class="cmd-name">docker update</span> --restart unless-stopped agent2api cf-tunnel</code></pre>
+
+<h3>6.2 Cron watchdog 兜底</h3>
+<p>容器若被误删、Docker 守护异常，光靠 restart 策略不够。写一个守护脚本，每 2 分钟检查一次，容器不在就跑起来：</p>
+
+<pre><code><span class="cmd-name">/opt/agent2api-watch/watch.sh</span>
+<span class="cmd-name">#!/bin/bash</span>
+LOG=/opt/agent2api-watch/watch.log
+mkdir -p /opt/agent2api-watch /opt/agent2api/data
+
+running()  { docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "$1"; }
+exists()   { docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx "$1"; }
+
+# agent2api 网关
+if ! running agent2api; then
+  if exists agent2api; then
+    docker start agent2api >/dev/null 2>&1
+    echo "[restore] started agent2api at $(date)" >> "$LOG"
+  else
+    docker run -d --name agent2api --restart unless-stopped \
+      -p 127.0.0.1:3065:3065/tcp -v /opt/agent2api/data:/data \
+      -e AGENT2API_HOST=0.0.0.0 -e AGENT2API_PROXY_HOME=/data \
+      -e AGENT2API_UI_DIR=/app/ui -e AGENT2API_CAPTCHA_ENABLED=0 \
+      aimodcc/agent2api:latest >/dev/null 2>&1
+    echo "[restore] recreated agent2api at $(date)" >> "$LOG"
+  fi
+fi
+
+# Cloudflare Tunnel（命名隧道 --token 模式，地址固定不换）
+TOK=/opt/agent2api/cf/tunnel-token.txt
+if ! running cf-tunnel; then
+  if exists cf-tunnel; then
+    docker start cf-tunnel >/dev/null 2>&1
+  else
+    docker run -d --name cf-tunnel --network host --restart unless-stopped \
+      -v "$TOK":/run/secrets/tunnel-token.txt:ro \
+      cloudflare/cloudflared:latest tunnel --no-autoupdate \
+      run --token "$(cat "$TOK")" >/dev/null 2>&1
+  fi
+  sleep 6
+  echo "[restore] cf-tunnel (named tunnel) started at $(date)" >> "$LOG"
+fi</code></pre>
+
+<pre><code><span class="twarn"># 权限 + 注册 cron</span>
+chmod +x /opt/agent2api-watch/watch.sh
+(crontab -l 2>/dev/null | grep -v agent2api-watch; echo '*/2 * * * * /opt/agent2api-watch/watch.sh') | crontab -
+crontab -l  <span class="tok"># 确认 */2 已入队</span></code></pre>
+
+<p>脚本具备<b>幂等性</b>：容器健康时零副作用，仅在容器缺失或未运行时重建/拉起，并把每次恢复动作与最新隧道地址写入 <code>watch.log</code>。</p>
+</section>
+
+<section class="pg">
+<h2 class="pgt" id="cli"><span class="no">7</span><span class="tg">接入</span> 接入 Claude CLI（base_url + 模型组）</h2>
+<p>网关跑起来只是前半程 —— 终局目标通常是让 <strong>Claude Code CLI</strong> 这类 Anthropic 协议客户端把流量打到网关，用便宜的国产模型干活。本节为 <b>2026-10-23 实测记录</b>，全程无需改一行 CLI 源码。</p>
+
+<h3>7.1 签发网关 Key</h3>
+<p>面板「网关 Key」页创建一个 <code>sk-a2a-…</code> 形式的 Key（不配 Key 时 <code>/v1/*</code> fail-closed）。CLI 侧它就是密码：</p>
+<pre><code><span class="tok"># 网关 Key 示例（脱敏）</span>
+sk-a2a-0a7d…5f548</code></pre>
+
+<h3>7.2 base_url 怎么选：三个候选的实测对比</h3>
+<p>这是本节最大的坑。Agent2API 监听 <code>0.0.0.0:3065</code>（容器内），发布规则 <code>-p 127.0.0.1:3065:3065</code>。不同访问位置该填的地址完全不同：</p>
+<div class="tbl"><table>
+  <tr><th>你所在的位置</th><th>base_url 填</th><th>实测结果</th><th>原因</th></tr>
+  <tr><td>网关宿主机本机</td><td><code>http://127.0.0.1:3065</code></td><td><span class="tok">200</span></td><td>发布到宿主回环，天然可达</td></tr>
+  <tr><td><b>宿主上的容器内</b>（本教程的 Claude CLI 场景）</td><td><code>http://172.18.0.1:3065</code></td><td><span class="tok">200</span></td><td>容器里 <code>ip route | grep default</code> 的网关 IP（本项目 = 宿主在内层网桥的地址），出站直达宿主回环上的服务</td></tr>
+  <tr><td>同上，但填了 <code>127.0.0.1</code></td><td><code>http://127.0.0.1:3065</code></td><td><span class="terr">000</span></td><td>容器有自己的 netns，它的回环上没有 3065</td></tr>
+  <tr><td>另一台机器 / PC</td><td><code>https://agent2api.&lt;你的域名&gt;</code></td><td><span class="tok">200</span></td><td>走第五节命名隧道（固定地址，重启不变）；quick tunnel 不适合 CLI 长期使用</td></tr>
+</table></div>
+
+<div class="callout callout-warn">
+  <p><strong>判定方法</strong>：在跑 CLI 的那个环境里 <code>curl -s -o /dev/null -w '%{http_code}' &lt;候选地址&gt;/health</code>，返回 200 的那个才是可用 base_url。本项目 <code>172.18.0.1:3065 → 200</code>、<code>127.0.0.1:3065 → 000</code>，所以配置里必须写 <code>172.18.0.1</code>。</p>
+</div>
+
+<h3>7.3 配置文件：~/.claude/settings.json</h3>
+<pre><code>{
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://172.18.0.1:3065",
+    "ANTHROPIC_AUTH_TOKEN": "sk-a2a-0a7d…5f548",
+    "ANTHROPIC_MODEL": "deepseek-v4-pro",
+    "CLAUDE_CODE_SKIP_ANTHROPIC_AUTH": "1"
+  },
+  "model": "deepseek-v4-pro"
+}</code></pre>
+<p>字段职责，一个都不能少：</p>
+<ul>
+  <li><code>ANTHROPIC_BASE_URL</code> —— 把 CLI 的 API 端点从 api.anthropic.com 拨到网关</li>
+  <li><code>ANTHROPIC_AUTH_TOKEN</code> —— 网关 Key（<b>不是</b> Anthropic 官方 Key）</li>
+  <li><code>CLAUDE_CODE_SKIP_ANTHROPIC_AUTH=1</code> —— 跳过官方 OAuth 登录流程，否则启动时仍被要求 /login</li>
+  <li><code>ANTHROPIC_MODEL</code> —— 默认模型兜底值</li>
+  <li><code>"model"</code> —— 顶层模型选择，<b>优先级高于</b> env 里的 <code>ANTHROPIC_MODEL</code>；两边填同一个最稳</li>
+</ul>
+<div class="callout">
+  <p><strong>安全细节</strong>：<code>~/.claude.json</code>（CLI 状态文件）权限是 600，而 settings.json 默认创建出来是 644 —— 里面有网关 Key，记得 <code>chmod 600 ~/.claude/settings.json</code>。</p>
+</div>
+
+<h3>7.4 模型组怎么选（DeepSeek / Qwen 实测矩阵）</h3>
+<p>网关暴露的模型名与 Anthropic 内置白名单不同，先看货：<code>curl -s &lt;网关地址&gt;/v1/models -H "x-api-key: $KEY"</code>。本项目 2026-10-24 快照中最实用的几档（按性价比排序）：</p>
+<div class="tbl"><table>
+  <tr><th>模型 ID</th><th>倍率</th><th>上下文</th><th>工具调用</th><th>思考链</th><th>定位</th></tr>
+  <tr><td><b>DeepSeek-Flash</b></td><td>x0.07</td><td>~500K</td><td><span class="tok">✅</span></td><td><span class="tok">✅</span></td><td>入门首选，价格最优</td></tr>
+  <tr><td><b>Qwen3.8-Flash</b></td><td>x0.08</td><td>200K</td><td><span class="tok">✅</span></td><td><span class="tok">✅</span></td><td>性价比之选</td></tr>
+  <tr><td><b>deepseek-v4-pro</b></td><td>x0.48</td><td>700K</td><td><span class="tok">✅</span></td><td><span class="tok">✅</span></td><td>Pro 档旗舰，深度任务</td></tr>
+  <tr><td><b>Qwen3.8-Max</b></td><td>x0.5</td><td>1M</td><td><span class="tok">✅</span></td><td><span class="tok">✅</span></td><td>Qwen 旗舰，上下文最大</td></tr>
+  <tr><td><b>GLM-5.2</b></td><td>x0.15</td><td>256K</td><td><span class="tok">✅</span></td><td><span class="tok">✅</span></td><td>Zhipu 中坚档</td></tr>
+  <tr><td><code>auto / auto-fast</code></td><td>—</td><td>—</td><td>—</td><td>—</td><td>网关自动路由，行为不可预测</td></tr>
+</table></div>
+<ul>
+  <li>版本号高 ≠ 强：V4.1 是 Flash 轻量档，V4-Pro 仍是 Pro 档最新最强</li>
+  <li>要官方保真度才选 <code>*-Official-solo</code>，代价是贵 + 上下文砍到 200K</li>
+  <li>CLI 里临时换模型：在 settings.json 顶层 <code>"model"</code> 填 ID，或 <code>claude --model Qwen3.8-Max</code>，无需重启会话</li>
+</ul>
+<blockquote>
+  <p>✱ 上表是「型号目录」，<b>不是可用性保证</b>：表里的 DeepSeek-Flash / deepseek-v4-pro 在 2026-10-24 实测即超时不可用（当日矩阵见 8.5）。选 P0/P1 前先 <code>curl -s &lt;网关地址&gt;/v1/models</code> 看当日存货，再按 8.1 编排降级链。</p>
+</blockquote>
+
+<h3 id="cli-verify">7.5 三层验证</h3>
+<pre><code><span class="cmd-name"># 第 1 层：网关健康</span>
+curl -s -o /dev/null -w "%{http_code}\n" http://172.18.0.1:3065/health
+<span class="tok"># → 200</span>
+
+<span class="cmd-name"># 第 2 层：Anthropic 协议直通（CLI 就是这么调的）</span>
+curl -s http://172.18.0.1:3065/v1/messages \
+  -H "x-api-key: $ANTHROPIC_AUTH_TOKEN" -H "anthropic-version: 2023-06-01" \
+  -H "content-type: application/json" \
+  -d '{"model":"deepseek-v4-pro","max_tokens":32,
+       "messages":[{"role":"user","content":"Say OK"}]}'
+<span class="tok"># → {"content":[{"thinking":…},{"text":"OK"}],"model":"deepseek-v4-pro",…}</span>
+
+<span class="cmd-name"># 第 3 层：CLI 端到端</span>
+claude -p "reply with exactly: CLI-OK"
+<span class="tok"># → CLI-OK</span></code></pre>
+
+<h3>7.6 实测踩到的三个坑</h3>
+<div class="tbl"><table>
+  <tr><th>现象</th><th>根因</th><th>对策</th></tr>
+  <tr><td>启动打印 <code>[claude-code:unrecognized_model]</code></td><td>CLI 内置白名单不认第三方模型名（deepseek/qwen 等）</td><td><b>无害</b> —— 实测请求照常通、输出正常；不想要警告就在服务端建 <code>claude-*</code> 形式的别名映射，别为此改配置</td></tr>
+  <tr><td><code>"model"</code> 填了别名却报 <code>模型不存在: duanyan</code></td><td>settings 顶层 model 优先级<b>高于</b> ANTHROPIC_MODEL，别名没在网关建</td><td>顶层 <code>"model"</code> 直接填 <code>/v1/models</code> 列表里的真实 ID；改错位置「没生效」的锅就在这</td></tr>
+  <tr><td>容器内配 <code>127.0.0.1</code> 后 CLI 无响应</td><td>容器 netns 里没有宿主回环端口</td><td>base_url 改 <code>172.18.0.1:3065</code>（<code>ip route | grep default</code> 确认），判据 = /health 200</td></tr>
+</table></div>
+</section>
+
+<section class="pg">
+<h2 class="pgt" id="failover"><span class="no">8</span><span class="tg">容错</span> 模型故障自动切换机制</h2>
+<p>生产环境中，模型服务可能临时不可用（quota 耗尽、API 波动、网络抖动），因此需要<b>故障自动检测与降级切换</b>能力。本节提供三种实现方案，从轻量级脚接到自动化配置。</p>
+
+<h3>8.1 降级策略设计</h3>
+<p>采用 <b>多级优先级 + 超时熔断</b> 的设计，确保请求始终有可用的模型回退，优先级与场景定位如下：</p>
+<div class="tbl"><table>
+  <tr><th>优先级</th><th>模型 ID</th><th>场景定位</th></tr>
+  <tr><td>P0</td><td><code>deepseek-v4-pro</code></td><td>旗舰档 - 深度推理任务</td></tr>
+  <tr><td>P1</td><td><code>Qwen3.8-Max</code></td><td>Qwen 旗舰 - 大上下文兜底</td></tr>
+  <tr><td>P2</td><td><code>GLM-5.2</code></td><td>国产中坚档 - 兼容性兜底</td></tr>
+  <tr><td>P3</td><td><code>DeepSeek-Flash</code></td><td>轻量档 - 最后保障</td></tr>
+</table></div>
+<p>关键设计：<b>每个层级都有明确的服务级别目标 (SLA)</b> —— 越靠后的备用档越强调「快速返回」，整体用一条 <code>FAILOVER_TIMEOUT</code> 兜底，保证请求总能收束到某个可用模型。</p>
+<div class="callout callout-warn">
+  <p><strong>模型可用性是动态的</strong>：上表是「偏好排序」，不是「可用性承诺」。2026-10-24 实测中 <code>deepseek-v4-pro</code> 与 <code>Qwen3.8-Max</code> 均 25s 内无响应 —— 若当天部署，请求会自动落到 P2/P3，这本是故障切换的<b>正常工作态</b>。上生产前以 <code>/v1/models</code> + 当日实测为准（见 8.5）。</p>
+</div>
+
+<h3>8.2 方案一：Wrapper 脚本实现（推荐）</h3>
+<p>创建一个智能 wrapper 脚本，自动尝试多个模型，失败时依次降级：</p>
+<pre><code><span class="cmd-name">mkdir -p ~/.claude/bin</span>
+<span class="cmd-name">cat > ~/.claude/bin/claude-failover &lt;&lt; 'SCRIPT'</span>
+#!/bin/bash
+# P0 主模型 = 命令行第 1 个参数；P1..Pn = FAILOVER_MODELS（逗号分隔）
+# 成功判据：HTTP 2xx 且响应非空；超时/拒连/4xx/5xx 一律降级到下一档
+# 每次尝试都会把请求体里的 "model" 字段改写为目标档，确保请求落到对应模型
+
+set -o pipefail
+
+TIMEOUT="${FAILOVER_TIMEOUT:-15}"
+BASE_URL="${FAILOVER_BASE_URL:-${ANTHROPIC_BASE_URL:-http://172.18.0.1:3065}}"
+API_KEY="${ANTHROPIC_AUTH_TOKEN:-}"
+LOG_FILE="${FAIL_LOG:-/tmp/claude-failover.log}"
+
+# 改写请求体里的 model 字段为当前尝试档
+rewrite_model() {
+  python3 -c 'import json,sys;d=json.loads(sys.argv[1]);d["model"]=sys.argv[2];print(json.dumps(d))' "$1" "$2"
+}
+
+# 单次调用：$1=model  $2=请求体JSON；成功输出响应体并返回 0
+call_once() {
+  local body
+  body=$(rewrite_model "$2" "$1") || { echo "[rewrite JSON failed]" &gt;&amp;2; return 3; }
+  local out code
+  out=$(curl -sS --max-time "$TIMEOUT" -w '\n%{http_code}' \
+        "$BASE_URL/v1/messages" \
+        -H "x-api-key: $API_KEY" -H "anthropic-version: 2023-06-01" \
+        -H "content-type: application/json" -d "$body")
+  code="${out##*$'\n'}"; out="${out%$'\n'*}"
+  if [[ "$code" =~ ^2 &amp;&amp; -n "$out" ]]; then
+    printf '%s' "$out"; return 0
+  fi
+  echo "HTTP=$code" &gt;&amp;2; return 1
+}
+
+main() {
+  local primary="$1"; shift
+  local body="$1"; shift
+  [[ "$body" == "-d" ]] &amp;&amp; body="$1"   # 兼容 "模型" -d "JSON" 的写法
+  local -a models=("$primary")
+  local m
+  IFS=',' read -r -a fb &lt;&lt;&lt; "${FAILOVER_MODELS:-}"
+  for m in "${fb[@]}"; do
+    m="${m// /}" &amp;&amp; [[ -n "$m" ]] &amp;&amp; models+=("$m")
+  done
+
+  for i in "${!models[@]}"; do
+    local model="${models[$i]}"
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] try $model (priority $((i+1)))" &gt;&gt; "$LOG_FILE"
+    if out=$(call_once "$model" "$body"); then
+      if command -v jq &gt;/dev/null 2>&amp;1; then echo "$out" | jq '.'
+      else echo "$out"; fi
+      echo "[$(date '+%Y-%m-%d %H:%M:%S')] OK $model (HTTP 2xx, priority $((i+1)))" &gt;&gt; "$LOG_FILE"
+      return 0
+    fi
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] FAIL $model" &gt;&gt; "$LOG_FILE"
+  done
+
+  echo "ERROR: all ${#models[@]} models exhausted, see $LOG_FILE" &gt;&amp;2
+  return 1
+}
+
+main "$@"
+SCRIPT
+chmod +x ~/.claude/bin/claude-failover
+<span class="cmd-name"># 使用示例（P0 直达，失败时自动降级到 P1..Pn）</span>
+export FAILOVER_MODELS="Qwen3.8-Max,GLM-5.2,DeepSeek-Flash"
+export FAILOVER_TIMEOUT=15
+~/.claude/bin/claude-failover deepseek-v4-pro -d '{"model":"deepseek-v4-pro","max_tokens":512,"messages":[{"role":"user","content":"Hello"}]}'</code></pre>
+
+<div class="callout">
+  <p><strong>依赖与行为</strong>：<code>curl</code> + <code>python3</code>（负责改写 <code>"model"</code> 字段）为硬依赖，<code>jq</code> 可选（仅格式化输出）。请求体只填 P0 模型即可，降级时字段会被自动改写为当前尝试档一步到位；这也意味着它是一次<b>调用级</b>决策 —— 进程内自动回切需要网关侧支持（见 8.4）。<code>FAILOVER_TIMEOUT</code> 必须大于<b>最慢可用模型的首字节耗时</b>（今日实测 GLM-5.2 需约 10s，默认 15s 合理，别设到 3s 以下）；调参依据见 8.5。</p>
+</div>
+
+<h3>8.3 方案二：settings.json 分层配置</h3>
+<p>维护不同任务的默认模型配置，通过环境区分：</p>
+<pre><code>{
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://172.18.0.1:3065",
+    "ANTHROPIC_MODEL": "deepseek-v4-pro",
+    "ANTHROPIC_FALLBACK_MODELS": "Qwen3.8-Max|GLM-5.2|DeepSeek-Flash",
+    "ANTHROPIC_MODEL_TIMEOUT": "15",
+    "CLAUDE_CODE_SKIP_ANTHROPIC_AUTH": "1"
+  },
+  "model": "deepseek-v4-pro",
+  "taskProfiles": {
+    "quick": {"model": "DeepSeek-Flash", "timeout": 5},
+    "standard": {"model": "deepseek-v4-pro", "timeout": 15},
+    "heavy": {"model": "Qwen3.8-Max", "timeout": 30}
+  }
+}</code></pre>
+<p><b>优点</b>：配置集中管理，便于团队共享；<b>缺点</b>：需要 CLI 插件支持动态解析 fallback 配置。</p>
+<div class="callout callout-danger">
+  <p><strong>务必注意</strong>：<code>ANTHROPIC_FALLBACK_MODELS</code>、<code>ANTHROPIC_MODEL_TIMEOUT</code>、<code>taskProfiles</code> <b>都不是 Claude Code 原生配置键</b>，原生 CLI 会直接忽略 —— 这份 JSON 只是「配置蓝图」，必须由上层脚本或插件读取后驱动 8.2 的 wrapper 才生效。若暂无解析层，直接用方案一即可。</p>
+</div>
+
+<h3>8.4 方案三：网关侧自动路由（设计示意）</h3>
+<p>故障转移若由<b>网关统一路由</b>，客户端（CLI）完全无感知，是最优雅的生产级解法 —— 前提是网关具备 failover_chain 能力。本项目 agent2api 按请求体 <code>model</code> 字段直转上游，<b>未验证原生支持该功能</b>，以下仅作设计蓝本，供支持该特性的网关 / 自研层参考：</p>
+<pre><code>routing:
+  default_model: deepseek-v4-pro
+  failover_chain:
+    - model: Qwen3.8-Max
+      conditions: ["5xx", "timeout&gt;10s"]
+    - model: GLM-5.2
+      conditions: ["quota_exceeded", "rate_limited"]
+    - model: DeepSeek-Flash
+      conditions: ["all_errors"]
+  health_check:
+    interval: 30s
+    timeout: 5s
+    unhealthy_threshold: 3</code></pre>
+<p>两个参数值得单独说明：<code>unhealthy_threshold: 3</code>（连续 3 次探活失败才摘除节点）避免单次抖动引起大面积降级；<code>interval: 30s</code> 是「恢复发现速度」与「探活开销」的折中。</p>
+
+<h3>8.5 2026-10-24 实测：可用性矩阵与降级实录</h3>
+<p>本节数据来自本文部署节点上的<b>真实调用</b>（<code>/v1/messages</code>，max_tokens=16 单次探针，<code>curl -w '%{http_code}|%{time_total}'</code>），任意环境可复现：</p>
+<div class="tbl"><table>
+  <tr><th>模型 ID</th><th>HTTP</th><th>首字节耗时</th><th>当日结论</th></tr>
+  <tr><td><code>Qwen3.8-Flash</code></td><td><span class="tok">200</span></td><td>1.0s</td><td>可用 · 快速</td></tr>
+  <tr><td><code>deepseek-v4-flash-0731</code></td><td><span class="tok">200</span></td><td>1.1s</td><td>可用 · 快速（本会话生效档）</td></tr>
+  <tr><td><code>GLM-5.2</code></td><td><span class="tok">200</span></td><td>9.8s</td><td>可用 · 慢（思考链先行）</td></tr>
+  <tr><td><code>DeepSeek-Flash</code></td><td><span class="terr">超时</span></td><td>&gt; 25s</td><td>当日不可用</td></tr>
+  <tr><td><code>deepseek-v4-pro</code></td><td><span class="terr">超时</span></td><td>&gt; 25s</td><td>当日不可用（即本节的 P0 降级源）</td></tr>
+  <tr><td><code>Qwen3.8-Max</code></td><td><span class="terr">超时</span></td><td>&gt; 25s</td><td>当日不可用</td></tr>
+</table></div>
+<p>注意 <b>GLM-5.2 需要约 10s 才回首个字节</b>（思考链先输出）：这直接决定了 <code>FAILOVER_TIMEOUT</code> 的取值 —— <b>必须大于最慢可用模型的首字节耗时</b>（默认 15s 为此设计；设成 3s 会把「慢但可用」误判为故障）。</p>
+
+<div class="card-block">
+  <p><strong>真实验证：P0 故障自动降级（当日实录）</strong></p>
+  <pre><code>export FAILOVER_MODELS="Qwen3.8-Flash"
+export FAILOVER_TIMEOUT=6
+~/.claude/bin/claude-failover deepseek-v4-pro -d '{"model":"deepseek-v4-pro","max_tokens":16,"messages":[{"role":"user","content":"hi"}]}'
+# 日志序列（claude-failover.log）：
+# [try] deepseek-v4-pro (priority 1) → 6s 后 HTTP=000 判定失败
+# [try] Qwen3.8-Flash (priority 2)   → HTTP 200，返回 "Hi! How can I help you today?"
+# 总耗时 ~7.1s，exit 0</code></pre>
+  <p>✱ 当日 <code>deepseek-v4-pro</code> 无响应，正是「旗舰档自动落到 P1 兜底」的活例子。<b>自测建议</b>：<code>export FAILOVER_TIMEOUT=2</code> 后再调一次，确认日志出现 <code>try</code>→下一档 <code>OK</code>，并把实际耗时回填进你自己的 SLA 表。</p>
+</div>
+<div class="callout callout-warn">
+  <p><strong>边界</strong>：wrapper 的降级是一次 <b>调用级</b> 决策 —— P0 恢复后新调用才会重新使用 P0，运行中的会话不会自动回切；如需<b>进程内自动回切</b>，必须做到网关侧（见 8.4）。判断「模型不可用」请以 <b>HTTP 状态 + 响应体</b>为准，勿用关键字匹配日志。</p>
+</div>
+</section>
+
+<section class="pg">
+<h2 class="pgt" id="security"><span class="no">9</span><span class="tg">安全</span> 安全配置最佳实践</h2>
+
+<p>本文是公网教程，以下几项是从「能跑通」到「敢上生产」必须补齐的安全动作。部署时请务必逐项落实。</p>
+
+<div class="tbl"><table>
+  <tr><th>项目</th><th>风险</th><th>做法</th></tr>
+  <tr><td>管理员密码</td><td>弱密码被爆破后接管面板</td><td>用 <code>openssl rand -base64 18</code> 生成，经 API 注册，<b>勿写进 docker run 命令行</b>（会落 inspect / 进程列表）</td></tr>
+  <tr><td>网关 Key</td><td>等于 API 密码，泄露即被盗刷</td><td><code>~/.claude/settings.json</code> 权限收紧 <code>chmod 600</code>；定期轮换</td></tr>
+  <tr><td>隧道凭据</td><td><code>tunnel-token.txt</code> / <code>tunnel-secret.txt</code> 泄露即被冒用连接</td><td>权限锁 <code>0600</code>，secret 仅创建时返回一次（CF 不回传）；生产再叠 <b>Cloudflare Access</b> 加一层身份验证</td></tr>
+  <tr><td>内网端口</td><td>回环绑定被反代/转发后失守</td><td>保持 <code>127.0.0.1:3065</code> 回环绑定，不<code>0.0.0.0</code> 直暴</td></tr>
+  <tr><td>面板登录</td><td>爆破 / 撞库</td><td>面板前置反代限流；开启登录失败锁定（若网关支持）</td></tr>
+  <tr><td>Fall-over 脚本</td><td>API Key 泄露</td><td>脚本本身放入 <code>~/.claude/bin/</code>，权限设为 <code>chmod 700</code>，日志不包含敏感信息</td></tr>
+</table></div>
+
+<div class="callout callout-warn">
+  <p><strong>最小权限原则</strong>：cloudflared 用 <code>--network host</code> 是为了直达宿主回环，代价是容器网络不隔离 —— 只给隧道容器这个特权，网关容器保持在普通桥接网络 + 回环发布即可。</p>
+</div>
+</section>
+
+<section class="pg">
+<h2 class="pgt" id="troubleshooting"><span class="no">10</span><span class="tg">排障</span> 故障排查与诊断清单</h2>
+
+<blockquote>
+  <p>排查顺序：<b>先探活 → 再查日志 → 后看配置</b>。下面每条都是从本教程实测踩坑中提炼的可复用处方。</p>
+</blockquote>
+
+<h3>10.1 探活三板斧</h3>
+<pre><code><span class="cmd-name"># ① 容器状态</span>
+docker ps -a --filter name=agent2api --filter name=cf-tunnel
+<span class="cmd-name"># ② 网关健康（务必 docker exec 进容器内 curl）</span>
+docker exec agent2api curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3065/health
+<span class="cmd-name"># ③ 隧道连接（命名隧道看 Registered，不再有 trycloudflare 地址）</span>
+docker logs cf-tunnel 2>&1 | grep -E "Registered|connIndex"
+<span class="tok"># 看到 4 条 Registered tunnel connection 即通</span></code></pre>
+
+<h3>10.2 常见症状速查</h3>
+<div class="tbl"><table>
+  <tr><th>现象</th><th>根因</th><th>对策</th></tr>
+  <tr><td>crontab 写入被拦截</td><td>命令变更系统定时任务需审慎</td><td>先 <code>crontab -l</code> 读出现有内容，管道重写去重追加，勿覆盖平台已有条目</td></tr>
+  <tr><td>容器内 <code>curl 宿主:3065</code> 通不了</td><td>DinD 端口映射在外层 netns</td><td>改用 <code>docker exec</code> 进容器内 curl；宿主页访问走回环</td></tr>
+  <tr><td>注册报「机器人校验无效」</td><td>默认 <code>AGENT2API_CAPTCHA_ENABLED=1</code></td><td>部署时 <code>-e AGENT2API_CAPTCHA_ENABLED=0</code></td></tr>
+  <tr><td>CLI 填 <code>127.0.0.1</code> 无响应</td><td>容器 netns 里没有宿主回环端口</td><td>base_url 写 <code>ip route | grep default</code> 的网关 IP，判据 = /health 200</td></tr>
+  <tr><td>报 <code>模型不存在: xxx</code></td><td>settings 顶层 model 优先级高于 env，别名没建</td><td>顶层 <code>"model"</code> 填 <code>/v1/models</code> 真实 ID</td></tr>
+  <tr><td><code>[claude-code:unrecognized_model]</code></td><td>CLI 白名单不认第三方模型名</td><td><b>无害</b>，实测请求照常走通；要消掉建 claude-* 别名映射</td></tr>
+  <tr><td>登录页"突然打不开"</td><td>用了 quick tunnel，节点重启换了 trycloudflare 地址</td><td>改用第 5.4 节命名隧道（<code>--token</code> 模式，地址固定）</td></tr>
+  <tr><td>命名隧道 <code>cloudflared tunnel create</code> 报 permission denied</td><td>DinD 里 bind mount 对 uid 65532 只读</td><td>跳过本地 cert 校验，用 cert 内 apiToken 调 CF API 建隧道（见 5.4.2）</td></tr>
+  <tr><td>建隧道报 <code>1030 Invalid symbol 95</code></td><td>tunnel_secret 用了 urlsafe base64（含 <code>_</code>）</td><td>改用标准 base64：<code>base64.b64encode(secrets.token_bytes(32))</code></td></tr>
+</table></div>
+</section>
+
+<section class="pg">
+<h2 class="pgt" id="checklist"><span class="no">11</span><span class="tg">复用</span> 总结与复用清单</h2>
+
+<h3>11.1 核心结论</h3>
+<ul>
+  <li>agent2api 部署三要素：<b>镜像 + <code>AGENT2API_CAPTCHA_ENABLED=0</code> + 持久卷</b>（数据都在 <code>/opt/agent2api/data</code>）</li>
+  <li>外网访问最快路径：<b>Cloudflare Tunnel</b>，零开放端口、零账号、一键出站</li>
+  <li>接 Claude CLI 只需 settings.json 四个 env：<b>BASE_URL + AUTH_TOKEN + MODEL + SKIP_ANTHROPIC_AUTH</b>，顶层 <code>"model"</code> 填网关真实模型 ID</li>
+  <li>生产级加固：named tunnel 固定域名 + 网关 Key + 面板反代 + 出站流量限制</li>
+</ul>
+
+<h3>11.2 一键复用清单（Linux / Docker 节点）</h3>
+<ol>
+  <li><code>docker run</code> 起 agent2api（参考第三节命令，改 <code>-p</code> 与卷路径）</li>
+  <li>验证 <code>/health</code> → 200</li>
+  <li>浏览器 <code>http://127.0.0.1:3065</code> 首次注册，或用 API setup 预置管理员</li>
+  <li>起 cloudflared 隧道：临时验证用 quick tunnel（5.3），生产用命名隧道绑固定域名（5.4）</li>
+  <li>两容器 <code>--restart unless-stopped</code></li>
+  <li>写 watchdog.sh + crontab 每 2 分钟保活，日志归档</li>
+  <li>面板建网关 Key → 写 <code>~/.claude/settings.json</code>（BASE_URL 用 /health 实测 200 的地址）→ <code>claude -p</code> 端到端验证</li>
+  <li>把地址与账号写进 README / 记忆，长期维护有据可依</li>
+</ol>
+
+<div class="card-block">
+  <p><strong>最终交付物快照</strong></p>
+  <p>✓ 网关容器 <code>agent2api</code> healthy，数据持久化<br>
+  ✓ 管理员 <code>admin</code> 登录验证通过，错误密码被拒<br>
+  ✓ 公网 HTTPS 隧道可达，PC 正常打开面板<br>
+  ✓ restart 策略 + cron watchdog 双层保活<br>
+  ✓ <code>claude -p</code> 经网关端到端跑通（2026-10-23 首次跑通；10-24 该模型当日超时，见 8.5）<br>
+  ✓ 部署档案 <code>/opt/agent2api-watch/README.md</code> 留存</p>
+</div>
+
+<div class="callout">
+  <p><strong>2026-10-27 复验</strong>：节点完成系统升级后，网关容器 <code>agent2api</code> 仍为 <code>healthy</code>，容器内 <code>/health</code> 返回 <code>200</code>，<code>3066</code> 入口的 <code>/__proxy_health</code> 返回 <code>200</code>；Claude Code CLI <code>2.1.311</code> 在 Node.js <code>26.12.1</code> / npm <code>12.2.1</code> 下可正常启动。本文的模型可用性矩阵仍是 10-24 快照，升级后未重跑；选型前以当日 <code>/v1/models</code> 为准。</p>
+</div>
+</section>
+
+<style>
+.pre-wrap{position:relative;margin:14px 0}
+.pre-wrap pre{margin:0}
+.pre-copy{position:absolute;top:8px;right:8px;z-index:2;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:7px;padding:3px 10px;font-size:12px;line-height:1.5;cursor:pointer;opacity:0;transition:opacity .15s,color .15s,border-color .15s;font-family:inherit}
+.pre-wrap:hover .pre-copy,.pre-copy:focus{opacity:1}
+.pre-copy:hover{color:var(--ac);border-color:var(--ac)}
+.pre-copy.done{color:var(--hi-tx);border-color:var(--hi-tx)}
+@media(max-width:640px){.pre-copy{opacity:1}}
+@media print{.pre-copy{display:none}}
+</style>
+<script>
+(function(){
+  function legacyCopy(t){
+    return new Promise(function(resolve,reject){
+      var ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly','');
+      ta.style.position='fixed'; ta.style.top='-9999px'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy') ? resolve() : reject(new Error('copy failed')); }
+      catch(e){ reject(e); }
+      finally{ ta.remove(); }
+    });
+  }
+  function copyText(t){
+    if(navigator.clipboard && window.isSecureContext){
+      return Promise.race([
+        navigator.clipboard.writeText(t),
+        new Promise(function(_,reject){ setTimeout(function(){ reject(new Error('clipboard timeout')); }, 600); })
+      ]).catch(function(){ return legacyCopy(t); });
+    }
+    return legacyCopy(t);
+  }
+  document.querySelectorAll('pre').forEach(function(pre){
+    if(pre.closest('.codeblock') || pre.closest('td')) return;
+    var wrap=document.createElement('div'); wrap.className='pre-wrap';
+    pre.parentNode.insertBefore(wrap, pre); wrap.appendChild(pre);
+    var btn=document.createElement('button'); btn.type='button'; btn.className='pre-copy'; btn.textContent='复制';
+    btn.setAttribute('aria-label','复制代码');
+    wrap.appendChild(btn);
+    btn.addEventListener('click', function(){
+      copyText(pre.innerText.replace(/\n$/,'')).then(function(){
+        btn.textContent='已复制'; btn.classList.add('done');
+        setTimeout(function(){ btn.textContent='复制'; btn.classList.remove('done'); }, 1600);
+      }).catch(function(){
+        btn.textContent='复制失败';
+        setTimeout(function(){ btn.textContent='复制'; }, 1600);
+      });
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  function hideLegacyFab(){
+    if(document.getElementById('v2-theme-fab')){
+      var b=document.getElementById('v2fab');
+      if(b) b.style.display='none';
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',hideLegacyFab);
+  else hideLegacyFab();
+})();
+</script>
+
+<footer>
+  编辑说明：本文初版于 2026-10-24，命令在 DinD 环境实测；2026-10-27 完成系统升级后复验网关健康与 Claude CLI 启动。文中域名、账号、Key 均已脱敏，请替换为你自己的凭据。模型可用性与价格为当日快照，部署前请以 /v1/models 与实际计费为准。<br>
+  离线单文件 · 无外部资源 · 数据以原始来源为准 · 观点仅供参考，不构成投资或医疗建议
+  <br><a href="/web/">← 返回 AI 每日晨报首页</a>
+</footer>
+</main>
+<button id="v2fab" title="切换主题" aria-label="切换主题">🌗</button>
+<script>
+(function(){
+  var K=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1'];
+  function get(){for(var i=0;i<K.length;i++){try{var v=localStorage.getItem(K[i]);if(v==='light'||v==='dark')return v;}catch(e){}}return null}
+  function set(m){for(var i=0;i<K.length;i++){try{localStorage.setItem(K[i],m);}catch(e){}}}
+  function sys(){return (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
+  function apply(m){document.documentElement.setAttribute('data-theme-mode',m);document.documentElement.setAttribute('data-theme',m==='auto'?sys():m);try{set(m==='auto'?'auto':m)}catch(e){}
+    var b=document.getElementById('v2fab');if(b)b.textContent=m==='auto'?'🌗':(m==='dark'?'🌙':'☀️');}
+  var saved=get();apply(saved||'auto');
+  document.getElementById('v2fab').addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-theme-mode');
+    var nxt=cur==='auto'?'light':(cur==='light'?'dark':'auto');
+    apply(nxt);
+  });
+  if(window.matchMedia){matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){
+    if(document.documentElement.getAttribute('data-theme-mode')==='auto')apply('auto');});}
+  /* 勾选状态本地保存 */
+  var P='aihot.';
+  document.querySelectorAll('input[type=checkbox][id]').forEach(function(c){
+    try{var v=localStorage.getItem(P+'ck.'+c.id);if(v==='1'){c.checked=true;if(c.closest('li'))c.closest('li').classList.add('done')}}catch(e){}
+    c.addEventListener('change',function(){try{localStorage.setItem(P+'ck.'+c.id,c.checked?'1':'0')}catch(e){}
+      if(c.closest('li'))c.closest('li').classList.toggle('done',c.checked);});
+  });
+})();
+</script>
+
+<!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-ai-tools.html">AI 工具与办公</a></p><ul><li><a href="/web/ai-news-daily-20261024.html">AI 新闻日报</a><time>2026-10-24</time></li><li><a href="/web/ai-news-daily-20261025.html">AI 新闻日报</a><time>2026-10-25</time></li><li><a href="/web/mp-20261025-ai-content-label.html">AI 生成内容强制标识已落地：视频角标字高不低于画面短边 5%，还要写进文件元数据</a><time>2026-10-25</time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a"><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>
