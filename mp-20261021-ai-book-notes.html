@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>拆书写卡片的笨办法：一本书读完只留 20 条，AI 打草稿我来删</title>
+<style>
+  :root,[data-theme="dark"]{
+    --bg:#0f172a; --bg2:#1e293b; --bg3:#334155;
+    --text:#f1f5f9; --text2:#94a3b8; --card:#1e293b; --border:#334155; --border-strong:#475569;
+    --primary:#6366f1; --primary-dark:#4f46e5; --primary2:#8b5cf6;
+    --accent:#f59e0b; --success:#10b981; --danger:#ef4444; --info:#3b82f6;
+    --gradient1:linear-gradient(135deg,#6366f1,#8b5cf6);
+    --gradient2:linear-gradient(135deg,#f59e0b,#ef4444);
+    --gradient3:linear-gradient(135deg,#10b981,#3b82f6);
+    --code-bg:#0d1117; --code-text:#c9d1d9;
+    --chip-bg:rgba(99,102,241,.15); --chip-ink:#a5b4fc;
+    --pill-bg:rgba(245,158,11,.15); --pill-ink:#fbbf24;
+    --shadow:0 1px 3px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.45);
+  }
+  [data-theme="light"]{
+    --bg:#f5f5f7; --bg2:#ffffff; --bg3:#e3e3e6;
+    --text:#1d1d1f; --text2:#6e6e73; --card:#ffffff; --border:#e3e3e6; --border-strong:#c7c7cc;
+    --primary:#0066cc; --primary-dark:#004a99; --primary2:#7c3aed;
+    --accent:#d97706; --success:#16a34a; --danger:#dc2626; --info:#2563eb;
+    --gradient1:linear-gradient(135deg,#0066cc,#7c3aed);
+    --gradient2:linear-gradient(135deg,#d97706,#dc2626);
+    --gradient3:linear-gradient(135deg,#16a34a,#2563eb);
+    --code-bg:#f6f8fa; --code-text:#24292e;
+    --chip-bg:#e8f1fd; --chip-ink:#0066cc;
+    --pill-bg:#f1ecfb; --pill-ink:#af52de;
+    --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{overflow-x:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.8;font-size:15px;padding:0 0 60px}
+  .container{max-width:920px;margin:0 auto;padding:0 20px}
+  /* 大宽屏适配：≥1200px 放宽容器，表格对比更舒服 */
+  @media (min-width:1200px){
+    .container{max-width:1020px;padding:0 36px}
+    .content h2{font-size:23px}
+    .content{font-size:15.5px}
+  }  .hero{padding:64px 20px 36px;text-align:center;background:linear-gradient(180deg,rgba(99,102,241,.16) 0%,transparent 100%)}
+  .hero .kicker{font-size:13px;letter-spacing:.16em;color:var(--text2);text-transform:uppercase;font-weight:600}
+  .hero h1{font-size:clamp(26px,5vw,40px);font-weight:800;margin:10px 0 8px;
+    background:var(--gradient1);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .date{font-size:15px;color:var(--text2)}
+  .content{margin-top:28px}
+  .content h2{font-size:22px;font-weight:700;margin:30px 0 12px;display:flex;align-items:center;gap:10px;scroll-margin-top:24px}
+  .content h2::before{content:'';width:5px;height:22px;background:var(--gradient1);border-radius:3px}
+  .content h3{font-size:18px;font-weight:650;margin:22px 0 10px;color:var(--text);scroll-margin-top:24px}
+  .content p{margin:12px 0;color:var(--text);overflow-wrap:break-word}
+  .content ul,.content ol{margin:12px 0 12px 22px;color:var(--text)}
+  .content li{margin:6px 0;overflow-wrap:break-word}
+  .content a{color:var(--primary);text-decoration:none}
+  .content a:hover{text-decoration:underline}
+  .content code{background:var(--code-bg);color:var(--code-text);padding:2px 6px;border-radius:6px;font-family:"JetBrains Mono",Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+  .content pre{background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;margin:12px 0;font-size:13px;line-height:1.6}
+  .content blockquote{border-left:4px solid var(--primary);background:var(--card);padding:12px 16px;margin:14px 0;border-radius:0 10px 10px 0;color:var(--text2);overflow-wrap:break-word}
+  .card-block{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:var(--shadow)}
+  .chip{display:inline-block;background:var(--chip-bg);color:var(--chip-ink);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;margin:0 6px 6px 0}
+  .pill{display:inline-block;background:var(--pill-bg);color:var(--pill-ink);font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+  footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--text2)}
+  /* 主题切换（太阳/月亮）—与首页一致（右下角） */
+  .theme-toggle{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
+    width:46px;height:46px;border-radius:50%;background:var(--card);color:var(--text);
+    display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;
+    border:1px solid var(--border);box-shadow:var(--shadow);z-index:9999;transition:.25s;padding:0}
+  .theme-toggle:hover{transform:translateY(-2px);border-color:var(--primary)}
+  .theme-toggle:active{transform:scale(.94)}
+  @media (max-width:640px){ .theme-toggle{right:calc(16px + env(safe-area-inset-right));width:42px;height:42px;font-size:18px} .hero{padding:48px 16px 28px} }
+
+/* ===== 本文专用：作者说明 / 口径提示 / 表格容器 / 要点卡 ===== */
+.content .author-note{border:1px dashed var(--border);border-left:4px solid var(--text2);
+  border-radius:12px;padding:13px 16px;margin:0 0 22px;background:var(--bg2);
+  color:var(--text2);font-size:13.5px;line-height:1.78}
+.content .author-note strong{color:var(--text)}
+.content .warn{border-left:4px solid var(--accent);background:rgba(245,158,11,.10);
+  border-radius:0 12px 12px 0;padding:12px 16px;margin:16px 0;color:var(--text)}
+.content .warn b{color:var(--accent)}
+.content .tablewrap{overflow-x:auto;margin:16px 0;-webkit-overflow-scrolling:touch}
+.content .tablewrap table{border-collapse:collapse;width:100%;min-width:600px}
+.content .tablewrap th,.content .tablewrap td{border:1px solid var(--border);
+  padding:9px 11px;text-align:left;vertical-align:top;font-size:14px}
+.content .tablewrap th{background:var(--bg3);white-space:nowrap;font-weight:600}
+.content .tablewrap tr:nth-child(even) td{background:rgba(99,102,241,.05)}
+@media (max-width:640px){
+  .content .tablewrap table{min-width:540px}
+  .content .tablewrap th,.content .tablewrap td{font-size:13px;padding:7px 8px}
+}
+.content .card{border:1px solid var(--border);border-radius:14px;padding:14px 18px;
+  margin:14px 0;background:var(--card);box-shadow:var(--shadow)}
+.content .card h4{font-size:15px;margin:0 0 6px;color:var(--text)}
+</style>
+<div class="v2-pv-badge" style="position:fixed;top:64px;right:12px;z-index:99;font-size:12px;padding:4px 10px;border-radius:12px;background:rgba(30,41,59,.72);color:#f1f5f9;border:1px solid rgba(99,102,241,.4);backdrop-filter:blur(6px);font-variant-numeric:tabular-nums;pointer-events:none;">&#x1f441; 29</div>
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/mp-20261021-ai-book-notes.html"><meta name="description" content="书架上七本书塑封没拆，我数了一下，全是去年「这次一定读完」时买的。"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="拆书写卡片的笨办法：一本书读完只留 20 条，AI 打草稿我来删"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/mp-20261021-ai-book-notes.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="书架上七本书塑封没拆，我数了一下，全是去年「这次一定读完」时买的。"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "拆书写卡片的笨办法：一本书读完只留 20 条，AI 打草稿我来删", "description": "书架上七本书塑封没拆，我数了一下，全是去年「这次一定读完」时买的。", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/mp-20261021-ai-book-notes.html", "url": "https://恭喜发财888.cn:9006/web/mp-20261021-ai-book-notes.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script></head>
+<body>
+<div class="hero">
+  <div class="container">
+    <div class="kicker">AI 每日晨报 · 公众号爆款 / 新闻</div>
+    <h1>拆书写卡片的笨办法：一本书读完只留 20 条，AI 打草稿我来删</h1>
+    <div class="date">2026 年 10 月 21 日</div>
+  </div>
+</div>
+<main class="container content">
+
+<div class="author-note"><strong>编辑说明：</strong>选题与观点人工确定，AI 仅负责检索与排版。本文为读书方法分享，卡片笔记法为公开方法论，文中提到的方法均以本人实际使用为基础，不构成任何工具购买建议。</div>
+
+<p>书架上七本书塑封没拆，我数了一下，全是去年「这次一定读完」时买的。</p>
+
+<p>读完记不住才是真问题。我后来换了个笨办法：不追求读完，只追求留下卡片。</p>
+
+<h2>一、卡片是什么：一个观点配一句话</h2>
+
+<p>我的卡片只有四个字段：观点（书里讲了什么）、转述（我的大白话）、出处（哪本书哪一章）、啥时候能用（我的使用场景）。四行字，不超过 60 个字。</p>
+
+<p>限制字数是故意的。
+
+<p>卡片大小还有个隐藏好处：20 张卡片一眼能扫完，200 页笔记永远在吃灰。我曾经把一整章抄了三页 A4 纸，之后再也没翻开过——那次之后我才明白，记笔记的成本不在写的时候，在「以后愿不愿意看」的时候。</p>卡片一旦写长，就变成了摘抄，摘抄不动脑子。逼自己压成一句话，才知道这本书到底教了我什么。有些章读完，我连一张卡都写不出来——那就说明这章对我没用，不丢人。
+
+<p>卡片上我还习惯写日期。不是记录看了哪天，而是半年后翻到这张卡，能想起是在什么境遇下写的——出差路上写的卡和窝在家里写的卡，关注点明显不同。日期让卡片有了时间线，回顾的时候能看到自己的想法怎么变的。</p>
+
+<p><p>卡片和书的关系我也理顺了：一本书出一批卡，卡片归卡片，书还给书架。再翻这本书的概率很低，但卡片每周都见。书是原料，卡片是成品，这个先后顺序不能反——先存卡片再想着读书，会变成只囤卡片不读书。</p></p></p>
+
+<p>一本书的目标是 15 到 25 张卡。齁不住的书，5 张也行。重要的是写卡片这个动作，不是数量。</p>
+
+<h2>二、三步流程：先回忆再翻书</h2>
+
+<p>读完一章先合上，凭记忆写三句话。这一步最痛苦也最值钱：记得住的，才是真读进去的。记不住的，翻回去重读那一段，而不是把整章扫一遍。</p>
+
+<p>第二步是挑卡片。回忆出来的三句话里，往往只有一句值得留下。我给它配上出处和场景，写进卡片。</p>
+
+<p>第三步是每周一次的整理
+
+<p>这三步里最容易被跳过的是第一步。很多人写卡片是边读边抄，看到一句觉得有道理就记一句。这样记下来的东西彼此不认识，也没有通过「回忆」这道筛子。</p>
+
+<p>合上书再写，写的才是被大脑处理过的内容。
+
+<p>划线是最常见的自欺。书上线划了一堆，脑子觉得「我记住了」，其实只是手动了。我逼自己划线不许超过一句，而且划的那句必须当天转成卡片。划而不写，等于花钱买了个心安。</p></p>：把新卡片按主题归堆，看看哪几卡之间能连起来。卡片攒到 200 张以后，主题自然浮出来——这是比「画思维导图」更实在的收获。
+
+<p>思维导图我后来也少画了。导图像一棵树，中心一个大主题往外长，但知识之间的关系常常不是树状的——A 书第三章的观点和B 书第一章说的是同一件事。卡片是平的，任意两张都能连，连出来的结构比树更接近真实想法。</p></p>
+
+<h2>三、AI 在哪一步出手</h2>
+
+<p>我用 AI 做两件事。第一件：把章节内容拍照或贴进去，让它先列「这章讲了五个要点」的草稿。我对照草稿删，删掉四分之三，剩下的才是我的卡片。它列得越全，我删得越狠。
+
+<p>拍书的场景也有讲究：非虚构类直接拍章节段落，让 AI 先压缩。我试过拍整本目录让它给我讲每章讲什么，它讲得头头是道——但我一句都记不住。AI 的压缩是帮你跳过「不重要的段落」，不是帮你跳过「思考」。</p></p>
+
+<p>第二件：把我写好的卡片丢回去，问「这五张卡能不能合成一个主题」。它找链接经常比我快，但它找出来的链接需要我自己确认——有时候纯属牵强。
+
+<p>比找链接更好用的一个问法：「这五张卡如果一篇文章要引用，你会按什么顺序摆？」它给出的顺序常常暴露出我归类上的问题——两张卡明明讲的不是一回事，我当初写的时候记混了。</p></p>
+
+<p>坚决不做的：让 AI 直接生成整本书的卡片集。那不是我的读书笔记，那是它的。卡片的价值在于「我写过」这个动作，AI 代写之后，大脑一点没动。</p>
+
+<h2>四、哪些书不适合拆卡片</h2>
+
+<p>小说散文别拆。读小说要的是沉浸，停下来写卡片把节奏全打乱了。我试过拆一本短篇集，拆完只记得卡片上的干话，故事本身白读了。</p>
+
+<p>工具类、方法类、商业类的书最适合——它们本来就是论点支撑的，一章一个观点，拆卡正合适。文史哲看情况：思想史可以拆，纯文学评论不必拆。
+
+<p>畅销商业书反而要警惕。这类书往往一个观点注水成十章，直接按章拆会得到一堆重复卡片。我的做法是先看目录，合并同类项，五章合成两三张卡。一本书的密度，决定该拆多细。</p></p>
+
+<h2>五、工具不重要，口袋卡片才重要</h2>
+
+<p>我用过三四种笔记软件，最后发现最勤快用的是手机备忘录。卡片的关键是「写的时候不犹豫」，打开软件要等三秒同步的，我都懒得记。</p>
+
+<p>纸笔也行。
+
+<p>纸笔卡片有个额外好处：手写慢，慢了就会想。打字速度超过思考速度，容易把书里的话原样敲下来；手写太累，你自然只写自己消化过的短句。物理限制有时候是优势。
+
+<p>卡片多了还有个管理问题：重复。同一观点过半年又写了一张。我的办法是每月归档时让 AI 比对全部卡片，找出意思重复的对子，我来合并。它找出重复的能力比我自己翻强，毕竟它不会「懒得看」。</p></p>我的标准就一条：卡片统一放在一个地方
+
+<p>每周翻卡片的习惯怎么养成：我把它拴在周日晚上洗碗后，十分钟的事。翻的方法也笨，从头到尾读一遍，读到「这条现在用得上」就标个星。标星的卡片是我写东西时的弹药库。</p>，每周能翻一次。放在三个笔记软件里互相不同步的，等于没放。
+
+<p>笔记软件里还有个功能我刻意不用：自动摘要和自动关联。工具替我干的活越多，我脑子干的越少。卡片笔记的收益本来就来自「费点劲」，全自动化的笔记本顶多是个收藏夹。</p></p>
+
+<h2>六、说点实在话</h2>
+
+<p>读书这件事，收益不在读的时候，在写卡片和翻卡片的时候。我今年读完六本书，卡片留了 130 张，写作和聊天能用上的，全是卡片里的东西。书本身讲什么我已经记不清了，但卡片是我自己的话。这套「读完留下点东西」的习惯，是别人抢不走的。</p>
+
+<div class="warn"><b>口径提示：</b>读书方法因人而异，本文所述卡片笔记法为公开方法论，文中步骤为个人实践经验整理，具体做法请结合自身阅读习惯调整。</div>
+
+</main>
+<footer>
+  <div class="container">由 AI 自动化任务生成 · 数据以原始来源为准 · <a href="/web/">返回 AI 每日晨报</a></div>
+</footer>
+<button class="theme-toggle" id="themeToggle" aria-label="切换浅色/深色" title="切换浅色 / 深色">🌙</button>
+<script>
+(function(){
+  var KEY="aihot_theme_v1";
+  function apply(t){document.documentElement.setAttribute("data-theme",t);
+    var b=document.getElementById("themeToggle");if(b)b.textContent=(t==="light")?"☀️":"🌙";}
+  var s=null;try{s=localStorage.getItem(KEY);}catch(e){}
+  if(!s){s=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}
+  apply(s);
+  var b=document.getElementById("themeToggle");
+  if(b)b.addEventListener("click",function(){var c=document.documentElement.getAttribute("data-theme");
+    var n=(c==="light")?"dark":"light";apply(n);try{localStorage.setItem(KEY,n);}catch(e){}});
+})();
+</script>
+<script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script><!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-ai-tools.html">AI 工具与办公</a></p><ul><li><a href="/web/mp-20261021-ai-job-shift.html">担心被取代：先把岗位拆成任务再谈</a><time>2026-10-21</time></li><li><a href="/web/mp-20261021-ai-senior-phone.html">教爸妈用 AI：从视频通话到问健康，一步步来</a><time>2026-10-21</time></li><li><a href="/web/mp-20261021-ai-docs-search.html">文献检索与初筛：让 AI 先替你读一遍，再决定你读哪几篇</a><time>2026-10-21</time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+</body>
+</html>

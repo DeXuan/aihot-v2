@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAGA 传 · 个人叙事审计引擎</title>
+<style>
+:root{
+  --bg:#0e0d0b; --bg2:#151310; --bg3:#1c1814; --card:#16130f; --card2:#1e1a15;
+  --ink:#ece5d6; --ink2:#b3aa97; --ink3:#8d8472; --line:#332c22; --line2:#473d2e;
+  --gold:#d9a441; --gold2:#eac873; --golddim:rgba(217,164,65,.14);
+  --red:#e05d5d; --green:#5dbb8a; --blue:#7d8ec9; --purple:#b49ae0; --teal:#7fd1b9; --amber:#e8a35d;
+  --shadow:0 10px 30px rgba(0,0,0,.45); --radius:14px;
+  --serif:Georgia,'Songti SC','STSong','SimSun',serif;
+  --sans:-apple-system,'PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+}
+html[data-theme="light"]{
+  --bg:#f6f2e9; --bg2:#efe9dc; --bg3:#e6dfce; --card:#fbf8f1; --card2:#f2ecdf;
+  --ink:#2b2620; --ink2:#5c5648; --ink3:#6b6454; --line:#d9d0bb; --line2:#c2b79c;
+  --gold:#a67724; --gold2:#8a6118; --golddim:rgba(166,119,36,.12);
+  --red:#b0433c; --green:#3a7d5c; --blue:#4a5a8f; --purple:#6b4e9e; --teal:#2a6e5e; --amber:#8f5e1e;
+  --shadow:0 8px 24px rgba(90,70,30,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.65;min-height:100vh}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+a{color:var(--gold2)}
+h1,h2,h3{font-family:var(--serif);font-weight:600}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ── 顶栏 ── */
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:18px 22px 10px;max-width:1180px;margin:0 auto}
+h1.logo{display:flex;align-items:baseline;gap:10px;font-size:26px;font-weight:600}
+.logo .en{font-family:var(--serif);font-size:26px;letter-spacing:5px;color:var(--gold2)}
+.logo .cn{font-family:var(--serif);font-size:17px;color:var(--ink);border:1px solid var(--line2);border-radius:6px;padding:1px 8px}
+.tagline{font-size:13px;color:var(--ink3)}
+.top .grow{flex:1}
+.btn{background:var(--card2);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:7px 14px;transition:.15s}
+.btn:hover{border-color:var(--gold);color:var(--gold2)}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#181310;font-weight:600}
+.btn.primary:hover{background:var(--gold2);color:#181310}
+.btn.small{padding:4px 10px;font-size:13px}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.iconbtn{background:var(--card2);border:1px solid var(--line2);border-radius:8px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink2)}
+.iconbtn:hover{color:var(--gold2);border-color:var(--gold)}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;border:1px solid var(--amber);color:var(--amber);border-radius:99px;padding:2px 10px;background:transparent;cursor:pointer}
+
+/* ── 页签 ── */
+nav{max-width:1180px;margin:0 auto;border-bottom:1px solid var(--line)}
+.navscroll{overflow-x:auto;padding:8px 22px 0;scrollbar-width:none}
+.navscroll::-webkit-scrollbar{display:none}
+nav ul[role="tablist"]{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+nav ul[role="tablist"] button{background:none;border:none;border-bottom:2px solid transparent;color:var(--ink3);padding:9px 14px;white-space:nowrap;font-size:14px}
+nav ul[role="tablist"] button[aria-selected="true"]{color:var(--gold2);border-bottom-color:var(--gold);font-weight:600}
+nav ul[role="tablist"] button:hover{color:var(--ink)}
+
+/* ── 布局 ── */
+main{max-width:1180px;margin:0 auto;padding:20px 22px 80px}
+[role="tabpanel"][hidden]{display:none}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.g21{grid-template-columns:2fr 1fr}.g12{grid-template-columns:1fr 2fr}
+@media(max-width:860px){.g2,.g3,.g21,.g12{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.card h2{font-size:16px;color:var(--gold2);margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 .hint{font-family:var(--sans);font-size:12px;font-weight:400;color:var(--ink3);margin-left:auto}
+.muted{color:var(--ink3)}.small{font-size:12.5px}
+.scrollbox{overflow:auto;max-height:520px}
+.hr{border:none;border-top:1px dashed var(--line);margin:12px 0}
+
+/* ── 总览 ── */
+.verdictBox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.grade{font-family:var(--serif);font-size:40px;line-height:1.15;color:var(--gold2);min-width:110px;text-align:center;border:1px solid var(--golddim);background:var(--golddim);border-radius:14px;padding:10px 16px}
+.grade small{display:block;font-size:12px;color:var(--ink3);font-family:var(--sans);letter-spacing:2px;margin-top:2px}
+.dims{flex:1;min-width:240px;display:grid;gap:8px}
+.dim{display:grid;grid-template-columns:64px 1fr 44px;gap:10px;align-items:center;font-size:13px}
+.dim .bar{height:8px;background:var(--bg3);border-radius:99px;overflow:hidden}
+.dim .bar i{display:block;height:100%;border-radius:99px;background:var(--gold)}
+.dim .v{color:var(--ink2);text-align:right;font-variant-numeric:tabular-nums}
+.vtext{width:100%;font-size:14px;color:var(--ink2);border-left:3px solid var(--gold);padding:8px 12px;background:var(--golddim);border-radius:0 10px 10px 0;margin-top:12px}
+.statrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.stat{background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:8px 14px;text-align:center;min-width:86px}
+.stat .n{font-family:var(--serif);font-size:22px;color:var(--ink)}
+.stat .l{font-size:12px;color:var(--ink2)}
+.seqnums{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.seqnums .big{font-family:var(--serif);font-size:34px}
+.seq-up{color:var(--green)}.seq-down{color:var(--red)}
+.chart-wrap svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+
+/* ── 洞察 ── */
+.insight{display:flex;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--card2);font-size:13.5px;color:var(--ink2)}
+.insight .tag{flex:none;font-size:12px;border-radius:99px;padding:1px 10px;border:1px solid var(--line2);height:fit-content;white-space:nowrap;color:var(--ink)}
+/* 语义色只由左边框与 tag 边框承载；tag 文字统一用 --ink 保证 4.5:1 对比 */
+.insight.t-good{border-left:3px solid var(--green)}.insight.t-good .tag{border-color:var(--green)}
+.insight.t-medium{border-left:3px solid var(--amber)}.insight.t-medium .tag{border-color:var(--amber)}
+.insight.t-high{border-left:3px solid var(--red)}.insight.t-high .tag{border-color:var(--red)}
+.insight.t-low{border-left:3px solid var(--blue)}.insight.t-low .tag{border-color:var(--blue)}
+.insight.t-info{border-left:3px solid var(--ink3)}.insight.t-info .tag{border-color:var(--line2)}
+
+/* ── 编年史 ── */
+.tl{position:relative;padding-left:22px}
+.tl::before{content:'';position:absolute;left:6px;top:6px;bottom:6px;width:1px;background:var(--line2)}
+.evi{position:relative;margin-bottom:12px}
+.evi::before{content:'';position:absolute;left:-20px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px var(--bg)}
+.evi.neg::before{background:var(--blue)}.evi.pos::before{background:var(--red)}.evi.zero::before{background:var(--gold)}
+.ecard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ecard .ehead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.ecard .edate{font-size:12.5px;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ecard .etitle{font-family:var(--serif);font-size:15.5px;color:var(--ink);font-weight:600}
+.echip{font-size:12px;border:1px solid var(--line2);border-radius:99px;padding:1px 9px;color:var(--ink2);white-space:nowrap}
+.echip.thm{border-style:dashed}
+.echip.brk{color:var(--amber);border-color:var(--amber)}
+.ebody{font-size:13.5px;color:var(--ink2);margin-top:6px}
+.emeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.eops{margin-left:auto;display:flex;gap:6px}
+.emini{background:none;border:none;color:var(--ink3);font-size:12.5px;padding:2px 6px;border-radius:6px}
+.emini:hover{color:var(--gold2);background:var(--bg3)}
+.emini.del:hover{color:var(--red)}
+
+/* ── 形状 ── */
+.frow2{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:8px;background:var(--card2)}
+.frow2 .fname{font-family:var(--serif);font-size:14.5px;color:var(--ink)}
+.frow2 .fnote{font-size:12px;color:var(--ink3);grid-column:1}
+.frow2 .fval{font-family:var(--serif);font-size:16px;color:var(--gold2);grid-row:1/span 2;grid-column:2;font-variant-numeric:tabular-nums}
+.frow2.best{border-color:var(--gold);background:var(--golddim)}
+.fbar{height:6px;background:var(--bg3);border-radius:99px;overflow:hidden;grid-column:1}
+.fbar i{display:block;height:100%;background:var(--gold)}
+
+/* ── 章节 ── */
+.chap{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.chap .ct{font-family:var(--serif);font-size:17px;color:var(--ink)}
+.chap .cmeta{font-size:12.5px;color:var(--ink3);margin-top:2px}
+.chap .clist{margin-top:8px;display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--line);padding-top:8px}
+.chap .cline{font-size:13px;color:var(--ink2);display:flex;gap:8px;align-items:baseline}
+.chap .cline .d{color:var(--ink3);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chap .cops{margin-left:auto}
+.gapline{border:1px solid var(--amber);color:var(--amber);background:rgba(232,163,93,.08);border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:8px}
+
+/* ── 人物 ── */
+.castcard{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.castcard .avatar{font-family:var(--serif);width:42px;height:42px;border-radius:50%;background:var(--golddim);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;border:1px solid var(--golddim)}
+.castcard .cn{font-family:var(--serif);font-size:15px}
+.castcard .cm{font-size:12.5px;color:var(--ink3)}
+.wbar{height:6px;border-radius:99px;background:var(--bg3);overflow:hidden;margin-top:6px;position:relative}
+.wbar i{display:block;height:100%;background:var(--green)}
+.wbar .mid{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--line2)}
+.wtag{font-size:12px;border-radius:99px;padding:1px 10px;border:1px solid var(--line2);color:var(--ink3)}
+
+/* ── 主题 ── */
+.trow{display:grid;grid-template-columns:56px 1fr 60px;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:8px;background:var(--card2)}
+.trow .tname{font-family:var(--serif);font-size:14px}
+.trow .tbar{height:8px;background:var(--bg3);border-radius:99px;overflow:hidden}
+.trow .tbar i{display:block;height:100%;border-radius:99px}
+.trow .tv{color:var(--ink2);text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums}
+
+/* ── 下一章 ── */
+.audit-note{border-radius:10px;padding:9px 12px;font-size:13.5px;margin-bottom:8px;border:1px solid var(--line)}
+.audit-note.risk{background:rgba(224,93,93,.1);border-color:rgba(224,93,93,.45);color:var(--ink2)}
+.audit-note.good{background:rgba(93,187,138,.1);border-color:rgba(93,187,138,.45);color:var(--ink2)}
+.audit-note.info{background:var(--bg3);color:var(--ink2)}
+.prompt{border:1px dashed var(--line2);border-radius:10px;padding:9px 12px;font-size:13.5px;color:var(--ink2);margin-bottom:8px}
+.prompt::before{content:'写一写 ✎ ';color:var(--gold2);font-family:var(--serif)}
+.checkgrid{display:flex;gap:8px;flex-wrap:wrap}
+.checkline{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--bg2)}
+.checkline input{width:auto}
+
+/* ── 弹窗 ── */
+dialog{border:none;border-radius:16px;background:var(--card);color:var(--ink);padding:0;max-width:640px;width:calc(100vw - 32px);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(5,8,14,.65);backdrop-filter:blur(2px)}
+.dlg-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dlg-h h2{font-size:16px;color:var(--gold2)}
+.dlg-b{padding:14px 18px;max-height:70vh;overflow:auto}
+.dlg-f{display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line)}
+.frow{display:grid;grid-template-columns:88px 1fr;gap:8px 10px;align-items:center;margin-bottom:10px}
+.frow.top{align-items:flex-start}
+.frow label{font-size:13px;color:var(--ink2)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-size:13px;color:var(--ink2)}
+.seg button[aria-pressed="true"]{background:var(--golddim);border-color:var(--gold);color:var(--gold2);font-weight:600}
+button.echip{background:transparent;color:var(--ink2);cursor:pointer}
+button.echip:hover{border-color:var(--gold);color:var(--gold2)}
+button.echip[aria-pressed="true"]{background:var(--golddim);border-color:var(--gold);color:var(--gold2);font-weight:600}
+button.echip.thm[aria-pressed="true"]{border-style:solid}
+form .checkgrid button.echip{font-size:12.5px}
+input[type="range"]{padding:0;height:26px;accent-color:var(--gold)}
+.emorange{display:flex;align-items:center;gap:10px}
+.emorange output{font-family:var(--serif);font-size:20px;min-width:36px;text-align:center}
+
+/* ── toast ── */
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--gold);color:var(--ink);border-radius:10px;padding:9px 18px;font-size:13.5px;box-shadow:var(--shadow);opacity:0;transition:opacity .25s;pointer-events:none;z-index:99;max-width:86vw}
+#toast.show{opacity:1}
+footer{text-align:center;color:var(--ink3);font-size:12px;padding:20px 0 30px}
+@media(max-width:640px){
+  .top{padding:14px 14px 8px}
+  main{padding:14px 14px 60px}
+  .navscroll{padding:6px 14px 0}
+  .grade{font-size:32px;min-width:88px}
+  .frow{grid-template-columns:1fr}
+  .frow label{margin-top:2px}
+  .dim{grid-template-columns:56px 1fr 40px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="logo"><span class="en">SAGA</span><span class="cn">传</span></h1>
+  <span class="tagline">把人生当一本书写 · 弧线、归因、救赎,审计给你看</span>
+  <span class="grow"></span>
+  <button id="demoBadge" class="badge" type="button" hidden title="示例账本:随便玩,不会写入你的真实数据">示例账本</button>
+  <button id="themeBtn" class="iconbtn" aria-label="切换昼夜主题" title="切换昼夜主题">◐</button>
+  <button id="exportBtn" class="btn small" type="button">导出</button>
+  <button id="importBtn" class="btn small" type="button">导入</button>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+</header>
+
+<nav aria-label="功能页签">
+<div class="navscroll" role="region" aria-label="页签条(可横向滚动)" tabindex="0">
+<div role="tablist" style="display:flex;gap:4px;margin:0;padding:0">
+  <button role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">总览</button>
+  <button role="tab" id="tab-arc" aria-controls="panel-arc" aria-selected="false">弧线</button>
+  <button role="tab" id="tab-chronicle" aria-controls="panel-chronicle" aria-selected="false">编年史</button>
+  <button role="tab" id="tab-chapters" aria-controls="panel-chapters" aria-selected="false">章节</button>
+  <button role="tab" id="tab-cast" aria-controls="panel-cast" aria-selected="false">人物</button>
+  <button role="tab" id="tab-themes" aria-controls="panel-themes" aria-selected="false">主题</button>
+  <button role="tab" id="tab-next" aria-controls="panel-next" aria-selected="false">下一章</button>
+</div>
+</div>
+</nav>
+
+<main aria-label="SAGA 传 主区">
+  <section role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+    <div class="grid g21">
+      <div class="card">
+        <h2>叙事总评 <span class="hint" id="healthHint"></span></h2>
+        <div id="healthBox" class="verdictBox"></div>
+        <p id="verdictBox" class="vtext"></p>
+      </div>
+      <div class="card">
+        <h2>救赎 / 污染序列 <span class="hint">McAdams 编码</span></h2>
+        <div id="seqBox"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>连贯度四维 <span class="hint">章节覆盖 / 因果密度 / 主线聚焦 / 归因稳定</span></h2>
+      <div id="cohBox" class="dims"></div>
+    </div>
+    <div class="statrow" id="statRow"></div>
+    <div class="card" style="margin-top:16px">
+      <h2>叙事洞察 <span class="hint" id="insightHint"></span></h2>
+      <div id="insightList" role="region" aria-label="洞察列表(可滚动)" tabindex="0" class="scrollbox"></div>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="panel-arc" aria-labelledby="tab-arc" hidden>
+    <div class="card">
+      <h2>情绪曲线 <span class="hint" id="arcHint"></span></h2>
+      <div id="curveBox" class="chart-wrap"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>七种故事形状贴合度 <span class="hint">Booker / Vonnegut</span></h2>
+      <div id="fitList" role="region" aria-label="形状贴合排行(可滚动)" tabindex="0" class="scrollbox"></div>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="panel-chronicle" aria-labelledby="tab-chronicle" hidden>
+    <div class="card" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <h2 style="margin:0">编年史</h2><span class="muted small" id="chronCount"></span>
+      <span style="flex:1"></span>
+      <button id="addEventBtn" class="btn primary" type="button">＋ 记一事</button>
+    </div>
+    <div id="chronList" class="tl"></div>
+  </section>
+
+  <section role="tabpanel" id="panel-chapters" aria-labelledby="tab-chapters" hidden>
+    <div class="card" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <h2 style="margin:0">章节编排</h2><span class="muted small">事件归章,空白与孤章会浮出来</span>
+      <span style="flex:1"></span>
+      <button id="addChapBtn" class="btn primary" type="button">＋ 开一章</button>
+    </div>
+    <div id="gapList" style="margin-bottom:14px"></div>
+    <div id="chapList"></div>
+  </section>
+
+  <section role="tabpanel" id="panel-cast" aria-labelledby="tab-cast" hidden>
+    <div class="card" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <h2 style="margin:0">人物表</h2><span class="muted small">从事件自动聚合 · 温度由你打,在场由事件算</span>
+      <span style="flex:1"></span>
+      <button id="addCharBtn" class="btn primary" type="button">＋ 添一人</button>
+    </div>
+    <div id="castList" class="grid g2"></div>
+  </section>
+
+  <section role="tabpanel" id="panel-themes" aria-labelledby="tab-themes" hidden>
+    <div class="grid g21">
+      <div class="card">
+        <h2>主题分布 <span class="hint" id="themeHint"></span></h2>
+        <div id="themeList"></div>
+      </div>
+      <div class="card">
+        <h2>主线判读</h2>
+        <div id="themeVerdict" class="kv" style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13.5px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="panel-next" aria-labelledby="tab-next" hidden>
+    <div class="grid g21">
+      <div class="card">
+        <h2>下一章外推 <span class="hint">按最近四事与当前斜率</span></h2>
+        <div id="predBox" class="kv" style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13.5px"></div>
+      </div>
+      <div class="card">
+        <h2>下一章审校 <span class="hint">先写草稿,再落笔</span></h2>
+        <form id="draftForm">
+          <div class="frow"><label for="df-title">标题</label><input type="text" id="df-title" maxlength="60" placeholder="这一章的一句话"></div>
+          <div class="frow top"><label for="df-body">正文</label><textarea id="df-body" rows="3" maxlength="2000" placeholder="发生了什么、你做了什么、后来因此改变了什么"></textarea></div>
+          <div class="frow"><label for="df-emo">预期情绪 −5…+5</label>
+            <div class="emorange"><input type="range" id="df-emo" min="-5" max="5" step="1" value="0" aria-describedby="df-emo-out"><output id="df-emo-out" for="df-emo">0</output></div>
+          </div>
+          <div class="frow"><label for="df-agency">推动者</label><select id="df-agency"></select></div>
+          <div class="frow top"><label>主题</label><div class="checkgrid" id="df-themes"></div></div>
+          <div style="text-align:right"><button class="btn primary" type="submit">审校这一章</button></div>
+        </form>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px" id="auditCard" hidden>
+      <h2>审校结果 <span class="hint" id="auditHint"></span></h2>
+      <div id="auditOut" role="region" aria-label="审校意见(可滚动)" tabindex="0" class="scrollbox"></div>
+      <h2 style="margin-top:14px">落笔提示</h2>
+      <div id="promptOut"></div>
+    </div>
+  </section>
+</main>
+
+<footer>SAGA 传 v1.0.0 · 数据只存本机浏览器 · 零依赖单文件</footer>
+
+<dialog id="eventDlg" aria-labelledby="eventDlgTitle">
+  <div class="dlg-h"><h2 id="eventDlgTitle">记一事</h2><span style="flex:1"></span><button class="emini" data-close="eventDlg" type="button" aria-label="关闭">✕</button></div>
+  <form id="eventForm">
+    <div class="dlg-b" role="region" aria-label="事件内容(可滚动)" tabindex="0">
+    <div class="frow"><label for="ef-date">日期</label><input type="date" id="ef-date" required></div>
+    <div class="frow"><label for="ef-title">标题</label><input type="text" id="ef-title" maxlength="60" placeholder="一句话,这是书的素材" required></div>
+    <div class="frow top"><label for="ef-body">正文</label><textarea id="ef-body" rows="3" maxlength="2000" placeholder="可留空。写下因果,它才会变成故事"></textarea></div>
+    <div class="frow"><label for="ef-emo">情绪 −5…+5</label>
+      <div class="emorange"><input type="range" id="ef-emo" min="-5" max="5" step="1" value="0" aria-describedby="ef-emo-out"><output id="ef-emo-out" for="ef-emo">0</output></div>
+    </div>
+    <div class="frow"><label id="ef-agency-l">推动者</label><div class="seg" id="ef-agency" role="group" aria-labelledby="ef-agency-l"></div></div>
+    <div class="frow"><label id="ef-turn-l">转折</label><div class="seg" id="ef-turn" role="group" aria-labelledby="ef-turn-l"></div></div>
+    <div class="frow top"><label>主题</label><div class="checkgrid" id="ef-themes"></div></div>
+    <div class="frow"><label for="ef-ch">归入章节</label><select id="ef-ch"></select></div>
+    <div class="frow top"><label>在场人物</label><div class="checkgrid" id="ef-chars"></div></div>
+    </div>
+  </form>
+  <div class="dlg-f">
+    <button class="btn" type="button" data-close="eventDlg">取消</button>
+    <button class="btn primary" type="submit" form="eventForm">落笔</button>
+  </div>
+</dialog>
+
+<dialog id="chapDlg" aria-labelledby="chapDlgTitle">
+  <div class="dlg-h"><h2 id="chapDlgTitle">开一章</h2><span style="flex:1"></span><button class="emini" data-close="chapDlg" type="button" aria-label="关闭">✕</button></div>
+  <form id="chapForm">
+    <div class="dlg-b" role="region" aria-label="章节表单(可滚动)" tabindex="0">
+    <div class="frow"><label for="cf-title">章名</label><input type="text" id="cf-title" maxlength="40" placeholder="如:大城市与第一份工作" required></div>
+    <div class="frow"><label for="cf-start">起</label><input type="month" id="cf-start"></div>
+    <div class="frow"><label for="cf-end">讫</label><input type="month" id="cf-end"></div>
+    </div>
+  </form>
+  <div class="dlg-f">
+    <button class="btn" type="button" data-close="chapDlg">取消</button>
+    <button class="btn primary" type="submit" form="chapForm">开章</button>
+  </div>
+</dialog>
+
+<dialog id="charDlg" aria-labelledby="charDlgTitle">
+  <div class="dlg-h"><h2 id="charDlgTitle">添一人</h2><span style="flex:1"></span><button class="emini" data-close="charDlg" type="button" aria-label="关闭">✕</button></div>
+  <form id="charForm">
+    <div class="dlg-b" role="region" aria-label="人物表单(可滚动)" tabindex="0">
+    <div class="frow"><label for="hf-name">姓名</label><input type="text" id="hf-name" maxlength="20" placeholder="如:老周" required></div>
+    <div class="frow"><label for="hf-warmth">温度 −2…+2</label>
+      <div class="emorange"><input type="range" id="hf-warmth" min="-2" max="2" step="1" value="0" aria-describedby="hf-warmth-out"><output id="hf-warmth-out" for="hf-warmth">0</output></div>
+    </div>
+    <div class="frow top"><label for="hf-note">小传</label><textarea id="hf-note" rows="2" maxlength="200" placeholder="一句话:这个人在你故事里的位置"></textarea></div>
+    </div>
+  </form>
+  <div class="dlg-f">
+    <button class="btn" type="button" data-close="charDlg">取消</button>
+    <button class="btn primary" type="submit" form="charForm">添上</button>
+  </div>
+</dialog>
+
+<dialog id="confirmDlg" aria-labelledby="confirmTitle">
+  <div class="dlg-h"><h2 id="confirmTitle">确认</h2></div>
+  <div class="dlg-b"><p id="confirmText"></p></div>
+  <div class="dlg-f">
+    <button class="btn" type="button" data-close="confirmDlg">取消</button>
+    <button class="btn danger" type="button" id="confirmOk">删去</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script>"use strict";
+
+/* ─── engine.js ─── */
+// SAGA · 传 — 叙事引擎（纯函数，零依赖）
+// 把人生当作一部正在写的书：弧线分类、归因结构、救赎序列、主题复现、人物温度、叙事连贯度。
+// 全部指标都可解释、可复算，不调用任何外部服务。
+
+/* ── 常量 ───────────────────────────────────────────── */
+const THEMES = [
+  {id: 'growth', name: '成长', color: '#d9a441'},
+  {id: 'relation', name: '关系', color: '#e06b8b'},
+  {id: 'craft', name: '创造', color: '#6fb1e0'},
+  {id: 'survive', name: '生存', color: '#c98b5a'},
+  {id: 'freedom', name: '自由', color: '#7fd1b9'},
+  {id: 'contribute', name: '贡献', color: '#b49ae0'},
+  {id: 'meaning', name: '意义', color: '#d7d07a'},
+];
+const AGENCIES = [
+  {id: 'self', name: '自己', short: '我'},
+  {id: 'other', name: '他人', short: '人'},
+  {id: 'world', name: '环境', short: '境'},
+  {id: 'chance', name: '偶然', short: '机'},
+];
+const TURNS = [
+  {id: 'none', name: '平铺'},
+  {id: 'redemption', name: '救赎（坏转好）'},
+  {id: 'contamination', name: '污染（好转坏）'},
+];
+
+/* Booker / Vonnegut 的七种故事形状。frames 为 0..1 时间轴上的理想情绪曲线。 */
+const SHAPES = [
+  {id: 'cinderella', name: '灰姑娘', en: 'Cinderella', note: '先受压，再被抬起，最后跃升', frames: [[0, 0.32], [0.28, 0.22], [0.52, 0.14], [0.72, 0.45], [1, 0.92]]},
+  {id: 'hole', name: '洞中之人', en: 'Man in a Hole', note: '掉进洞里，再爬出来，出口比入口高', frames: [[0, 0.62], [0.25, 0.32], [0.45, 0.12], [0.65, 0.3], [1, 0.82]]},
+  {id: 'rags', name: '白手起家', en: 'Rags to Riches', note: '起点低，持续向上', frames: [[0, 0.18], [0.35, 0.35], [0.7, 0.6], [1, 0.88]]},
+  {id: 'icarus', name: '伊卡洛斯', en: 'Icarus', note: '飞得越高，摔得越低', frames: [[0, 0.42], [0.3, 0.7], [0.5, 0.9], [0.72, 0.6], [1, 0.16]]},
+  {id: 'rebirth', name: '重生', en: 'Rebirth', note: '长期低平，某刻突然换了个人', frames: [[0, 0.33], [0.45, 0.27], [0.68, 0.2], [0.84, 0.38], [1, 0.95]]},
+  {id: 'oedipus', name: '俄狄浦斯', en: 'Oedipus', note: '看起来在赢，其实一路走向深渊', frames: [[0, 0.78], [0.3, 0.86], [0.55, 0.5], [0.72, 0.16], [1, 0.3]]},
+  {id: 'ragsDown', name: '盛极而衰', en: 'Riches to Rags', note: '从高处一路滑落', frames: [[0, 0.85], [0.35, 0.68], [0.7, 0.42], [1, 0.18]]},
+];
+
+const SHAPE_BY_ID = Object.fromEntries(SHAPES.map(s => [s.id, s]));
+const THEME_BY_ID = Object.fromEntries(THEMES.map(t => [t.id, t]));
+const AGENCY_BY_ID = Object.fromEntries(AGENCIES.map(a => [a.id, a]));
+
+const CAUSAL_RE = /因为|所以|于是|结果|后来|因此|导致|使得|终于|正是|才发现|直到|才明白|原来/;
+const DAY = 86400000;
+
+/* ── 基础工具 ───────────────────────────────────────── */
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Number(v) || 0));
+const valNorm = (v) => (clamp(v, -5, 5) + 5) / 10;
+const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
+const std = (xs) => {
+  if (xs.length < 2) return 0;
+  const m = mean(xs);
+  return Math.sqrt(mean(xs.map(x => (x - m) ** 2)));
+};
+const round1 = (x) => Math.round(x * 10) / 10;
+const pct = (x) => Math.round(x * 100);
+const themeName = (id) => (THEME_BY_ID[id] || {name: id}).name;
+const agencyName = (id) => (AGENCY_BY_ID[id] || {name: id}).name;
+const shapeName = (id) => (SHAPE_BY_ID[id] || {name: '未成形'}).name;
+const dayDiff = (a, b) => {
+  const ta = Date.parse(a), tb = Date.parse(b);
+  if (Number.isNaN(ta) || Number.isNaN(tb)) return 0;
+  return Math.round(Math.abs(ta - tb) / DAY);
+};
+const fmtDate = (d) => (d ? String(d).slice(0, 7).replace('-', '.') : '—');
+function sortEvents(events) {
+  // 脏账本（导入损坏 JSON）可能夹 null / 非对象条目：直接丢弃，别让整页分析崩掉。
+  return (Array.isArray(events) ? events : [])
+    .filter((e) => e && typeof e === 'object')
+    .map((e, i) => ({e, i}))
+    .sort((a, b) => {
+      const ta = Date.parse(a.e.date || ''), tb = Date.parse(b.e.date || '');
+      if (Number.isNaN(ta) && Number.isNaN(tb)) return a.i - b.i;
+      if (Number.isNaN(ta)) return 1;
+      if (Number.isNaN(tb)) return -1;
+      return ta - tb || a.i - b.i;
+    })
+    .map(x => x.e);
+}
+
+/* ── 曲线 ───────────────────────────────────────────── */
+
+function framesAt(frames, t) {
+  for (let i = 1; i < frames.length; i++) {
+    if (t <= frames[i][0]) {
+      const [t0, v0] = frames[i - 1], [t1, v1] = frames[i];
+      const k = t1 === t0 ? 0 : (t - t0) / (t1 - t0);
+      return v0 + (v1 - v0) * k;
+    }
+  }
+  return frames[frames.length - 1][1];
+}
+function resample(ys, n = 64) {
+  if (!ys.length) return new Array(n).fill(0.5);
+  if (ys.length === 1) return new Array(n).fill(ys[0]);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const t = (i / (n - 1)) * (ys.length - 1);
+    const lo = Math.floor(t), hi = Math.min(ys.length - 1, lo + 1);
+    const k = t - lo;
+    out.push(ys[lo] + (ys[hi] - ys[lo]) * k);
+  }
+  return out;
+}
+function shapeFits(ys) {
+  const src = resample(ys, 64);
+  return SHAPES.map(s => {
+    const ideal = src.map((_, i) => framesAt(s.frames, i / (src.length - 1)));
+    const mae = mean(src.map((y, i) => Math.abs(y - ideal[i])));
+    return {...s, mae, fit: clamp(1 - mae * 2.2, 0, 1)};
+  }).sort((a, b) => b.fit - a.fit);
+}
+function turningPoints(events) {
+  const ys = events.map(e => clamp(e.valence, -5, 5));
+  const out = [];
+  for (let i = 1; i < ys.length - 1; i++) {
+    const v = ys[i];
+    if (v >= ys[i - 1] && v > ys[i + 1] && v >= 1) out.push({i, type: 'peak', value: v, title: events[i].title, date: events[i].date});
+    if (v <= ys[i - 1] && v < ys[i + 1] && v <= -1) out.push({i, type: 'trough', value: v, title: events[i].title, date: events[i].date});
+  }
+  return out;
+}
+function momentumOf(events) {
+  const tail = events.slice(-Math.min(5, events.length));
+  if (tail.length < 2) return 0;
+  const ys = tail.map(e => clamp(e.valence, -5, 5));
+  const n = ys.length;
+  const xm = (n - 1) / 2;
+  const ym = mean(ys);
+  let num = 0, den = 0;
+  ys.forEach((y, i) => { num += (i - xm) * (y - ym); den += (i - xm) ** 2; });
+  return den ? num / den : 0; // 每事件的情绪斜率，-10..10
+}
+function arcOf(state) {
+  const events = sortEvents(state.events || []);
+  const ys = events.map(e => valNorm(e.valence));
+  if (events.length < 3) {
+    return {ok: false, reason: '至少需要 3 个事件才能看出弧线', n: events.length, fits: [], points: events.map(e => ({...e, y: valNorm(e.valence)}))};
+  }
+  const fits = shapeFits(ys);
+  const best = fits[0], second = fits[1];
+  const spread = Math.max(...ys) - Math.min(...ys);
+  const flat = spread < 0.12;
+  const confidence = flat ? 0 : clamp(best.fit - second.fit, 0, 1);
+  return {
+    ok: true,
+    n: events.length,
+    shape: flat ? null : best,
+    fits,
+    best,
+    confidence,
+    flat,
+    spread,
+    momentum: momentumOf(events),
+    turnPoints: turningPoints(events),
+    ys,
+    points: events.map((e, i) => ({...e, y: ys[i]})),
+  };
+}
+
+/* ── 归因结构 ───────────────────────────────────────── */
+function agencyProfile(events) {
+  const base = {self: 0, other: 0, world: 0, chance: 0, n: 0, selfRatio: 0, bias: 0, weighted: {}, high: {self: 0, other: 0, world: 0, chance: 0}, low: {self: 0, other: 0, world: 0, chance: 0}, nHigh: 0, nLow: 0, count: {self: 0, other: 0, world: 0, chance: 0}, highSelf: 0, lowSelf: 0, dominant: {id: 'self', ratio: 0}};
+  if (!events.length) return base;
+  const count = {self: 0, other: 0, world: 0, chance: 0};
+  const weight = {self: 0, other: 0, world: 0, chance: 0};
+  const high = {self: 0, other: 0, world: 0, chance: 0};
+  const low = {self: 0, other: 0, world: 0, chance: 0};
+  let nHigh = 0, nLow = 0, totalW = 0;
+  for (const e of events) {
+    const a = AGENCY_BY_ID[e.agency] ? e.agency : 'world';
+    const v = clamp(e.valence, -5, 5);
+    const w = 1 + Math.abs(v) / 5 * 2; // 极端事件更有叙事重量
+    count[a]++; weight[a] += w; totalW += w;
+    if (v >= 2) { high[a]++; nHigh++; }
+    if (v <= -2) { low[a]++; nLow++; }
+  }
+  const n = events.length;
+  const ratio = (k) => (n ? count[k] / n : 0);
+  const selfRatio = ratio('self');
+  const highSelf = nHigh ? high.self / nHigh : 0;
+  const lowSelf = nLow ? low.self / nLow : 0;
+  return {
+    ...count, n,
+    high, low, nHigh, nLow,
+    count,
+    selfRatio,
+    weighted: Object.fromEntries(AGENCIES.map(a => [a.id, totalW ? weight[a.id] / totalW : 0])),
+    highSelf, lowSelf,
+    bias: highSelf - lowSelf,      // 自利归因：高光归我，低谷归天
+    dominant: AGENCIES.map(a => ({id: a.id, ratio: ratio(a.id)})).sort((x, y) => y.ratio - x.ratio)[0],
+  };
+}
+
+/* ── 救赎序列（McAdams）──────────────────────────────── */
+function redemptionOf(events) {
+  const seq = [];
+  for (let i = 1; i < events.length; i++) {
+    const prev = events[i - 1], cur = events[i];
+    // 转折标记语义：标记挂在「转折后的那个事件」上，只代表 prev → cur 这一跳。
+    // 若同时看 prev.turn，一个标记会被相邻两跳各计一次，救赎率被凭空放大。
+    if (cur.turn === 'redemption') {
+      seq.push({from: prev, to: cur, type: 'redemption', explicit: true});
+      continue;
+    }
+    if (cur.turn === 'contamination') {
+      seq.push({from: prev, to: cur, type: 'contamination', explicit: true});
+      continue;
+    }
+    const pv = clamp(prev.valence, -5, 5), cv = clamp(cur.valence, -5, 5);
+    if (pv <= -1 && cv >= 1) seq.push({from: prev, to: cur, type: 'redemption', explicit: false});
+    else if (pv >= 1 && cv <= -1) seq.push({from: prev, to: cur, type: 'contamination', explicit: false});
+  }
+  const r = seq.filter(s => s.type === 'redemption').length;
+  const c = seq.filter(s => s.type === 'contamination').length;
+  return {
+    seq, redemption: r, contamination: c,
+    total: r + c,
+    ratio: r + c ? r / (r + c) : null,
+    density: events.length > 1 ? (r + c) / (events.length - 1) : 0,
+  };
+}
+
+/* ── 主题 ───────────────────────────────────────────── */
+function themeStats(events) {
+  const per = Object.fromEntries(THEMES.map(t => [t.id, {id: t.id, name: t.name, color: t.color, count: 0, valence: [], high: 0, low: 0, last: ''}]));
+  for (const e of events) {
+    for (const id of (e.themes || [])) {
+      const rec = per[id];
+      if (!rec) continue;
+      rec.count++;
+      rec.valence.push(clamp(e.valence, -5, 5));
+      if (clamp(e.valence, -5, 5) >= 2) rec.high++;
+      if (clamp(e.valence, -5, 5) <= -2) rec.low++;
+      if (!rec.last || String(e.date || '') > rec.last) rec.last = String(e.date || '');
+    }
+  }
+  const list = Object.values(per).map(r => ({
+    ...r,
+    avg: r.valence.length ? mean(r.valence) : 0,
+    share: events.length ? r.count / Math.max(1, events.reduce((s, e) => s + (e.themes || []).length, 0)) : 0,
+  })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  const total = list.reduce((s, r) => s + r.count, 0);
+  const entropy = total
+    ? -list.reduce((s, r) => {
+        const p = r.count / total;
+        return s + (p > 0 ? p * Math.log(p) : 0);
+      }, 0) / Math.log(THEMES.length)
+    : 0;
+  const used = list.filter(r => r.count > 0);
+  const signature = used.slice().sort((a, b) => (b.count * (1 + b.avg / 6)) - (a.count * (1 + a.avg / 6)))[0] || null;
+  const haunting = used.filter(r => r.avg <= -0.8 && r.count >= 2).sort((a, b) => a.avg - b.avg || b.count - a.count)[0] || null;
+  return {
+    list, used, total,
+    entropy: clamp(entropy, 0, 1),
+    focus: clamp(1 - entropy, 0, 1),
+    signature, haunting,
+    top: used[0] || null,
+  };
+}
+
+/* ── 人物 ───────────────────────────────────────────── */
+function castStats(state) {
+  const events = sortEvents(state.events || []);
+  const chars = state.characters || [];
+  const per = chars.map(c => ({...c, count: 0, valence: [], high: 0, low: 0, last: '', lastIdx: -1}));
+  const byId = Object.fromEntries(per.map(c => [c.id, c]));
+  const recentFrom = Math.max(0, Math.floor(events.length * 0.6));
+  events.forEach((e, i) => {
+    for (const id of (e.chars || [])) {
+      const rec = byId[id];
+      if (!rec) continue;
+      rec.count++;
+      rec.valence.push(clamp(e.valence, -5, 5));
+      if (clamp(e.valence, -5, 5) >= 2) rec.high++;
+      if (clamp(e.valence, -5, 5) <= -2) rec.low++;
+      rec.last = String(e.date || rec.last);
+      rec.lastIdx = i;
+      if (i >= recentFrom) rec.recent = true;
+    }
+  });
+  const list = per.map(c => ({
+    ...c,
+    avg: c.valence.length ? mean(c.valence) : 0,
+    share: events.length ? c.count / events.length : 0,
+    present: c.present !== false,
+  })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  const used = list.filter(c => c.count > 0);
+  const warmList = used.filter(c => c.warmth > 0);
+  const warmth = warmList.length ? mean(warmList.map(c => c.warmth)) : 0;
+  const anchor = used.slice().sort((a, b) => b.high - a.high || b.count - a.count)[0] || null;
+  const coldest = used.filter(c => c.count >= 2).sort((a, b) => a.avg - b.avg)[0] || null;
+  const dropped = used.filter(c => c.warmth >= 1 && !c.recent && events.length >= 5)[0] || null;
+  const lowWitness = used.filter(c => c.high >= 2 && c.warmth <= 0)[0] || null;
+  return {list, used, warmth, anchor, coldest, dropped, lowWitness, n: chars.length, coverage: chars.length ? used.length / chars.length : 0};
+}
+
+/* ── 章节 ───────────────────────────────────────────── */
+function chapterStats(state) {
+  const events = sortEvents(state.events || []);
+  const chapters = state.chapters || [];
+  const per = chapters.map(ch => {
+    const evs = events.filter(e => e.ch === ch.id);
+    const vals = evs.map(e => clamp(e.valence, -5, 5));
+    const selfs = evs.filter(e => e.agency === 'self').length;
+    const themes = {};
+    evs.forEach(e => (e.themes || []).forEach(t => { themes[t] = (themes[t] || 0) + 1; }));
+    const top = Object.entries(themes).sort((a, b) => b[1] - a[1])[0];
+    return {
+      ...ch, events: evs, count: evs.length,
+      avg: vals.length ? mean(vals) : null,
+      spread: vals.length ? std(vals) : 0,
+      selfRatio: evs.length ? selfs / evs.length : null,
+      topTheme: top ? top[0] : null,
+      first: evs[0] ? evs[0].date : ch.start,
+      last: evs.length ? evs[evs.length - 1].date : ch.end,
+    };
+  });
+  const withEvents = per.filter(c => c.count > 0);
+  const gaps = [];
+  for (let i = 1; i < events.length; i++) {
+    const d = dayDiff(events[i - 1].date, events[i].date);
+    if (d > 540) gaps.push({after: events[i - 1], before: events[i], days: d});
+  }
+  const orphans = events.filter(e => !chapters.some(c => c.id === e.ch));
+  return {
+    list: per, withEvents, gaps, orphans,
+    n: chapters.length,
+    spans: per.map(c => c.first && c.last ? dayDiff(c.first, c.last) : 0),
+    longest: withEvents.slice().sort((a, b) => b.count - a.count)[0] || null,
+    thickest: withEvents.slice().sort((a, b) => (b.spread - a.spread))[0] || null,
+  };
+}
+
+/* ── 连贯度 ─────────────────────────────────────────── */
+function coherenceOf(state, chapters, themes) {
+  const events = sortEvents(state.events || []);
+  const all = state.chapters || [];
+  if (events.length < 3) return {score: 0, coverage: 0, causal: 0, focus: 0, stability: 0, note: '事件太少'};
+
+  const assigned = events.filter(e => all.some(c => c.id === e.ch)).length / events.length;
+  const rich = chapters.withEvents.filter(c => c.count >= 2).length / Math.max(1, all.length);
+  const gapPenalty = clamp(1 - chapters.gaps.length * 0.25, 0, 1);
+  const coverage = clamp(0.5 * assigned + 0.3 * rich + 0.2 * gapPenalty, 0, 1);
+
+  const causal = events.filter(e => CAUSAL_RE.test(String(e.body || ''))).length / events.length;
+
+  const focus = themes.focus;
+
+  const ratios = chapters.withEvents.map(c => c.selfRatio).filter(x => x != null);
+  const stability = ratios.length >= 2 ? clamp(1 - std(ratios) * 2.4, 0, 1) : 0.5;
+
+  const score = clamp(0.3 * coverage + 0.25 * causal + 0.2 * focus + 0.25 * stability, 0, 1) * 100;
+  return {score, coverage, causal, focus, stability, note: ''};
+}
+
+/* ── 综合 ───────────────────────────────────────────── */
+function levelOf(score) {
+  if (score >= 80) return {key: 'master', name: '成形', color: 'var(--good)'};
+  if (score >= 65) return {key: 'clear', name: '有主线', color: 'var(--accent)'};
+  if (score >= 50) return {key: 'loose', name: '半成形', color: 'var(--amber)'};
+  return {key: 'fragment', name: '待编织', color: 'var(--red)'};
+}
+function analyze(state) {
+  const events = sortEvents(state.events || []);
+  const arc = arcOf(state);
+  const agency = agencyProfile(events);
+  const redemption = redemptionOf(events);
+  const themes = themeStats(events);
+  const cast = castStats(state);
+  const chapters = chapterStats(state);
+  const coh = coherenceOf(state, chapters, themes);
+  const n = events.length;
+
+  const arcClarity = arc.ok ? (arc.flat ? 0 : clamp(arc.best.fit * (0.5 + arc.confidence), 0, 1)) : 0;
+  const agencyScore = clamp(agency.selfRatio, 0, 1);
+  const redScore = redemption.ratio == null ? 0.5 : redemption.ratio;
+  const castScore = clamp((cast.warmth + 2) / 4 * (0.6 + 0.4 * cast.coverage), 0, 1);
+  const score = Math.round(clamp(
+    0.30 * coh.score / 100 + 0.20 * agencyScore + 0.25 * redScore + 0.10 * arcClarity + 0.15 * castScore,
+    0, 1) * 100);
+  const level = levelOf(score);
+
+  const insights = [];
+  const push = (type, text) => insights.push({type, text});
+
+  if (n < 3) {
+    return {
+      empty: true, n, nChapters: (state.chapters || []).length, nChars: (state.characters || []).length,
+      arc, agency, redemption, themes, cast, chapters, coherence: coh,
+      score: 0, level: levelOf(0), verdict: '还没有足够的章节。先写下三个改变过你的事件——形状要从材料里长出来。',
+      insights: [{type: 'info', text: '至少 3 个事件才能做弧线分类。切到「记事」添加，或先看示例数据。'}],
+    };
+  }
+
+  /* 弧线 */
+  if (arc.flat) {
+    push('medium', `你的情绪曲线几乎是平的（起伏 ${round1(arc.spread * 10)}/10）。平线不是缺陷，但它意味着：还没有一件事重到足以改写你——或者，你还没把它写进来。`);
+  } else {
+    push('info', `整条线最像「${arc.best.name}」（${pct(arc.best.fit)}% 贴合，领先第二名 ${pct(arc.confidence)} 个点）。${arc.best.note}。`);
+    if (arc.confidence < 0.06) push('medium', '七种形状的贴合度很接近——你的故事还没有一个压倒性的走向。这通常发生在转折期，不是坏事。');
+  }
+
+  /* 救赎 / 污染 */
+  if (redemption.ratio != null) {
+    if (redemption.ratio >= 0.65) {
+      push('good', `救赎率 ${pct(redemption.ratio)}：坏事件之后，有 ${pct(redemption.ratio)} 的下一步转成了好。McAdams 追踪几十年发现，能把低谷讲成「后来因此变好」的人，幸福感与韧性显著更高。这是你叙事里最值钱的一处结构。`);
+    } else if (redemption.ratio <= 0.3) {
+      push('high', `污染率 ${pct(1 - redemption.ratio)}：${redemption.contamination} 次「本来挺好，后来被毁掉」。污染序列比一次失败更伤——它把一个具体事件升级成「我的故事就是这样」的判决。`);
+    } else {
+      push('info', `救赎 ${redemption.redemption} 次 / 污染 ${redemption.contamination} 次，比例 ${pct(redemption.ratio)}%。还看不出稳定倾向。`);
+    }
+  } else {
+    push('info', '还没有出现「坏转好」或「好转坏」的相邻序列。补上转折处的因果，救赎序列才会显形。');
+  }
+
+  /* 归因 */
+  if (agency.bias > 0.25 && agency.nHigh >= 2 && agency.nLow >= 2) {
+    push('medium', `自利归因 +${pct(agency.bias)}：高光里 ${pct(agency.highSelf)} 归给自己，低谷里只有 ${pct(agency.lowSelf)} 归给自己。读起来像「赢是我赢的，输是天要的」——它保护自尊，但也让你学不到低谷里的东西。`);
+  } else if (agency.lowSelf < 0.15 && agency.nLow >= 2) {
+    push('medium', `低谷的归因里「自己」只占 ${pct(agency.lowSelf)}——你几乎不认为低谷和自己有关。这不是错，但会让同一个坑以不同名字再来。`);
+  } else if (agency.selfRatio < 0.3) {
+    push('medium', `只有 ${pct(agency.selfRatio)} 的事件由「自己」推动。你的故事更多是被推着走，而不是自己走。想清楚哪一件当初其实可以自己决定，就能把主角拿回来。`);
+  } else {
+    push('good', `归因结构：自己 ${pct(agency.count.self / agency.n)} · 他人 ${pct(agency.count.other / agency.n)} · 环境 ${pct(agency.count.world / agency.n)} · 偶然 ${pct(agency.count.chance / agency.n)}。主角在场，但没有把一切都揽给自己——这是成熟的归因。`);
+  }
+
+  /* 主题 */
+  if (themes.haunting) {
+    push('high', `「${themes.haunting.name}」出现了 ${themes.haunting.count} 次，平均情绪 ${round1(themes.haunting.avg)}——它是你的幽灵主题。它反复回来，不是巧合，是还没被安放。`);
+  }
+  if (themes.signature) {
+    push('good', `署名主题是「${themes.signature.name}」（${themes.signature.count} 次，均分 ${round1(themes.signature.avg)}）。这就是别人读你的故事时会记住的那条线。`);
+  }
+  if (themes.focus < 0.35 && themes.used.length >= 4) {
+    push('medium', `主题熵 ${pct(themes.entropy)}：你同时写了 ${themes.used.length} 条线，没有一条占主导。散不是错，但读者（包括你自己）记不住——挑一条，把其他当副线。`);
+  }
+
+  /* 章节 / 空白 */
+  if (chapters.gaps.length) {
+    const g = chapters.gaps.sort((a, b) => b.days - a.days)[0];
+    push('medium', `${fmtDate(g.after.date)} 到 ${fmtDate(g.before.date)} 之间有 ${Math.round(g.days / 30)} 个月没有任何事件。叙事空白会长出「那段时间不算数」的错觉——补一个当时最小的动作，也算数。`);
+  }
+  if (chapters.orphans.length) {
+    push('low', `${chapters.orphans.length} 个事件没有归入任何章节，它们散在书页外。`);
+  }
+  if (chapters.longest) {
+    push('info', `最厚的一章是「${chapters.longest.title}」，${chapters.longest.count} 个事件——它大概是你真正的人生重心，不管你以为的重心在哪。`);
+  }
+
+  /* 人物 */
+  if (cast.anchor && cast.anchor.high >= 2) {
+    push('good', `高光时刻最常在场的是「${cast.anchor.name}」——${cast.anchor.high} 次高光里有他/她。这不是巧合，是你的叙事把「变好」和这个人绑在了一起。`);
+  }
+  if (cast.lowWitness) {
+    push('medium', `「${cast.lowWitness.name}」见证了你 ${cast.lowWitness.high} 次高光，但你给这个人的温度只打了 ${round1(cast.lowWitness.warmth)}。叙事里的温度，和实际在场，经常对不上。`);
+  }
+  if (cast.dropped) {
+    push('medium', `「${cast.dropped.name}」在前半部出现过，之后 ${Math.max(2, n - cast.dropped.lastIdx - 1)} 个事件里再没出现，而你给的温度是 ${round1(cast.dropped.warmth)}。有些人物不是离开了，是被章节剪掉了。`);
+  }
+
+  /* 连贯度 */
+  if (coh.score >= 70) push('good', `连贯度 ${Math.round(coh.score)}：章节覆盖、因果词、主线聚焦、归因稳定四项都站得住。这已经是一个「讲得清」的故事。`);
+  else if (coh.score < 45) push('high', `连贯度只有 ${Math.round(coh.score)}。最弱的一项是${weakestOf(coh)}——它决定了你的故事读起来像传记，还是像一叠便签。`);
+
+  /* 动力 */
+  if (arc.ok && Math.abs(arc.momentum) >= 1.2) {
+    push(arc.momentum > 0 ? 'good' : 'medium',
+      `最近 5 个事件的情绪斜率 ${arc.momentum > 0 ? '+' : ''}${round1(arc.momentum)} / 事件——${arc.momentum > 0 ? '故事正在往上走，下一章如果突然写死，会显得作者换人了' : '故事正在往下走。别急着写反转，先写清「下坡是从哪一步开始的」'}。`);
+  }
+
+  const verdict = buildVerdict({score, level, arc, agency, redemption, themes, cast, coh, n});
+
+  return {
+    empty: false, n,
+    nChapters: (state.chapters || []).length,
+    nChars: (state.characters || []).length,
+    arc, agency, redemption, themes, cast, chapters, coherence: coh,
+    score, level, verdict, insights,
+    arcClarity, agencyScore, redScore, castScore,
+  };
+}
+
+function weakestOf(coh) {
+  const items = [
+    ['章节覆盖', coh.coverage],
+    ['因果密度', coh.causal],
+    ['主线聚焦', coh.focus],
+    ['归因稳定', coh.stability],
+  ].sort((a, b) => a[1] - b[1]);
+  return items[0][0];
+}
+
+function buildVerdict({score, level, arc, agency, redemption, themes, cast, coh, n}) {
+  const shape = arc.ok && !arc.flat ? `一条「${arc.best.name}」的线` : '一条还没成形的线';
+  const red = redemption.ratio == null ? '转折还没显影' : `救赎率 ${pct(redemption.ratio)}%`;
+  const who = agency.dominant && agency.dominant.ratio > 0 ? `主角多半是「${agencyName(agency.dominant.id)}」` : '主角还不在场';
+  const th = themes.signature ? `主线是「${themes.signature.name}」` : '主线未定';
+  return `${n} 个事件，${shape}；${who}，${th}，${red}。叙事总分 ${score}（${level.name}）——${score >= 65 ? '已经能被别人复述，接下来要决定的是它该往哪走。' : '材料够了，缺的是把它们缝起来的那几针。'}`;
+}
+
+/* ── 下一章审校 ─────────────────────────────────────── */
+function predictNext(state, analysis) {
+  const a = analysis || analyze(state);
+  const events = sortEvents(state.events || []);
+  if (!events.length) {
+    return {
+      valence: 0, agency: 'self', themes: [], shape: null, momentum: 0,
+      confidence: 0, reliability: '低', lowSample: true,
+      text: '还没有历史，预测没有依据。先写下第一个事件，下一章才有可外推的惯性。',
+    };
+  }
+  const tail = events.slice(-4);
+  const weights = tail.map((_, i) => i + 1);
+  const wsum = weights.reduce((x, y) => x + y, 0);
+  const base = tail.reduce((s, e, i) => s + clamp(e.valence, -5, 5) * weights[i], 0) / wsum;
+  const mom = momentumOf(events);
+  const pred = clamp(base + mom * 0.8, -5, 5);
+  const th = a.themes.used.slice(0, 2).map(t => t.id);
+  const ag = a.agency.dominant ? a.agency.dominant.id : 'self';
+  const shape = a.arc.ok && !a.arc.flat ? a.arc.best.name : '未成形';
+  const dir = pred > base + 0.4 ? '继续上行' : pred < base - 0.4 ? '继续下行' : '横向摆动';
+  /* 置信只由样本量决定：少于 4 个事件时斜率不可靠，明确告知「方向性猜测」 */
+  const n = events.length;
+  const confidence = n >= 8 ? 0.75 : n >= 4 ? 0.55 : n >= 2 ? 0.3 : 0.12;
+  const reliability = confidence >= 0.6 ? '较高' : confidence >= 0.3 ? '中等' : '低';
+  const lowSample = confidence < 0.3;
+  const caveat = lowSample
+    ? `样本不足（只有 ${n} 个事件），下面是方向性猜测，不要当成结论：`
+    : '按最近四个事件与当前斜率外推：';
+  return {
+    valence: round1(pred),
+    agency: ag,
+    themes: th,
+    shape,
+    momentum: round1(mom),
+    confidence,
+    reliability,
+    lowSample,
+    text: `${caveat}下一章的情绪大约落在 ${round1(pred)}（${dir}），最可能的推动者是「${agencyName(ag)}」，最可能重复的主题是「${th.map(themeName).join('」「') || '无'}」，形状延续「${shape}」。`,
+  };
+}
+function auditDraft(state, draft, analysis) {
+  const a = analysis || analyze(state);
+  const pred = predictNext(state, a);
+  const notes = [];
+  const add = (type, text) => notes.push({type, text});
+
+  const agencyShare = a.agency.n ? (a.agency.count[draft.agency] || 0) / a.agency.n : 0;
+  const themesChosen = (draft.themes || []).filter(Boolean);
+  const themeShares = themesChosen.map(id => (a.themes.list.find(t => t.id === id) || {share: 0}));
+  const themeMatch = themesChosen.length ? mean(themeShares.map(t => Math.min(1, t.share * 2.5))) : 0.5;
+  const valenceClose = 1 - Math.abs(clamp(draft.valence, -5, 5) - pred.valence) / 10;
+  const body = String(draft.body || '');
+  const causal = CAUSAL_RE.test(body);
+  const lenOk = body.trim().length >= 12;
+
+  const inertia = Math.round(clamp(
+    0.35 * Math.min(1, agencyShare * 2.2) + 0.25 * themeMatch + 0.25 * valenceClose + 0.15 * (causal ? 1 : 0.3),
+    0, 1) * 100);
+  const level = inertia >= 70 ? '复读' : inertia >= 35 ? '延展' : '断裂';
+
+  if (agencyShare < 0.2 && draft.agency === 'self') {
+    add('risk', `你把这章写成「靠自己」，但你历史里只有 ${pct(agencyShare)} 的事件由自己推动。这句话要么是成长，要么是愿望——写清楚「这一次凭什么不一样」。`);
+  } else if (agencyShare > 0.5 && draft.agency === 'self') {
+    add('info', `「自己」在你历史里占 ${pct(agencyShare)}，这一章延续了你的默认归因。注意别让主角变成唯一变量。`);
+  }
+  if (draft.agency === 'chance' && a.agency.count.self / Math.max(1, a.agency.n) > 0.4) {
+    add('risk', `你历史上 ${pct(a.agency.selfRatio)} 的事件由自己推动，这一章却交给「偶然」。如果是真的偶然，写清它撞上了你哪个准备。`);
+  }
+
+  if (themesChosen.length && a.themes.haunting && themesChosen.includes(a.themes.haunting.id)) {
+    add('risk', `你又写到了「${a.themes.haunting.name}」——它在你历史里出现 ${a.themes.haunting.count} 次、均分 ${round1(a.themes.haunting.avg)}。同一条伤口写第三遍时，要么写出新的因果，要么它只是在重播。`);
+  }
+  const fresh = themesChosen.filter(id => !a.themes.list.find(t => t.id === id && t.count > 0));
+  if (fresh.length) add('info', `新主题：${fresh.map(themeName).join('、')}。第一次出现时它很弱，需要连续两三个事件才能成为一条线。`);
+
+  const gap = Math.abs(clamp(draft.valence, -5, 5) - pred.valence);
+  if (gap >= 3) {
+    add('risk', `叙事跃迁：你预期这章的情绪是 ${draft.valence}，按历史惯性只到 ${pred.valence}。差 ${round1(gap)} 分不是不能写，但读者（你自己）需要一个「为什么这次不同」的转折事件，否则这章会被记忆判为不可信。`);
+  } else if (gap <= 1) {
+    add('info', `情绪落点与历史惯性相差 ${round1(gap)} 分，读起来顺——顺也可能意味着这一章没有新信息。`);
+  }
+
+  if (!lenOk) add('info', '这一章还只有一句标题。至少写下：发生了什么、你做了什么、后来因此改变了什么。');
+  else if (!causal) add('risk', '整段没有出现「因为 / 所以 / 后来 / 才明白」这类因果词。现在它是「发生了什么」，还不是「为什么发生」。');
+  else add('good', '你有因果词——这一步很关键，它把事件变成了故事。');
+
+  if (a.redemption.ratio != null && a.redemption.ratio < 0.4 && clamp(draft.valence, -5, 5) >= 3) {
+    add('risk', `你的历史救赎率只有 ${pct(a.redemption.ratio)}，这一章却直接写成高光。直接的高光会让整本书的斜率失真——先写那个「坏转好」的瞬间，再写结果。`);
+  }
+
+  const prompts = [];
+  if (a.themes.haunting) prompts.push(`把「${a.themes.haunting.name}」写成一次救赎序列：它这次是怎么伤到你的，又是被谁、被什么接住的？`);
+  if (a.cast.coldest) prompts.push(`给「${a.cast.coldest.name}」一个场景：不解释关系，只写这个人做的一件小事。`);
+  if (a.arc.ok && !a.arc.flat) prompts.push(`如果这本书的下一章必须让「${a.arc.best.name}」更成立，最小的那一步是什么？`);
+  if (a.agency.lowSelf < 0.3 && a.agency.nLow >= 1) prompts.push('挑一个你归因给「环境」的低谷，写下当时你其实能控制的那 10%。');
+
+  return {inertia, level, notes, pred, prompts, agencyShare, gap};
+}
+
+/* ── 导出：给外部调用的摘要 ─────────────────────────── */
+function summarize(analysis) {
+  if (analysis.empty) return '不足三个事件';
+  const a = analysis;
+  return [
+    `形状：${a.arc.ok && !a.arc.flat ? a.arc.best.name + ' ' + pct(a.arc.best.fit) + '%' : '未成形'}`,
+    `救赎率：${a.redemption.ratio == null ? '—' : pct(a.redemption.ratio) + '%'}`,
+    `自我归因：${pct(a.agency.selfRatio)}%`,
+    `连贯度：${Math.round(a.coherence.score)}`,
+    `总分：${a.score}`,
+  ].join(' · ');
+}
+
+/* ─── data.js ─── */
+// SAGA · 传 — 数据层：示例 / 空账本 / localStorage
+const KEY = 'saga.v1';
+// 示例账本独立键：载入示例后所有读写都落这里，真实账本 saga.v1 永不掺入示例数据。
+const DEMO_KEY = 'saga.demo.v1';
+
+const oldDayStr = (offset) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return d.toISOString().slice(0, 10);
+};
+const oldMonthStr = (offset) => {
+  const d = new Date();
+  d.setMonth(d.getMonth() + offset);
+  return d.toISOString().slice(0, 7);
+};
+
+/* 空账本：首次打开时的真实初态 */
+function emptyState() {
+  return {version: 1, chapters: [], characters: [], events: []};
+}
+
+/* 示例数据：仅「示例数据」按钮载入 */
+function demoState() {
+  return {
+    version: 1,
+    chapters: [
+      {id: 'c1', title: '小镇与第一台电脑', start: '2016-09', end: '2019-06'},
+      {id: 'c2', title: '大城市与第一份工作', start: '2019-07', end: '2022-04'},
+      {id: 'c3', title: '停下来的那一年', start: '2022-05', end: '2023-08'},
+      {id: 'c4', title: '重新写起来', start: '2023-09', end: '2026-11'},
+    ],
+    characters: [
+      {id: 'p1', name: '母亲', warmth: 2, note: '电话里总说没事'},
+      {id: 'p2', name: '老周', warmth: 2, note: '带入行的前辈'},
+      {id: 'p3', name: '林', warmth: 2, note: '合租四年的室友'},
+      {id: 'p4', name: '陈总', warmth: -1, note: '最后一任上司'},
+    ],
+    events: [
+      {id: 'e1', date: '2017-03-14', title: '第一次接外包', body: '同学介绍的小项目，我用三个周末做完，拿到了第一笔钱。因为这笔钱，我买了一台自己的电脑。',
+        valence: 4, agency: 'self', themes: ['craft', 'growth'], ch: 'c1', chars: ['p1']},
+      {id: 'e2', date: '2017-11-02', title: '母亲住院', body: '阑尾手术，她没告诉我，是邻居说的。我连夜坐火车回去。后来才知道，她是不想影响我接项目。',
+        valence: -4, agency: 'world', themes: ['survive', 'relation'], ch: 'c1', chars: ['p1']},
+      {id: 'e3', date: '2018-06-20', title: '比赛输了', valence: -2, agency: 'self', themes: ['craft'], ch: 'c1', chars: []},
+      {id: 'e4', date: '2019-07-01', title: '毕业，进大城市', body: '老周内推。第一份工作，工资比预期低，但我需要一个起点。',
+        valence: 3, agency: 'other', themes: ['growth', 'craft'], ch: 'c2', chars: ['p2']},
+      {id: 'e5', date: '2020-05-08', title: '项目上线了', body: '熬了三个月，上线当天服务器没崩。因为这次出彩，我被调到核心组。',
+        valence: 4, agency: 'self', themes: ['craft'], ch: 'c2', chars: ['p2', 'p3']},
+      {id: 'e6', date: '2021-09-13', title: '林搬走了', body: '她去了另一个城市。合租四年，走的那天我加班，没去送。后来常常想起这件事。',
+        valence: -3, agency: 'chance', themes: ['relation'], ch: 'c2', chars: ['p3']},
+      {id: 'e7', date: '2022-02-10', title: '被陈总否定', body: '当着全组的面。我什么都没说。结果那天晚上我提了离职。',
+        valence: -5, agency: 'other', themes: ['survive', 'meaning'], ch: 'c2', chars: ['p4']},
+      {id: 'e8', date: '2022-06-01', title: '离职后找不到方向', valence: -3, agency: 'self', themes: ['meaning', 'survive'], ch: 'c3', chars: []},
+      {id: 'e9', date: '2022-11-20', title: '母亲来住了两个月', body: '她每天做饭，不太说话。有天我发烧，她坐在床边，我睡着了她在。后来我决定开始重新写代码。',
+        valence: 3, agency: 'other', turn: 'redemption', themes: ['relation', 'growth'], ch: 'c3', chars: ['p1']},
+      {id: 'e10', date: '2023-04-02', title: '开始写开源', body: '没人要求，也没钱。因为想证明自己还能做东西。第一个 star 是老周点的。',
+        valence: 2, agency: 'self', turn: 'redemption', themes: ['craft', 'contribute'], ch: 'c3', chars: ['p2']},
+      {id: 'e11', date: '2024-01-15', title: '作品被人在会上提到', body: '我不在现场，是朋友截图给我的。原来自己做的东西，会被不认识的人看见。',
+        valence: 4, agency: 'chance', themes: ['craft', 'contribute'], ch: 'c4', chars: []},
+      {id: 'e12', date: '2024-10-08', title: '婉拒了大厂 offer', body: '钱多一倍。但那意味着停止写自己的东西。我选了留下来。',
+        valence: 1, agency: 'self', themes: ['freedom', 'craft'], ch: 'c4', chars: []},
+      {id: 'e13', date: '2025-05-30', title: '老周退休', body: '他最后一天请我吃饭，说当年内推我，是因为我面试时说了句「我想做东西，不只是写代码」。',
+        valence: 3, turn: 'redemption', agency: 'other', themes: ['relation', 'meaning'], ch: 'c4', chars: ['p2']},
+      {id: 'e14', date: '2026-09-12', title: '给母亲换了房子', body: '不大，但朝南。她嘴上说浪费，第二天就开始研究阳台种什么。',
+        valence: 4, agency: 'self', themes: ['relation', 'growth'], ch: 'c4', chars: ['p1']},
+    ],
+  };
+}
+
+/* localStorage —— key 参数化：真实账本 KEY，示例账本 DEMO_KEY，两者永不混写 */
+function load(key = KEY) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const st = JSON.parse(raw);
+    if (!st || !Array.isArray(st.events)) return null;
+    return st;
+  } catch { return null; }
+}
+function save(state, key = KEY) {
+  try { localStorage.setItem(key, JSON.stringify(state)); return true; } catch { return false; }
+}
+function clearStore(key = KEY) {
+  try { localStorage.removeItem(key); return true; } catch { return false; }
+}
+
+/* ─── ui.js ─── */
+// SAGA · 传 — 视觉与交互层（对齐 7 页签 index.html）
+// 依赖 engine.js: THEMES, AGENCIES, TURNS, SHAPES, analyze, predictNext, auditDraft, summarize,
+//   clamp, round1, pct, themeName, agencyName, shapeName, fmtDate, sortEvents, valNorm
+// 依赖 data.js: KEY, emptyState, demoState, load, save, clearStore
+
+
+const sagaVersion = 'v1.0.0';
+const S = {
+  state: null, tab: 'overview', editingId: null, draft: null,
+  dlgThemes: [], dlgChars: [], confirmAction: null, demo: false,
+};
+let toastTimer = null;
+
+/* ---------- utils ---------- */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function toast(msg) {
+  const t = $('toast');
+  if (!t) return;
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function uid() { return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const valColor = (v) => (v >= 2 ? 'var(--green)' : v <= -2 ? 'var(--red)' : 'var(--ink2)');
+const valName = (v) => (v >= 4 ? '巅峰' : v >= 2 ? '高光' : v >= 1 ? '偏亮' : v > -1 ? '平淡' : v > -2 ? '偏暗' : v > -4 ? '低谷' : '至暗');
+
+/* ---------- store io ----------
+   示例模式写独立键 DEMO_KEY：真实账本 KEY 在示例期间一字不动，
+   退出示例时真实账本原样回来。这是「示例不污染真实存储」的硬边界。 */
+const storeKey = () => (S.demo ? DEMO_KEY : KEY);
+function persist() { try { save(S.state, storeKey()); } catch (e) { /* quota */ } }
+function loadState() {
+  try {
+    const real = load(KEY);
+    if (real) { S.demo = false; return sanitize(real); }
+    const demo = load(DEMO_KEY);
+    if (demo) { S.demo = true; return sanitize(demo); }
+  } catch (e) { /* corrupt */ }
+  return emptyState();
+}
+function sanitize(st) {
+  const events = Array.isArray(st.events) ? st.events.map((e) => ({
+    id: String((e && e.id) || uid()),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String((e && e.date) || '')) ? String(e.date) : todayStr(),
+    title: String((e && e.title) || '').slice(0, 120) || '（无题）',
+    body: String((e && e.body) || '').slice(0, 2000),
+    valence: clamp(e && e.valence, -5, 5),
+    agency: (e && AGENCIES.some((a) => a.id === e.agency)) ? e.agency : 'world',
+    turn: (e && TURNS.some((t) => t.id === e.turn)) ? e.turn : 'none',
+    themes: Array.isArray(e && e.themes) ? e.themes.filter((t) => THEMES.some((x) => x.id === t)) : [],
+    ch: (e && e.ch) ? String(e.ch) : null,
+    chars: Array.isArray(e && e.chars) ? e.chars.map(String) : [],
+  })) : [];
+  const chapters = Array.isArray(st.chapters) ? st.chapters.map((c) => ({
+    id: String((c && c.id) || uid()),
+    title: String((c && c.title) || '').slice(0, 60) || '未命名章节',
+    start: String((c && c.start) || '').slice(0, 7),
+    end: String((c && c.end) || '').slice(0, 7),
+  })) : [];
+  const characters = Array.isArray(st.characters) ? st.characters.map((c) => ({
+    id: String((c && c.id) || uid()),
+    name: String((c && c.name) || '').slice(0, 40) || '无名',
+    warmth: clamp(c && c.warmth, -2, 2),
+    note: String((c && c.note) || '').slice(0, 200),
+    present: c && c.present === false ? false : true,
+  })) : [];
+  return { version: 1, events, chapters, characters };
+}
+
+/* ---------- 通用小件 ---------- */
+function dimBar(label, v, valText) {
+  const p = Math.round(clamp(v, 0, 1) * 100);
+  return `<div class="dim"><span>${esc(label)}</span><span class="bar"><i style="width:${p}%"></i></span><span class="v">${esc(valText == null ? p + '%' : valText)}</span></div>`;
+}
+function statCell(n, label) {
+  return `<div class="stat"><div class="n">${esc(n)}</div><div class="l">${esc(label)}</div></div>`;
+}
+function emptyHint(text) { return `<div class="hint muted">${esc(text)}</div>`; }
+
+/* ---------- 总览 ---------- */
+function renderOverview(a) {
+  const hint = $('healthHint');
+  if (hint) hint.textContent = `${a.n} 个事件 · ${a.nChapters} 章 · ${a.nChars} 人`;
+  const box = $('healthBox');
+  if (!a.empty) {
+    const lvl = a.level;
+    box.innerHTML = `<div class="grade" style="color:${lvl.color}">${a.score}<small>${esc(lvl.name)}</small></div>
+      <div class="dims">
+        ${dimBar('弧线清晰', a.arcClarity, pct(a.arcClarity) + '%')}
+        ${dimBar('主角在场', a.agencyScore, pct(a.agencyScore) + '%')}
+        ${dimBar('救赎占比', a.redScore, pct(a.redScore) + '%')}
+        ${dimBar('人物温度', a.castScore, pct(a.castScore) + '%')}
+      </div>`;
+  } else {
+    box.innerHTML = `<div class="grade" style="color:var(--ink3)">—<small>待编织</small></div>
+      <div class="dims"><p class="muted small">还不构成一部书。三个事件是弧线能够显影的最低门槛。</p></div>`;
+  }
+  $('verdictBox').textContent = a.verdict;
+
+  // 救赎 / 污染
+  const r = a.redemption;
+  const seq = (r.seq || []).slice(0, 10);
+  $('seqBox').innerHTML = (r.seq || []).length
+    ? `<div class="seqnums"><span class="big seq-up">${r.redemption}</span><span class="small muted">救赎</span>
+        <span class="big seq-down">${r.contamination}</span><span class="small muted">污染</span>
+        <span class="small muted">序列密度 ${pct(r.density)}%</span></div>
+        <hr class="hr">
+        ${seq.map((s) => `<div class="small" style="margin-bottom:6px">
+          <span style="color:var(--ink2)">${esc(s.from.title || '（无题）')}</span>
+          <b style="color:${s.type === 'redemption' ? 'var(--green)' : 'var(--red)'}">${s.type === 'redemption' ? ' → 救赎' : ' → 污染'}</b>
+          <span style="color:var(--ink2)">${esc(s.to.title || '（无题）')}</span>
+          <span class="muted">${s.explicit ? '· 你标记的转折' : ''}</span></div>`).join('')}`
+    : emptyHint(a.empty ? '先写事件，救赎与污染序列会从相邻事件的落差里显形。' : '还没有出现「坏转好」或「好转坏」的相邻序列。补上转折处的因果，救赎序列才会显形。');
+
+  // 连贯度
+  const c = a.coherence;
+  $('cohBox').innerHTML = [
+    dimBar('章节覆盖', c.coverage, pct(c.coverage) + '%'),
+    dimBar('因果密度', c.causal, pct(c.causal) + '%'),
+    dimBar('主线聚焦', c.focus, pct(c.focus) + '%'),
+    dimBar('归因稳定', c.stability, pct(c.stability) + '%'),
+  ].join('') + (c.note ? `<div class="muted small" style="grid-column:1/-1">${esc(c.note)}</div>` : '');
+
+  // 统计条
+  $('statRow').innerHTML = [
+    statCell(a.n, '事件'), statCell(a.nChapters, '章节'), statCell(a.nChars, '人物'),
+    statCell(Math.round(c.score), '连贯度'), statCell(a.empty ? '—' : a.score, '叙事总分'),
+    statCell(a.empty ? '—' : (a.arc.ok && !a.arc.flat ? a.arc.best.name : '未成形'), '故事形状'),
+  ].join('');
+
+  const ih = $('insightHint');
+  if (ih) ih.textContent = `${(a.insights || []).length} 条`;
+  $('insightList').innerHTML = (a.insights || []).map((n) => `<div class="insight t-${esc(n.type)}">
+      <span class="tag">${esc({ good: '优势', medium: '注意', high: '风险', low: '提示', info: '观察' }[n.type] || '观察')}</span>
+      <span>${esc(n.text)}</span></div>`).join('');
+}
+
+/* ---------- 弧线 ---------- */
+function arcSvg(arc) {
+  const W = 760, H = 260, PX = 34, PY = 22;
+  const n = arc.ys.length;
+  const xOf = (i) => (n <= 1 ? W / 2 : PX + (W - 2 * PX) * (i / (n - 1)));
+  const yOf = (y) => H - PY - (H - 2 * PY) * y;
+
+  let dots = '';
+  for (let i = 0; i < n; i++) {
+    dots += `<circle cx="${xOf(i).toFixed(1)}" cy="${yOf(arc.ys[i]).toFixed(1)}" r="5" fill="var(--gold)" stroke="var(--bg)" stroke-width="1.5"/>`;
+  }
+
+  let ideal = '';
+  const best = (!arc.flat && arc.best) || null;
+  if (best) {
+    const FR = best.frames;
+    let d = '';
+    for (let i = 0; i <= 48; i++) {
+      const t = i / 48;
+      let v = FR[FR.length - 1][1];
+      for (let k = 1; k < FR.length; k++) {
+        if (t <= FR[k][0]) {
+          const [t0, v0] = FR[k - 1], [t1, v1] = FR[k];
+          v = v0 + (v1 - v0) * (t1 === t0 ? 0 : (t - t0) / (t1 - t0));
+          break;
+        }
+      }
+      const x = PX + (W - 2 * PX) * t, y = yOf(v);
+      d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1);
+    }
+    ideal = `<path d="${d}" fill="none" stroke="var(--gold2)" stroke-width="2" stroke-dasharray="6 4" opacity="0.7"/>`
+      + `<text x="${(PX + 8).toFixed(1)}" y="${(PY + 6).toFixed(1)}" fill="var(--gold2)" font-size="12">理想 ${esc(best.name)}</text>`;
+  }
+
+  let marks = '';
+  (arc.turnPoints || []).forEach((tp) => {
+    const x = xOf(tp.i), y = yOf(arc.ys[tp.i]);
+    marks += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="none" stroke="${tp.type === 'peak' ? 'var(--green)' : 'var(--red)'}" stroke-width="2" opacity="0.9"/>`;
+  });
+
+  const label = arc.flat ? '曲线近乎平铺' : (best ? `最贴合「${best.name}」 ${pct(best.fit)}%` : '');
+  return `<div class="chart-wrap">
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${n} 个事件的情绪曲线${label ? '，' + esc(label) : ''}。${(arc.turnPoints || []).length} 个转折点">
+    <line x1="${PX}" y1="${H - PY}" x2="${W - PX}" y2="${H - PY}" stroke="var(--line)"/>
+    <line x1="${PX}" y1="${PY}" x2="${PX}" y2="${H - PY}" stroke="var(--line)"/>
+    <line x1="${PX}" y1="${yOf(0.5).toFixed(1)}" x2="${W - PX}" y2="${yOf(0.5).toFixed(1)}" stroke="var(--line)" stroke-dasharray="2 4"/>
+    <text x="${(PX - 6).toFixed(1)}" y="${(PY + 4).toFixed(1)}" fill="var(--ink2)" font-size="12" text-anchor="end">+5</text>
+    <text x="${(PX - 6).toFixed(1)}" y="${(H - PY + 4).toFixed(1)}" fill="var(--ink2)" font-size="12" text-anchor="end">-5</text>
+    ${ideal}
+    ${dots}
+    ${marks}
+  </svg>
+  <div class="legend">
+    <span><i style="background:var(--gold)"></i>观测情绪</span>
+    ${best ? `<span><i style="background:var(--gold2)"></i>理想形状（${esc(best.name)} ${pct(best.fit)}%）</span>` : ''}
+    <span>起伏幅度 ${round1(arc.spread != null ? arc.spread * 10 : 0)}/10</span>
+    <span>转折点 ${(arc.turnPoints || []).length} 个</span>
+    <span>斜率 ${arc.momentum != null ? (arc.momentum > 0 ? '+' : '') + round1(arc.momentum) : '—'}</span>
+  </div></div>`;
+}
+
+function renderArc(a) {
+  const arc = a.arc;
+  const hint = $('arcHint');
+  if (hint) hint.textContent = a.empty || !arc.ok ? '' : `${arc.n} 个事件 · ${arc.flat ? '平铺' : '有起伏'}`;
+  if (a.empty || !arc.ok) {
+    $('curveBox').innerHTML = emptyHint(`至少 3 个事件才能看出弧线。当前 ${(S.state.events || []).length} 个——切到「编年史」记一事，或点顶部「示例账本」。`);
+    $('fitList').innerHTML = `<div class="hint muted">至少 3 个事件后给出七种故事形状的贴合度。</div>`;
+    return;
+  }
+  $('curveBox').innerHTML = arcSvg(arc);
+  $('fitList').innerHTML = (arc.fits || []).slice(0, 7).map((f, i) => `<div class="frow2 ${i === 0 && !arc.flat ? 'best' : ''}">
+      <span class="fname">${esc(f.name)}</span>
+      <span class="fnote">${esc(f.note || '')}</span>
+      <span class="fval">${pct(f.fit)}%</span>
+      <span class="fbar"><i style="width:${pct(f.fit)}%"></i></span>
+    </div>`).join('');
+}
+
+/* ---------- 编年史 ---------- */
+function renderChronicle() {
+  const evs = sortEvents(S.state.events || []);
+  const cnt = $('chronCount');
+  if (cnt) cnt.textContent = evs.length ? `共 ${evs.length} 件 · 按时间排序 · 点「改 / 删」维护` : '';
+  if (!evs.length) {
+    $('chronList').innerHTML = `<div class="card"><p class="muted">还没有事件。载入示例账本，或点「＋ 记一事」写下第一个改变过你的事件。</p></div>`;
+    return;
+  }
+  const chName = (id) => {
+    const c = (S.state.chapters || []).find((x) => x.id === id);
+    return c ? c.title : '散页';
+  };
+  $('chronList').innerHTML = evs.map((e, i) => {
+    const cls = e.valence >= 2 ? 'pos' : e.valence <= -2 ? 'neg' : 'zero';
+    const ths = (e.themes || []).map((t) => `<span class="echip thm">${esc(themeName(t))}</span>`).join('');
+    const turn = e.turn === 'redemption' ? '<span class="echip brk">↗ 救赎</span>'
+      : e.turn === 'contamination' ? '<span class="echip brk">↘ 污染</span>' : '';
+    const chars = (e.chars || []).map((id) => (S.state.characters || []).find((x) => x.id === id)).filter(Boolean).map((c) => c.name);
+    const body = e.body ? `<div class="ebody">${esc(e.body)}</div>` : '';
+    return `<div class="evi ${cls}" data-eid="${esc(e.id)}">
+      <div class="ecard">
+        <div class="ehead">
+          <span class="edate">${esc(e.date)}</span>
+          <span class="etitle">${esc(e.title)}</span>
+          <span class="echip" style="color:${valColor(e.valence)};border-color:${valColor(e.valence)}">${e.valence > 0 ? '+' : ''}${e.valence} ${esc(valName(e.valence))}</span>
+        </div>
+        ${body}
+        <div class="emeta">
+          <span class="echip">${esc(agencyName(e.agency))}</span>
+          ${turn}${ths}
+          <span class="echip">${esc(chName(e.ch))}</span>
+          ${chars.length ? `<span class="echip">在场：${esc(chars.join('、'))}</span>` : ''}
+          <span class="eops">
+            <button class="emini" type="button" data-edit="${esc(e.id)}">改</button>
+            <button class="emini del" type="button" data-del="${esc(e.id)}">删</button>
+          </span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- 章节 ---------- */
+function renderChapters(a) {
+  const ch = a.chapters;
+  $('gapList').innerHTML = ch.gaps.length
+    ? ch.gaps.map((g) => `<div class="gapline">叙事空白：${esc(fmtDate(g.after.date))} → ${esc(fmtDate(g.before.date))}，约 ${Math.round(g.days / 30)} 个月没有任何事件。补一个当时最小的动作，也算数。</div>`).join('')
+    : '';
+  if (!ch.n) {
+    $('chapList').innerHTML = `<div class="card"><p class="muted">还没有章节。章节是「这段时间你在写什么」的分段——点「＋ 开一章」，或载入示例账本参考四段式。</p></div>`;
+    return;
+  }
+  const evOf = (id) => (S.state.events || []).filter((e) => e.ch === id).sort((x, y) => String(x.date) < String(y.date) ? -1 : 1);
+  $('chapList').innerHTML = ch.list.map((c) => {
+    const evs = evOf(c.id);
+    return `<div class="chap">
+      <div class="ct">${esc(c.title)} <span class="muted small">${c.count} 件</span></div>
+      <div class="cmeta">${esc(c.first || c.start || '—')} → ${esc(c.last || c.end || '—')}
+        · 平均情绪 ${c.avg == null ? '—' : round1(c.avg)}
+        · 自我推动 ${c.selfRatio == null ? '—' : pct(c.selfRatio) + '%'}
+        · 主主题 ${c.topTheme ? esc(themeName(c.topTheme)) : '—'}</div>
+      <div class="clist">${evs.map((e) => `<div class="cline"><span class="d">${esc(e.date)}</span><span>${esc(e.title)}</span><span style="color:${valColor(e.valence)}">${e.valence > 0 ? '+' : ''}${e.valence}</span></div>`).join('') || '<div class="cline muted">这一章还没有事件。</div>'}</div>
+    </div>`;
+  }).join('') + (ch.orphans.length
+    ? `<div class="card" style="margin-top:8px"><div class="muted small">${ch.orphans.length} 个事件尚未归章（散页）：${ch.orphans.map((e) => esc(e.title)).join('、')}</div></div>` : '');
+}
+
+/* ---------- 人物 ---------- */
+function renderCast(a) {
+  const c = a.cast;
+  if (!c.n) {
+    $('castList').innerHTML = `<div class="card" style="grid-column:1/-1"><p class="muted">还没有人物。点「＋ 添一人」，并在事件里勾选「在场人物」。</p></div>`;
+    return;
+  }
+  $('castList').innerHTML = c.list.map((p) => {
+    const wPct = Math.round(clamp((p.warmth + 2) / 4, 0, 1) * 100);
+    const wColor = p.warmth >= 1 ? 'var(--green)' : p.warmth >= 0 ? 'var(--gold)' : 'var(--red)';
+    return `<div class="castcard">
+      <div class="avatar">${esc(String(p.name || '?').slice(0, 1))}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap">
+          <span class="cn">${esc(p.name)}</span>
+          <span class="wtag" style="color:${wColor};border-color:${wColor}">温度 ${p.warmth > 0 ? '+' : ''}${p.warmth}°</span>
+          ${p.count === 0 ? '<span class="wtag" style="color:var(--amber);border-color:var(--amber)">未出场</span>' : ''}
+        </div>
+        <div class="cm">${p.count} 次出场 · 均 ${p.count ? round1(p.avg) : '—'} · 高光 ${p.high} / 低谷 ${p.low} · 最后 ${esc(p.last || '—')}</div>
+        <div class="wbar"><i style="width:${wPct}%;background:${wColor}"></i><span class="mid" style="left:50%"></span></div>
+        ${p.note ? `<div class="cm" style="margin-top:6px">${esc(p.note)}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- 主题 ---------- */
+function renderThemes(a) {
+  const t = a.themes;
+  const hint = $('themeHint');
+  if (hint) hint.textContent = t.used.length ? `熵 ${pct(t.entropy)}% · 聚焦 ${pct(t.focus)}%` : '';
+  if (!t.used.length) {
+    $('themeList').innerHTML = emptyHint('还没有主题。主题是「这件事其实在写什么」——记事件时勾选 1-2 个。');
+    $('themeVerdict').innerHTML = '';
+    return;
+  }
+  const max = Math.max(...t.list.map((r) => r.count), 1);
+  $('themeList').innerHTML = t.list.map((r) => `<div class="trow">
+      <span class="tname"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:${r.color}"></i>${esc(r.name)}</span>
+      <span class="tbar"><i style="width:${Math.round((r.count / max) * 100)}%;background:${r.color}"></i></span>
+      <span class="tv">${r.count} 次 · ${round1(r.avg)}</span>
+    </div>`).join('');
+  const ag = a.agency;
+  const dominant = ag.dominant && ag.dominant.ratio > 0 ? agencyName(ag.dominant.id) : '未定';
+  const kv = [
+    ['署名主题', t.signature ? `${t.signature.name}（${t.signature.count} 次）` : '—'],
+    ['幽灵主题', t.haunting ? `${t.haunting.name}（均 ${round1(t.haunting.avg)}）` : '无'],
+    ['主题熵', `${pct(t.entropy)}%（越高越散）`],
+    ['主线聚焦', `${pct(t.focus)}%`],
+    ['主角倾向', `${dominant} · 自我推动 ${pct(ag.selfRatio)}%`],
+    ['自利归因', ag.nHigh >= 2 && ag.nLow >= 2 ? `${ag.bias > 0 ? '+' : ''}${pct(ag.bias)}%` : '样本不足'],
+  ];
+  $('themeVerdict').innerHTML = kv.map(([k, v]) => `<span class="muted">${esc(k)}</span><span>${esc(v)}</span>`).join('');
+}
+
+/* ---------- 下一章 ---------- */
+function renderNext(a) {
+  const p = predictNext(S.state, a);
+  const confColor = p.reliability === '较高' ? 'var(--green)' : p.reliability === '中等' ? 'var(--amber)' : 'var(--red)';
+  $('predBox').innerHTML = `<div class="vtext" style="margin-top:0">${esc(p.text)}</div>
+    <div style="margin-top:10px"><span class="muted">预测可靠度：</span><b style="color:${confColor}">${esc(p.reliability)}（${pct(p.confidence)}%）</b>
+      <span class="muted small">· 由历史事件数决定，样本越少越不该当真</span></div>
+    <div class="statrow">
+      <div class="stat"><div class="n">${p.valence > 0 ? '+' : ''}${p.valence}</div><div class="l">预期情绪</div></div>
+      <div class="stat"><div class="n">${p.momentum > 0 ? '+' : ''}${p.momentum}</div><div class="l">当前斜率</div></div>
+      <div class="stat"><div class="n" style="font-size:16px">${esc(agencyName(p.agency))}</div><div class="l">预期推动者</div></div>
+      <div class="stat"><div class="n" style="font-size:16px">${esc(p.shape)}</div><div class="l">延续形状</div></div>
+    </div>`;
+  renderAudit(a, p);
+}
+
+function renderAudit(a, p) {
+  const card = $('auditCard');
+  const out = $('auditOut');
+  const prompts = $('promptOut');
+  if (!S.draft) {
+    if (card) card.hidden = true;
+    if (out) out.innerHTML = '';
+    if (prompts) prompts.innerHTML = '';
+    return;
+  }
+  const r = auditDraft(S.state, S.draft, a);
+  if (card) card.hidden = false;
+  const lvlColor = r.level === '复读' ? 'var(--ink2)' : r.level === '延展' ? 'var(--green)' : 'var(--red)';
+  if ($('auditHint')) $('auditHint').textContent = `${r.level} · 惯性 ${r.inertia}%`;
+  out.innerHTML = `<div class="vtext" style="margin-top:0;border-left-color:${lvlColor}">
+      <b>${esc(r.level)} · 惯性 ${r.inertia}%</b>　「${esc(S.draft.title || '（无题）')}」预期情绪 ${S.draft.valence}，外推 ${r.pred.valence}（差 ${round1(r.gap)}）。
+    </div>
+    ${r.notes.map((n) => `<div class="audit-note ${esc(n.type === 'risk' ? 'risk' : n.type === 'good' ? 'good' : 'info')}">${esc(n.text)}</div>`).join('')}`;
+  prompts.innerHTML = (r.prompts || []).map((x) => `<div class="prompt">${esc(x)}</div>`).join('')
+    || `<div class="muted small">暂无额外提示。</div>`;
+}
+
+/* ---------- 草稿表单 ---------- */
+function initDraftForm() {
+  $('df-agency').innerHTML = AGENCIES.map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+  $('df-themes').innerHTML = THEMES.map((t) => `<button class="echip thm" type="button" data-dtheme="${esc(t.id)}" aria-pressed="false">${esc(t.name)}</button>`).join('');
+  $('df-emo').addEventListener('input', () => { $('df-emo-out').textContent = $('df-emo').value; });
+  $('df-themes').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-dtheme]');
+    if (!b) return;
+    b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+  });
+  $('draftForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = $('df-title').value.trim();
+    if (!title) { toast('先给这一章一个标题'); $('df-title').focus(); return; }
+    const themes = [...$('df-themes').querySelectorAll('[data-dtheme]')]
+      .filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.dtheme);
+    S.draft = {
+      title,
+      body: $('df-body').value.trim(),
+      valence: clamp(+$('df-emo').value || 0, -5, 5),
+      agency: $('df-agency').value,
+      themes,
+    };
+    renderAll();
+    toast('草稿已审校，见下方「审校结果」');
+    if ($('auditCard') && $('auditCard').scrollIntoView) $('auditCard').scrollIntoView({ block: 'nearest' });
+  });
+}
+
+/* ---------- 事件弹窗 ---------- */
+function openEventDlg(ev) {
+  const e = ev || {};
+  S.editingId = e.id || null;
+  S.dlgThemes = (e.themes || []).slice();
+  S.dlgChars = (e.chars || []).slice();
+  $('ef-date').value = e.date || todayStr();
+  $('ef-date').max = todayStr();
+  $('ef-title').value = e.title || '';
+  $('ef-body').value = e.body || '';
+  $('ef-emo').value = e.valence != null ? e.valence : 0;
+  $('ef-emo-out').textContent = $('ef-emo').value;
+  $('ef-agency').innerHTML = AGENCIES.map((a) => `<button type="button" class="segbtn" data-eagency="${esc(a.id)}" aria-pressed="${(e.agency || 'self') === a.id}">${esc(a.name)}</button>`).join('');
+  $('ef-turn').innerHTML = TURNS.map((t) => `<button type="button" class="segbtn" data-eturn="${esc(t.id)}" aria-pressed="${(e.turn || 'none') === t.id}">${esc(t.name)}</button>`).join('');
+  const chs = S.state.chapters || [];
+  $('ef-ch').innerHTML = `<option value="">（散页）</option>` + chs.map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('');
+  $('ef-ch').value = chs.some((c) => c.id === e.ch) ? e.ch : '';
+  fillChips($('ef-themes'), THEMES, S.dlgThemes, 'themes');
+  fillChips($('ef-chars'), S.state.characters || [], S.dlgChars, 'chars');
+  $('eventDlgTitle').textContent = ev ? '修改这笔事件' : '记一事';
+  $('eventDlg').showModal();
+  setTimeout(() => $('ef-title').focus(), 40);
+}
+function fillChips(box, items, chosen, kind) {
+  box.innerHTML = items.map((it) => `<button type="button" class="echip" data-${kind === 'themes' ? 'ethm' : 'echr'}="${esc(it.id)}" aria-pressed="${chosen.includes(it.id)}">${esc(it.name)}</button>`).join('');
+}
+function segVal(box, attr) {
+  const b = box.querySelector(`[data-${attr}][aria-pressed="true"]`);
+  return b ? b.dataset[attr] : null;
+}
+function setSeg(box, attr, id) {
+  box.querySelectorAll(`[data-${attr}]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[attr] === id)));
+}
+function closeDlg(id) { const d = $(id); if (d && d.open) d.close(); }
+
+function saveEvent() {
+  const title = $('ef-title').value.trim();
+  if (!title) { toast('请填写标题'); $('ef-title').focus(); return; }
+  const date = $('ef-date').value || todayStr();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('日期格式不合法'); return; }
+  const ev = {
+    id: S.editingId || uid(),
+    date,
+    title: title.slice(0, 120),
+    body: $('ef-body').value.trim().slice(0, 2000),
+    valence: clamp(+$('ef-emo').value || 0, -5, 5),
+    agency: segVal($('ef-agency'), 'eagency') || 'self',
+    turn: segVal($('ef-turn'), 'eturn') || 'none',
+    themes: S.dlgThemes.slice(),
+    ch: $('ef-ch').value || null,
+    chars: S.dlgChars.slice(),
+  };
+  if (S.editingId) S.state.events = (S.state.events || []).map((x) => (x.id === S.editingId ? ev : x));
+  else { S.state.events = S.state.events || []; S.state.events.push(ev); }
+  persist(); closeDlg('eventDlg'); renderAll();
+  toast(S.editingId ? '事件已更新' : '事件已记下');
+  S.editingId = null;
+}
+
+/* ---------- 章节 / 人物弹窗（新增） ---------- */
+function saveChapter() {
+  const title = $('cf-title').value.trim();
+  if (!title) { toast('请填写章名'); $('cf-title').focus(); return; }
+  S.state.chapters = S.state.chapters || [];
+  S.state.chapters.push({
+    id: uid(), title: title.slice(0, 60),
+    start: $('cf-start').value || '', end: $('cf-end').value || '',
+  });
+  persist(); closeDlg('chapDlg'); renderAll(); toast('已开一章');
+}
+function saveChar() {
+  const name = $('hf-name').value.trim();
+  if (!name) { toast('请填写姓名'); $('hf-name').focus(); return; }
+  S.state.characters = S.state.characters || [];
+  S.state.characters.push({
+    id: uid(), name: name.slice(0, 40),
+    warmth: clamp(+$('hf-warmth').value || 0, -2, 2),
+    note: $('hf-note').value.trim().slice(0, 200),
+  });
+  persist(); closeDlg('charDlg'); renderAll(); toast('已添一人');
+}
+
+/* ---------- 确认弹窗 ---------- */
+function askConfirm(text, onOk) {
+  $('confirmText').textContent = text;
+  S.confirmAction = onOk;
+  $('confirmDlg').showModal();
+}
+
+/* ---------- 导出 / 导入 ---------- */
+function doExport() {
+  const blob = new Blob([JSON.stringify(S.state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `saga-${todayStr()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 800);
+  toast(`已导出：${(S.state.events || []).length} 个事件`);
+}
+function bindImport() {
+  $('importFile').addEventListener('change', () => {
+    const file = $('importFile').files && $('importFile').files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result));
+        if (!data || !Array.isArray(data.events)) throw new Error('not saga json');
+        S.demo = false;                    // 导入一律落真实账本
+        S.state = sanitize(data); persist(); renderAll();
+        syncDemoBadge();
+        toast(`导入成功：${(S.state.events || []).length} 个事件`);
+      } catch (e) { toast('导入失败：JSON 解析出错'); }
+      $('importFile').value = '';
+    };
+    reader.onerror = () => { toast('导入失败：文件读取错误'); $('importFile').value = ''; };
+    reader.readAsText(file);
+  });
+}
+
+/* ---------- 页签 / 主题 ---------- */
+function syncDemoBadge() {
+  const btn = $('demoBadge');
+  if (!btn) return;
+  btn.hidden = false;
+  btn.textContent = S.demo ? '退出示例' : '示例账本';
+  btn.title = S.demo
+    ? '退出示例，回到你自己的账本（示例数据会被清除）'
+    : '示例账本：随便玩，不会写入你的真实数据';
+}
+function switchTab(t) {
+  S.tab = t;
+  document.querySelectorAll('[role="tab"]').forEach((b) => {
+    const on = b.id === `tab-${t}`;
+    b.setAttribute('aria-selected', String(on));
+    b.setAttribute('tabindex', on ? '0' : '-1');
+  });
+  document.querySelectorAll('[role="tabpanel"]').forEach((p) => {
+    p.hidden = p.id !== `panel-${t}`;
+  });
+}
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const dark = theme !== 'light';
+  const btn = $('themeBtn');
+  btn.textContent = dark ? '☀' : '☾';
+  btn.setAttribute('aria-label', `切换到${dark ? '浅' : '深'}色主题`);
+  btn.setAttribute('title', `切换到${dark ? '浅' : '深'}色主题`);
+  try { localStorage.setItem('saga.theme', theme); } catch (e) { /* */ }
+}
+
+/* ---------- 总渲染 ---------- */
+function renderAll() {
+  let a;
+  try { a = analyze(S.state); } catch (e) { a = null; }
+  if (!a) return;
+  renderOverview(a);
+  renderArc(a);
+  renderChronicle();
+  renderChapters(a);
+  renderCast(a);
+  renderThemes(a);
+  renderNext(a);
+}
+
+/* ---------- init ---------- */
+function init() {
+  S.state = loadState();
+
+  let theme = 'dark';
+  try {
+    theme = localStorage.getItem('saga.theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  } catch (e) { /* */ }
+  applyTheme(theme);
+  $('themeBtn').addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
+
+  const demoBtn = $('demoBadge');
+  syncDemoBadge();
+  demoBtn.addEventListener('click', () => {
+    if (S.demo) {
+      askConfirm('退出示例账本？示例期间记下的内容会被清除，你自己的账本原样回来。', () => {
+        clearStore(DEMO_KEY);
+        S.demo = false;
+        S.state = loadState();
+        syncDemoBadge(); renderAll();
+        toast('已退出示例，回到你自己的账本');
+      });
+      return;
+    }
+    askConfirm('载入示例账本会切到独立的示例存储（示例只在本机浏览器，不会上传，也不会覆盖你的真实账本）。继续？', () => {
+      S.demo = true;
+      S.state = demoState(); persist(); syncDemoBadge(); renderAll();
+      toast('已载入示例账本：14 个事件、4 章、4 人物');
+    });
+  });
+
+  $('exportBtn').addEventListener('click', doExport);
+  $('importBtn').addEventListener('click', () => $('importFile').click());
+  bindImport();
+
+  document.querySelectorAll('[role="tab"]').forEach((b) => {
+    b.addEventListener('click', () => switchTab(b.id.replace(/^tab-/, '')));
+    b.addEventListener('keydown', (e) => {
+      const tabs = [...document.querySelectorAll('[role="tab"]')];
+      const i = tabs.indexOf(b);
+      let j = i;
+      if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = tabs.length - 1;
+      else return;
+      e.preventDefault(); tabs[j].focus(); switchTab(tabs[j].id.replace(/^tab-/, ''));
+    });
+  });
+
+  $('addEventBtn').addEventListener('click', () => openEventDlg());
+  $('addChapBtn').addEventListener('click', () => { $('chapForm').reset(); $('chapDlg').showModal(); });
+  $('addCharBtn').addEventListener('click', () => { $('charForm').reset(); $('hf-warmth-out').textContent = '0'; $('charDlg').showModal(); });
+  $('hf-warmth').addEventListener('input', () => { $('hf-warmth-out').textContent = $('hf-warmth').value; });
+  $('ef-emo').addEventListener('input', () => { $('ef-emo-out').textContent = $('ef-emo').value; });
+
+  $('eventForm').addEventListener('submit', (e) => { e.preventDefault(); saveEvent(); });
+  $('chapForm').addEventListener('submit', (e) => { e.preventDefault(); saveChapter(); });
+  $('charForm').addEventListener('submit', (e) => { e.preventDefault(); saveChar(); });
+
+  $('confirmOk').addEventListener('click', () => {
+    const fn = S.confirmAction; S.confirmAction = null;
+    closeDlg('confirmDlg');
+    if (fn) fn();
+  });
+
+  // 关闭按钮 / 取消
+  document.body.addEventListener('click', (e) => {
+    const close = e.target.closest('[data-close]');
+    if (close) { closeDlg(close.dataset.close); return; }
+    const edit = e.target.closest('[data-edit]');
+    if (edit) {
+      const ev = (S.state.events || []).find((x) => x.id === edit.dataset.edit);
+      if (ev) openEventDlg(ev);
+      return;
+    }
+    const del = e.target.closest('[data-del]');
+    if (del) {
+      const ev = (S.state.events || []).find((x) => x.id === del.dataset.del);
+      if (!ev) return;
+      askConfirm(`删除这笔事件？「${ev.title}」删除后不可恢复。`, () => {
+        S.state.events = (S.state.events || []).filter((x) => x.id !== ev.id);
+        persist(); renderAll(); toast('已删除');
+      });
+      return;
+    }
+    // 事件弹窗内的分段按钮 / chips
+    const seg = e.target.closest('[data-eagency]');
+    if (seg) { setSeg($('ef-agency'), 'eagency', seg.dataset.eagency); return; }
+    const sturn = e.target.closest('[data-eturn]');
+    if (sturn) { setSeg($('ef-turn'), 'eturn', sturn.dataset.eturn); return; }
+    const thm = e.target.closest('[data-ethm]');
+    if (thm) {
+      const id = thm.dataset.ethm; const i = S.dlgThemes.indexOf(id);
+      if (i >= 0) S.dlgThemes.splice(i, 1); else S.dlgThemes.push(id);
+      thm.setAttribute('aria-pressed', String(S.dlgThemes.includes(id))); return;
+    }
+    const chr = e.target.closest('[data-echr]');
+    if (chr) {
+      const id = chr.dataset.echr; const i = S.dlgChars.indexOf(id);
+      if (i >= 0) S.dlgChars.splice(i, 1); else S.dlgChars.push(id);
+      chr.setAttribute('aria-pressed', String(S.dlgChars.includes(id))); return;
+    }
+  });
+
+  initDraftForm();
+  switchTab('overview');
+  renderAll();
+  // 版本号写进 footer
+  const f = document.querySelector('footer');
+  if (f && sagaVersion) f.textContent = f.textContent.replace('v1.0.0', sagaVersion);
+}
+
+init();
+
+if (typeof boot === "function") boot();</script>
+</body>
+</html>

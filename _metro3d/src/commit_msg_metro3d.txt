@@ -1,0 +1,34 @@
+feat(diy): 新增「上海地铁 9 号线 · 地下三维立体图」并接入 DIY 专栏
+
+页面：/web/metro3d/（产物 /var/www/aihot-v2/metro3d/index.html，62 KB 单文件零依赖）
+
+一、页面本体（diy_apps/metro3d.index.html 为源码副本）
+- 自研 Canvas 2D 透视投影 + 画家算法深度排序，不引入 Three.js；
+  35 站 / 64.4 km，按官方累计里程与区段走向方位角还原线路走势（比例 1:1）。
+- 埋深依据车站结构形式（地下 N 层 / 高架）推算，世纪大道 16.36 m 用公开实测；
+  宜山路 -30.5 m 为全线最深。纵向放大倍数可调（桌面 ×240，竖屏 ×520），
+  页面「数据说明」明示为示意值。
+- 交互：拖拽旋转（含惯性）、滚轮/双指缩放、点击站点出详情卡、
+  四视角预设（立体/沿线/侧视/俯视，随线路主轴自动对齐）、五图层开关、键盘快捷键。
+- 移动端：竖屏底栏抽屉；面板展开时隐藏图例与站点卡，避免浮层叠压。
+- 扩展位：CITIES.cities→lines→stations 结构，追加线路即多线叠加并按 color 区分。
+
+二、生成器登记（build_v2/render.py）
+- DIY_ARTICLES 首条新增卡片，chip=「数据可视化」→ 落在「专栏文章」区块
+  （不塞进「AI 应用」：它是前端可视化作品，不是 AI 应用，也避免触发
+  DIY_APP_CATS 全覆盖断言）。
+- APP_ICONS 新增深度剖面图标；「专栏文章」副标题补「/ 可视化」。
+
+三、QA（_qa/qa_metro3d.mjs，21 项断言）
+运行：export PATH=/root/.nvm/versions/node/v22.22.3/bin:$PATH
+      CHROME_BIN=/usr/bin/google-chrome node _qa/qa_metro3d.mjs
+覆盖：全部站点在取景框内、深度极值与真实结构一致、点击弹卡、缩放/旋转、
+      视角预设、图层开关、夸张滑块、键盘、单帧 draw 耗时（0.79 ms）、
+      移动端 390×844 无横向溢出、面板展开不超视口。
+
+四、发布链路要点
+- /web/ 由 server 级 location 以 alias /var/www/aihot-v2/ 兜底，子目录直接可访问，
+  未改 nginx；CSP 已含 script-src 'unsafe-inline'，内联脚本不受影响。
+- 站点构建的 normalize_font_size 会把 <12px 字号统一抬到 12px，
+  源码已按 12px 下限写好 → 连跑两次构建产物 md5 不变（506569d4…）。
+- 一并入库此前已部署但未提交的三个图标与分类项（漂 / 审计仪 / 实验台）。

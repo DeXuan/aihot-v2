@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>COMMIT 提交 · 你今天提交了什么</title>
+<style>
+:root{
+  --bg:#070a0f; --panel:#0d1420; --panel2:#111a2a; --line:#ffffff14;
+  --tx:#d7e1f0; --tx2:#8b9bb4; --accent:#fbbf24; --red:#fb7185; --green:#4ade80;
+  --repo-health:#4ade80; --repo-work:#60a5fa; --repo-learn:#a78bfa; --repo-social:#f472b6;
+  --hl0:#ffffff0a; --hl1:#052e16; --hl2:#14532d; --hl3:#16a34a; --hl4:#4ade80;
+  --ff:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font-family:var(--ff);font-size:12px;line-height:1.6;}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 60px;position:relative}
+header{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#14532d,#166534);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo svg{width:26px;height:26px}
+h1{font-size:18px;letter-spacing:2px}
+h1 small{display:block;font-size:12px;color:var(--tx2);letter-spacing:1px;font-weight:400;margin-top:2px}
+.subtitle{color:var(--tx2);font-size:12px;flex:1;min-width:200px}
+
+.grid{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+@media (max-width:840px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative;overflow:hidden}
+.card h2{font-size:12px;color:var(--tx2);letter-spacing:1.5px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h2::before{content:'';width:3px;height:12px;background:var(--accent);border-radius:2px;display:inline-block}
+.card.full{grid-column:1/-1}
+.card h2 .search{margin-left:auto}
+
+.empty{color:var(--tx2);padding:24px;text-align:center}
+.hint{color:var(--tx2);font-size:12px;margin-top:8px}
+
+/* 判读卡 */
+#summaryCard{border-left:3px solid var(--accent);background:var(--panel2)}
+.sum-row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.sum-block{display:flex;flex-direction:column;gap:2px}
+.sum-lbl{color:var(--tx2);font-size:12px}
+#todaySumBox{font-size:34px;color:var(--accent);line-height:1.1;font-weight:700}
+#todaySumBox.zero{color:var(--tx2)}
+.s-num{font-size:34px;color:var(--accent);line-height:1.1;font-weight:700}
+.s-lbl{color:var(--tx2);font-size:12px}
+.s-sub{color:var(--tx2);font-size:12px}
+.v-text{color:var(--tx2);font-size:12px;line-height:1.8;margin-bottom:12px}
+.v-text b{color:var(--tx)}
+.v-text.muted{color:var(--tx2)}
+
+/* 四仓卡片 */
+.repo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.repo-grid{grid-template-columns:1fr}}
+.repo-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;position:relative;overflow:hidden}
+.repo-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.repo-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.repo-name{font-size:14px;font-weight:700}
+.repo-val{font-size:28px;line-height:1;margin-left:auto;color:var(--repo-color,#fff)}
+.repo-ctrl{display:flex;gap:8px;align-items:center}
+.repo-ctrl button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.repo-ctrl button.inc{border-color:var(--repo-color,#fff);color:var(--repo-color,#fff)}
+.repo-ctrl button.dec{border-color:var(--line);color:var(--tx2)}
+.repo-ctrl button:hover{filter:brightness(1.2)}
+.repo-ctrl button:disabled{opacity:.4;cursor:not-allowed}
+.repo-note{margin-top:10px;width:100%;background:var(--panel);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:6px 8px;font:inherit;font-size:12px}
+.repo-note::placeholder{color:var(--tx2)}
+.repo-tag{font-size:12px;color:var(--tx2);margin-top:6px}
+.repo-tag b{color:var(--repo-color,#fff)}
+.repo-tag b.stale{color:var(--red)}
+
+/* 判读建议 */
+.v-advice{margin-top:10px;padding:8px 10px;background:#fbbf2410;border-left:2px solid var(--accent);border-radius:0 6px 6px 0;font-size:12px;color:var(--tx);line-height:1.7}
+.v-advice-lbl{color:var(--accent);margin-right:6px;font-weight:700}
+
+/* 周趋势 */
+.trend-chart{display:flex;gap:10px;align-items:flex-end;height:96px;margin-top:4px}
+.trend-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.trend-bar{width:100%;border-radius:4px 4px 0 0;background:#fbbf2455;min-height:2px}
+.trend-bar.now{background:var(--accent)}
+.trend-bar.zero{background:#ffffff12}
+.trend-lbl{font-size:12px;color:var(--tx2);white-space:nowrap}
+.trend-meta{margin-top:8px;font-size:12px;color:var(--tx2)}
+
+/* 日期按钮 */
+.date-btn{background:none;border:none;color:var(--tx2);font:inherit;font-size:12px;cursor:pointer;padding:4px 2px;min-height:24px;text-decoration:underline;text-decoration-color:#ffffff26;text-underline-offset:3px}
+.date-btn:hover{color:var(--accent);text-decoration-color:var(--accent)}
+td.tot{font-weight:700;color:var(--tx)}
+[data-theme="light"] .trend-bar{background:#b4530933}
+[data-theme="light"] .trend-bar.now{background:var(--accent)}
+[data-theme="light"] .trend-bar.zero{background:#00000010}
+
+/* 按日编辑弹窗 */
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal.open{display:flex}
+.modal-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:100%;max-width:440px;max-height:90vh;overflow:auto;position:relative}
+.modal-box h3{font-size:14px;margin-bottom:12px;color:var(--tx)}
+.day-body{display:flex;flex-direction:column;gap:8px}
+.day-row{display:grid;grid-template-columns:40px 32px 34px 32px 1fr;gap:6px;align-items:center}
+.day-name{font-size:12px;color:var(--tx2)}
+.day-val{font-size:14px;font-weight:700;text-align:center;color:var(--accent)}
+.day-dec,.day-inc{width:32px;height:32px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--tx);font-size:14px;cursor:pointer;line-height:1}
+.day-dec:hover,.day-inc:hover{border-color:var(--accent);color:var(--accent)}
+.day-note{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:6px 8px;font:inherit;font-size:12px;min-width:0;min-height:32px}
+.day-foot{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.day-foot button{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:8px 12px;font:inherit;font-size:12px;min-height:32px;cursor:pointer}
+.day-foot button:hover{border-color:var(--accent);color:var(--accent)}
+.day-foot .primary{background:var(--accent);color:#1a1205;border-color:transparent;font-weight:700}
+.day-foot .primary:hover{color:#1a1205;filter:brightness(1.1)}
+[data-theme="light"] .day-foot .primary{background:#d97706;color:#1a1205}
+.day-foot .mini-danger{color:var(--red);border-color:#fb718544}
+.day-foot .mini-danger:hover{border-color:var(--red);color:var(--red)}
+.day-foot .mini-danger:disabled{opacity:.4;cursor:not-allowed}
+.day-sum{font-size:12px;color:var(--tx2);margin-right:auto}
+.day-tag-wrap{display:flex;flex-direction:column;gap:4px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.day-tag-lbl{font-size:12px;color:var(--tx2)}
+.day-tag{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:8px;font:inherit;font-size:12px;min-height:32px}
+.day-tag::placeholder{color:var(--tx2)}
+
+/* 里程碑 */
+.tag-list{display:flex;flex-wrap:wrap;gap:8px}
+.tag-item{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid #fbbf2444;border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;color:var(--tx);cursor:pointer;min-height:32px}
+.tag-item:hover{border-color:var(--accent);color:var(--accent)}
+.tag-name{font-weight:700}
+.tag-date{color:var(--tx2)}
+.tag-empty{color:var(--tx2);font-size:12px;line-height:1.8}
+.heat-cell.tagged{stroke:var(--accent);stroke-width:1.5}
+
+/* 空表引导 */
+.empty-cell{color:var(--tx2);text-align:center!important;padding:20px 12px!important;white-space:normal!important;line-height:1.8}
+
+/* 手机：历史表改成紧凑逐日卡（日期 + 四仓色块 + 备注压成 2 行），不再需要横向滚动 */
+.m-sum,.m-chips,.m-note{display:none}
+@media (max-width:560px){
+  #tableBox thead{display:none}
+  #tableBox table,#tableBox tbody{display:block;width:100%}
+  #tableBox tr{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
+  #tableBox tr:hover td{background:none}
+  #tableBox td{display:none;border:none;padding:0;white-space:normal}
+  #tableBox td.date-cell{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0}
+  #tableBox td.date-cell::before{content:none}
+  #tableBox td.act{display:block;flex-shrink:0}
+  #tableBox td.act::before{content:none}
+  #tableBox td.empty-cell{display:block;width:100%}
+  #tableBox td.empty-cell::before{content:none}
+  .date-btn{text-decoration:none;font-size:12px;color:var(--tx);min-height:24px}
+  .m-sum{display:inline;font-size:12px;color:var(--accent);flex-shrink:0}
+  .m-chips{display:flex;gap:4px;flex-shrink:0}
+  .m-chip{font-size:12px;line-height:1.4;padding:0 5px;border-radius:4px;color:var(--c);border:1px solid var(--c);background:transparent}
+  .m-note{display:block;width:100%;font-size:12px;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #tableBox .note-cell{display:none}
+}
+.day-x{position:absolute;top:8px;right:8px;width:32px;height:32px;padding:0!important;font-size:18px;line-height:1}
+
+/* 热力图 */
+/* 热力图：左侧竖排星期标签，每行高度 = 格 11px + 间距 2px，逐行对齐 */
+.heat-scroll{overflow-x:auto;padding-bottom:4px}
+.heat-row{display:inline-flex;gap:6px;min-width:max-content}
+.heat-days{display:flex;flex-direction:column;gap:2px;flex-shrink:0}
+.heat-days span{height:11px;line-height:11px;font-size:12px;color:var(--tx2);text-align:right;min-width:12px}
+.heat-grid{display:block}
+.heat-svg{display:block}
+.heat-cell{cursor:pointer;transition:filter .15s}
+.heat-cell:hover{filter:brightness(1.45);stroke:var(--accent);stroke-width:1}
+.heat-cell{fill:var(--hl0)}
+.heat-cell.future{opacity:.18}
+.heat-cell.l0{fill:var(--hl0)}
+.heat-cell.l1{fill:var(--hl1)}
+.heat-cell.l2{fill:var(--hl2)}
+.heat-cell.l3{fill:var(--hl3)}
+.heat-cell.l4{fill:var(--hl4)}
+.heat-leg{display:flex;gap:4px;align-items:center;margin-top:8px;font-size:12px;color:var(--tx2)}
+.heat-leg i{width:10px;height:10px;border-radius:2px;display:inline-block}
+
+/* 雷达 */
+#balRadar svg{display:block;max-width:300px;margin:0 auto}
+.radar-grid{fill:none;stroke:var(--line);stroke-width:1}
+.radar-axis{stroke:var(--line);stroke-width:1}
+.radar-lbl{fill:var(--tx2);font-size:12px;text-anchor:middle;dominant-baseline:middle}
+.radar-val{fill:var(--accent);fill-opacity:.22;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+#balStats{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.b-stat{background:#ffffff08;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;color:var(--tx)}
+
+/* 周报 */
+#weekStats .w-stat{font-size:14px;margin-bottom:4px}
+#weekStats .w-stat.up{color:var(--green)}
+#weekStats .w-stat.down{color:var(--red)}
+.w-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.w-row{display:flex;align-items:center;gap:8px}
+.w-repo{font-size:12px;color:var(--tx2);width:32px;flex-shrink:0}
+.w-track{display:block;height:8px;border-radius:4px;background:#ffffff12;flex:1;overflow:hidden}
+.w-bar{display:block;height:100%;border-radius:4px;background:var(--accent)}
+[data-theme="light"] .w-track{background:#00000010}
+.w-num{font-size:12px;color:var(--tx2);width:52px;text-align:right;flex-shrink:0}
+
+/* 成就 */
+.ach-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.ach-item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;filter:grayscale(1);transition:.2s}
+.ach-item.got{opacity:1;filter:none;border-color:#fbbf2466}
+.ach-item.got:hover{transform:translateY(-2px);box-shadow:0 2px 8px #0004}
+.ach-ico{font-size:18px;line-height:1}
+.ach-name{font-size:12px;color:var(--tx2)}
+
+/* 活跃度 + 节奏 */
+.act-num{font-size:30px;color:var(--accent);line-height:1.1;font-weight:700}
+.act-lbl{font-size:12px;color:var(--tx2);margin-top:4px}
+.rhythm-chart{display:flex;gap:8px;align-items:flex-end;height:100px;margin-top:8px}
+.rhythm-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.rhythm-bar{width:100%;border-radius:4px 4px 0 0;background:var(--accent);min-height:2px}
+.rhythm-lbl{font-size:12px;color:var(--tx2)}
+
+/* 表格 */
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:5px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--tx2);font-weight:400;font-size:12px}
+td:first-child{color:var(--tx2);text-align:left}
+tr:hover td{background:#ffffff06}
+td .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle}
+.note-cell{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.act{width:36px}
+.mini{background:none;border:1px solid var(--line);color:var(--red);border-radius:4px;min-width:32px;min-height:32px;font-size:12px;line-height:1}
+.mini:hover{background:#fb718522}
+td.c1{color:var(--hl3)}
+td.c2{color:var(--hl4)}
+td.c3{color:var(--green);font-weight:700}
+
+footer{margin-top:26px;color:var(--tx2);font-size:12px;border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+
+/* 工具栏 */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar button{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:8px 12px;font-size:12px;min-height:32px;cursor:pointer;font-family:var(--ff)}
+.toolbar button:hover{border-color:var(--accent);color:var(--accent)}
+.toolbar button:disabled{opacity:.4;cursor:not-allowed}
+.toolbar button:disabled:hover{border-color:var(--line);color:var(--tx)}
+.toolbar button.quick{background:linear-gradient(135deg,#14532d,#166534);color:#fff;border-color:transparent}
+.toolbar button.quick:hover{color:#fff;filter:brightness(1.15)}
+.search{font-size:12px}
+.search input{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:6px 8px;font:inherit;font-size:12px;width:150px;min-height:32px}
+.search input::placeholder{color:var(--tx2)}
+
+button,input{font-family:var(--ff)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#clearAll{color:var(--red)}
+#clearAll:hover{border-color:var(--red)}
+
+/* 入场动画 */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{animation:rise .35s ease both}
+.card:hover{border-color:#ffffff2e}
+
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#166534;color:#fff;padding:8px 18px;border-radius:8px;font-size:12px;opacity:0;transition:.3s;pointer-events:none;z-index:50}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+[data-theme="light"]{
+  --bg:#f4f6fa; --panel:#fff; --panel2:#f0f4fa; --line:#00000014; --tx:#16233a; --tx2:#5c6b82;
+  --accent:#b45309; --green:#15803d; --red:#b91c1c;
+  --repo-health:#15803d; --repo-work:#2563eb; --repo-learn:#7c3aed; --repo-social:#be185d;
+  --hl0:#f0fdf4; --hl1:#bbf7d0; --hl2:#86efac; --hl3:#4ade80; --hl4:#15803d;
+}
+[data-theme="light"] .b-stat{background:#ffffff80}
+[data-theme="light"] .heat-cell.l0{fill:#00000008}
+[data-theme="light"] .v-advice-lbl{color:#92400e}
+[data-theme="light"] td.c1{color:#15803d}
+[data-theme="light"] td.c2{color:#15803d}
+[data-theme="light"] td.c3{color:#15803d}
+
+/* 手机弹窗：媒体查询必须排在基础规则之后，否则同特异性会被 .day-note 的 min-width 覆盖 */
+@media (max-width:480px){
+  /* 手机改 flex 换行：grid 只有 4 条固定轨道（合计 156px），跨列也拿不到整行宽度 */
+  .day-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .day-name{width:40px}
+  .day-val{width:34px}
+  .day-note{flex:1 1 100%;margin-top:2px;width:100%}
+  .modal-box{padding:14px 12px}
+  .day-foot{gap:6px}
+  .day-foot button{padding:8px 10px}
+  .day-sum{width:100%;margin-bottom:4px}
+}
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/commit/"><meta name="description" content="COMMIT 提交 · 你今天提交了什么"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="COMMIT 提交 · 你今天提交了什么"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/commit/"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="COMMIT 提交 · 你今天提交了什么"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "COMMIT 提交 · 你今天提交了什么", "description": "COMMIT 提交 · 你今天提交了什么", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/commit/", "url": "https://恭喜发财888.cn:9006/web/commit/", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script>
+
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+</head>
+<body><main style="display:contents">
+<div class="wrap">
+  <header>
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#bbf7d0" stroke-width="1.4"><path d="M8 5h8M9 3v4M15 3v4M6 9h12M7 9l-2 4M17 9l2 4"/><path d="M6 13h12M9 13v6M12 13v6M15 13v6M7 21h10"/></svg></div>
+    <h1>COMMIT · 提交<small>把人生当成版本控制 · Commit your life</small></h1>
+    <div class="toolbar">
+      <button id="btnQuick" class="quick" title="快速记录今天">✏️ 快速记录</button>
+      <button id="btnToday" title="补记或修改某一天">📅 按日编辑</button>
+      <button id="loadDemo">载入示例</button>
+      <button id="btnUndo" title="无可撤销操作" disabled>↩ 撤销</button>
+      <button id="export">导出</button>
+      <button id="import">导入</button>
+      <button id="clearAll">清空</button>
+      <button id="themeToggle" title="切换主题">🌙</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card full" id="summaryCard">
+      <h2>判读</h2>
+      <div id="verdictBox"></div>
+      <div class="sum-row">
+        <div class="sum-block"><div class="sum-lbl">今日提交</div><div class="sum-num" id="todaySumBox"></div></div>
+        <div class="sum-block"><div class="sum-lbl">连续提交</div><div id="streakBox"></div></div>
+      </div>
+    </div>
+
+    <div class="card full" id="repoBox">
+      <h2>四仓提交 <span class="hint" style="margin-left:auto">每仓每天 0-3，＋循环撤销</span></h2>
+      <div class="repo-grid" id="repoGrid">
+        <div class="repo-card" data-repo="health" style="--repo-color:var(--repo-health)">
+          <div class="repo-head"><i class="repo-dot" style="background:var(--repo-health)"></i><span class="repo-name">健康</span><span class="repo-val" id="repo-health-val">0</span></div>
+          <div class="repo-ctrl">
+            <button class="dec" id="dec-health" aria-label="健康减一">−</button>
+            <button class="inc" id="inc-health" aria-label="健康加一">＋</button>
+          </div>
+          <div class="repo-tag"></div>
+          <input class="repo-note" id="note-health" type="text" maxlength="120" placeholder="备注（可选）">
+        </div>
+        <div class="repo-card" data-repo="work" style="--repo-color:var(--repo-work)">
+          <div class="repo-head"><i class="repo-dot" style="background:var(--repo-work)"></i><span class="repo-name">事业</span><span class="repo-val" id="repo-work-val">0</span></div>
+          <div class="repo-ctrl">
+            <button class="dec" id="dec-work" aria-label="事业减一">−</button>
+            <button class="inc" id="inc-work" aria-label="事业加一">＋</button>
+          </div>
+          <div class="repo-tag"></div>
+          <input class="repo-note" id="note-work" type="text" maxlength="120" placeholder="备注（可选）">
+        </div>
+        <div class="repo-card" data-repo="learn" style="--repo-color:var(--repo-learn)">
+          <div class="repo-head"><i class="repo-dot" style="background:var(--repo-learn)"></i><span class="repo-name">学习</span><span class="repo-val" id="repo-learn-val">0</span></div>
+          <div class="repo-ctrl">
+            <button class="dec" id="dec-learn" aria-label="学习减一">−</button>
+            <button class="inc" id="inc-learn" aria-label="学习加一">＋</button>
+          </div>
+          <div class="repo-tag"></div>
+          <input class="repo-note" id="note-learn" type="text" maxlength="120" placeholder="备注（可选）">
+        </div>
+        <div class="repo-card" data-repo="social" style="--repo-color:var(--repo-social)">
+          <div class="repo-head"><i class="repo-dot" style="background:var(--repo-social)"></i><span class="repo-name">关系</span><span class="repo-val" id="repo-social-val">0</span></div>
+          <div class="repo-ctrl">
+            <button class="dec" id="dec-social" aria-label="关系减一">−</button>
+            <button class="inc" id="inc-social" aria-label="关系加一">＋</button>
+          </div>
+          <div class="repo-tag"></div>
+          <input class="repo-note" id="note-social" type="text" maxlength="120" placeholder="备注（可选）">
+        </div>
+      </div>
+    </div>
+
+    <div class="card full" id="heatBox">
+      <h2>贡献热力图 <span class="hint" style="margin-left:auto">近 26 周</span></h2>
+      <div class="heat-scroll" tabindex="0" role="region" aria-label="贡献热力图（可横向滚动）">
+        <div class="heat-row">
+          <div class="heat-days" id="heatDays"></div>
+          <div id="heatGrid" class="heat-grid"></div>
+        </div>
+      </div>
+      <div class="heat-leg"><span>少</span><i class="l0" style="background:var(--hl0)"></i><i class="l1" style="background:var(--hl1)"></i><i class="l2" style="background:var(--hl2)"></i><i class="l3" style="background:var(--hl3)"></i><i class="l4" style="background:var(--hl4)"></i><span>多</span></div>
+    </div>
+
+    <div class="card" id="balBox">
+      <h2>四仓平衡</h2>
+      <div id="balRadar"></div>
+      <div id="balStats"></div>
+    </div>
+
+    <div class="card" id="weekBox">
+      <h2>周报 · 本周 vs 上周</h2>
+      <div id="weekStats"></div>
+    </div>
+
+    <div class="card" id="actBox">
+      <h2>活跃度 · 近 30 天</h2>
+      <div id="activityBox"></div>
+    </div>
+
+    <div class="card" id="rhythmBox">
+      <h2>提交节奏 · 周分布</h2>
+      <div id="rhythmBoxBody"></div>
+    </div>
+
+    <div class="card full" id="trendCard">
+      <h2>周趋势 · 近 8 周</h2>
+      <div id="trendBox"></div>
+    </div>
+
+    <div class="card full" id="tagCard">
+      <h2>里程碑 · 给重要的日子打 tag</h2>
+      <div id="tagBox"></div>
+    </div>
+
+    <div class="card full" id="achBox">
+      <h2>成就徽章</h2>
+      <div id="achGrid" class="ach-wrap"></div>
+    </div>
+
+    <div class="card full" id="tableBox">
+      <h2>历史记录 · <span id="count">0</span> 天 <span class="search"><input id="search" type="search" placeholder="搜索日期/备注…" aria-label="搜索历史记录"></span></h2>
+      <div class="tbl-scroll" tabindex="0" role="region" aria-label="历史记录表（可横向滚动）">
+        <table>
+          <thead><tr><th>日期</th><th>健康</th><th>事业</th><th>学习</th><th>关系</th><th>合计</th><th>备注</th><th></th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>本地优先 · 数据存于浏览器 · 零外链 · 零依赖</span>
+    <span id="footer-meta"></span>
+  </footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="dayModal" class="modal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="dayTitle">
+    <h3 id="dayTitle">提交</h3>
+    <div id="dayBody" class="day-body"></div>
+    <label class="day-tag-wrap">
+      <span class="day-tag-lbl">里程碑（可选）</span>
+      <input id="dayTag" class="day-tag" type="text" maxlength="40" placeholder="升职 / 搬家 / 第一次跑完 10 公里">
+    </label>
+    <div class="day-foot">
+      <span id="daySum" class="day-sum">合计 0 笔</span>
+      <button id="dayDelete" class="mini-danger">删除这天</button>
+      <button id="dayCancel">取消</button>
+      <button id="daySave" class="primary">保存</button>
+      <button id="dayClose" class="day-x" aria-label="关闭">×</button>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+
+// src/engine.js — COMMIT 提交 · 人生版本控制引擎（纯函数，无 DOM）
+// 一次提交 = 某 repo 当天 count 1-3；每天每 repo 最多 1 条（存 0-3）
+// row: { date:'YYYY-MM-DD', health:0-3, work:0-3, learn:0-3, social:0-3, notes?:{repo?:string} }
+
+const REPOS = [
+  { key: 'health', name: '健康', color: '#4ade80' },
+  { key: 'work', name: '事业', color: '#60a5fa' },
+  { key: 'learn', name: '学习', color: '#a78bfa' },
+  { key: 'social', name: '关系', color: '#f472b6' },
+];
+
+// ---- 日期工具（本地日期，避免 toISOString 时区错位）----
+function localISO(d = new Date()) {
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+function isRealDate(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(s + 'T00:00:00');
+  if (isNaN(d.getTime())) return false;
+  return localISO(d) === s;
+}
+function prevDate(s) { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() - 1); return localISO(d); }
+function nextDate(s) { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + 1); return localISO(d); }
+function diffDays(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); }
+
+// ---- 规整：过滤坏行、clamp 0-3、去重（按日期，后写覆盖）----
+function sanitize(rows) {
+  const seen = new Map();
+  for (const r of (rows || [])) {
+    if (!r || typeof r.date !== 'string' || !isRealDate(r.date)) continue;
+    const rec = { date: r.date };
+    let any = false;
+    for (const { key } of REPOS) {
+      let v = Number(r[key]);
+      if (!isFinite(v)) v = 0;
+      v = Math.max(0, Math.min(3, Math.round(v)));
+      rec[key] = v;
+      if (v > 0) any = true;
+    }
+    if (r.notes && typeof r.notes === 'object') {
+      const n = {};
+      for (const k of Object.keys(r.notes)) if (REPOS.some(x => x.key === k) && typeof r.notes[k] === 'string' && r.notes[k].trim()) n[k] = r.notes[k].trim().slice(0, 120);
+      if (Object.keys(n).length) rec.notes = n;
+    }
+    // 全 0 且无备注的行无意义（空提交），保留日期但视为无提交
+    seen.set(rec.date, rec);
+  }
+  return [...seen.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
+
+// ---- 今天某 repo 的值 ----
+function todayCommit(rows, date = localISO()) {
+  const rs = sanitize(rows);
+  const row = rs.find(r => r.date === date);
+  return row || { date, health: 0, work: 0, learn: 0, social: 0 };
+}
+
+// ---- 连续提交（有任意 repo >0 的日子算提交日）----
+function streak(rows, today = localISO()) {
+  const rs = sanitize(rows);
+  const has = d => rs.find(r => r.date === d && (r.health + r.work + r.learn + r.social) > 0);
+  let cur = 0;
+  let d = has(today) ? today : prevDate(today);
+  while (has(d)) { cur++; d = prevDate(d); }
+  // 最长连续
+  const days = rs.filter(r => (r.health + r.work + r.learn + r.social) > 0).map(r => r.date);
+  let longest = 0, run = 0, prev = null;
+  for (const dt of days) {
+    if (prev && prevDate(dt) === prev) run++; else run = 1;
+    longest = Math.max(longest, run); prev = dt;
+  }
+  const todayLogged = !!has(today);
+  const lastDate = days.length ? days[days.length - 1] : null;
+  return {
+    streak: cur, longest, todayLogged, lastDate,
+    gapDays: todayLogged ? 0 : (lastDate ? Math.max(0, diffDays(lastDate, today)) : null),
+  };
+}
+
+// ---- 贡献热力图：近 weeks 周 × 7 天，格值 = 当天提交总量 0-12 ----
+function heatmap(rows, opts = {}) {
+  const rs = sanitize(rows);
+  const weeks = opts.weeks || 26;
+  const today = opts.today || localISO();
+  const t = new Date(today + 'T00:00:00');
+  // 本周一（作为最后一列锚点）
+  const monday = new Date(t); monday.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+  const byDate = new Map(rs.map(r => [r.date, r.health + r.work + r.learn + r.social]));
+  const cols = [];
+  for (let w = weeks - 1; w >= 0; w--) {
+    const col = [];
+    for (let d = 0; d < 7; d++) {
+      const day = new Date(monday); day.setDate(monday.getDate() - w * 7 + d);
+      const ds = localISO(day);
+      col.push({ date: ds, value: byDate.get(ds) || 0, isFuture: ds > today });
+    }
+    cols.push(col);
+  }
+  const max = Math.max(1, ...cols.flat().map(c => c.value));
+  return { cols, max, weeks, today };
+}
+
+// ---- 四仓平衡：累计占比 + 雷达点 + 偏离度 ----
+function balance(rows) {
+  const rs = sanitize(rows);
+  const total = {};
+  for (const { key } of REPOS) total[key] = 0;
+  for (const r of rs) for (const { key } of REPOS) total[key] += r[key] || 0;
+  const sum = Object.values(total).reduce((a, b) => a + b, 0);
+  const share = {};
+  if (sum > 0) for (const k of Object.keys(total)) share[k] = Math.round(total[k] / sum * 100);
+  else for (const k of Object.keys(total)) share[k] = 0;
+  // 偏离度：与 25% 均分的平均绝对偏差（0=完美均衡，越大越偏科）
+  const dev = sum > 0 ? REPOS.reduce((a, { key }) => a + Math.abs(total[key] / sum - 0.25), 0) / 4 : 0;
+  const maxKey = sum > 0 ? Object.keys(total).reduce((a, b) => total[b] > total[a] ? b : a) : null;
+  return { total, share, sum, dev: Math.round(dev * 1000) / 1000, maxKey };
+}
+
+// ---- 活跃度：近 N 天有提交的天数占比 ----
+function activity(rows, days = 30, today = localISO()) {
+  const rs = sanitize(rows);
+  const byDate = new Map(rs.map(r => [r.date, (r.health + r.work + r.learn + r.social) > 0]));
+  let active = 0;
+  for (let i = 0; i < days; i++) {
+    const d = new Date(today + 'T00:00:00'); d.setDate(d.getDate() - i);
+    if (byDate.get(localISO(d))) active++;
+  }
+  return { active, days, rate: Math.round(active / days * 100) };
+}
+
+// ---- 荒废预警：某 repo 超过 N 天无提交 ----
+function warnings(rows, today = localISO()) {
+  const rs = sanitize(rows);
+  const out = [];
+  for (const { key, name } of REPOS) {
+    let last = null;
+    for (let i = rs.length - 1; i >= 0; i--) if (rs[i][key] > 0) { last = rs[i].date; break; }
+    if (last) {
+      const gap = diffDays(last, today);
+      if (gap >= 7) out.push({ key, name, gap, level: gap >= 21 ? 'severe' : gap >= 14 ? 'warn' : 'info', last });
+    } else if (rs.length) out.push({ key, name, gap: diffDays(rs[0].date, today), level: 'severe', last: null });
+  }
+  return out.sort((a, b) => b.gap - a.gap);
+}
+
+// ---- 周报：本周 vs 上周各仓提交 ----
+function weekly(rows, today = localISO()) {
+  const rs = sanitize(rows);
+  const t = new Date(today + 'T00:00:00');
+  const monday = new Date(t); monday.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+  const sum = (from, to) => {
+    const s = {}; for (const { key } of REPOS) s[key] = 0;
+    for (const r of rs) if (r.date >= from && r.date < to) for (const { key } of REPOS) s[key] += r[key] || 0;
+    return s;
+  };
+  const thisStart = localISO(monday);
+  const nextMonday = new Date(monday); nextMonday.setDate(nextMonday.getDate() + 7);
+  const thisEnd = localISO(nextMonday);
+  const lastStart = localISO(new Date(new Date(monday).setDate(monday.getDate() - 7)));
+  return {
+    thisWeek: sum(thisStart, thisEnd), lastWeek: sum(lastStart, thisStart),
+    thisTotal: Object.values(sum(thisStart, thisEnd)).reduce((a, b) => a + b, 0),
+    lastTotal: Object.values(sum(lastStart, thisStart)).reduce((a, b) => a + b, 0),
+    thisDays: rs.filter(r => r.date >= thisStart && r.date < thisEnd && (r.health + r.work + r.learn + r.social) > 0).length,
+  };
+}
+
+// ---- 提交节奏：一周内哪天最爱提交 ----
+function rhythm(rows) {
+  const rs = sanitize(rows);
+  const byDay = [0, 0, 0, 0, 0, 0, 0]; // 周日..周六
+  for (const r of rs) if ((r.health + r.work + r.learn + r.social) > 0) byDay[new Date(r.date + 'T00:00:00').getDay()]++;
+  return byDay; // index 0=周日
+}
+
+// ---- 每仓独立连击 / 断档（整体 streak 会被一个仓撑住，看不出别的仓荒了）----
+function repoStreaks(rows, today = localISO()) {
+  const rs = sanitize(rows);
+  const byDate = new Map(rs.map(r => [r.date, r]));
+  const out = {};
+  for (const { key } of REPOS) {
+    const has = d => { const r = byDate.get(d); return !!(r && r[key] > 0); };
+    let cur = 0;
+    for (let d = has(today) ? today : prevDate(today); has(d); d = prevDate(d)) cur++;
+    let longest = 0, run = 0, prev = null;
+    for (const r of rs) if (r[key] > 0) {
+      if (prev && prevDate(r.date) === prev) run++; else run = 1;
+      longest = Math.max(longest, run); prev = r.date;
+    }
+    let last = null;
+    for (let i = rs.length - 1; i >= 0; i--) if (rs[i][key] > 0) { last = rs[i].date; break; }
+    out[key] = {
+      cur, longest, last, todayLogged: has(today),
+      gap: last ? Math.max(0, diffDays(last, today)) : null,
+    };
+  }
+  return out;
+}
+
+// ---- 周趋势：近 N 周每周提交笔数 + 提交天数 ----
+function weekTrend(rows, opts = {}) {
+  const rs = sanitize(rows);
+  const weeks = opts.weeks || 8;
+  const today = opts.today || localISO();
+  const t = new Date(today + 'T00:00:00');
+  const monday = new Date(t); monday.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+  const out = [];
+  for (let w = weeks - 1; w >= 0; w--) {
+    const start = new Date(monday); start.setDate(monday.getDate() - w * 7);
+    const end = new Date(start); end.setDate(start.getDate() + 7);
+    const s = localISO(start), e = localISO(end);
+    let commits = 0, days = 0;
+    for (const r of rs) if (r.date >= s && r.date < e) {
+      const sum = r.health + r.work + r.learn + r.social;
+      commits += sum; if (sum > 0) days++;
+    }
+    out.push({ start: s, end: e, commits, days });
+  }
+  return { weeks: out, max: Math.max(1, ...out.map(x => x.commits)) };
+}
+
+// ---- 提交强度：有提交的日子里平均提交多少笔（0-12）----
+function intensity(rows) {
+  const rs = sanitize(rows);
+  const days = rs.filter(r => (r.health + r.work + r.learn + r.social) > 0);
+  const total = days.reduce((a, r) => a + r.health + r.work + r.learn + r.social, 0);
+  return { days: days.length, total, avg: days.length ? Math.round(total / days.length * 10) / 10 : 0 };
+}
+
+// ---- 里程碑 Tag：给某一天命名（git tag 隐喻）----
+// tags: [{ date:'YYYY-MM-DD', name:string }]，同一天只保留一个，按日期升序
+function sanitizeTags(tags) {
+  const seen = new Map();
+  // 存储可能被手改/旧版本写成对象或字符串：非数组一律当空，绝不能让 boot 抛错
+  for (const t of (Array.isArray(tags) ? tags : [])) {
+    if (!t || typeof t.date !== 'string' || !isRealDate(t.date)) continue;
+    if (typeof t.name !== 'string') continue;
+    const name = t.name.trim().slice(0, 40);
+    if (!name) continue;
+    seen.set(t.date, { date: t.date, name });
+  }
+  return [...seen.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
+
+// ---- 成就徽章 ----
+function achievements(rows, today = localISO()) {
+  const rs = sanitize(rows);
+  const s = streak(rs, today);
+  const act = activity(rs, 30, today);
+  const bal = balance(rs);
+  const total = bal.sum;
+  const days = rs.filter(r => (r.health + r.work + r.learn + r.social) > 0).length;
+  const hasAll = rs.some(r => r.health > 0 && r.work > 0 && r.learn > 0 && r.social > 0);
+  const trend = weekTrend(rs, { today, weeks: 4 }).weeks;
+  const streakWeeks = trend.filter(w => w.days > 0).length;
+  const inten = intensity(rs);
+  const list = [
+    { key: 'first', name: '初次提交', desc: '完成第一笔提交', got: days >= 1 },
+    { key: 's3', name: '三日连击', desc: '连续提交 3 天', got: s.longest >= 3 },
+    { key: 's7', name: '七日连击', desc: '连续提交 7 天', got: s.longest >= 7 },
+    { key: 's14', name: '双周连击', desc: '连续提交 14 天', got: s.longest >= 14 },
+    { key: 's30', name: '月度连击', desc: '连续提交 30 天', got: s.longest >= 30 },
+    { key: 's100', name: '百日连击', desc: '连续提交 100 天', got: s.longest >= 100 },
+    { key: 'full', name: '满仓', desc: '单日四仓全提交', got: hasAll },
+    { key: 't100', name: '百次提交', desc: '累计提交 ≥100 次', got: total >= 100 },
+    { key: 't500', name: '五百次提交', desc: '累计提交 ≥500 次', got: total >= 500 },
+    { key: 'bal', name: '均衡', desc: '四仓偏离度 < 10%', got: days >= 14 && bal.dev < 0.1 },
+    { key: 'act70', name: '高活跃', desc: '30 天活跃率 ≥70%', got: act.rate >= 70 },
+    { key: 'burst', name: '爆发', desc: '单日提交 ≥8 次', got: rs.some(r => (r.health + r.work + r.learn + r.social) >= 8) },
+    { key: 'm4', name: '四周不断', desc: '近 4 周每周都有提交', got: streakWeeks >= 4 },
+    { key: 'deep', name: '深度提交', desc: '提交日平均 ≥3 笔', got: inten.days >= 7 && inten.avg >= 3 },
+  ];
+  return { list, got: list.filter(x => x.got).length, total: list.length };
+}
+
+// ---- 一句话判读 + 建议 ----
+function verdict(rows, today = localISO()) {
+  const rs = sanitize(rows);
+  const s = streak(rs, today);
+  const act = activity(rs, 30, today);
+  const wk = weekly(rs, today);
+  const w = warnings(rs, today);
+  const t = todayCommit(rs, today);
+  const todaySum = t.health + t.work + t.learn + t.social;
+  const parts = [];
+  if (!rs.length) return { text: '还没有任何提交。今天做一件有产出的事，给它记一笔。', level: 'empty', advice: '点上面四个仓的 ＋，每笔 1 秒。先记今天，历史会自己长出来。' };
+  if (todaySum > 0) parts.push({ t: `今天已提交 ${todaySum} 笔`, b: true });
+  else parts.push({ t: `今天还没有提交`, b: true });
+  if (s.streak > 0) parts.push({ t: `连续 ${s.streak} 天`, b: false });
+  else if (s.lastDate) parts.push({ t: `距上次提交已 ${s.gapDays} 天`, b: false });
+  if (wk.thisTotal > wk.lastTotal) parts.push({ t: `本周 ${wk.thisTotal} 笔，比上周多 ${wk.thisTotal - wk.lastTotal}`, b: false });
+  else if (wk.lastTotal > 0 && wk.thisTotal === wk.lastTotal) parts.push({ t: `本周 ${wk.thisTotal} 笔，与上周持平`, b: false });
+  else if (wk.lastTotal > 0) parts.push({ t: `本周 ${wk.thisTotal} 笔，比上周少 ${wk.lastTotal - wk.thisTotal}`, b: false });
+  if (act.rate >= 70) parts.push({ t: `30 天活跃率 ${act.rate}%，势头很好`, b: false });
+  else if (act.rate >= 40) parts.push({ t: `30 天活跃率 ${act.rate}%，稳住节奏`, b: false });
+  else parts.push({ t: `30 天活跃率仅 ${act.rate}%，从今天开始`, b: false });
+  if (w.length) parts.push({ t: `${w.map(x => `${x.name}${x.gap >= 21 ? '荒废' : '冷落'} ${x.gap} 天`).join('、')}`, b: false });
+  let level = 'good';
+  if (s.streak === 0 || act.rate < 40) level = 'warn';
+  if (w.some(x => x.level === 'severe')) level = 'bad';
+  // 下一步建议：优先续今天的空仓，其次补最久没动的仓
+  let advice;
+  if (todaySum === 0) advice = '今天还没提交。挑一个仓，做一件 10 分钟能完成的小事，先记 1 笔。';
+  else {
+    const empty = REPOS.filter(({ key }) => !(t[key] > 0));
+    if (empty.length && w.length) advice = `今天已提交 ${todaySum} 笔，但${w[0].name}已 ${w[0].gap} 天没动——顺手补一笔。`;
+    else if (empty.length) advice = `今天已提交 ${todaySum} 笔，${empty.map(x => x.name).join('、')}还没动。`;
+    else advice = '四仓今天都动过了，收工。明天保持这个节奏。';
+  }
+  return { text: parts.map(p => (p.b ? '**' + p.t + '**' : p.t)).join('。'), level, advice };
+}
+
+// ---- 汇总 analyze ----
+function analyze(rows, opts = {}) {
+  const rs = sanitize(rows);
+  const today = opts.today || localISO();
+  return {
+    rows: rs,
+    today: todayCommit(rs, today),
+    todaySum: todayCommit(rs, today).health + todayCommit(rs, today).work + todayCommit(rs, today).learn + todayCommit(rs, today).social,
+    streak: streak(rs, today),
+    heatmap: heatmap(rs, { today }),
+    balance: balance(rs),
+    activity: activity(rs, 30, today),
+    warnings: warnings(rs, today),
+    weekly: weekly(rs, today),
+    rhythm: rhythm(rs),
+    repoStreaks: repoStreaks(rs, today),
+    weekTrend: weekTrend(rs, { today }),
+    intensity: intensity(rs),
+    ach: achievements(rs, today),
+    verdict: verdict(rs, today),
+  };
+}
+
+// src/data.js — 存储 + 示例数据 + 导入导出 (localStorage, 本地优先)
+const KEY = 'commit.store.v1';
+
+const REPO_KEYS = ['health', 'work', 'learn', 'social'];
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const j = JSON.parse(raw);
+      if (j && Array.isArray(j.rows)) return { version: 1, rows: j.rows, tags: Array.isArray(j.tags) ? j.tags : [] };
+    }
+  } catch (e) {}
+  return { version: 1, rows: [], tags: [] };
+}
+
+function saveStore(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+
+function clearStore() { try { localStorage.removeItem(KEY); } catch (e) {} }
+
+function todayStr() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+// 确定性伪随机（mulberry32）：固定种子 → 每次生成的示例完全一致
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const clamp3 = v => Math.max(0, Math.min(3, Math.round(v)));
+
+// 示例数据：最近 90 天（终点=今天，起点=今天-89 天）
+// 工作日推进主线；健康隔天、学习每三天、关系每周 1-2 次；
+// 中段保留一段 8 天连续提交，活跃日约 60-90%。
+function demoRows() {
+  const rows = [];
+  const end = new Date(); end.setHours(0, 0, 0, 0);
+  const start = new Date(end); start.setDate(end.getDate() - 89);
+  const p = n => String(n).padStart(2, '0');
+  const fmt = d => `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  const rnd = mulberry32(0xC0FFEE);
+  // 连续段：i = 62..69 共 8 天（前后各留 1 天空断，保证恰好 8 天孤立 streak）
+  const STREAK_FROM = 62, STREAK_TO = 69;
+  const GAP = new Set([STREAK_FROM - 1, STREAK_TO + 1]);
+
+  for (let i = 0; i < 90; i++) {
+    const d = new Date(start); d.setDate(d.getDate() + i);
+    const dow = d.getDay();
+    const weekend = dow === 0 || dow === 6;
+    const row = { date: fmt(d), health: 0, work: 0, learn: 0, social: 0 };
+    const notes = {};
+
+    // 事业：工作日约 5/7 天有推进（1-2）
+    if (!weekend && rnd() < 0.58) {
+      row.work = clamp3(1 + (rnd() < 0.35 ? 1 : 0));
+      if (rnd() < 0.55) notes.work = '推进主线';
+    }
+
+    // 学习：每 3 天一次（1-2）
+    if (i % 3 === 0 && rnd() < 0.55) {
+      row.learn = clamp3(1 + (rnd() < 0.3 ? 1 : 0));
+      if (rnd() < 0.45) notes.learn = '读书 / 课程';
+    }
+
+    // 健康：每 2 天一次（1-2）
+    if (i % 2 === 0 && rnd() < 0.55) row.health = clamp3(1 + (rnd() < 0.3 ? 1 : 0));
+
+    // 周末：1/3 概率补一笔健康或关系
+    if (weekend && rnd() < 1 / 3) {
+      if (rnd() < 0.5) {
+        row.health = Math.max(row.health, clamp3(1 + (rnd() < 0.25 ? 1 : 0)));
+        if (rnd() < 0.35) notes.health = '跑步 / 拉伸';
+      } else {
+        row.social = Math.max(row.social, clamp3(1 + (rnd() < 0.3 ? 1 : 0)));
+        if (rnd() < 0.45) notes.social = '和朋友吃饭';
+      }
+    }
+
+    // 关系：每周 1-2 次（工作日晚上为主）
+    if (row.social === 0) {
+      const weekly = i % 7 === 3 ? rnd() < 0.55 : i % 7 === 5 ? rnd() < 0.3 : false;
+      if (weekly) {
+        row.social = clamp3(1 + (rnd() < 0.3 ? 1 : 0));
+        if (rnd() < 0.45) notes.social = '和朋友吃饭';
+      }
+    }
+
+    // 保证中段 8 天连续提交，且首尾各强制空断一天
+    if (i >= STREAK_FROM && i <= STREAK_TO) {
+      const sum = row.health + row.work + row.learn + row.social;
+      if (sum === 0) {
+        row.health = 1;
+        notes.health = '跑步 / 拉伸';
+      }
+    }
+    if (GAP.has(i)) {
+      row.health = row.work = row.learn = row.social = 0;
+      for (const k of Object.keys(notes)) delete notes[k]; // 空断日不留残备注
+    }
+
+    if (Object.keys(notes).length) row.notes = notes;
+    rows.push(row);
+  }
+  return rows;
+}
+
+function exportJSON(s) {
+  const blob = new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `commit-${todayStr()}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+// 本地日期校验（与 engine.isRealDate 语义一致，避免循环依赖）
+function isRealDate(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(s + 'T00:00:00');
+  if (isNaN(d.getTime())) return false;
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` === s;
+}
+
+// 解析 + 逐行净化：缺/坏 date 剔除；repo clamp 0-3；notes 限 120 字；畸形 JSON 返回空账本
+function importJSON(text) {
+  let j;
+  try { j = JSON.parse(text); } catch (e) { return { version: 1, rows: [], tags: [] }; }
+  if (!j || !Array.isArray(j.rows)) return { version: 1, rows: [], tags: [] };
+
+  const seen = new Map();
+  for (const r of j.rows) {
+    if (!r || !isRealDate(r.date)) continue;
+    const rec = { date: r.date };
+    for (const k of REPO_KEYS) {
+      let v = Number(r[k]);
+      if (!isFinite(v)) v = 0;
+      rec[k] = clamp3(v);
+    }
+    if (r.notes && typeof r.notes === 'object') {
+      const n = {};
+      for (const k of REPO_KEYS) {
+        const v = r.notes[k];
+        if (typeof v === 'string' && v.trim()) n[k] = v.trim().slice(0, 120);
+      }
+      if (Object.keys(n).length) rec.notes = n;
+    }
+    seen.set(rec.date, rec); // 同日期后写覆盖
+  }
+  const rows = [...seen.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  // 里程碑：坏日期/空名剔除，同日去重（后写覆盖）
+  const tags = new Map();
+  for (const t of (Array.isArray(j.tags) ? j.tags : [])) {
+    if (!t || !isRealDate(t.date) || typeof t.name !== 'string') continue;
+    const name = t.name.trim().slice(0, 40);
+    if (!name) continue;
+    tags.set(t.date, { date: t.date, name });
+  }
+  return {
+    version: 1, rows,
+    tags: [...tags.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)),
+  };
+}
+
+// src/ui.js — COMMIT 提交 · 深色驾驶舱渲染 + 交互（零依赖）
+
+let state = { rows: [], tags: [], store: loadStore() };
+let ui = { undoStack: [], filter: '' };
+
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.textContent = h; return e; };
+const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+// 撤销帧同时快照 rows 与 tags：否则撤销「打标签」会把整段历史也回滚掉
+function applyState(rows, tags, label) {
+  const prev = label ? { rows: state.rows, tags: state.tags } : null;
+  state.rows = rows; state.tags = tags;
+  state.store.rows = rows; state.store.tags = tags;
+  saveStore(state.store); render();
+  if (label) { ui.undoStack.push({ ...prev, label }); if (ui.undoStack.length > 10) ui.undoStack.shift(); updateUndoBtn(); }
+}
+function applyRows(rows, label) { applyState(rows, state.tags, label); }
+function undoLast() {
+  const top = ui.undoStack.pop();
+  if (!top) return;
+  state.rows = top.rows; state.tags = top.tags || [];
+  state.store.rows = state.rows; state.store.tags = state.tags;
+  saveStore(state.store); render();
+  updateUndoBtn(); toast('已撤销：' + top.label);
+}
+function updateUndoBtn() {
+  const b = $('#btnUndo');
+  if (b) { b.disabled = !ui.undoStack.length; b.title = ui.undoStack.length ? '撤销 ' + ui.undoStack[ui.undoStack.length - 1].label : '无可撤销操作'; }
+}
+function toast(m) { const t = $('#toast'); if (!t) return; t.textContent = m; t.classList.add('show'); clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), 2200); }
+
+// ---- 判读 ----
+function renderVerdict(res) {
+  const box = $('#verdictBox'); if (!box) return;
+  box.innerHTML = '';
+  const v = res.verdict;
+  const p = el('div', 'v-text ' + (v.level === 'empty' ? 'muted' : ''));
+  if (v.level === 'empty') p.textContent = v.text;
+  else {
+    // 支持 **加粗**
+    v.text.split('**').forEach((seg, i) => { if (i % 2 === 1) p.appendChild(el('b', '', seg)); else p.appendChild(document.createTextNode(seg)); });
+  }
+  box.appendChild(p);
+  if (v.advice) {
+    const a = el('div', 'v-advice');
+    a.appendChild(el('span', 'v-advice-lbl', '下一步'));
+    a.appendChild(document.createTextNode(v.advice));
+    box.appendChild(a);
+  }
+}
+
+function renderSummary(res) {
+  const ts = $('#todaySumBox'); if (ts) { ts.textContent = String(res.todaySum); ts.classList.toggle('zero', res.todaySum === 0); }
+  const sb = $('#streakBox'); if (sb) {
+    const s = res.streak;
+    sb.innerHTML = '';
+    sb.appendChild(el('div', 's-num', String(s.streak)));
+    sb.appendChild(el('div', 's-lbl', '连续提交' + (s.todayLogged ? '' : '（未续）')));
+    if (s.longest > 0) sb.appendChild(el('div', 's-sub', '最长 ' + s.longest + ' 天'));
+  }
+}
+
+// ---- 四仓卡片 ----
+function renderRepos(res) {
+  const box = $('#repoBox'); if (!box) return;
+  const t = res.today;
+  for (const { key, name, color } of REPOS) {
+    const card = box.querySelector('.repo-card[data-repo="' + key + '"]');
+    if (!card) continue;
+    card.querySelector('.repo-val').textContent = t[key] || 0;
+    card.querySelector('.repo-dot').style.background = color;
+    const note = card.querySelector('.repo-note');
+    if (note) note.value = (t.notes && t.notes[key]) || '';
+    // 每仓自己的连击 / 断档
+    const rs = res.repoStreaks[key];
+    const tag = card.querySelector('.repo-tag');
+    if (tag) {
+      tag.innerHTML = '';
+      if (rs.cur > 0) {
+        tag.appendChild(document.createTextNode('连击 '));
+        tag.appendChild(el('b', '', rs.cur + ' 天'));
+        tag.appendChild(document.createTextNode(rs.longest > rs.cur ? ` · 最长 ${rs.longest}` : ''));
+      } else if (rs.gap != null) {
+        tag.appendChild(document.createTextNode('已 '));
+        tag.appendChild(el('b', rs.gap >= 21 ? 'stale' : '', rs.gap + ' 天'));
+        tag.appendChild(document.createTextNode(' 没动'));
+      } else {
+        tag.textContent = '还没开始';
+      }
+    }
+  }
+}
+
+// ---- 热力图：26 周 × 7 天 SVG ----
+function renderHeatmap(res) {
+  const box = $('#heatGrid'); if (!box) return;
+  box.innerHTML = '';
+  const { cols, max } = res.heatmap;
+  const tagByDate = new Map(state.tags.map(t => [t.date, t.name]));
+  const cell = 11, gap = 2;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', cols.length * (cell + gap));
+  svg.setAttribute('height', 7 * (cell + gap));
+  svg.setAttribute('viewBox', `0 0 ${cols.length * (cell + gap)} ${7 * (cell + gap)}`);
+  svg.setAttribute('class', 'heat-svg');
+  cols.forEach((col, ci) => col.forEach((c, ri) => {
+    const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    r.setAttribute('x', ci * (cell + gap)); r.setAttribute('y', ri * (cell + gap));
+    r.setAttribute('width', cell); r.setAttribute('height', cell); r.setAttribute('rx', 2);
+    const lvl = c.value === 0 ? 0 : Math.min(4, Math.ceil(c.value / (max / 4)));
+    r.setAttribute('class', 'heat-cell l' + lvl + (c.isFuture ? ' future' : ''));
+    if (!c.isFuture) {
+      const tag = tagByDate.get(c.date);
+      const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      title.textContent = `${c.date} · ${c.value} 笔${tag ? ' · 🏷 ' + tag : ''}`;
+      r.appendChild(title);
+      if (tag) r.classList.add('tagged');
+      // 182 个格子全可键盘聚焦：SVG 元素默认不进 Tab 序列，必须显式给 tabindex + 角色
+      r.setAttribute('tabindex', '0');
+      r.setAttribute('role', 'button');
+      r.setAttribute('aria-label', `${c.date}，${c.value} 笔提交${tag ? '，里程碑：' + tag : ''}，点击编辑`);
+      r.addEventListener('click', () => openDay(c.date));
+      r.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDay(c.date); }
+      });
+    }
+    svg.appendChild(r);
+  }));
+  box.appendChild(svg);
+  // 星期标签竖排：每行高度与格子一致（11px 格 + 2px 间距）
+  const days = $('#heatDays');
+  if (days) {
+    days.innerHTML = '';
+    ['一', '二', '三', '四', '五', '六', '日'].forEach((d, i) => {
+      const s = el('span', '', i % 2 === 0 ? d : '');
+      s.title = '周' + d;
+      days.appendChild(s);
+    });
+  }
+}
+
+// ---- 雷达图：四仓平衡 ----
+function renderRadar(res) {
+  const box = $('#balRadar'); if (!box) return;
+  box.innerHTML = '';
+  const { share } = res.balance;
+  const cx = 110, cy = 100, R = 70;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', 220); svg.setAttribute('height', 200); svg.setAttribute('viewBox', '0 0 220 200');
+  const pt = (i, r) => { const a = (Math.PI * 2 * i) / 4 - Math.PI / 2; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+  // 网格（25/50/75/100）
+  for (const rr of [R * 0.25, R * 0.5, R * 0.75, R]) {
+    const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    poly.setAttribute('points', REPOS.map((_, i) => pt(i, rr).join(',')).join(' '));
+    poly.setAttribute('class', 'radar-grid'); svg.appendChild(poly);
+  }
+  // 轴
+  REPOS.forEach(({ key }, i) => {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    const [x, y] = pt(i, R); line.setAttribute('x1', cx); line.setAttribute('y1', cy); line.setAttribute('x2', x); line.setAttribute('y2', y);
+    line.setAttribute('class', 'radar-axis'); svg.appendChild(line);
+    const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    const [lx, ly] = pt(i, R + 16); lbl.setAttribute('x', lx); lbl.setAttribute('y', ly); lbl.setAttribute('class', 'radar-lbl');
+    lbl.textContent = REPOS.find(x => x.key === key).name + ' ' + share[key] + '%'; svg.appendChild(lbl);
+  });
+  // 数据多边形
+  const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+  poly.setAttribute('points', REPOS.map(({ key }, i) => pt(i, Math.max(3, (share[key] / 100) * R)).join(',')).join(' '));
+  poly.setAttribute('class', 'radar-val'); svg.appendChild(poly);
+  box.appendChild(svg);
+  const st = $('#balStats'); if (st) {
+    st.innerHTML = '';
+    st.appendChild(el('div', 'b-stat', `累计 ${res.balance.sum} 笔`));
+    st.appendChild(el('div', 'b-stat', `偏离 ${(res.balance.dev * 100).toFixed(1)}%${res.balance.dev < 0.1 ? ' · 均衡' : ''}`));
+  }
+}
+
+// ---- 周报 ----
+function renderWeek(res) {
+  const box = $('#weekStats'); if (!box) return;
+  box.innerHTML = '';
+  const { thisWeek, lastWeek, thisTotal, lastTotal, thisDays } = res.weekly;
+  box.appendChild(el('div', 'w-stat', `本周 ${thisTotal} 笔 · ${thisDays} 天`));
+  const diff = thisTotal - lastTotal;
+  box.appendChild(el('div', 'w-stat ' + (diff > 0 ? 'up' : diff < 0 ? 'down' : ''), diff > 0 ? `↑ +${diff}` : diff < 0 ? `↓ ${-diff}` : '持平'));
+  const list = el('div', 'w-list');
+  for (const { key, name } of REPOS) {
+    const t = thisWeek[key] || 0, l = lastWeek[key] || 0;
+    const row = el('div', 'w-row');
+    row.appendChild(el('span', 'w-repo', name));
+    const track = el('span', 'w-track', '');
+    const bar = el('span', 'w-bar', '');
+    bar.style.width = Math.min(100, t * 20) + '%';
+    track.appendChild(bar);
+    row.appendChild(track);
+    row.appendChild(el('span', 'w-num', `${t}${l !== t ? ` (${l})` : ''}`));
+    list.appendChild(row);
+  }
+  box.appendChild(list);
+}
+
+// ---- 成就 ----
+function renderAch(res) {
+  const box = $('#achGrid'); if (!box) return;
+  box.innerHTML = '';
+  for (const a of res.ach.list) {
+    const item = el('div', 'ach-item' + (a.got ? ' got' : ''));
+    item.title = a.desc;
+    item.appendChild(el('div', 'ach-ico', a.got ? '🏅' : '▢'));
+    item.appendChild(el('div', 'ach-name', a.name));
+    box.appendChild(item);
+  }
+}
+
+// ---- 活跃度 + 节奏（只清内容区，绝不碰卡片 <h2> 标题）----
+function renderAct(res) {
+  const box = $('#activityBox'); if (!box) return;
+  box.innerHTML = '';
+  box.appendChild(el('div', 'act-num', res.activity.rate + '%'));
+  box.appendChild(el('div', 'act-lbl', `近 ${res.activity.days} 天活跃 ${res.activity.active} 天`));
+  box.appendChild(el('div', 'act-lbl', `提交日平均 ${res.intensity.avg} 笔`));
+}
+
+function renderRhythm(res) {
+  const box = $('#rhythmBoxBody'); if (!box) return;
+  box.innerHTML = '';
+  const days = ['日', '一', '二', '三', '四', '五', '六'];
+  const r = res.rhythm;
+  const max = Math.max(1, ...r);
+  const chart = el('div', 'rhythm-chart');
+  r.forEach((v, i) => {
+    const col = el('div', 'rhythm-col');
+    const bar = el('div', 'rhythm-bar');
+    bar.style.height = Math.round((v / max) * 60) + 'px';
+    col.appendChild(bar);
+    col.appendChild(el('div', 'rhythm-lbl', days[i]));
+    col.title = `周${days[i]} ${v} 天`;
+    chart.appendChild(col);
+  });
+  box.appendChild(chart);
+}
+
+// ---- 周趋势：近 8 周提交笔数 ----
+function renderTrend(res) {
+  const box = $('#trendBox'); if (!box) return;
+  box.innerHTML = '';
+  const { weeks, max } = res.weekTrend;
+  const chart = el('div', 'trend-chart');
+  weeks.forEach((w, i) => {
+    const col = el('div', 'trend-col');
+    const bar = el('div', 'trend-bar');
+    const h = Math.round((w.commits / max) * 64);
+    bar.style.height = Math.max(2, h) + 'px';
+    if (i === weeks.length - 1) bar.classList.add('now');
+    if (w.commits === 0) bar.classList.add('zero');
+    col.appendChild(bar);
+    col.appendChild(el('div', 'trend-lbl', i === weeks.length - 1 ? '本周' : 'W-' + (weeks.length - 1 - i)));
+    col.title = `${w.start} ~ ${w.end} · ${w.commits} 笔 / ${w.days} 天`;
+    chart.appendChild(col);
+  });
+  box.appendChild(chart);
+  const last = weeks[weeks.length - 1];
+  const prev = weeks[weeks.length - 2];
+  const meta = el('div', 'trend-meta');
+  meta.textContent = `本周 ${last.commits} 笔 · ${last.days} 天` +
+    (prev ? (last.commits > prev.commits ? ` · 比上周多 ${last.commits - prev.commits}`
+      : last.commits < prev.commits ? ` · 比上周少 ${prev.commits - last.commits}` : ' · 与上周持平') : '');
+  box.appendChild(meta);
+}
+
+// ---- 历史表 ----
+function renderTable() {
+  const tb = $('#tbody'); if (!tb) return;
+  tb.innerHTML = '';
+  const f = ui.filter.trim();
+  const q = f.toLowerCase();
+  let rows = [...state.rows].sort((a, b) => (a.date < b.date ? 1 : -1));
+  if (f) rows = rows.filter(r => r.date.includes(f) || (r.notes && Object.values(r.notes).join(' ').toLowerCase().includes(q)));
+  // 空账本 / 搜索无结果都要说人话，而不是留一张空表
+  if (!rows.length) {
+    const tr = el('tr');
+    const td = el('td', 'empty-cell');
+    td.colSpan = 8;
+    if (state.rows.length === 0) {
+      td.textContent = '还没有记录。点上面四个仓的 ＋ 记下今天第一笔，或点「载入示例」看看长什么样。';
+    } else {
+      td.textContent = `没有匹配「${f}」的记录。`;
+    }
+    tr.appendChild(td); tb.appendChild(tr);
+  }
+  for (const r of rows) {
+    const total = (r.health || 0) + (r.work || 0) + (r.learn || 0) + (r.social || 0);
+    const tr = el('tr');
+    const dateTd = el('td', 'date-cell');
+    const dateBtn = el('button', 'date-btn', esc(r.date));
+    dateBtn.title = '编辑这一天';
+    dateBtn.onclick = () => openDay(r.date);
+    dateTd.appendChild(dateBtn);
+    // 手机紧凑摘要：日期 + 四仓色块数字 + 备注，一行看完，避免每天占 250px
+    const sum2 = el('span', 'm-sum', String(total) + ' 笔');
+    dateTd.appendChild(sum2);
+    const chips = el('span', 'm-chips');
+    for (const { key, name, color } of REPOS) {
+      if (!(r[key] > 0)) continue;
+      const c = el('span', 'm-chip', `${name}${r[key]}`);
+      c.style.setProperty('--c', color);
+      c.title = `${name} ${r[key]}`;
+      chips.appendChild(c);
+    }
+    dateTd.appendChild(chips);
+    tr.appendChild(dateTd);
+    for (const { key, name } of REPOS) {
+      const td = el('td', 'c' + (r[key] || 0), String(r[key] || 0));
+      td.setAttribute('data-label', name);
+      tr.appendChild(td);
+    }
+    const totTd = el('td', 'tot', String(total));
+    totTd.setAttribute('data-label', '合计');
+    tr.appendChild(totTd);
+    const noteTd = el('td', 'note-cell');
+    noteTd.setAttribute('data-label', '备注');
+    const notes = r.notes ? REPOS.filter(x => r.notes[x.key]).map(x => `${x.name}:${r.notes[x.key]}`).join(' · ') : '';
+    noteTd.textContent = notes || '—';
+    tr.appendChild(noteTd);
+    // 手机上把备注并进日期格（桌面隐藏），整行压成一张紧凑卡
+    if (notes) { const mNote = el('div', 'm-note', notes); dateTd.appendChild(mNote); }
+    const act = el('td', 'act');
+    const del = el('button', 'mini del', '×'); del.title = '删除';
+    del.onclick = () => { if (confirm(`删除 ${r.date} 记录?`)) applyRows(state.rows.filter(x => x.date !== r.date), `删除 ${r.date}`); };
+    act.appendChild(del); tr.appendChild(act);
+    tb.appendChild(tr);
+  }
+  const cnt = $('#count'); if (cnt) cnt.textContent = String(state.rows.length);
+}
+
+// ---- 某天编辑弹窗：补记/修改历史日（漏记一天不再永久丢失）----
+let dayCtx = { date: null, draft: null };
+
+function openDay(date) {
+  const modal = $('#dayModal'); if (!modal) return;
+  const row = state.rows.find(r => r.date === date);
+  dayCtx.date = date;
+  dayCtx.draft = {
+    health: row ? row.health : 0, work: row ? row.work : 0,
+    learn: row ? row.learn : 0, social: row ? row.social : 0,
+    notes: { ...((row && row.notes) || {}) },
+    tag: (state.tags.find(t => t.date === date) || {}).name || '',
+  };
+  renderDay();
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  const first = modal.querySelector('.day-inc');
+  if (first) first.focus();
+}
+
+function closeDay() {
+  const modal = $('#dayModal'); if (!modal) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  dayCtx.date = null; dayCtx.draft = null;
+}
+
+function renderDay() {
+  const modal = $('#dayModal'); if (!modal || !dayCtx.draft) return;
+  const d = dayCtx.draft;
+  $('#dayTitle').textContent = `${dayCtx.date} 提交`;
+  const body = $('#dayBody'); body.innerHTML = '';
+  for (const { key, name } of REPOS) {
+    const rowEl = el('div', 'day-row');
+    rowEl.appendChild(el('span', 'day-name', name));
+    const dec = el('button', 'day-dec', '−'); dec.setAttribute('aria-label', `${name}减一`);
+    const val = el('span', 'day-val', String(d[key]));
+    const inc = el('button', 'day-inc', '＋'); inc.setAttribute('aria-label', `${name}加一`);
+    dec.onclick = () => { d[key] = Math.max(0, d[key] - 1); renderDay(); };
+    inc.onclick = () => { d[key] = d[key] >= 3 ? 0 : d[key] + 1; renderDay(); };
+    rowEl.append(dec, val, inc);
+    const note = el('input', 'day-note');
+    note.type = 'text'; note.maxLength = 120; note.placeholder = '备注（可选）';
+    note.value = d.notes[key] || '';
+    note.oninput = () => { const v = note.value.trim().slice(0, 120); if (v) d.notes[key] = v; else delete d.notes[key]; };
+    rowEl.appendChild(note);
+    body.appendChild(rowEl);
+  }
+  const sum = REPOS.reduce((a, { key }) => a + d[key], 0);
+  $('#daySum').textContent = `合计 ${sum} 笔`;
+  // 里程碑 tag：同一天只允许一个，与记录同存
+  const tagInput = $('#dayTag');
+  if (tagInput) {
+    // 值来自 draft（而不是 store）：renderDay 每次加减都会重跑，不能把正在输入的内容冲掉
+    tagInput.value = dayCtx.draft.tag || '';
+    tagInput.oninput = () => { dayCtx.draft.tag = tagInput.value; };
+  }
+  const del = $('#dayDelete');
+  if (del) del.disabled = !state.rows.some(r => r.date === dayCtx.date);
+}
+
+function saveDay() {
+  const d = dayCtx.draft, date = dayCtx.date;
+  if (!d || !date) return;
+  const existed = state.rows.some(r => r.date === date);
+  const sum = REPOS.reduce((a, { key }) => a + d[key], 0);
+  const notes = {};
+  for (const { key } of REPOS) if (d.notes[key] && d.notes[key].trim()) notes[key] = d.notes[key].trim().slice(0, 120);
+  const rows = state.rows.filter(r => r.date !== date);
+  if (sum > 0 || Object.keys(notes).length) {
+    rows.push({ date, health: d.health, work: d.work, learn: d.learn, social: d.social, ...(Object.keys(notes).length ? { notes } : {}) });
+  }
+  // 里程碑：空名 = 删除该日 tag
+  const tagName = (d.tag || '').trim().slice(0, 40);
+  const tags = state.tags.filter(t => t.date !== date);
+  if (tagName) tags.push({ date, name: tagName });
+  applyState(sanitize(rows), sanitizeTags(tags), existed ? `修改 ${date}` : `补记 ${date}`);
+  closeDay();
+  toast(existed ? `已更新 ${date}` : `已补记 ${date}`);
+}
+
+function deleteDay() {
+  const date = dayCtx.date;
+  if (!date) return;
+  const hasRow = state.rows.some(r => r.date === date);
+  const hasTag = state.tags.some(t => t.date === date);
+  if (!hasRow && !hasTag) return;
+  applyState(state.rows.filter(r => r.date !== date), state.tags.filter(t => t.date !== date), `删除 ${date}`);
+  closeDay();
+  toast(`已删除 ${date} 记录`);
+}
+// ---- 里程碑列表（git tag）----
+function renderTags() {
+  const box = $('#tagBox'); if (!box) return;
+  box.innerHTML = '';
+  const list = [...state.tags].sort((a, b) => (a.date < b.date ? 1 : -1));
+  if (!list.length) {
+    box.appendChild(el('div', 'tag-empty', '还没有里程碑。点热力图任意一天，在弹窗里给这天起个名字——升职、搬家、第一次跑完 10 公里。'));
+    return;
+  }
+  const wrap = el('div', 'tag-list');
+  for (const t of list) {
+    const item = el('button', 'tag-item');
+    item.type = 'button';
+    item.title = '编辑 ' + t.date;
+    item.appendChild(el('span', 'tag-name', t.name));
+    item.appendChild(el('span', 'tag-date', t.date));
+    item.onclick = () => openDay(t.date);
+    wrap.appendChild(item);
+  }
+  box.appendChild(wrap);
+}
+
+// ---- 主渲染 ----
+function render() {
+  const res = analyze(state.rows);
+  renderVerdict(res);
+  renderSummary(res);
+  renderRepos(res);
+  renderHeatmap(res);
+  renderRadar(res);
+  renderWeek(res);
+  renderAch(res);
+  renderAct(res);
+  renderRhythm(res);
+  renderTrend(res);
+  renderTags();
+  renderTable();
+  const s = res.streak;
+  const hasToday = res.todaySum > 0;
+  $('#footer-meta').textContent = `${state.rows.length} 天 · ${hasToday ? '今日已提交 ✓' : '今日未提交'} · 本地优先 · 数据存于浏览器`;
+}
+
+// ---- 提交/增减 ----
+function bump(repoKey, delta) {
+  const date = todayStr();
+  const t = todayCommit(state.rows, date);
+  const cur = t[repoKey] || 0;
+  // 循环：+1 在 3 时回 0（撤销提交）；-1 在 0 时保持 0
+  let next = cur + delta;
+  if (delta > 0 && next > 3) next = 0;
+  next = Math.max(0, next);
+  const existed = state.rows.some(r => r.date === date);
+  const rows = state.rows.filter(r => r.date !== date);
+  const rec = { date, health: 0, work: 0, learn: 0, social: 0, ...t };
+  rec[repoKey] = next;
+  // 保留既有备注
+  const merged = sanitize([...rows, rec]);
+  applyRows(merged, existed ? `调整 ${date}` : `提交 ${date}`);
+}
+
+function saveNote(repoKey) {
+  const date = todayStr();
+  const input = $('#note-' + repoKey);
+  if (!input) return;
+  const val = input.value.trim().slice(0, 120);
+  const t = todayCommit(state.rows, date);
+  const cur = (t.notes && t.notes[repoKey]) || '';
+  if (cur === val) return;   // 值未变：跳过，防 change 双触发重复入撤销栈
+  const rec = { date, health: 0, work: 0, learn: 0, social: 0, ...t };
+  const notes = { ...(rec.notes || {}) };
+  if (val) notes[repoKey] = val; else delete notes[repoKey];
+  rec.notes = Object.keys(notes).length ? notes : undefined;
+  const existed = state.rows.some(r => r.date === date);
+  applyRows(sanitize([...state.rows.filter(r => r.date !== date), rec]), existed ? `备注 ${date}` : `提交 ${date}`);
+}
+
+// ---- 主题 ----
+function applyTheme(root) {
+  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+  $('#themeToggle').textContent = root.dataset.theme === 'dark' ? '🌙' : '☀️';
+  try { localStorage.setItem('commit.theme', root.dataset.theme); } catch (e) {}
+}
+
+function boot() {
+  state.rows = sanitize(state.store.rows || []);
+  state.tags = sanitizeTags(state.store.tags || []);
+  state.store.tags = state.tags;
+  const root = document.documentElement;
+  try {
+    const saved = localStorage.getItem('commit.theme');
+    if (saved === 'light' || saved === 'dark') { root.dataset.theme = saved; $('#themeToggle').textContent = saved === 'dark' ? '🌙' : '☀️'; }
+  } catch (e) {}
+  $('#themeToggle').onclick = () => applyTheme(root);
+  $('#btnUndo').onclick = () => undoLast();
+  // 「快速记录」应当真的打开今天的面板（原先只弹一句提示，按钮名与行为不符）
+  $('#btnQuick').onclick = () => openDay(todayStr());
+  for (const { key } of REPOS) {
+    const inc = $('#inc-' + key); if (inc) inc.onclick = () => bump(key, 1);
+    const dec = $('#dec-' + key); if (dec) dec.onclick = () => bump(key, -1);
+    const note = $('#note-' + key); if (note) note.onchange = () => saveNote(key);
+  }
+  $('#loadDemo').onclick = () => {
+    if (confirm('载入 90 天示例数据？（覆盖当前记录，可撤销）')) {
+      // 示例数据不携带里程碑，避免演示内容混进真实 tag
+      applyState(sanitize(demoRows()), [], '载入示例');
+    }
+  };
+  $('#search').oninput = e => { ui.filter = e.target.value; renderTable(); };
+  $('#export').onclick = () => exportJSON(state.store);
+  $('#import').onclick = () => {
+    const i = document.createElement('input'); i.type = 'file'; i.accept = '.json';
+    i.onchange = () => {
+      const f = i.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = importJSON(r.result);
+          // 导入是破坏性覆盖：必须进撤销栈，否则一次误导入就找不回原数据
+          applyState(parsed.rows, parsed.tags || [], '导入备份');
+          toast(parsed.rows.length ? `已导入 ${parsed.rows.length} 天记录` : '文件里没有可用记录，已清空（可撤销）');
+        } catch (e) { toast('导入失败: ' + e.message); }
+      };
+      r.readAsText(f);
+    };
+    i.click();
+  };
+  $('#clearAll').onclick = () => { if (confirm('清空全部记录与里程碑？（可撤销）')) applyState([], [], '清空全部'); };
+  // 历史日编辑弹窗
+  const modal = $('#dayModal');
+  if (modal) {
+    $('#dayClose').onclick = closeDay;
+    $('#dayCancel').onclick = closeDay;
+    $('#daySave').onclick = saveDay;
+    $('#dayDelete').onclick = () => { if (confirm(`删除 ${dayCtx.date} 的记录？`)) deleteDay(); };
+    modal.onclick = e => { if (e.target === modal) closeDay(); };
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeDay();
+    });
+  }
+  $('#btnToday').onclick = () => openDay(localISO());
+  // 表格行点日期 → 打开该日编辑
+  updateUndoBtn();
+  render();
+}
+
+if (typeof boot === "function") boot();
+</script>
+</main><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

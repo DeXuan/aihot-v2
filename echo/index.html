@@ -1,0 +1,4657 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="color-scheme" content="light dark">
+
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="ECHO · 回响 — 私人自我预测交易所。你对未来的自己下注，用校准曲线回答一个问题：你有多了解你自己？">
+<meta name="theme-color" content="#07080d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2307080d' stroke='%2343c6b5' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2343c6b5'/%3E%3C/svg%3E" type="image/svg+xml">
+<title>ECHO · 回响</title>
+<style>
+/**
+ * ECHO · 回响 — 主题样式（深色驾驶舱 + 回声环视觉语言）
+ *
+ * 规则：全部深色优先。所有颜色定义在根变量，方便未来浅色切换。
+ * 签名元素：回声环（.echo-ring）用纯 CSS + SVG 内联实现。
+ */
+
+/* ═══════════════════ 变量 ═══════════════════ */
+:root {
+  --bg-deep: #07080d;
+  --bg-surface: #11151e;
+  --bg-card: #171c28;
+  --bg-input: #1a1f2e;
+  --border: #252b3e;
+  --border-active: #3b4459;
+
+  --text-primary: #eef2f8;
+  --text-secondary: #8b95a8;
+  --text-muted: #7e889e;
+
+  --accent: #43c6b5;
+  --accent-dim: #2b8a7d;
+  --amber: #f4a950;
+  --red: #e85d75;
+  --green: #06d6a0;
+  --blue: #55a3ff;
+
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", system-ui, sans-serif;
+  --font-mono: "SF Mono", "Menlo", "Monaco", "Consolas", monospace;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 2px 8px rgba(0,0,0,.3);
+
+  --nav-h: 52px;
+  --tab-h: 56px;
+}
+
+/* ═══════════════════ Reset & Base ═══════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font);
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-wrap: break-word;
+}
+.bet-card .text, .urgent-card .urgent-text, .dp-insight, .note, .toast {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ═══════════════════ Typography ═══════════════════ */
+h1 { font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em; }
+h2 { font-size: 1.2rem; font-weight: 600; }
+h3 { font-size: 1rem; font-weight: 500; color: var(--text-secondary); }
+.mono { font-family: var(--font-mono); }
+.small { font-size: .82rem; color: var(--text-muted); }
+.accent { color: var(--accent); }
+.amber { color: var(--amber); }
+.red { color: var(--red); }
+.green { color: var(--green); }
+
+/* ═══════════════════ Layout ═══════════════════ */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* Top nav */
+.top-nav {
+  display: flex;
+  align-items: center;
+  height: var(--nav-h);
+  padding: 0 16px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  gap: 4px;
+  flex-shrink: 0;
+}
+.top-nav .logo {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--accent);
+  margin-right: 4px;
+  letter-spacing: .5px;
+}
+.top-nav .logo small {
+  font-weight: 400;
+  font-size:12px;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+.top-nav .balance {
+  margin-left: auto;
+  font-size: .85rem;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+.top-nav .balance strong { color: var(--accent); }
+
+/* Main content area */
+.main-area {
+  flex: 1;
+  padding: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ═══════════════════ Bottom Tabs (Mobile) / Sidebar (PC) ═══════════════════ */
+.bottom-tabs {
+  display: flex;
+  height: var(--tab-h);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.bottom-tabs .tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size:12px;
+  cursor: pointer;
+  transition: color .15s, background .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.bottom-tabs .tab:active { background: var(--bg-card); }
+.bottom-tabs .tab.active { color: var(--accent); }
+.bottom-tabs .tab .icon { font-size: 1.2rem; line-height: 1; }
+
+/* ═══════════════════ Views ═══════════════════ */
+.view { display: none; padding: 12px; }
+.view.active { display: block; }
+
+/* ═══════════════════ Echo Ring ═══════════════════ */
+.echo-ring-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 12px;
+}
+.echo-ring-wrap .ring-container {
+  position: relative;
+  width: min(280px, 80vw);
+  height: min(280px, 80vw);
+}
+.echo-ring-wrap .ring-container svg { width: 100%; height: 100%; }
+.echo-ring-wrap .ring-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 24px;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 16px;
+  text-align: center;
+}
+.echo-ring-wrap .ring-stats .num {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  line-height: 1.2;
+}
+.echo-ring-wrap .ring-stats .lbl {
+  font-size:12px;
+  color: var(--text-muted);
+}
+
+/* ═══════════════════ Bet Form ═══════════════════ */
+.bet-form { margin-bottom: 20px; }
+.bet-form .field { margin-bottom: 12px; }
+.bet-form label {
+  display: block;
+  font-size: .82rem;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+.bet-form input,
+.bet-form select,
+.bet-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: .92rem;
+  font-family: var(--font);
+  outline: none;
+  transition: border-color .15s;
+}
+.bet-form input:focus,
+.bet-form select:focus,
+.bet-form textarea:focus { border-color: var(--accent); }
+.bet-form textarea { resize: vertical; min-height: 60px; }
+.bet-form select { appearance: auto; }
+
+.bet-form .inline-row {
+  display: flex;
+  gap: 10px;
+}
+.bet-form .inline-row > * { flex: 1; }
+
+.bet-form .odds-preview {
+  background: var(--bg-card);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: .85rem;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.bet-form .odds-preview span { color: var(--text-secondary); }
+.bet-form .odds-preview strong { color: var(--accent); }
+
+.btn-primary {
+  width: 100%;
+  padding: 12px;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: #07080d;
+  font-weight: 600;
+  font-size: .95rem;
+  cursor: pointer;
+  transition: opacity .15s;
+}
+.btn-primary:active { opacity: .7; }
+.btn-primary:disabled { opacity: .4; cursor: default; }
+
+/* ═══════════════════ Pending Bets List ═══════════════════ */
+.bet-list { margin-top: 16px; }
+.bet-list h2 { margin-bottom: 8px; font-size: 1rem; }
+.bet-card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  transition: border-color .15s;
+}
+.bet-card:hover { border-color: var(--border-active); }
+.bet-card .text { font-size: .92rem; margin-bottom: 4px; }
+.bet-card .meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size:12px;
+  color: var(--text-secondary);
+}
+.bet-card .meta .chip {
+  background: var(--bg-input);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+}
+.bet-card .actions {
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+}
+.bet-card .actions button {
+  padding: 8px 14px;
+  min-height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: .8rem;
+  cursor: pointer;
+  transition: background .15s;
+}
+.bet-card .actions button:active { background: var(--bg-surface); }
+.bet-card .actions .btn-resolve { border-color: var(--accent); color: var(--accent); }
+.bet-card .actions .btn-resolve:hover { background: var(--accent); color: var(--bg-deep); }
+.bet-card.overdue { border-left: 3px solid var(--amber); }
+.bet-card.resolved.won { border-left: 3px solid var(--green); }
+.bet-card.resolved.lost { border-left: 3px solid var(--red); }
+.bet-card .note {
+  font-size:12px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 4px;
+}
+
+/* ═══ v1.3：快捷档 / 语义标签 / 筛选 chips / 连击 ═══ */
+.chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip-chip {
+  padding: 8px 14px;
+  min-height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  font-size:12px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.chip-chip:active { transform: scale(.97); }
+.chip-chip:hover { border-color: var(--border-active); color: var(--text-primary); }
+.chip-chip.active { background: var(--accent); border-color: var(--accent); color: #0a1418; font-weight: 600; }
+.sem-label {
+  font-size: .8rem;
+  color: var(--accent);
+  white-space: nowrap;
+  min-width: 60px;
+}
+.streak-inline {
+  flex: 1 1 100%;
+  width: 100%; max-width: 420px; margin-top: 14px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px;
+  background: linear-gradient(90deg, rgba(244,169,80,.12), transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: .85rem; color: var(--amber);
+}
+.streak-inline .flame { font-size: 1.1rem; }
+.streak-inline .muted { color: var(--text-muted); font-size:12px; }
+.streak-bar {
+  display: flex; align-items: baseline; gap: 8px;
+  padding: 10px 14px; margin-bottom: 12px;
+  background: linear-gradient(90deg, rgba(6,214,160,.1), transparent);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: .85rem; color: var(--green);
+}
+.streak-bar .streak-num { font-family: var(--font-mono); font-size: 1.4rem; font-weight: 700; }
+.streak-bar .muted { color: var(--text-muted); font-size:12px; }
+
+/* ═══════════════════ Calibration Chart ═══════════════════ */
+.calib-wrap { padding: 12px; overflow-x: hidden; }
+.calib-wrap .chart-area {
+  background: var(--bg-surface);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  overflow-x: hidden;
+}
+.calib-wrap .chart-area svg { width: 100%; height: auto; display: block; max-width: 100%; }
+.calib-wrap .brier-score {
+  text-align: center;
+  padding: 16px;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.calib-wrap .brier-score .big { font-size: 2rem; font-weight: 700; font-family: var(--font-mono); }
+.calib-wrap .brier-score .label { font-size:12px; color: var(--text-muted); }
+.calib-wrap .brier-decomp {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  justify-content: center;
+}
+.calib-wrap .brier-decomp > div { text-align: center; min-width: 80px; }
+.calib-wrap .brier-decomp .val { font-size: 1rem; font-weight: 600; font-family: var(--font-mono); }
+.calib-wrap .brier-decomp .lbl { font-size:12px; color: var(--text-muted); }
+
+/* ═══════════════════ History ═══════════════════ */
+.history-wrap { padding: 12px; }
+.history-wrap .summary-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.history-wrap .summary-cards .card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 12px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.history-wrap .summary-cards .card .num { font-size: 1.3rem; font-weight: 700; font-family: var(--font-mono); }
+.history-wrap .summary-cards .card .lbl { font-size:12px; color: var(--text-muted); }
+
+.history-wrap .tools {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.history-wrap .tools button {
+  padding: 8px 14px;
+  min-height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  font-size: .8rem;
+  cursor: pointer;
+}
+.history-wrap .tools button:active { background: var(--bg-card); }
+
+/* ═══════════════════ 今日应结算批次（首页） ═══════════════════ */
+.due-batch-wrap { width: 100%; max-width: 420px; margin-top: 16px; }
+.due-batch {
+  background: var(--bg-card);
+  border: 1px solid var(--amber);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.due-batch .due-head {
+  font-size: .95rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.due-batch .due-count {
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--amber);
+  line-height: 1;
+}
+.due-batch p.small { margin-top: 6px; }
+.due-batch .btn-due { margin-top: 10px; }
+
+/* ═══════════════════ 最紧迫的一笔（首页） ═══════════════════ */
+.urgent-wrap { width: 100%; max-width: 420px; margin-top: 16px; }
+.urgent-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+.urgent-card.overdue { border-color: var(--amber); }
+.urgent-card .urgent-tag {
+  font-size:12px;
+  color: var(--text-muted);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.urgent-card .urgent-text { font-size: 1rem; margin-bottom: 8px; }
+.urgent-card .urgent-meta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size:12px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+.urgent-card .urgent-meta .chip {
+  background: var(--bg-input);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+}
+.urgent-card .urgent-odds {
+  font-size: .8rem;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+.urgent-card .btn-primary { width: 100%; }
+
+/* ═══════════════════ 校准页：领域筛选 + 进步曲线 ═══════════════════ */
+.calib-wrap .calib-filter {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 4px;
+}
+.calib-wrap .calib-filter button {
+  padding: 7px 13px;
+  min-height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  font-size:12px;
+  cursor: pointer;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.calib-wrap .calib-filter button:hover { border-color: var(--border-active); }
+.calib-wrap .calib-filter button.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--bg-card);
+}
+.calib-wrap .calib-filter button .cnt {
+  font-family: var(--font-mono);
+  opacity: .75;
+  margin-left: 3px;
+}
+.calib-wrap .trend-verdict {
+  font-size: .85rem;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  margin-bottom: 12px;
+}
+
+/* ═══════════════════ 领域认知画像（v1.2） ═══════════════════ */
+.calib-wrap .domain-profile {
+  margin-top: 16px;
+  padding: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.calib-wrap .domain-profile h2 { font-size: 1rem; margin-bottom: 2px; }
+.calib-wrap .domain-profile .small { color: var(--text-muted); }
+.calib-wrap .dp-row { margin-bottom: 20px; position: relative; }
+.calib-wrap .dp-row:last-of-type { margin-bottom: 4px; }
+.calib-wrap .dp-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 4px;
+}
+.calib-wrap .dp-cat { font-size: .86rem; font-weight: 600; }
+.calib-wrap .dp-meta { font-size:12px; color: var(--text-muted); font-family: var(--font-mono); }
+.calib-wrap .dp-track {
+  position: relative; height: 14px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: 3px; overflow: hidden;
+}
+.calib-wrap .dp-center {
+  position: absolute; left: 50%; top: 0; bottom: 0; width: 1px;
+  background: var(--border-active);
+}
+.calib-wrap .dp-bar {
+  position: absolute; top: 2px; bottom: 2px;
+  border-radius: 2px; min-width: 3px;
+}
+.calib-wrap .dp-bar.over { background: var(--amber); opacity: .8; }
+.calib-wrap .dp-bar.under { background: var(--green); opacity: .8; }
+.calib-wrap .dp-bias {
+  position: absolute; top: 100%; margin-top: 3px;
+  font-size:12px; font-family: var(--font-mono); text-align: center;
+  white-space: nowrap;
+}
+.calib-wrap .dp-bias.over { color: var(--amber); }
+.calib-wrap .dp-bias.under { color: var(--green); }
+.calib-wrap .dp-insights {
+  margin-top: 12px; padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.calib-wrap .dp-insight-title {
+  font-size:12px; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--text-muted); margin-bottom: 6px;
+}
+.calib-wrap .dp-insight { font-size: .85rem; margin: 4px 0; line-height: 1.5; }
+.calib-wrap .dp-insight.green { color: var(--green); }
+.calib-wrap .dp-insight.amber { color: var(--amber); }
+
+/* ═══════════════════ Modal 宽版（编辑预言） ═══════════════════ */
+.modal-overlay .modal-box.modal-wide {
+  min-width: min(360px, 92vw);
+  max-width: 480px;
+}
+.modal-overlay .modal-box .field { margin-bottom: 10px; }
+.modal-overlay .modal-box .field label {
+  display: block;
+  font-size: .8rem;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+.modal-overlay .modal-box input,
+.modal-overlay .modal-box select,
+.modal-overlay .modal-box textarea {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: .88rem;
+  font-family: var(--font);
+  outline: none;
+}
+.modal-overlay .modal-box textarea { resize: vertical; min-height: 52px; }
+.modal-overlay .modal-box .inline-row { display: flex; gap: 10px; }
+.modal-overlay .modal-box .inline-row > * { flex: 1; }
+.modal-overlay .modal-box .odds-preview {
+  background: var(--bg-card);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: .82rem;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.bet-card .actions .btn-edit { border-color: var(--blue); color: var(--blue); }
+.bet-card .actions .btn-edit:hover { background: var(--blue); color: var(--bg-deep); }
+.bet-card .actions .btn-cancel { color: var(--text-muted); }
+.bet-card .actions .btn-cancel:hover { border-color: var(--red); color: var(--red); }
+
+/* ═══════════════════ Toast ═══════════════════ */
+.toast-container {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  max-width: 90vw;
+}
+.toast {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  font-size: .85rem;
+  pointer-events: auto;
+  box-shadow: var(--shadow);
+  animation: toast-in .25s ease-out;
+  max-width: 380px;
+}
+.toast.dismiss { animation: toast-out .25s ease-in forwards; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toast-out { from { opacity: 1; } to { opacity: 0; transform: translateY(-20px); } }
+
+/* ═══════════════════ Empty State ═══════════════════ */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+}
+.empty-state .icon { font-size: 2.5rem; margin-bottom: 8px; }
+.empty-state p { font-size: .9rem; }
+
+/* ═══════════════════ Modal ═══════════════════ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fade-in .15s;
+}
+.modal-overlay .modal-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  min-width: min(320px, 90vw);
+  max-width: 420px;
+}
+.modal-overlay .modal-box h2 { margin-bottom: 12px; }
+.modal-overlay .modal-box .actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+.modal-overlay .modal-box .actions button {
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: .85rem;
+}
+.modal-overlay .modal-box .actions .btn-yes { background: var(--accent); color: var(--bg-deep); border-color: var(--accent); font-weight: 600; }
+.modal-overlay .modal-box .actions .btn-no { background: var(--red); color: #fff; border-color: var(--red); }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ═══════════════ v1.4：认知等级 / 成就徽章 / 批量结算 ═══════════════ */
+
+/* 认知等级条（首页统计下方） */
+.rank-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 100%;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  flex-wrap: wrap;
+}
+.rank-icon { font-size: 1.1rem; }
+.rank-name { font-weight: 700; color: var(--accent); font-size: .9rem; }
+.rank-progress {
+  flex: 1 1 100%;
+  height: 4px;
+  background: var(--bg-input);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 2px;
+}
+.rank-fill { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-dim)); border-radius: 2px; transform-origin: left; transition: transform .3s; }
+/* 不触发 layout：用 scaleX 表示进度（宽 100%，transform 缩放） */
+.rank-fill { width: 100%; transform: scaleX(var(--rank-p, 0)); }
+
+/* 批量结算台 */
+.batch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, rgba(43,138,125,.18), rgba(232,93,117,.10));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: .85rem;
+}
+.batch-bar .btn-batch { flex-shrink: 0; padding: 8px 14px; }
+.batch-list { max-height: 50vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.batch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.batch-row.picked { border-color: var(--accent); }
+.batch-row.picked-no { border-color: var(--red); }
+.batch-text { flex: 1; min-width: 0; }
+.batch-text .text { font-size: .88rem; margin-bottom: 4px; }
+.batch-text .meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.note-inline { font-size:12px; color: var(--text-muted); }
+.batch-pick { display: flex; gap: 6px; flex-shrink: 0; }
+.batch-pick .btn-yes,
+.batch-pick .btn-no {
+  padding: 8px 12px;
+  min-height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size:12px;
+}
+.batch-pick .btn-yes:hover { background: var(--accent); color: var(--bg-deep); }
+.batch-pick .btn-no:hover { background: var(--red); color: #fff; }
+.batch-pick .btn-yes.on { background: var(--accent); color: var(--bg-deep); }
+.batch-pick .btn-no.on { background: var(--red); color: #fff; }
+
+/* 成就徽章 */
+.achieve { margin-top: 24px; }
+.achieve h2 { margin-bottom: 4px; }
+.achieve-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.achieve-item {
+  padding: 12px 8px;
+  text-align: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color .2s, box-shadow .2s;
+}
+/* 未达成：只灰化图标与边框（不透明度降低整卡对比度，会让文字跌破 4.5:1） */
+.achieve-item .icon { font-size: 1.4rem; filter: grayscale(1); opacity: .5; }
+.achieve-item .name { font-size: .8rem; font-weight: 600; margin-top: 4px; color: var(--text-secondary); }
+.achieve-item .hint { font-size:12px; color: var(--text-muted); margin-top: 2px; }
+.achieve-item.got { border-color: var(--accent); box-shadow: 0 0 12px rgba(67,198,181,.15); }
+.achieve-item.got .icon { filter: none; opacity: 1; }
+.achieve-item.got .name { color: var(--accent); }
+
+/* ═══════════════════ Responsive ═══════════════════ */
+@media (min-width: 768px) {
+  .app-shell { flex-direction: row; }
+  .top-nav { display: none; }
+  .side-nav {
+    width: 180px;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-height: 100dvh;
+  }
+  .side-nav .logo {
+    padding: 20px 16px 12px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--accent);
+  }
+  .side-nav .logo small { font-weight: 400; font-size:12px; color: var(--text-muted); }
+  .side-nav .nav-item {
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .85rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background .1s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+  .side-nav .nav-item:hover { background: var(--bg-card); }
+  .side-nav .nav-item.active { color: var(--accent); background: var(--bg-card); }
+  .side-nav .balance-info {
+    margin-top: auto;
+    padding: 12px 16px;
+    font-size:12px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+  }
+  .side-nav .balance-info strong { color: var(--accent); }
+  .bottom-tabs { display: none; }
+  .main-area { flex: 1; }
+}
+
+@media (max-width: 767px) {
+  .side-nav { display: none; }
+}
+
+/* v1.4.1 — 跨产品对照 + 预测-结果归因 */
+.cross-compare, .attr-card {
+  margin-bottom: 20px; padding: 16px; background: var(--bg-card);
+  border: 1px solid var(--border); border-radius: 10px;
+}
+.cross-compare h2, .attr-card h2 { font-size: 15px; margin: 0 0 4px; color: var(--text-primary); }
+.cc-row { display: flex; gap: 12px; margin-top: 12px; }
+.cc-cell {
+  flex: 1; padding: 10px; border-radius: 8px; background: var(--bg-input);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.cc-label { font-size: 12px; color: var(--text-secondary); }
+.cc-brier { font-size: 20px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.cc-n { font-size:12px; color: var(--text-muted); }
+.attr-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+}
+.attr-row:last-child { border-bottom: none; }
+.attr-tag { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.attr-meta { font-size: 12px; color: var(--text-muted); }
+
+/* ═══════════════════ v2.0 预测质量评分 ═══════════════════ */
+.score-box {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.score-bar {
+  height: 8px;
+  background: var(--bg-deep);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.score-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width .3s ease, background .3s ease;
+}
+.score-fill.high { background: var(--green); }
+.score-fill.ok { background: var(--accent); }
+.score-fill.mid { background: var(--amber); }
+.score-fill.low { background: var(--red); }
+.score-grade {
+  font-size: .82rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+.score-advice {
+  margin-top: 8px;
+  font-size: .8rem;
+}
+.score-advice .hint {
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 4px;
+}
+.score-advice .advice-list {
+  margin-top: 4px;
+}
+.score-advice .advice-item {
+  font-size: 12px;
+  color: var(--amber);
+  padding: 2px 0;
+}
+
+/* ═══════════════════ v2.0 过度自信预警 ═══════════════════ */
+.warning-box {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(244, 169, 80, 0.08);
+  border: 1px solid rgba(244, 169, 80, 0.25);
+  display: none;
+}
+.warning-box.high {
+  background: rgba(232, 93, 117, 0.1);
+  border-color: rgba(232, 93, 117, 0.3);
+}
+.warning-box[role="alert"] { display: block; }
+.warning-box .warn-icon {
+  font-size: 1.2rem;
+  margin-bottom: 4px;
+}
+.warning-box .warn-msg {
+  font-size: .85rem;
+  color: var(--amber);
+  line-height: 1.5;
+}
+.warning-box.high .warn-msg { color: var(--red); }
+.warning-box .warn-tip {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  font-style: italic;
+}
+
+/* ═══════════════════ v2.0 模板提示 ═══════════════════ */
+.template-box {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: rgba(85, 163, 255, 0.06);
+  border: 1px solid rgba(85, 163, 255, 0.15);
+  border-radius: var(--radius-sm);
+  display: none;
+}
+.template-box { display: block; }
+.template-box .hint {
+  color: var(--blue);
+  font-size: 12px;
+  display: block;
+  margin-bottom: 4px;
+}
+.template-box .template-item {
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 2px 0;
+  line-height: 1.4;
+}
+
+/* ═══════════════════ v2.0 ECE 校准误差 ═══════════════════ */
+.ece-card {
+  margin-top: 16px;
+  padding: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.ece-card h3 { font-size: .95rem; margin-bottom: 2px; }
+.ece-card .small { color: var(--text-muted); }
+.ece-card .ece-val {
+  font-size: 1.8rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  margin: 6px 0;
+}
+.ece-card .ece-val .green { color: var(--green); }
+.ece-card .ece-val .amber { color: var(--amber); }
+.ece-card .ece-val .red { color: var(--red); }
+
+/* ═══════════════════ v2.0 认知模式识别 ═══════════════════ */
+.patterns-card {
+  margin-top: 16px;
+  padding: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.patterns-card h2 { font-size: 1rem; margin-bottom: 2px; }
+.patterns-card .small { color: var(--text-muted); }
+.pattern-row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.pattern-row:last-child { border-bottom: none; }
+.pattern-row.high { border-left: 3px solid var(--red); padding-left: 10px; }
+.pattern-row.mid { border-left: 3px solid var(--amber); padding-left: 10px; }
+.pattern-row.low { border-left: 3px solid var(--blue); padding-left: 10px; }
+.pattern-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.pattern-title {
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.pattern-n {
+  font-size:12px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+.pattern-detail {
+  font-size: .82rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+.pattern-suggestion {
+  font-size: 12px;
+  color: var(--accent);
+  font-style: italic;
+}
+
+/* ═══════════════════ v2.0 认知进化轨迹 ═══════════════════ */
+.evolution-card {
+  margin-top: 16px;
+  padding: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.evolution-card h2 { font-size: 1rem; margin-bottom: 2px; }
+.evolution-card .small { color: var(--text-muted); }
+.evo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.evo-cell {
+  padding: 10px;
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+.evo-label {
+  font-size:12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  margin-bottom: 4px;
+}
+.evo-val {
+  font-size: .95rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+.evo-val.green { color: var(--green); }
+.evo-val.red { color: var(--red); }
+.evo-val.amber { color: var(--amber); }
+
+@media (max-width: 480px) {
+  .evo-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/echo/"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="ECHO · 回响"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/echo/"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="ECHO · 回响"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "ECHO · 回响", "description": "ECHO · 回响", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/echo/", "url": "https://恭喜发财888.cn:9006/web/echo/", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script>
+
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+</head>
+<body>
+<div class="app-shell">
+  <!-- Side Nav (Desktop) -->
+  <nav class="side-nav" id="side-nav">
+    <div class="logo">ECHO<small>· 回响</small></div>
+    <button class="nav-item active" data-route="home" onclick="window.navigate('home')">
+      <span>○</span> 回响
+    </button>
+    <button class="nav-item" data-route="bets" onclick="window.navigate('bets')">
+      <span>⊕</span> 预言
+    </button>
+    <button class="nav-item" data-route="calib" onclick="window.navigate('calib')">
+      <span>≈</span> 校准
+    </button>
+    <button class="nav-item" data-route="hist" onclick="window.navigate('hist')">
+      <span>☰</span> 历史
+    </button>
+    <div class="balance-info">
+      <div>余额 <strong id="side-balance">1000</strong> 点</div>
+      <div id="side-stats">0 待决</div>
+    </div>
+  </nav>
+
+  <!-- Top Nav (Mobile) -->
+  <header class="top-nav">
+    <span class="logo">ECHO<small>· 回响</small></span>
+    <span class="balance">余额 <strong id="balance-display">1000</strong></span>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-area" id="main-view"></main>
+
+  <!-- Bottom Tabs (Mobile) -->
+  <nav class="bottom-tabs">
+    <button class="tab active" data-route="home" onclick="window.navigate('home')">
+      <span class="icon">○</span> 回响
+    </button>
+    <button class="tab" data-route="bets" onclick="window.navigate('bets')">
+      <span class="icon">⊕</span> 预言
+    </button>
+    <button class="tab" data-route="calib" onclick="window.navigate('calib')">
+      <span class="icon">≈</span> 校准
+    </button>
+    <button class="tab" data-route="hist" onclick="window.navigate('hist')">
+      <span class="icon">☰</span> 历史
+    </button>
+  </nav>
+</div>
+
+<script>
+/* ECHO · 回响 v2.0.0 — 全部内联，零外链，本地优先 */
+
+/* ===== calib.js ===== */
+/* CALIB CORE · 校准内核（共享，零依赖，纯函数）
+ *
+ * 三个工具（回响 ECHO / 市 AGORA·市 / 枢 NEXUS）此前各自实现了一套
+ * Brier 与校准曲线，逻辑同源但**口径不同**：
+ *
+ *   - ECHO / AGORA·市：p 是百分比 0–100，分桶 Math.floor(p/10)*10，
+ *     桶记录 {bucket, n, pAvg, rate}
+ *   - NEXUS：p 是 0–1 小数，固定 10 个半开区间桶 [i/10,(i+1)/10)，
+ *     桶记录 {lo, hi, n, predicted, actual}
+ *
+ * 别急着「统一口径」——那会悄悄改数。本内核按口径显式分派：
+ * percent 口径走 brierPercent/calibrationPercent，
+ * unit 口径走 brierScore/calibrationCurve。每种口径的返回值与各 app
+ * 原实现逐字一致，视图层无需改动。
+ */
+
+/* ── 通用 ── */
+
+/** Brier 分数。p、o 都是 0–1 小数：0=完美，0.25=无信息，1=全错。
+ * 空样本返回 null（空白本身是结论，不是 0）。 */
+function brierScore(samples) {
+  const arr = (samples || []).filter((s) => s && Number.isFinite(s.p) && typeof s.o === 'boolean');
+  if (!arr.length) return null;
+  return arr.reduce((acc, s) => acc + (s.p - (s.o ? 1 : 0)) ** 2, 0) / arr.length;
+}
+
+/** 参考基线：永远报 50% 的 Brier 是 0.25。 */
+const BRIER_BASELINE = 0.25;
+
+/** 相对技巧分 = 1 - Brier/Baseline。>0 比瞎猜好，<0 比瞎猜差，1=完美。 */
+function skillScore(brier) {
+  if (brier == null) return null;
+  return 1 - brier / BRIER_BASELINE;
+}
+
+/** 样本量是否够下结论（<20 笔的校准曲线统计意义不足）。 */
+function sampleWarn(n) {
+  if (n >= 20) return null;
+  return `样本 ${n} 笔，${20 - n} 笔后校准曲线才具统计意义`;
+}
+
+/* ── percent 口径（ECHO / AGORA·市）──
+ * pairs: [[pPercent, outcomeBool], ...]，pPercent ∈ 0–100
+ */
+
+/** 百分比口径的 Brier。返回 null 表示无样本。 */
+function brierPercent(pairs) {
+  const arr = pairs || [];
+  if (!arr.length) return null;
+  const sum = arr.reduce((acc, [p, o]) => acc + ((p / 100) - (o ? 1 : 0)) ** 2, 0);
+  return sum / arr.length;
+}
+
+/** 百分比口径分桶校准：桶宽 10（50–59, 60–69 …）。
+ * 返回 [{bucket, n, pAvg(百分比), rate(0–1)}]，按桶升序，只含非空桶。
+ * withWilson 为 true 时附带 95% Wilson 置信区间 [lo, hi]（市用，回响不用）。 */
+function calibrationPercent(pairs, { withWilson = false } = {}) {
+  const buckets = {};
+  for (const [p, o] of pairs || []) {
+    const b = Math.floor(p / 10) * 10;
+    const slot = buckets[b] || (buckets[b] = { bucket: b, n: 0, pSum: 0, oSum: 0 });
+    slot.n++;
+    slot.pSum += p;
+    slot.oSum += o ? 1 : 0;
+  }
+  return Object.values(buckets)
+    .sort((a, b) => a.bucket - b.bucket)
+    .map((b) => {
+      const out = { bucket: b.bucket, n: b.n, pAvg: b.pSum / b.n, rate: b.oSum / b.n };
+      if (!withWilson) return out;
+      // Wilson 二项 95% 置信区间：小样本下 rate 的真实范围，区分「真偏差」与「噪声」
+      const ph = b.oSum / b.n;
+      const z = 1.96;
+      const denom = 1 + (z * z) / b.n;
+      const center = (ph + (z * z) / (2 * b.n)) / denom;
+      const half = (z / denom) * Math.sqrt(ph * (1 - ph) / b.n + (z * z) / (4 * b.n * b.n));
+      out.lo = Math.max(0, center - half);
+      out.hi = Math.min(1, center + half);
+      return out;
+    });
+}
+
+/* ── unit 口径（NEXUS）──
+ * samples: [{p(0–1), o(bool)}, ...]
+ */
+
+/** 0–1 口径校准曲线：固定 10 个半开区间桶，只返回非空桶。
+ * 返回 [{lo, hi, n, predicted, actual}]。 */
+function calibrationCurve(samples) {
+  const buckets = Array.from({ length: 10 }, (_, i) => ({
+    lo: i / 10, hi: (i + 1) / 10, n: 0, psum: 0, osum: 0,
+  }));
+  for (const s of samples || []) {
+    if (!s || !Number.isFinite(s.p) || typeof s.o !== 'boolean') continue;
+    const i = Math.min(9, Math.max(0, Math.floor(s.p * 10)));
+    buckets[i].n += 1;
+    buckets[i].psum += s.p;
+    buckets[i].osum += s.o ? 1 : 0;
+  }
+  return buckets
+    .filter((b) => b.n > 0)
+    .map((b) => ({
+      lo: b.lo, hi: b.hi, n: b.n,
+      predicted: b.psum / b.n,
+      actual: b.osum / b.n,
+    }));
+}
+
+/** 期望校准误差 ECE：各桶 |预测−实际| 按样本量加权。无样本返回 null。 */
+function ece(samples) {
+  const curve = calibrationCurve(samples);
+  const total = curve.reduce((a, b) => a + b.n, 0);
+  if (!total) return null;
+  return curve.reduce((a, b) => a + (b.n / total) * Math.abs(b.predicted - b.actual), 0);
+}
+
+/* ── log-odds 工具（NEXUS 聚合用，其它 app 也可用）── */
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function logit(p) {
+  const q = clamp(p, 1e-6, 1 - 1e-6);
+  return Math.log(q / (1 - q));
+}
+function logistic(z) { return 1 / (1 + Math.exp(-z)); }
+
+/** 对数几率空间加权平均后回概率。w 与 values 键一一对应；缺测的源跳过。 */
+function poolLogOdds(values, w) {
+  let num = 0, den = 0;
+  for (const k of Object.keys(values)) {
+    const v = values[k];
+    const weight = w[k];
+    if (v == null || !Number.isFinite(v) || !Number.isFinite(weight) || weight <= 0) continue;
+    num += weight * logit(v);
+    den += weight;
+  }
+  return den > 0 ? logistic(num / den) : null;
+}
+
+/* ===== engine.js ===== */
+/* ── 共享校准内核适配层（calib-core）──
+ * Brier / 校准 / ECE / logit 已移入共享内核 calib.js（同一 APP_FILES 作用域）；
+ * 此处只保留旧导出名，视图层与既有测试零改动。 */
+/* sampleWarn 由 calib.js 直接提供（同一作用域），此处不再重复声明 */
+const brier = brierPercent;
+const calibration = calibrationPercent;
+
+/**
+ * ECHO · 回响 — 核心引擎（纯函数，零 DOM，零网络）
+ *
+ * 这是产品的"数学"。全部函数无副作用，输入输出可序列化，便于：
+ *  1) 单测（tests/engine.test.js 全覆盖）
+ *  2) 在 worker 里跑 / 在导出单文件里复用
+ *
+ * 设计铁律：
+ *  - 概率只允许 50..99（<50 不需要预测，100 不是预测是断言）
+ *  - 赔率 = 100/概率（高自信=低回报，这是"自我认知定价"的数学）
+ *  - Brier = mean((p-outcome)^2)，行业标准口径
+ *  - 结算：赢→返还抵押+盈利；输→抵押归零；未结(到期后)→按假计+失信标记
+ *  - 点数守恒：注册 1000，永不充值。赢=+盈利，输=-抵押，未结=-抵押(无盈利)
+ */
+const START_BALANCE = 1000;
+const MIN_P = 50;
+const MAX_P = 99;
+const MIN_STAKE = 10;
+const MAX_STAKE = 100;
+/** 宽限期（天）：到期后仍可诚实结算的窗口。宽限结束仍未结 → 强制按假 + 失信。
+ * 产品理由：到期"当天"你还没过完，凭什么判你？给一天缓冲，
+ * 强制结算才是惩罚失信，而不是惩罚时区。 */
+const GRACE_DAYS = 1;
+
+/** 概率是否合法 */
+function validP(p) {
+  return Number.isFinite(p) && p >= MIN_P && p <= MAX_P;
+}
+
+/** 赔率 = 100/p。p=50→2.0x，p=70→1.428x，p=90→1.111x */
+function odds(p) {
+  return 100 / p;
+}
+
+/** 一笔预测的赢面 = floor(stake * (odds - 1))。保留整数。 */
+function profit(stake, p) {
+  return Math.floor(stake * (odds(p) - 1));
+}
+
+/** 结算一笔预测。state 不可变；返回新预测 + 点数变动 delta。
+ * outcome: true=命题成立 false=命题不成立。
+ * 预测字段: {id,text,p,stake,stakedAt,due,resolved:null|true|false,dishonest}
+ */
+function settle(pred, outcome) {
+  if (typeof pred.resolved === 'boolean') {
+    // 已结算：幂等，不再变动点数（防重复结算）
+    return { pred, delta: 0 };
+  }
+  const won = outcome === true;
+  const delta = won ? profit(pred.stake, pred.p) : -pred.stake;
+  const next = {
+    ...pred,
+    resolved: !!outcome,
+    settledAt: nowIso(),
+    dishonest: false,
+  };
+  return { pred: next, delta };
+}
+
+/** 该预测是否已过宽限期（可以强制结算了）。
+ * 按「整天」判定而非「due + 24 小时」：宽限日当天仍可诚实结算，
+ * 次日才强制。避免 UTC 边界把北京用户的到期日切在上午 8 点。 */
+function forceDue(pred, at) {
+  const dueDay = String(pred.due || '').slice(0, 10);
+  if (!dueDay) return false;
+  const todayDay = dayOf(at);
+  return todayDay > dayAdd(dueDay, GRACE_DAYS);
+}
+
+/** 到期（含当天）但仍在宽限期内 → 应提醒用户尽快诚实结算。
+ * 与 forceSettle 的区别：这批还能自己选 Yes/No，不算失信。 */
+function graceOpen(store, at) {
+  const todayDay = dayOf(at);
+  return openByDue(store).filter((p) => {
+    const dueDay = String(p.due || '').slice(0, 10);
+    if (!dueDay) return false;
+    return todayDay >= dueDay && todayDay <= dayAdd(dueDay, GRACE_DAYS);
+  });
+}
+
+/** 到期仍未手动结算 → 强制按"最差"（命题视为假）结算，标记失信。
+ * 这是 ECHO 的纪律核心：不面对 = 最差 + 一次失信记录。
+ */
+function forceSettle(pred, at) {
+  const overdue = forceDue(pred, at);
+  if (!overdue) return { pred, delta: 0, forced: false };
+  if (typeof pred.resolved === 'boolean') {
+    return { pred, delta: 0, forced: false };
+  }
+  const next = {
+    ...pred,
+    resolved: false,
+    settledAt: nowIso(at),
+    dishonest: true,
+  };
+  return { pred: next, delta: -pred.stake, forced: true };
+}
+
+/** 扫全部到期未结算的预测，逐个强制结算。返回 {preds, delta, forced:[id]} */
+function sweep(store, at) {
+  let delta = 0;
+  const forced = [];
+  const preds = (store.predictions || []).map((pr) => {
+    const r = forceSettle(pr, at);
+    if (r.forced) {
+      delta += r.delta;
+      forced.push(pr.id);
+      return r.pred;
+    }
+    return pr;
+  });
+  return { preds, delta, forced };
+}
+
+/** Brier 分数（多笔）：0=完美，0.25=无信息，1=全错。n 太小返回 null。
+ * p 是百分比（0-100），内部归一化为 0-1。 */
+/** 下注合法性校验。返回 {ok, errors:[]} */
+function validateBet({ text, p, stake, balance, due }) {
+  const errors = [];
+  if (!text || !text.trim()) errors.push('命题不能为空');
+  if (!validP(p)) errors.push(`概率须在 ${MIN_P}-${MAX_P}% 之间`);
+  if (!Number.isFinite(stake) || stake < MIN_STAKE || stake > MAX_STAKE)
+    errors.push(`抵押须在 ${MIN_STAKE}-${MAX_STAKE} 点之间`);
+  if (stake > balance) errors.push('抵押超过当前点数');
+  if (!due || isNaN(new Date(due).getTime())) errors.push('到期日无效');
+  else if (new Date(due) <= new Date()) errors.push('到期日须在未来');
+  return { ok: errors.length === 0, errors };
+}
+
+/** 创建一笔预测。balance 传入即扣抵押。返回 {bet, newBalance, errors} */
+function placeBet(store, input) {
+  const v = validateBet(input);
+  if (!v.ok) return { errors: v.errors };
+  const bet = {
+    id: uid(),
+    text: input.text.trim(),
+    p: input.p,
+    stake: input.stake,
+    due: input.due,
+    stakedAt: nowIso(),
+    resolved: null,
+    dishonest: false,
+    category: input.category || 'other',
+    note: (input.note || '').trim(),
+  };
+  return { bet, newBalance: store.balance - input.stake, errors: [] };
+}
+
+/** 结算后重算余额。delta 可能负（输）或正（赢）。 */
+function applyDelta(balance, delta) {
+  const next = balance + delta;
+  return next < 0 ? 0 : next;
+}
+
+/* ── 待决预测的编辑 / 撤销（结算前可用）───────────────
+ * 产品理由：结算纪律是不可协商的，但"说错了话"在结算前应该能被修正——
+ * 否则用户会因为怕锁死而不敢下注。撤销全额退还抵押，编辑按差额调整余额。
+ */
+
+/** 撤销一笔待决预测：全额退还抵押。返回 {ok, store, refund} 或 {ok:false, error} */
+function cancelBet(store, id) {
+  const pred = (store.predictions || []).find((p) => p.id === id);
+  if (!pred) return { ok: false, error: '找不到该预测' };
+  if (typeof pred.resolved === 'boolean') return { ok: false, error: '已结算的预测不可撤销' };
+  return {
+    ok: true,
+    refund: pred.stake,
+    store: {
+      ...store,
+      balance: applyDelta(store.balance, pred.stake),
+      predictions: store.predictions.filter((p) => p.id !== id),
+    },
+  };
+}
+
+/** 编辑一笔待决预测（概率/抵押/到期/分类/理由）。返回 {ok, store, bet, errors} 或 {ok:false, errors} */
+function updateBet(store, id, patch) {
+  const pred = (store.predictions || []).find((p) => p.id === id);
+  if (!pred) return { ok: false, errors: ['找不到该预测'] };
+  if (typeof pred.resolved === 'boolean') return { ok: false, errors: ['已结算的预测不可编辑'] };
+
+  const next = {
+    ...pred,
+    text: (patch.text !== undefined ? String(patch.text) : pred.text).trim(),
+    p: patch.p !== undefined ? patch.p : pred.p,
+    stake: patch.stake !== undefined ? patch.stake : pred.stake,
+    due: patch.due !== undefined ? patch.due : pred.due,
+    category: patch.category !== undefined ? patch.category : pred.category,
+    note: patch.note !== undefined ? String(patch.note).trim() : pred.note,
+    editedAt: nowIso(),
+  };
+
+  // 抵押差额：已冻结 → 新抵押。退还差额为正，追加为负。
+  const balance = applyDelta(store.balance, pred.stake - next.stake);
+  // 校验时把已退还的抵押算回可用余额（validateBet 期望"未扣款"的余额）
+  const v = validateBet({
+    text: next.text, p: next.p, stake: next.stake, due: next.due, balance: balance + next.stake,
+  });
+  if (!v.ok) return { ok: false, errors: v.errors };
+
+  return {
+    ok: true,
+    errors: [],
+    bet: next,
+    store: {
+      ...store,
+      balance,
+      predictions: store.predictions.map((p) => (p.id === id ? next : p)),
+    },
+  };
+}
+
+/** 待决预测按到期日升序（最先到期在最前） */
+function openByDue(store) {
+  return (store.predictions || [])
+    .filter((p) => typeof p.resolved !== 'boolean')
+    .sort((a, b) => (a.due || '').localeCompare(b.due || ''));
+}
+
+/** 至今已到期（<= 指定日期）但仍待决的预测——最该被结算的一批 */
+function dueBy(store, at) {
+  const d = (at || nowIso()).slice(0, 10);
+  return openByDue(store).filter((p) => (p.due || '').slice(0, 10) <= d);
+}
+
+/** 最紧迫的一笔待决预测（到期日最早） */
+function mostUrgent(store) {
+  const l = openByDue(store);
+  return l.length ? l[0] : null;
+}
+
+/** 认知进步曲线：按结算时间升序，逐笔累计 Brier（"你越来越了解自己了吗"）。
+ * 返回 [{at, n, brier, outcome, text}]，at 为该笔结算时间。 */
+function brierTrend(store) {
+  const settled = (store.predictions || [])
+    .filter((p) => typeof p.resolved === 'boolean')
+    .sort((a, b) => (a.settledAt || '').localeCompare(b.settledAt || ''));
+  let sum = 0;
+  return settled.map((p, i) => {
+    sum += ((p.p / 100) - (p.resolved ? 1 : 0)) ** 2;
+    return {
+      at: p.settledAt || '',
+      n: i + 1,
+      brier: sum / (i + 1),
+      outcome: p.resolved,
+      text: p.text,
+      p: p.p,
+    };
+  });
+}
+
+/** 分领域统计：每个分类的总数/待决/已结/成真/命中率/Brier/投入点数。 */
+function byCategory(store) {
+  const preds = store.predictions || [];
+  const map = {};
+  for (const p of preds) {
+    const k = p.category || 'other';
+    if (!map[k]) map[k] = { category: k, total: 0, settled: 0, wins: 0, open: 0, pairs: [], staked: 0, dishonest: 0 };
+    const g = map[k];
+    g.total++;
+    g.staked += p.stake;
+    if (typeof p.resolved === 'boolean') {
+      g.settled++;
+      if (p.resolved) g.wins++;
+      if (p.dishonest) g.dishonest++;
+      g.pairs.push([p.p, p.resolved]);
+    } else {
+      g.open++;
+    }
+  }
+  return Object.values(map)
+    .map((g) => ({
+      category: g.category,
+      total: g.total,
+      settled: g.settled,
+      open: g.open,
+      wins: g.wins,
+      losses: g.settled - g.wins,
+      staked: g.staked,
+      dishonest: g.dishonest,
+      pairs: g.pairs,
+      brier: g.settled ? brier(g.pairs) : null,
+      hitRate: g.settled ? g.wins / g.settled : null,
+      // 该领域的过度自信指数：平均声称概率 - 实际成真率（正=高估自己）
+      overconfidence: g.settled
+        ? g.pairs.reduce((a, [p]) => a + p, 0) / g.settled / 100 - g.wins / g.settled
+        : null,
+    }))
+    .sort((a, b) => b.total - a.total || a.category.localeCompare(b.category));
+}
+
+/** 距到期的日历天数。正=未来，0=今天，负=已逾期。 */
+function daysLeft(pred, at) {
+  const dueDay = String(pred.due || '').slice(0, 10);
+  if (!dueDay) return null;
+  const todayDay = dayOf(at);
+  const [y, m, d] = dueDay.split('-').map(Number);
+  const [ty, tm, td] = todayDay.split('-').map(Number);
+  const dueT = Date.UTC(y, m - 1, d);
+  const todayT = Date.UTC(ty, tm - 1, td);
+  return Math.round((dueT - todayT) / 86400000);
+}
+
+/** 诚实连续结算次数：从最近一笔已结算往前数，直到遇到失信结算为止。
+ *  这是「结算纪律」的连续激励——失信清零，越久越值得珍惜。 */
+function honestyStreak(store) {
+  const settled = (store.predictions || [])
+    .filter((p) => typeof p.resolved === 'boolean')
+    .sort((a, b) => (b.settledAt || '').localeCompare(a.settledAt || ''));
+  let streak = 0;
+  for (const p of settled) {
+    if (p.dishonest) break;
+    streak++;
+  }
+  return streak;
+}
+
+/** 认知等级：由已结算笔数决定，失信封印（有失信最高封在「校准者」）。
+ *  设计哲学：ECHO 奖励「面对自己」（结算），不奖励「猜对」——
+ *  高 Brier 是功课不是失败，所以等级只看结算量，不看准确率。 */
+function rankTitle(store) {
+  const s = summarize(store);
+  const ladder = [
+    { title: '窥探者', min: 0, icon: '🌱' },
+    { title: '学徒', min: 3, icon: '🔍' },
+    { title: '校准者', min: 10, icon: '🎯' },
+    { title: '洞察者', min: 25, icon: '🔮' },
+    { title: '自我认知大师', min: 50, icon: '👑' },
+  ];
+  let idx = 0;
+  for (let i = 0; i < ladder.length; i++) if (s.settled >= ladder[i].min) idx = i;
+  if (s.dishonest > 0) idx = Math.min(idx, 2); // 失信封印
+  const cur = ladder[idx];
+  return {
+    ...cur,
+    settled: s.settled,
+    dishonest: s.dishonest,
+    next: idx + 1 < ladder.length ? ladder[idx + 1] : null,
+    sealed: s.dishonest > 0 && idx === 2 && s.settled >= 10,
+  };
+}
+
+/** 成就徽章：结算纪律的里程碑收集。got 为已达成。 */
+function achievements(store) {
+  const s = summarize(store);
+  const streak = honestyStreak(store);
+  const list = [
+    { id: 'first', name: '初次面对', icon: '🌱', got: s.settled >= 1, hint: '完成第一笔结算' },
+    { id: 'streak3', name: '三连诚实', icon: '🔥', got: streak >= 3, hint: '连续 3 笔诚实结算' },
+    { id: 'streak7', name: '七日之约', icon: '⚡', got: streak >= 7, hint: '连续 7 笔诚实结算' },
+    { id: 'streak30', name: '满月诚心', icon: '🌕', got: streak >= 30, hint: '连续 30 笔诚实结算' },
+    { id: 'calib20', name: '统计之眼', icon: '📊', got: s.settled >= 20, hint: '结算 20 笔，校准曲线具统计意义' },
+    { id: 'clean10', name: '零失信', icon: '🛡️', got: s.settled >= 5 && s.dishonest === 0, hint: '5 笔以上结算且无失信' },
+    { id: 'creditWin', name: '认知盈利', icon: '💎', got: s.credit > 0, hint: '认知信用为正（点数超初始 1000）' },
+    { id: 'veteran', name: '百战之身', icon: '🏛️', got: s.settled >= 50, hint: '累计结算 50 笔' },
+  ];
+  return { list, got: list.filter((a) => a.got).length, total: list.length };
+}
+
+/** 批量结算：outcomes = {id: true|false}，只结算在列且待决的预测。
+ *  返回新 store + 结算笔数 + 点数变动。这是「批量结算台」的数学。 */
+function settleBatch(store, outcomes) {
+  let balance = store.balance;
+  let count = 0;
+  const preds = (store.predictions || []).map((p) => {
+    if (outcomes[p.id] === undefined || typeof p.resolved === 'boolean') return p;
+    const r = settle(p, outcomes[p.id]);
+    balance += r.delta;
+    count++;
+    return r.pred;
+  });
+  return {
+    store: { ...store, balance, predictions: preds },
+    count,
+    delta: balance - store.balance,
+  };
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v2.0 认知模式识别 — 让 ECHO 不只是"记录"，而是"洞察"
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/**
+ * 认知模式识别：从历史结算中提取系统性偏差模式。
+ *
+ * 五类模式（每条必须 n >= 3 才出现，门槛在起作用，不是缺陷）：
+ *  1. 系统性高估：某领域/某类型持续高估自己（平均偏差 > 15pp）
+ *  2. 系统性低估：某领域/某类型持续低估自己（平均偏差 < -15pp）
+ *  3. 复盘积压：待决预测过多（>5），且近期（30天）无新结算
+ *  4. 权重与准备倒挂：高自信预测的准备度反而低
+ *  5. 维持现状倾向：预测"不会变"的比例过高，且成真率偏低
+ *
+ * @returns {Array<{id, title, n, severity, detail, suggestion}>}
+ */
+function detectPatterns(store) {
+  const settled = (store.predictions || [])
+    .filter((p) => typeof p.resolved === 'boolean');
+  const open = (store.predictions || [])
+    .filter((p) => typeof p.resolved !== 'boolean');
+  const patterns = [];
+
+  // ── 1. 领域系统性高估/低估 ──
+  const byCat = byCategory(store).filter((c) => c.settled >= 3);
+  for (const c of byCat) {
+    const bias = c.overconfidence || 0;
+    if (bias > 15) {
+      patterns.push({
+        id: `over-${c.category}`,
+        title: `「${calCatLabel(c.category)}」系统性高估`,
+        n: c.settled,
+        severity: Math.min(3, Math.ceil(bias / 10)),
+        detail: `你在${calCatLabel(c.category)}上平均高估自己 ${Math.round(bias)} 个百分点（声称 ${Math.round(c.pairs.reduce((s,[p])=>s+p,0)/c.settled)}%，实际 ${(c.wins/c.settled*100).toFixed(0)}%）。`,
+        suggestion: '下次写预测时，先问自己："如果我必须赌 50 点，还会这么自信吗？"',
+      });
+    } else if (bias < -15) {
+      patterns.push({
+        id: `under-${c.category}`,
+        title: `「${calCatLabel(c.category)}」系统性低估`,
+        n: c.settled,
+        severity: Math.min(3, Math.ceil(-bias / 10)),
+        detail: `你在${calCatLabel(c.category)}上平均低估自己 ${Math.round(-bias)} 个百分点（声称 ${Math.round(c.pairs.reduce((s,[p])=>s+p,0)/c.settled)}%，实际 ${(c.wins/c.settled*100).toFixed(0)}%）。`,
+        suggestion: '你可能比自己以为的更擅长这个领域——下次把概率抬高 10 个点试试。',
+      });
+    }
+  }
+
+  // ── 2. 复盘积压 ──
+  if (open.length > 5) {
+    const recentSettled = settled.filter((p) => {
+      const days = (Date.now() - Date.parse(p.settledAt || '')) / 86400000;
+      return days < 30;
+    });
+    if (recentSettled.length === 0) {
+      patterns.push({
+        id: 'backlog',
+        title: '复盘积压',
+        n: open.length,
+        severity: Math.min(3, Math.ceil(open.length / 3)),
+        detail: `你有 ${open.length} 笔待决预测，且近 30 天没有完成任何结算。`,
+        suggestion: '先挑最紧迫的一笔（看首页"最紧迫"卡），诚实面对它——哪怕结果是"落空"。',
+      });
+    }
+  }
+
+  // ── 3. 权重与准备倒挂 ──
+  if (settled.length >= 5) {
+    const highConf = settled.filter((p) => p.p >= 80);
+    const lowConf = settled.filter((p) => p.p < 70);
+    if (highConf.length >= 3 && lowConf.length >= 3) {
+      const highPrep = highConf.reduce((s, p) => s + (p.note ? 1 : 0), 0) / highConf.length;
+      const lowPrep = lowConf.reduce((s, p) => s + (p.note ? 1 : 0), 0) / lowConf.length;
+      if (highPrep < lowPrep - 0.3) {
+        patterns.push({
+          id: 'inverted-prep',
+          title: '权重与准备倒挂',
+          n: settled.length,
+          severity: 2,
+          detail: `你高自信（≥80%）的预测中，只有 ${(highPrep*100).toFixed(0)}% 写了理由；低自信（<70%）的反而有 ${(lowPrep*100).toFixed(0)}%。`,
+          suggestion: '越自信的预测越需要写理由——那是你最容易掉坑的地方。',
+        });
+      }
+    }
+  }
+
+  // ── 4. 维持现状倾向 ──
+  if (settled.length >= 5) {
+    const statusQuo = settled.filter((p) => {
+      const text = (p.text || '').toLowerCase();
+      return text.includes('不会') || text.includes('不变') || text.includes('保持') || text.includes('继续');
+    });
+    if (statusQuo.length >= 3) {
+      const sqHit = statusQuo.filter((p) => p.resolved).length / statusQuo.length;
+      const otherHit = (settled.filter((p) => p.resolved).length - statusQuo.filter((p) => p.resolved).length)
+                        / (settled.length - statusQuo.length);
+      if (sqHit < otherHit - 0.15) {
+        patterns.push({
+          id: 'status-quo',
+          title: '维持现状倾向',
+          n: statusQuo.length,
+          severity: 2,
+          detail: `你预测"不会变"的 ${statusQuo.length} 笔中，成真率 ${(sqHit*100).toFixed(0)}%，低于其他预测的 ${(otherHit*100).toFixed(0)}%。`,
+          suggestion: '"不会变"是最省力的预测，但世界往往在变。下次写"不会变"时，多问一句："如果变了呢？"',
+        });
+      }
+    }
+  }
+
+  return patterns.sort((a, b) => b.severity - a.severity);
+}
+
+/** 领域中文名映射（用于模式识别） */
+function calCatLabel(v) {
+  const map = { health: '健康', work: '工作', finance: '理财', learn: '学习', habit: '习惯', social: '社交', other: '其他' };
+  return map[v] || v;
+}
+
+/**
+ * 预测质量评分：在预测写下时即时反馈。
+ *
+ * 七维 100 分制（与 PARALLAX 决策评分同源但简化）：
+ *  1. 场景具体性（20分）：预测是否包含具体的时间/地点/人物/数量
+ *  2. 可验证性（15分）：结果能否客观判定（不是"感觉更好"）
+  * 3. 理由深度（15分）：是否写了 note，是否具体
+ *  4. 概率校准（15分）：概率是否与证据匹配（高自信必须有高理由）
+ *  5. 时间合理性（10分）：到期日是否合理（不是明天/不是明年）
+ *  6. 抵押匹配（10分）：抵押是否与概率匹配（高自信=高抵押）
+ *  7. 领域聚焦（15分）：是否聚焦单一领域（不跨领域模糊）
+ *
+ * @param {Object} pred - {text, p, stake, due, note, category}
+ * @returns {Object} {score, parts, grade, advice}
+ */
+function scorePrediction(pred) {
+  const text = (pred.text || '').trim();
+  const parts = {};
+
+  // 1. 场景具体性（20分）
+  const anchors = [];
+  if (/\d{4}-\d{2}-\d{2}|\d+月\d+日|明天|下周|下月|明年|月底前|下周|下月|本周/.test(text)) anchors.push('时间');
+  if (/\d+\s*(次|遍|章|节|本|天|周|月|年|分钟|小时|点)/.test(text)) anchors.push('数量');
+  if (/在.*里|在.*上|在.*中|现场|家里|公司|健身房/.test(text)) anchors.push('地点');
+  if (/和.*一起|跟.*|向.*请教|与.*/.test(text)) anchors.push('人物');
+  parts.specificity = Math.min(20, anchors.length * 6 + (text.length >= 20 ? 4 : 0));
+
+  // 2. 可验证性（15分）
+  const measurable = /\d+\s*(次|%|点|分|小时|天|周|月|年|章|节|本|遍|公里|米|kg|斤)/.test(text);
+  const binary = /完成|达到|超过|低于|至少|至多|不.*|是.*|不是/.test(text);
+  parts.verifiable = (measurable ? 8 : 0) + (binary ? 7 : 0);
+
+  // 3. 理由深度（15分）
+  const note = (pred.note || '').trim();
+  if (!note) {
+    parts.reasoning = 0;
+  } else if (note.length < 10) {
+    parts.reasoning = 5;
+  } else if (/因为|由于|基于|根据|原因是|主要/.test(note)) {
+    parts.reasoning = 15;
+  } else {
+    parts.reasoning = 10;
+  }
+
+  // 4. 概率校准（15分）
+  const p = pred.p || 50;
+  const hasEvidence = note && note.length >= 15;
+  if (p >= 85 && !hasEvidence) {
+    parts.calibration = 5; // 高自信无证据，扣分
+  } else if (p >= 85 && hasEvidence) {
+    parts.calibration = 15;
+  } else if (p >= 70) {
+    parts.calibration = 12;
+  } else {
+    parts.calibration = 15; // 低自信不需要太多证据
+  }
+
+  // 5. 时间合理性（10分）
+  const due = pred.due || '';
+  if (!due) {
+    parts.timing = 0;
+  } else {
+    const dueDate = new Date(due);
+    const now = new Date();
+    const days = (dueDate - now) / 86400000;
+    if (days < 1) parts.timing = 0;
+    else if (days < 7) parts.timing = 5;
+    else if (days < 90) parts.timing = 10;
+    else parts.timing = 7; // 超过 3 个月，不确定性增加
+  }
+
+  // 6. 抵押匹配（10分）
+  const stake = pred.stake || 10;
+  const expectedStake = Math.round(10 + (p - 50) * 1.5); // 50→10, 99→83.5
+  const ratio = stake / expectedStake;
+  if (ratio >= 0.8 && ratio <= 1.5) {
+    parts.stakeMatch = 10;
+  } else if (ratio < 0.5 || ratio > 2) {
+    parts.stakeMatch = 5;
+  } else {
+    parts.stakeMatch = 8;
+  }
+
+  // 7. 领域聚焦（15分）
+  const cat = pred.category || '';
+  const catCount = (cat ? 1 : 0) + (text.includes('健康') || text.includes('身体') ? 1 : 0) +
+                   (text.includes('工作') || text.includes('项目') ? 1 : 0) +
+                   (text.includes('学习') || text.includes('读书') ? 1 : 0) +
+                   (text.includes('理财') || text.includes('钱') ? 1 : 0) +
+                   (text.includes('社交') || text.includes('朋友') ? 1 : 0);
+  parts.focus = Math.min(15, catCount >= 2 ? 15 : catCount === 1 ? 10 : 5);
+
+  const score = Object.values(parts).reduce((a, b) => a + b, 0);
+  const grade = score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 55 ? 'C' : 'D';
+
+  // 建议生成
+  const advice = [];
+  if (parts.specificity < 10) advice.push('加一个具体数字或时间锚点（如"每周 3 次""月底前"）');
+  if (parts.verifiable < 8) advice.push('结果能否客观判定？改成"完成 X 次"而非"感觉更好"');
+  if (parts.reasoning === 0) advice.push('写一句理由——哪怕只有 5 个字，也能帮你事后复盘');
+  if (parts.calibration <= 5) advice.push('高自信预测需要更多证据支撑——写下你的理由');
+  if (parts.stakeMatch < 8) advice.push('高自信=高抵押，让你的点数与认知对齐');
+
+  return {
+    score,
+    parts,
+    grade,
+    advice: advice.slice(0, 3),
+    anchors,
+  };
+}
+
+/**
+ * 过度自信预警：实时干预，防止掉进同一个坑。
+ *
+ * 检测条件：
+ *  1. 当前预测概率 >= 80%
+ *  2. 历史中同领域/同类型预测的成真率 < 60%
+ *  3. 且至少有 3 笔历史
+ *
+ * @param {Object} pred - 待提交的预测
+ * @returns {Object|null} {level, message, suggestion} 或 null（无预警）
+ */
+function overconfidenceWarning(pred) {
+  const p = pred.p || 50;
+  if (p < 80) return null; // 只预警高自信
+
+  const settled = (pred.store?.predictions || [])
+    .filter((p2) => typeof p2.resolved === 'boolean' && p2.category === pred.category);
+
+  if (settled.length < 3) return null; // 样本不足，不预警
+
+  const actualRate = settled.filter((p2) => p2.resolved).length / settled.length;
+  const claimedRate = settled.reduce((s, p2) => s + p2.p, 0) / settled.length / 100;
+  const overconfidence = claimedRate - actualRate;
+
+  if (overconfidence > 0.1 && actualRate < 0.6) {
+    return {
+      level: 'high',
+      message: `你在「${calCatLabel(pred.category)}」上历史成真率仅 ${(actualRate*100).toFixed(0)}%，却声称 ${p}%——这是系统性高估。`,
+      suggestion: '把概率调低 10-15 个点，或者写下具体证据支撑你的自信。',
+    };
+  }
+
+  if (overconfidence > 0.05) {
+    return {
+      level: 'medium',
+      message: `你在「${calCatLabel(pred.category)}」上历史成真率 ${(actualRate*100).toFixed(0)}%，略低于你的声称概率。`,
+      suggestion: '考虑把概率调低 5-10 个点，让认知更诚实。',
+    };
+  }
+
+  return null;
+}
+
+/**
+ * ECE（期望校准误差）：比 Brier 更精细的校准度量。
+ *
+ * 分桶计算 |预测概率均值 - 实际成真率|，按样本量加权求和。
+ * 0=完美校准，越大越不准。
+ * 空样本返回 null。
+ *
+ * @param {Array<[p, outcome]>} pairs - [[pPercent, bool], ...]
+ * @returns {number|null}
+ */
+function ece(pairs) {
+  const arr = (pairs || []).filter((s) => s && Number.isFinite(s[0]) && typeof s[1] === 'boolean');
+  if (!arr.length) return null;
+
+  const buckets = {};
+  for (const [p, o] of arr) {
+    const b = Math.floor(p / 10) * 10;
+    const slot = buckets[b] || (buckets[b] = { n: 0, pSum: 0, oSum: 0 });
+    slot.n++;
+    slot.pSum += p;
+    slot.oSum += o ? 1 : 0;
+  }
+
+  const total = arr.length;
+  let eceVal = 0;
+  for (const b of Object.values(buckets)) {
+    const predicted = b.pSum / b.n / 100; // 0-1
+    const actual = b.oSum / b.n;
+    eceVal += (b.n / total) * Math.abs(predicted - actual);
+  }
+
+  return Math.round(eceVal * 1000) / 1000;
+}
+
+/**
+ * 认知进化轨迹：按时间分段的校准变化。
+ *
+ * 把历史分成"早期"和"近期"两段，对比 Brier 和校准。
+ * 返回 {early, late, delta, trend}。
+ *
+ * @param {Object} store
+ * @param {number} splitDays - 分界天数（默认 30 天）
+ * @returns {Object|null}
+ */
+function cognitiveEvolution(store, splitDays = 30) {
+  const settled = (store.predictions || [])
+    .filter((p) => typeof p.resolved === 'boolean')
+    .sort((a, b) => (a.settledAt || '').localeCompare(b.settledAt || ''));
+
+  if (settled.length < 6) return null; // 至少 6 笔才有对比意义
+
+  const splitDate = new Date(Date.now() - splitDays * 86400000).toISOString();
+  const early = settled.filter((p) => (p.settledAt || '') < splitDate);
+  const late = settled.filter((p) => (p.settledAt || '') >= splitDate);
+
+  if (early.length < 3 || late.length < 3) return null;
+
+  const earlyPairs = early.map((p) => [p.p, p.resolved]);
+  const latePairs = late.map((p) => [p.p, p.resolved]);
+
+  const earlyBrier = brier(earlyPairs);
+  const lateBrier = brier(latePairs);
+  const earlyECE = ece(earlyPairs);
+  const lateECE = ece(latePairs);
+
+  const delta = lateBrier !== null && earlyBrier !== null ? lateBrier - earlyBrier : null;
+  let trend = '持平';
+  if (delta !== null) {
+    if (delta < -0.02) trend = '进步 ↓';
+    else if (delta > 0.02) trend = '退步 ↑';
+  }
+
+  return {
+    early: { n: early.length, brier: earlyBrier, ece: earlyECE },
+    late: { n: late.length, brier: lateBrier, ece: lateECE },
+    delta,
+    trend,
+    splitDays,
+  };
+}
+
+/**
+ * 预测模板库：常见认知陷阱模板。
+ *
+ * 当用户写预测时，自动匹配最接近的模板，给出"这个模板历史上你错在哪"的提示。
+ *
+ * @param {string} text - 用户写的预测文本
+ * @returns {Array<{template, pattern, tip}>}
+ */
+function matchPredictionTemplate(text) {
+  const templates = [
+    {
+      template: '我每周会做 X 次 Y',
+      pattern: /每周\s*(\d+)\s*(次|遍|回)/,
+      tip: '频率预测容易高估——你上周真的做了几次？',
+    },
+    {
+      template: '月底前我会完成 X',
+      pattern: /月底前|月末前|本月内/,
+      tip: '月底截止的预测，实际完成率通常低于声称——留 1 周缓冲。',
+    },
+    {
+      template: '我不会再 X',
+      pattern: '不会再|不再|不再会',
+      tip: '"不会再"是最危险的预测——历史证明人很难彻底改变习惯。',
+    },
+    {
+      template: '我每天会 X',
+      pattern: '每天|每日|每天都',
+      tip: '每日承诺的坚持率通常只有声称的 60-70%——考虑"每周 X 次"更诚实。',
+    },
+    {
+      template: '我会开始 X',
+      pattern: '开始|启动|着手|开始做',
+      tip: '"开始"的预测容易拖延——加一个具体启动日期。',
+    },
+  ];
+
+  return templates
+    .filter((t) => t.pattern.test(text))
+    .map((t) => ({ template: t.template, tip: t.tip }));
+}
+
+/** 领域认知画像：每个已结算领域的「平均自估概率 − 实际成真率」（百分点）。
+ *  正 = 高估自己（说了没做到），负 = 低估自己（保守了）。
+ *  按 |偏差| 降序，最需要关注（最不准）的领域排最前。
+ *  这是 v1.2 的产品灵魂：校准页告诉你「整体多准」，画像告诉你「哪方面准」。 */
+function domainProfile(store) {
+  return byCategory(store)
+    .filter((c) => c.settled > 0)
+    .map((c) => {
+      const claimed = c.pairs.reduce((s, [p]) => s + p, 0) / c.settled; // 平均自估概率（%）
+      const actual = (c.wins / c.settled) * 100; // 实际成真率（%）
+      return {
+        category: c.category,
+        settled: c.settled,
+        open: c.open,
+        claimed,
+        actual,
+        biasPP: Math.round(claimed - actual), // 高估为正
+        brier: c.brier,
+      };
+    })
+    .sort((a, b) => Math.abs(b.biasPP) - Math.abs(a.biasPP));
+}
+
+/**
+ * 预测-结果归因：按用户写下的理由（note）做轻量关键词分桶。
+ * 「为什么老在理财上错」——note 是唯一能回答的文本，却被浪费。
+ *
+ * 这是**关键词聚类，不是因果**——诚实声明。按 n 降序，n<3 丢弃。
+ * @returns {Array<{tag,n,hitRate,overconfidence}>}
+ */
+function attribution(store) {
+  const BUCKETS = [
+    { tag: '低估/遗漏', kw: ['低估', '忘', '没算', '漏', '少算'] },
+    { tag: '过度自信/乐观', kw: ['乐观', '自信', '肯定', '应该', '一定'] },
+    { tag: '犹豫/信息不足', kw: ['犹豫', '不确定', '信息不足', '没把握', '难说'] },
+  ];
+  const settled = (store.predictions || [])
+    .filter((p) => typeof p.resolved === 'boolean' && p.note);
+  const out = BUCKETS.map((b) => {
+    const inBucket = settled.filter((p) => b.kw.some((k) => (p.note || '').includes(k)));
+    if (inBucket.length < 3) return null;
+    const hit = inBucket.filter((p) => p.resolved === true).length;
+    const avgP = inBucket.reduce((s, p) => s + p.p, 0) / inBucket.length;
+    return {
+      tag: b.tag,
+      n: inBucket.length,
+      hitRate: hit / inBucket.length,
+      overconfidence: Math.round(avgP - (hit / inBucket.length) * 100),
+    };
+  }).filter(Boolean);
+  return out.sort((a, b) => b.n - a.n);
+}
+
+/** 统计摘要（按 store 引用缓存：同一次渲染内多次调用不重复重算） */
+let _sumCacheStore = null;
+let _sumCache = null;
+function summarize(store) {
+  if (store === _sumCacheStore) return _sumCache;
+  const preds = store.predictions || [];
+  const settled = preds.filter((p) => typeof p.resolved === 'boolean');
+  const pairs = settled.map((p) => [p.p, p.resolved]);
+  const wins = settled.filter((p) => p.resolved === true).length;
+  const losses = settled.length - wins;
+  const dishonest = settled.filter((p) => p.dishonest).length;
+  const open = preds.length - settled.length;
+  const totalStaked = preds.reduce((a, p) => a + p.stake, 0);
+  const b = brier(pairs);
+  _sumCacheStore = store;
+  _sumCache = {
+    total: preds.length,
+    open,
+    settled: settled.length,
+    wins,
+    losses,
+    dishonest,
+    totalStaked,
+    brier: b,
+    calib: calibration(pairs),
+    warn: sampleWarn(settled.length),
+    // 认知信用 = 你对自己的了解值多少点（相对初始）
+    credit: store.balance - START_BALANCE,
+  };
+  return _sumCache;
+}
+
+/**
+ * 跨产品校准对比：「我预测自己」vs「我预测外部世界」。
+ *
+ * ECHO 校准自我预测（predictions，resolved 成真/落空）。
+ * PARALLAX 校准外部决策（decisions reviewed，review.metExpectation → 1/0.5/0）。
+ * 两者口径一致（概率 vs 二元/三元结果，Brier 平方误差），
+ * 只差一个「自我 vs 外部」标签——这正是本函数回答的问题。
+ *
+ * 纯函数：不读 localStorage，不触 DOM；store 由调用方传入。
+ * @returns {{self:{brier,n}, external:{brier,n}, delta}}
+ *   delta = self.brier - external.brier（负 = 预测自己更准；null = 某侧无数据）
+ */
+function compareCalibration(echoStore, parallaxState) {
+  const selfPairs = (echoStore.predictions || [])
+    .filter((p) => typeof p.resolved === 'boolean')
+    .map((p) => [p.p, p.resolved]);
+  const selfB = brier(selfPairs);
+
+  // PARALLAX：reviewed 决策，metExpectation → 1/0.5/0，p 是选项概率（0-1）。
+  const extPairs = [];
+  (parallaxState.decisions || []).forEach((d) => {
+    if (d.status !== 'reviewed' || !d.review) return;
+    const actualId = d.review.actualOptionId || d.chosenOptionId;
+    const chosen = (d.options || []).find((o) => o.id === actualId) || d.options[0];
+    if (!chosen || typeof chosen.probability !== 'number') return;
+    const y = d.review.metExpectation === 'yes' ? 1
+      : d.review.metExpectation === 'partly' ? 0.5
+        : d.review.metExpectation === 'no' ? 0 : null;
+    if (y == null) return;
+    const pPct = Math.round(chosen.probability * 100);
+    extPairs.push([pPct, y >= 0.5]);
+  });
+  const extB = brier(extPairs);
+
+  const self = { brier: selfB, n: selfPairs.length };
+  const external = { brier: extB, n: extPairs.length };
+  return {
+    self,
+    external,
+    delta: selfB != null && extB != null ? selfB - extB : null,
+  };
+}
+
+/* ── 私有 ── */
+function uid() {
+  return Math.random().toString(36).slice(2, 10);
+}
+function nowIso(at) {
+  return new Date(at || Date.now()).toISOString();
+}
+/** 一个时刻的本地日历日（YYYY-MM-DD）。统一所有日期比较的口径。 */
+function dayOf(at) {
+  const d = at === undefined || at === null ? new Date() : new Date(at);
+  const off = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - off).toISOString().slice(0, 10);
+}
+/** 日期字符串 + n 天 */
+function dayAdd(dayStr, n) {
+  const [y, m, dd] = dayStr.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1, dd));
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/* ===== store.js ===== */
+/**
+ * ECHO · 回响 — 状态管理层（localStorage 持久化 + 变更通知）
+ *
+ * 设计原则：
+ *  - 单一数据源 store（全局对象）
+ *  - 每次变更 autoSave → localStorage
+ *  - 订阅模式：views 可注册 onChange 回调，数据变动时批量通知
+ *  - 不可变更新（每次 set 返回新引用）
+ */
+
+const STORAGE_KEY = 'echo.store.v1';
+
+function createDefaultStore() {
+  return {
+    version: 1,
+    createdAt: new Date().toISOString(),
+    balance: 1000,
+    predictions: [],
+  };
+}
+
+/** 从 localStorage 加载。首次运行注入种子数据（让产品"活"起来）。 */
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return loadSeed();
+    const parsed = JSON.parse(raw);
+    // 版本迁移预留
+    return parsed;
+  } catch {
+    return loadSeed();
+  }
+}
+
+/** 首次运行：预置 12 条预测，模拟已使用状态 */
+function loadSeed() {
+  // 延迟 import 避免循环依赖（seed 不 import store）
+  // 同步 require 不适用于 ESM，这里用动态导入会变成异步——改用内联。
+  // seed.js 是纯数据模块，直接内联种子逻辑。
+  const seed = buildSeedData();
+  persist(seed);
+  return seed;
+}
+
+/** 内联种子（与 src/seed.js 同源，避免顶层动态 import） */
+function buildSeedData() {
+  const now = Date.now();
+  const daysAgo = (d) => new Date(now - d * 86400000).toISOString();
+  const daysAhead = (d) => new Date(now + d * 86400000).toISOString().slice(0, 10);
+  return {
+    version: 1,
+    createdAt: daysAgo(14),
+    balance: 920,
+    predictions: [
+      { id: 'seed-s1', text: '上周完成 3 次力量训练', p: 80, stake: 30, due: daysAgo(4).slice(0, 10), stakedAt: daysAgo(11), category: 'health', resolved: false, settledAt: daysAgo(4), dishonest: false, note: '状态不错' },
+      { id: 'seed-s2', text: '读完《思考，快与慢》第 12 章', p: 70, stake: 20, due: daysAgo(3).slice(0, 10), stakedAt: daysAgo(10), category: 'learn', resolved: true, settledAt: daysAgo(3), dishonest: false, note: '' },
+      { id: 'seed-s3', text: '本周睡眠平均 ≥7 小时', p: 60, stake: 15, due: daysAgo(2).slice(0, 10), stakedAt: daysAgo(9), category: 'health', resolved: false, settledAt: daysAgo(2), dishonest: false, note: '熬夜多' },
+      { id: 'seed-s4', text: '发工资前不买非必需品', p: 90, stake: 40, due: daysAgo(2).slice(0, 10), stakedAt: daysAgo(12), category: 'finance', resolved: true, settledAt: daysAgo(2), dishonest: false, note: '忍住了' },
+      { id: 'seed-s5', text: '完成周报并提交', p: 75, stake: 25, due: daysAgo(1).slice(0, 10), stakedAt: daysAgo(8), category: 'work', resolved: true, settledAt: daysAgo(1), dishonest: false, note: '' },
+      { id: 'seed-s6', text: '跟父母通话 ≥2 次', p: 85, stake: 20, due: daysAgo(1).slice(0, 10), stakedAt: daysAgo(7), category: 'social', resolved: false, settledAt: daysAgo(1), dishonest: false, note: '忙忘了' },
+      { id: 'seed-p1', text: '11月累计跑步 ≥12 次', p: 65, stake: 25, due: daysAhead(15), stakedAt: daysAgo(3), category: 'health', resolved: null, dishonest: false, note: '目前每周 3 次' },
+      { id: 'seed-p2', text: '这个月读完 3 本书', p: 60, stake: 20, due: daysAhead(12), stakedAt: daysAgo(2), category: 'learn', resolved: null, dishonest: false, note: '' },
+      { id: 'seed-p3', text: '月末前储蓄达到目标', p: 78, stake: 30, due: daysAhead(18), stakedAt: daysAgo(4), category: 'finance', resolved: null, dishonest: false, note: '工资刚发' },
+      { id: 'seed-p4', text: '项目上线前一晚不加班超过 10 点', p: 55, stake: 15, due: daysAhead(8), stakedAt: daysAgo(1), category: 'work', resolved: null, dishonest: false, note: '' },
+      { id: 'seed-p5', text: '每天冥想 ≥10 分钟累计 14 天', p: 70, stake: 20, due: daysAhead(10), stakedAt: daysAgo(5), category: 'habit', resolved: null, dishonest: false, note: '已连续 4 天' },
+      { id: 'seed-p6', text: '参加一次线下活动或见新朋友', p: 50, stake: 10, due: daysAhead(20), stakedAt: daysAgo(2), category: 'social', resolved: null, dishonest: false, note: '' },
+    ],
+  };
+}
+
+/** 保存到 localStorage。写满/被禁用时返回错误（调用方可 toast 给用户看）。 */
+function persist(store) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    return null;
+  } catch (e) {
+    const quota = e && (e.name === 'QuotaExceededError' || e.code === 22);
+    return quota ? '浏览器存储空间已满，本次修改未能保存。请导出备份后清理。'
+                 : '保存失败：' + (e && e.message ? e.message : '未知错误');
+  }
+}
+
+// ── 单例 ──
+
+let _store = load();
+let _listeners = [];
+let _saveTimer = null;
+
+/** 获取当前 store（只读快照） */
+function getStore() {
+  return _store;
+}
+
+/** 持久化失败时的上报（由 app 注册，用来 toast 给用户） */
+let _onPersistError = null;
+function onPersistError(fn) { _onPersistError = fn; }
+
+/** 替换 store 并触发持久化 + 通知（batch microtask） */
+function setStore(next) {
+  _store = next;
+  if (_saveTimer) clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(() => {
+    const err = persist(_store);
+    if (err && _onPersistError) _onPersistError(err);
+    _saveTimer = null;
+    const ls = _listeners.slice();
+    for (const fn of ls) fn(_store);
+  }, 0);
+}
+
+/** 订阅变更 */
+function onChange(fn) {
+  _listeners.push(fn);
+  return () => {
+    _listeners = _listeners.filter((f) => f !== fn);
+  };
+}
+
+/** 重置为默认（危险操作） */
+function resetStore() {
+  setStore(createDefaultStore());
+}
+
+/** 导出为 JSON 字符串 */
+function exportJson() {
+  return JSON.stringify(_store, null, 2);
+}
+
+/** 从 JSON 字符串导入（校验后替换，含类型/范围/id 清洗） */
+function importJson(raw) {
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { ok: false, error: 'JSON 格式无效' };
+  }
+  if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.predictions)) {
+    return { ok: false, error: '缺少 predictions 数组' };
+  }
+  if (typeof parsed.balance !== 'number' || !Number.isFinite(parsed.balance)) {
+    return { ok: false, error: '缺少 balance 数字' };
+  }
+  const clamp = (v, lo, hi, d) => (Number.isFinite(Number(v)) ? Math.min(hi, Math.max(lo, Math.round(Number(v)))) : d);
+  const seen = new Set();
+  const predictions = [];
+  let dropped = 0;
+  parsed.predictions.forEach((p) => {
+    if (!p || typeof p !== 'object') { dropped++; return; }
+    let id = p.id != null ? String(p.id) : '';
+    if (!id || seen.has(id)) { id = 'imp-' + Math.random().toString(36).slice(2, 10); }
+    if (seen.has(id)) { dropped++; return; }
+    seen.add(id);
+    const resolved = typeof p.resolved === 'boolean' ? p.resolved : null;
+    predictions.push({
+      ...p,
+      id,
+      text: String(p.text || '').slice(0, 500),
+      p: clamp(p.p, 50, 99, 50),
+      stake: clamp(p.stake, 10, 100, 10),
+      due: typeof p.due === 'string' ? p.due.slice(0, 10) : '',
+      resolved,
+      dishonest: !!p.dishonest,
+      note: String(p.note || '').slice(0, 300),
+    });
+  });
+  setStore({
+    ...parsed,
+    version: 1,
+    balance: Math.max(0, Math.round(parsed.balance)),
+    predictions,
+  });
+  return { ok: true, dropped };
+}
+
+/** 立刻强制持久化（用于退出前） */
+function flush() {
+  persist(_store);
+}
+
+/** 跨标签同步：另一标签已写入同一 storage，本标签直接采纳内存并通知，
+ *  不再回写 localStorage（防 storage 事件互踢死循环）。 */
+function adopt(store) {
+  _store = store;
+  const ls = _listeners.slice();
+  for (const fn of ls) fn(_store);
+}
+
+/** 从 localStorage 重新加载（storage 事件后调用），含通知。 */
+function reloadFromStorage() {
+  adopt(load());
+}
+
+/* ===== views-core.js ===== */
+/**
+ * ECHO · 回响 — 核心视图（回声环 + 首页统计）
+ *
+ * 回声环：产品的签名 UI。一个发光的圆环，环上分布所有预测为光点。
+ *  - 待决预测：空心光点（琥珀色），位于角度按到期日映射
+ *  - 已结算：实心亮斑（绿=赢，红=输）
+ *  - 中心：Brier 分数 + 样本量
+ */
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+const CORE_CAT = { health: '健康', work: '工作', finance: '理财', learn: '学习', habit: '习惯', social: '社交', other: '其他' };
+
+function coreEl(tag, attrs, children) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') node.className = v;
+      else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v);
+    }
+  }
+  if (children) {
+    for (const c of children) {
+      if (c) node.appendChild(c);
+    }
+  }
+  return node;
+}
+
+function coreSvgEl(tag, attrs) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    node.setAttribute(k, v);
+  }
+  return node;
+}
+
+/** 预测 → 环上角度（按 stakedAt 排序后均匀绕环，保留时间顺序语义） */
+function angleFor(index, total) {
+  return (index / Math.max(total, 1)) * 360;
+}
+
+/** 渲染回声环 SVG */
+function renderEchoRing(container, store) {
+  container.innerHTML = '';
+  const s = summarize(store);
+  const size = 280;
+  const cx = size / 2, cy = size / 2;
+  const r = 108;
+
+  const svg = coreSvgEl('svg', { viewBox: `0 0 ${size} ${size}` });
+
+  // 外环轨道
+  svg.appendChild(coreSvgEl('circle', {
+    cx, cy, r: r + 14, fill: 'none', stroke: '#252b3e', 'stroke-width': 1.5,
+  }));
+
+  // 预测分布环（主环）
+  const ring = coreSvgEl('circle', {
+    cx, cy, r, fill: 'none', stroke: '#2b8a7d', 'stroke-width': 10,
+    'stroke-linecap': 'round',
+    opacity: 0.35,
+  });
+  svg.appendChild(ring);
+
+  // 预测光点（按 stakedAt 排序后均匀绕环）
+  const preds = (store.predictions || []).slice().sort((a, b) =>
+    (a.stakedAt || '').localeCompare(b.stakedAt || ''));
+  preds.forEach((pred, idx) => {
+    const ang = angleFor(idx, preds.length);
+    const rad = (ang - 90) * Math.PI / 180;
+    const px = cx + r * Math.cos(rad);
+    const py = cy + r * Math.sin(rad);
+    const isResolved = typeof pred.resolved === 'boolean';
+    const color = isResolved
+      ? (pred.resolved ? '#06d6a0' : '#e85d75')
+      : '#f4a950';
+    const dot = coreSvgEl('circle', {
+      cx: px, cy: py,
+      r: isResolved ? 5 : 3,
+      fill: color,
+      opacity: isResolved ? 1 : 0.85,
+      'stroke': '#07080d',
+      'stroke-width': 1,
+    });
+    const title = coreSvgEl('title', {});
+    title.textContent = `${pred.text} — ${pred.p}%${isResolved ? (pred.resolved ? ' 成真' : ' 落空') : ' 待决'}`;
+    dot.appendChild(title);
+    svg.appendChild(dot);
+  });
+
+  // 中心文本：Brier + 样本
+  const b = s.brier;
+  const brierText = b === null ? '—' : b.toFixed(3);
+  const center1 = coreSvgEl('text', {
+    x: cx, y: cy - 14, 'text-anchor': 'middle',
+    fill: '#eef2f8', 'font-size': 30, 'font-weight': 700,
+    'font-family': 'monospace',
+  });
+  center1.textContent = brierText;
+  const center2 = coreSvgEl('text', {
+    x: cx, y: cy + 12, 'text-anchor': 'middle',
+    fill: '#8b95a8', 'font-size': 11,
+  });
+  center2.textContent = `${s.settled} 笔已结算 · ${s.open} 笔待决`;
+  const center3 = coreSvgEl('text', {
+    x: cx, y: cy + 32, 'text-anchor': 'middle',
+    fill: '#5a6378', 'font-size': 10,
+  });
+  center3.textContent = b === null ? '下注并结算后出现' : 'Brier 分数';
+  svg.appendChild(center1);
+  svg.appendChild(center2);
+  svg.appendChild(center3);
+
+  container.appendChild(svg);
+  container.setAttribute('aria-label', `Brier 分数 ${brierText}，已结算 ${s.settled} 笔，待决 ${s.open} 笔`);
+  container.setAttribute('role', 'img');
+}
+
+/** 渲染首页统计条（余额 + 今日到期 + 校准提示） */
+function renderHomeStats(container, store) {
+  container.innerHTML = '';
+  const s = summarize(store);
+  const today = new Date().toISOString().slice(0, 10);
+  const dueToday = (store.predictions || []).filter((p) => {
+    if (typeof p.resolved === 'boolean') return false;
+    return p.due.slice(0, 10) === today;
+  }).length;
+
+  const stats = [
+    { num: store.balance, lbl: '点数余额' },
+    { num: s.open, lbl: '待决' },
+    { num: dueToday, lbl: '今日到期' },
+    { num: s.dishonest, lbl: '失信' },
+  ];
+  for (const st of stats) {
+    const d = coreEl('div', { class: 'ring-stat' }, [
+      coreEl('div', { class: 'num' }, [document.createTextNode(String(st.num))]),
+      coreEl('div', { class: 'lbl' }, [document.createTextNode(st.lbl)]),
+    ]);
+    container.appendChild(d);
+  }
+
+  // 认知等级（v1.4）：奖励「面对自己」，不看准确率
+  const rank = rankTitle(store);
+  const progress = rank.next
+    ? Math.min(100, Math.round((s.settled / rank.next.min) * 100))
+    : 100;
+  container.appendChild(coreEl('div', { class: 'rank-strip' }, [
+    coreEl('span', { class: 'rank-icon' }, [document.createTextNode(rank.icon)]),
+    coreEl('span', { class: 'rank-name' }, [document.createTextNode(rank.title)]),
+    coreEl('span', { class: 'small muted' }, [document.createTextNode(
+      rank.sealed ? '· 失信封印' :
+      rank.next ? `· ${rank.next.min - s.settled} 笔后晋升 ${rank.next.title}` : '· 已达最高阶')]),
+    coreEl('span', { class: 'rank-progress' }, [
+      coreEl('span', { class: 'rank-fill', style: `--rank-p:${progress / 100}` }),
+    ]),
+  ]));
+
+  // 诚实结算连续记录（结算纪律激励）
+  const streak = honestyStreak(store);
+  if (streak > 0) {
+    container.appendChild(coreEl('div', { class: 'streak-inline' }, [
+      coreEl('span', { class: 'flame' }, [document.createTextNode('🔥')]),
+      coreEl('span', {}, [document.createTextNode(`诚实结算连击 ${streak} 笔`)]),
+      coreEl('span', { class: 'small muted' }, [document.createTextNode('· 失信清零')]),
+    ]));
+  }
+}
+
+/** 渲染首页空态提示 */
+function renderEmptyHint(container, store) {
+  container.innerHTML = '';
+  if ((store.predictions || []).length === 0) {
+    container.appendChild(coreEl('div', { class: 'empty-state' }, [
+      coreEl('div', { class: 'icon' }, [document.createTextNode('🔮')]),
+      coreEl('p', {}, [document.createTextNode('你还没有预言。在「预言」页说出你对未来的自己的判断。')]),
+    ]));
+  }
+}
+
+/** 渲染首页「今日应结算」批次卡：已到期、但仍在宽限期内（还能自己诚实结算）。
+ * 这是 v1.1 的核心：把「结算纪律」从用户自觉变成首页的第一步动作。
+ * 逾宽限期的会被加载时的 sweep 直接强制结算，不在此列。 */
+function renderDueBatch(container, store) {
+  container.innerHTML = '';
+  const due = graceOpen(store);
+  if (due.length === 0) return;
+
+  const atStake = due.reduce((a, p) => a + p.stake, 0);
+
+  container.appendChild(coreEl('div', { class: 'due-batch' }, [
+    coreEl('div', { class: 'due-head' }, [
+      coreEl('span', { class: 'due-count' }, [document.createTextNode(String(due.length))]),
+      coreEl('span', {}, [document.createTextNode(' 笔已到期 · 请立刻诚实结算')]),
+    ]),
+    coreEl('p', { class: 'small amber' }, [
+      document.createTextNode(
+        `这 ${due.length} 笔共冻结 ${atStake} 点。再拖过 ${GRACE_DAYS} 天宽限期，全部按「落空」处理并记一次失信——最差结局。`),
+    ]),
+    coreEl('button', {
+      class: 'btn-primary btn-due',
+      onclick: () => {
+        if (due.length >= 2) {
+          batchModal(due); // 批量结算台：一键面对全部到期
+        } else {
+          window.navigate('bets');
+        }
+      },
+    }, [document.createTextNode(due.length >= 2 ? '批量结算 →' : '去逐笔结算 →')]),
+  ]));
+}
+
+/** 渲染首页「最紧迫的一笔」——把注意力收敛到唯一一个下一步动作。 */
+function renderMostUrgent(container, store) {
+  container.innerHTML = '';
+  const pred = mostUrgent(store);
+  if (!pred) return;
+
+  const today = new Date().toISOString().slice(0, 10);
+  const dLeft = Math.round((new Date(pred.due.slice(0, 10)) - new Date(today)) / 86400000);
+  const overdue = dLeft < 0;
+  const when = overdue
+    ? `已逾期 ${-dLeft} 天 · 宽限期内，尽快结算`
+    : dLeft === 0 ? '今天到期' : `${dLeft} 天后到期`;
+
+  container.appendChild(coreEl('div', { class: 'urgent-card' + (overdue ? ' overdue' : '') }, [
+    coreEl('div', { class: 'urgent-tag' }, [document.createTextNode(overdue ? '逾期待结算' : '最近到期')]),
+    coreEl('div', { class: 'urgent-text' }, [document.createTextNode(pred.text)]),
+    coreEl('div', { class: 'urgent-meta' }, [
+      coreEl('span', { class: 'chip' }, [document.createTextNode(pred.p + '%')]),
+      coreEl('span', { class: 'chip' }, [document.createTextNode(pred.stake + ' 点')]),
+      coreEl('span', { class: 'chip' }, [document.createTextNode(CORE_CAT[pred.category] || pred.category)]),
+      coreEl('span', { class: overdue ? 'amber' : '' }, [document.createTextNode(when)]),
+    ]),
+    coreEl('div', { class: 'urgent-odds' }, [
+      document.createTextNode('猜对赚 '),
+      coreEl('strong', { class: 'green' }, [document.createTextNode('+' + profit(pred.stake, pred.p))]),
+      document.createTextNode(' · 猜错亏 '),
+      coreEl('strong', { class: 'red' }, [document.createTextNode('-' + pred.stake)]),
+    ]),
+    coreEl('button', {
+      class: 'btn-primary',
+      onclick: () => window.navigate('bets'),
+    }, [document.createTextNode('去结算')]),
+  ]));
+}
+
+/* ===== views-bets.js ===== */
+/**
+ * ECHO · 回响 — 下注视图（表单 + 待决列表 + 结算）
+ *
+ * 主交互：
+ *  - 新预言表单：文本/概率/抵押/到期/分类/理由 → 实时赔率预览 → 提交
+ *  - 待决列表：按到期排序，到期标琥珀，可单个结算（Yes/No 模态）
+ *  - 结算：确认 → engine.settle → 更新 store → 刷新
+ */
+
+const CATEGORIES = [
+  { v: 'health', lbl: '健康' },
+  { v: 'work', lbl: '工作' },
+  { v: 'finance', lbl: '理财' },
+  { v: 'learn', lbl: '学习' },
+  { v: 'habit', lbl: '习惯' },
+  { v: 'social', lbl: '社交' },
+  { v: 'other', lbl: '其他' },
+];
+
+function betEl(tag, attrs, children) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') node.className = v;
+      else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v);
+    }
+  }
+  if (children) {
+    for (const c of children) {
+      if (c) node.appendChild(c);
+    }
+  }
+  return node;
+}
+
+function fmtDate(d) {
+  if (!d) return '';
+  return d.slice(0, 10);
+}
+
+/** 把模态加为对话框并聚焦首个可操作按钮（键盘可用 + 读屏可识别） */
+function openModal(overlay, box) {
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  const h = box.querySelector('h2');
+  if (h) {
+    h.id = h.id || 'modal-title-' + Math.random().toString(36).slice(2, 8);
+    overlay.setAttribute('aria-labelledby', h.id);
+  }
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+  // 焦点默认落在「取消/安全」动作；有 data-autofocus 时以它为准
+  const btns = overlay.querySelectorAll('button');
+  let focus = overlay.querySelector('[data-autofocus]') || btns[btns.length - 1] || overlay;
+  if (focus.focus) focus.focus();
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+}
+function betCatLabel(v) {
+  const c = CATEGORIES.find((c) => c.v === v);
+  return c ? c.lbl : v;
+}
+
+/* ── 视图入口 ── */
+function renderBetsView(root, router) {
+  root.innerHTML = '';
+  const store = getStore();
+  const s = summarize(store);
+
+  root.appendChild(betEl('h1', {}, [document.createTextNode('预言台')]));
+  root.appendChild(betEl('p', { class: 'small' }, [
+    document.createTextNode(`余额 ${store.balance} 点 · 待决 ${s.open} 笔`),
+  ]));
+
+  // ── 表单 ──
+  const form = betEl('form', { class: 'bet-form' });
+
+  const fText = betEl('textarea', {
+    placeholder: '比如：11月我会跑步至少 12 次',
+    'aria-label': '命题',
+  });
+  form.appendChild(betEl('div', { class: 'field' }, [
+    betEl('label', {}, [document.createTextNode('命题（可验证的自我预测）')]),
+    fText,
+  ]));
+
+  // 概率滑条（带语义标签：50=抛硬币，70=有把握，85=很确定，99=几乎必然）
+  const fP = betEl('input', { type: 'range', min: String(MIN_P), max: String(MAX_P), value: '70', 'aria-label': '自评概率' });
+  const pOut = betEl('span', { class: 'mono accent' }, [document.createTextNode('70%')]);
+  const pSem = betEl('span', { class: 'sem-label' });
+  const P_LABELS = [
+    [50, '一半一半'], [60, '略倾向'], [70, '有把握'], [80, '很确定'], [90, '相当肯定'], [99, '几乎必然'],
+  ];
+  const pSemantic = (v) => {
+    let lbl = P_LABELS[0][1];
+    for (const [k, t] of P_LABELS) if (v >= k) lbl = t;
+    return lbl;
+  };
+  pSem.textContent = pSemantic(70);
+  form.appendChild(betEl('div', { class: 'field' }, [
+    betEl('label', {}, [document.createTextNode('我有多确定？')]),
+    betEl('div', { class: 'inline-row' }, [fP, pOut, pSem]),
+  ]));
+
+  // 抵押（快捷档：10/20/40/100）
+  const fStake = betEl('input', { type: 'number', min: String(MIN_STAKE), max: String(MAX_STAKE), value: '20', 'aria-label': '抵押点数' });
+  const stakeQuick = betEl('div', { class: 'chip-row' });
+  for (const v of [10, 20, 40, 100]) {
+    stakeQuick.appendChild(betEl('button', {
+      type: 'button', class: 'chip-chip',
+      onclick: () => { fStake.value = String(v); updateOdds(); },
+    }, [document.createTextNode(v + '点')]));
+  }
+  form.appendChild(betEl('div', { class: 'field' }, [
+    betEl('label', {}, [document.createTextNode(`抵押点数（${MIN_STAKE}-${MAX_STAKE}，输则归零）`)]),
+    fStake,
+    stakeQuick,
+  ]));
+
+  // 到期日（快捷档：7/14/30/90 天）
+  const fDue = betEl('input', { type: 'date', 'aria-label': '到期日' });
+  const in30 = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  fDue.value = in30;
+  const dueQuick = betEl('div', { class: 'chip-row' });
+  const setDue = (days) => {
+    fDue.value = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+  };
+  for (const [days, lbl] of [[7, '1周'], [14, '2周'], [30, '1月'], [90, '3月']]) {
+    dueQuick.appendChild(betEl('button', {
+      type: 'button', class: 'chip-chip',
+      onclick: () => setDue(days),
+    }, [document.createTextNode(lbl)]));
+  }
+  form.appendChild(betEl('div', { class: 'field' }, [
+    betEl('label', {}, [document.createTextNode('到期日（到期强制结算）')]),
+    fDue,
+    dueQuick,
+  ]));
+
+  // 分类 + 理由
+  const fCat = betEl('select', { 'aria-label': '分类' });
+  for (const c of CATEGORIES) {
+    const opt = betEl('option', { value: c.v });
+    opt.textContent = c.lbl;
+    fCat.appendChild(opt);
+  }
+  const fNote = betEl('input', { type: 'text', placeholder: '为什么这么判断？（可选）', 'aria-label': '理由' });
+  form.appendChild(betEl('div', { class: 'inline-row' }, [
+    betEl('div', { class: 'field' }, [betEl('label', {}, [document.createTextNode('分类')]), fCat]),
+    betEl('div', { class: 'field' }, [betEl('label', {}, [document.createTextNode('理由')]), fNote]),
+  ]));
+
+  // 赔率预览
+  const oddsPreview = betEl('div', { class: 'odds-preview' });
+  const updateOdds = () => {
+    const p = parseInt(fP.value, 10);
+    const stake = parseInt(fStake.value, 10) || 0;
+    oddsPreview.innerHTML = '';
+    oddsPreview.appendChild(betEl('span', {}, [
+      document.createTextNode(`赔率 `),
+      betEl('strong', {}, [document.createTextNode(odds(p).toFixed(2) + 'x')]),
+    ]));
+    oddsPreview.appendChild(betEl('span', {}, [
+      document.createTextNode(`猜对赚 `),
+      betEl('strong', { class: 'green' }, [document.createTextNode('+' + profit(stake, p))]),
+    ]));
+    oddsPreview.appendChild(betEl('span', {}, [
+      document.createTextNode(`猜错亏 `),
+      betEl('strong', { class: 'red' }, [document.createTextNode('-' + stake)]),
+    ]));
+  };
+  fP.addEventListener('input', () => {
+    pOut.textContent = fP.value + '%';
+    pSem.textContent = pSemantic(parseInt(fP.value, 10));
+    updateOdds();
+  });
+  fStake.addEventListener('input', updateOdds);
+  updateOdds();
+  form.appendChild(oddsPreview);
+
+  // ── v2.0 预测质量评分（实时反馈）──
+  const scoreBox = betEl('div', { class: 'score-box' });
+  const scoreBar = betEl('div', { class: 'score-bar' });
+  const scoreFill = betEl('div', { class: 'score-fill' });
+  scoreBar.appendChild(scoreFill);
+  const scoreGrade = betEl('span', { class: 'score-grade' });
+  const scoreAdvice = betEl('div', { class: 'score-advice' });
+  scoreBox.appendChild(scoreBar);
+  scoreBox.appendChild(scoreGrade);
+  scoreBox.appendChild(scoreAdvice);
+  form.appendChild(scoreBox);
+
+  // ── v2.0 过度自信预警 ──
+  const warningBox = betEl('div', { class: 'warning-box' });
+  form.appendChild(warningBox);
+
+  // ── v2.0 模板提示 ──
+  const templateBox = betEl('div', { class: 'template-box' });
+  form.appendChild(templateBox);
+
+  const updateScore = () => {
+    const text = fText.value.trim();
+    const p = parseInt(fP.value, 10);
+    const stake = parseInt(fStake.value, 10);
+    const due = fDue.value;
+    const cat = fCat.value;
+    const note = fNote.value.trim();
+
+    if (!text) {
+      scoreBox.style.display = 'none';
+      warningBox.innerHTML = '';
+      templateBox.innerHTML = '';
+      return;
+    }
+    scoreBox.style.display = '';
+
+    // 质量评分
+    const score = scorePrediction({
+      text, p, stake, due, note, category: cat,
+      store: getStore(),
+    });
+    const pct = score.score;
+    scoreFill.style.width = pct + '%';
+    scoreFill.className = 'score-fill' + (pct >= 85 ? ' high' : pct >= 70 ? ' ok' : pct >= 55 ? ' mid' : ' low');
+    scoreGrade.textContent = `${score.grade} · ${pct}分`;
+
+    // 建议
+    scoreAdvice.innerHTML = '';
+    if (score.anchors.length > 0) {
+      scoreAdvice.appendChild(betEl('span', { class: 'hint' }, [
+        document.createTextNode(`锚点：${score.anchors.join('、')}`),
+      ]));
+    }
+    if (score.advice.length > 0) {
+      const adv = betEl('div', { class: 'advice-list' });
+      for (const a of score.advice) {
+        adv.appendChild(betEl('div', { class: 'advice-item' }, [document.createTextNode('→ ' + a)]));
+      }
+      scoreAdvice.appendChild(adv);
+    }
+
+    // 过度自信预警
+    warningBox.innerHTML = '';
+    if (p >= 80) {
+      const warn = overconfidenceWarning({
+        p, category: cat, store: getStore(),
+      });
+      if (warn) {
+        warningBox.className = 'warning-box' + (warn.level === 'high' ? ' high' : '');
+        warningBox.setAttribute('role', 'alert');
+        warningBox.innerHTML = `
+          <div class="warn-icon">⚠️</div>
+          <div class="warn-msg">${warn.message}</div>
+          <div class="warn-tip">${warn.suggestion}</div>
+        `;
+      }
+    }
+
+    // 模板提示
+    templateBox.innerHTML = '';
+    const matches = matchPredictionTemplate(text);
+    if (matches.length > 0) {
+      templateBox.className = 'template-box';
+      const tip = betEl('div', { class: 'template-tip' });
+      tip.appendChild(betEl('span', { class: 'hint' }, [document.createTextNode('⚠️ 常见陷阱：')]));
+      for (const m of matches) {
+        tip.appendChild(betEl('div', { class: 'template-item' }, [document.createTextNode(m.tip)]));
+      }
+      templateBox.appendChild(tip);
+    }
+  };
+
+  fText.addEventListener('input', updateScore);
+  fP.addEventListener('input', updateScore);
+  fStake.addEventListener('input', updateScore);
+  fNote.addEventListener('input', updateScore);
+  fCat.addEventListener('change', updateScore);
+
+  // 提交（增强：提交前检查过度自信预警）
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const cur = getStore();
+    const p = parseInt(fP.value, 10);
+    const cat = fCat.value;
+
+    // 过度自信二次确认
+    if (p >= 80) {
+      const warn = overconfidenceWarning({
+        p, category: cat, store: cur,
+      });
+      if (warn && warn.level === 'high') {
+        const confirmed = confirm(
+          `⚠️ 过度自信预警\n\n${warn.message}\n\n${warn.suggestion}\n\n是否仍要提交？`
+        );
+        if (!confirmed) return;
+      }
+    }
+
+    const res = placeBet(cur, {
+      text: fText.value,
+      p: parseInt(fP.value, 10),
+      stake: parseInt(fStake.value, 10),
+      due: fDue.value,
+      category: fCat.value,
+      note: fNote.value,
+    });
+    if (res.errors.length) {
+      errBox.textContent = res.errors.join('；');
+      return;
+    }
+    errBox.textContent = '';
+    setStore({
+      ...cur,
+      balance: res.newBalance,
+      predictions: cur.predictions.concat([res.bet]),
+    });
+    toast(`已下注：${res.bet.text}`, 'ok');
+    fText.value = '';
+    fNote.value = '';
+    updateScore();
+  });
+
+  root.appendChild(form);
+
+  // ── 待决列表 ──
+  const listWrap = betEl('div', { class: 'bet-list' });
+  root.appendChild(listWrap);
+  _pendingContainer = listWrap; // 绑定，供 onChange 刷新
+  renderPendingList(listWrap);
+}
+
+let _dueOnly = false; // 只看已到期（模块级，重渲染保留）
+let _pendingCat = 'all'; // 待决分类筛选（模块级，重渲染保留）
+
+function renderPendingList(container) {
+  const store = getStore();
+  const today = new Date().toISOString().slice(0, 10);
+
+  // 已到期置顶（宽限期内也在此列，因为仍待结算），其余按到期日升序
+  const all = (store.predictions || [])
+    .filter((p) => typeof p.resolved !== 'boolean')
+    .sort((a, b) => {
+      const ad = (a.due || '').slice(0, 10) < today ? 0 : 1;
+      const bd = (b.due || '').slice(0, 10) < today ? 0 : 1;
+      if (ad !== bd) return ad - bd;
+      return a.due.localeCompare(b.due);
+    });
+
+  let pending = _dueOnly ? all.filter((p) => (p.due || '').slice(0, 10) <= today) : all;
+  if (_pendingCat !== 'all') {
+    pending = pending.filter((p) => (p.category || 'other') === _pendingCat);
+  }
+  const dueNow = pending.filter((p) => (p.due || '').slice(0, 10) <= today);
+
+  container.innerHTML = '';
+  container.appendChild(betEl('h2', {}, [
+    document.createTextNode(`待决（${pending.length}）`),
+  ]));
+
+  // 筛选开关：只看已到期 + 分类
+  const filterRow = betEl('div', { class: 'chip-row', style: 'margin:6px 0 10px' }, [
+    betEl('button', {
+      class: 'chip-chip' + (!_dueOnly ? ' active' : ''),
+      onclick: () => { _dueOnly = false; renderPendingList(container); },
+    }, [document.createTextNode('全部')]),
+    betEl('button', {
+      class: 'chip-chip' + (_dueOnly ? ' active' : ''),
+      onclick: () => { _dueOnly = true; renderPendingList(container); },
+    }, [document.createTextNode('已到期')]),
+  ]);
+  container.appendChild(filterRow);
+
+  const catRow = betEl('div', { class: 'chip-row', style: 'margin:0 0 10px' });
+  const catBtn = (key, lbl) => betEl('button', {
+    class: 'chip-chip' + (_pendingCat === key ? ' active' : ''),
+    onclick: () => { _pendingCat = key; renderPendingList(container); },
+  }, [document.createTextNode(lbl)]);
+  catRow.appendChild(catBtn('all', '全部领域'));
+  for (const c of CATEGORIES) catRow.appendChild(catBtn(c.v, c.lbl));
+  container.appendChild(catRow);
+
+  // 批量结算台：已到期的一批一键结算（有仪式感的确认）
+  if (dueNow.length >= 2) {
+    const atStake = dueNow.reduce((a, p) => a + p.stake, 0);
+    container.appendChild(betEl('div', { class: 'batch-bar' }, [
+      betEl('span', {}, [document.createTextNode(`已到期 ${dueNow.length} 笔 · 冻结 ${atStake} 点`)]),
+      betEl('button', { class: 'btn-primary btn-batch', onclick: () => batchModal(dueNow) }, [
+        document.createTextNode('批量结算 →'),
+      ]),
+    ]));
+  }
+
+  if (pending.length === 0) {
+    container.appendChild(betEl('div', { class: 'empty-state' }, [
+      betEl('div', { class: 'icon' }, [document.createTextNode(_dueOnly ? '✅' : '🌱')]),
+      betEl('p', {}, [document.createTextNode(_dueOnly ? '没有已到期的待决预言。' : '没有待决预言。说出你对未来的自己的判断。')]),
+    ]));
+    return;
+  }
+
+  for (const pred of pending) {
+    const overdue = (pred.due || '').slice(0, 10) < today;
+    const dl = daysLeft(pred);
+    const when = dl === null ? ''
+      : dl < 0 ? (overdue ? '已到期 · 待结算' : '')
+      : dl === 0 ? '今天到期'
+      : `剩 ${dl} 天`;
+    const card = betEl('div', { class: 'bet-card' + (overdue ? ' overdue' : '') }, [
+      betEl('div', { class: 'text' }, [document.createTextNode(pred.text)]),
+      pred.note ? betEl('div', { class: 'note' }, [document.createTextNode('「' + pred.note + '」')]) : null,
+      betEl('div', { class: 'meta' }, [
+        betEl('span', { class: 'chip' }, [document.createTextNode(pred.p + '%')]),
+        betEl('span', { class: 'chip' }, [document.createTextNode(pred.stake + ' 点')]),
+        betEl('span', { class: 'chip' }, [document.createTextNode(betCatLabel(pred.category))]),
+        betEl('span', { class: overdue ? 'amber' : '' }, [document.createTextNode(when || `至 ${fmtDate(pred.due)}`)]),
+      ]),
+      betEl('div', { class: 'actions' }, [
+        betEl('button', { class: 'btn-resolve', onclick: () => resolveModal(pred) }, [document.createTextNode('结算')]),
+        betEl('button', { class: 'btn-edit', onclick: () => editModal(pred) }, [document.createTextNode('修改')]),
+        betEl('button', { class: 'btn-cancel', onclick: () => cancelConfirm(pred) }, [document.createTextNode('撤回')]),
+      ]),
+    ]);
+    container.appendChild(card);
+  }
+}
+
+/** 编辑模态：结算前可改概率/抵押/到期/分类/理由。改抵押按差额退补。 */
+function editModal(pred) {
+  const overlay = betEl('div', { class: 'modal-overlay' });
+  const fText = betEl('textarea', { 'aria-label': '命题' });
+  fText.value = pred.text;
+  const fP = betEl('input', { type: 'range', min: String(MIN_P), max: String(MAX_P), value: String(pred.p), 'aria-label': '自评概率' });
+  const pOut = betEl('span', { class: 'mono accent' }, [document.createTextNode(pred.p + '%')]);
+  const fStake = betEl('input', { type: 'number', min: String(MIN_STAKE), max: String(MAX_STAKE), value: String(pred.stake), 'aria-label': '抵押点数' });
+  const fDue = betEl('input', { type: 'date', 'aria-label': '到期日' });
+  fDue.value = pred.due.slice(0, 10);
+  const fCat = betEl('select', { 'aria-label': '分类' });
+  for (const c of CATEGORIES) {
+    const opt = betEl('option', { value: c.v });
+    opt.textContent = c.lbl;
+    if (c.v === pred.category) opt.selected = true;
+    fCat.appendChild(opt);
+  }
+  const fNote = betEl('input', { type: 'text', value: pred.note || '', 'aria-label': '理由' });
+
+  const preview = betEl('div', { class: 'odds-preview' });
+  const upd = () => {
+    const p = parseInt(fP.value, 10);
+    const stake = parseInt(fStake.value, 10) || 0;
+    const diff = pred.stake - stake;
+    preview.innerHTML = '';
+    preview.appendChild(betEl('span', {}, [
+      document.createTextNode('赔率 '), betEl('strong', {}, [document.createTextNode(odds(p).toFixed(2) + 'x')]),
+    ]));
+    preview.appendChild(betEl('span', {}, [
+      document.createTextNode('猜对赚 '), betEl('strong', { class: 'green' }, [document.createTextNode('+' + profit(stake, p))]),
+    ]));
+    preview.appendChild(betEl('span', {}, [
+      document.createTextNode('抵押 '), betEl('strong', {}, [document.createTextNode(String(stake))]),
+      document.createTextNode(diff > 0 ? `（退还 ${diff} 点）` : diff < 0 ? `（追加 ${-diff} 点）` : '（不变）'),
+    ]));
+  };
+  fP.addEventListener('input', () => { pOut.textContent = fP.value + '%'; upd(); });
+  fStake.addEventListener('input', upd);
+  upd();
+
+  const errBox = betEl('div', { class: 'red small' });
+  const doSave = () => {
+    const store = getStore();
+    const r = updateBet(store, pred.id, {
+      text: fText.value,
+      p: parseInt(fP.value, 10),
+      stake: parseInt(fStake.value, 10),
+      due: fDue.value,
+      category: fCat.value,
+      note: fNote.value,
+    });
+    if (!r.ok) { errBox.textContent = r.errors.join('；'); return; }
+    setStore(r.store);
+    toast('已修改：' + r.bet.text, 'ok');
+    document.querySelectorAll('.modal-overlay').forEach((m) => m.remove());
+    window.dispatchEvent(new Event('echo:refresh'));
+  };
+
+  const box = betEl('div', { class: 'modal-box modal-wide' }, [
+    betEl('h2', {}, [document.createTextNode('修改预言')]),
+    betEl('div', { class: 'field' }, [betEl('label', {}, [document.createTextNode('命题')]), fText]),
+    betEl('div', { class: 'field' }, [
+      betEl('label', {}, [document.createTextNode('自评概率')]),
+      betEl('div', { class: 'inline-row' }, [fP, pOut]),
+    ]),
+    betEl('div', { class: 'inline-row' }, [
+      betEl('div', { class: 'field' }, [betEl('label', {}, [document.createTextNode('抵押点数')]), fStake]),
+      betEl('div', { class: 'field' }, [betEl('label', {}, [document.createTextNode('到期日')]), fDue]),
+    ]),
+    betEl('div', { class: 'inline-row' }, [
+      betEl('div', { class: 'field' }, [betEl('label', {}, [document.createTextNode('分类')]), fCat]),
+      betEl('div', { class: 'field' }, [betEl('label', {}, [document.createTextNode('理由')]), fNote]),
+    ]),
+    preview,
+    errBox,
+    betEl('div', { class: 'actions' }, [
+      betEl('button', { class: 'btn-yes', onclick: doSave }, [document.createTextNode('保存')]),
+      betEl('button', { onclick: () => overlay.remove() }, [document.createTextNode('取消')]),
+    ]),
+  ]);
+  openModal(overlay, box);
+}
+
+/** 撤回确认：全额退还抵押，撤回后不进入校准（因为它从未发生）。 */
+function cancelConfirm(pred) {
+  const overlay = betEl('div', { class: 'modal-overlay' });
+  const box = betEl('div', { class: 'modal-box' }, [
+    betEl('h2', {}, [document.createTextNode('撤回预言')]),
+    betEl('p', {}, [document.createTextNode(pred.text)]),
+    betEl('p', { class: 'small', style: 'margin-top:8px' }, [
+      document.createTextNode(`撤回将退还抵押 ${pred.stake} 点，这笔预测不会进入校准曲线。`),
+    ]),
+    betEl('p', { class: 'small amber', style: 'margin-top:6px' }, [
+      document.createTextNode('提醒：结算纪律是 ECHO 的核心。撤回是"还没到期的改口"，不是"逃账"。'),
+    ]),
+    betEl('div', { class: 'actions' }, [
+      betEl('button', { class: 'btn-no', onclick: () => {
+        const store = getStore();
+        const r = cancelBet(store, pred.id);
+        if (!r.ok) { toast(r.error, 'bad'); return; }
+        setStore(r.store);
+        toast(`已撤回，退还 ${r.refund} 点`, 'ok');
+        document.querySelectorAll('.modal-overlay').forEach((m) => m.remove());
+        window.dispatchEvent(new Event('echo:refresh'));
+      } }, [document.createTextNode('确认撤回')]),
+      betEl('button', { onclick: () => overlay.remove() }, [document.createTextNode('取消')]),
+    ]),
+  ]);
+  openModal(overlay, box);
+}
+
+/** 批量结算台：把「已到期」的一批一次结算。逐笔选成真/落空，
+ *  全部选完再点「结算 N 笔」——这是有仪式感的确认，不是逃课。
+ *  设计：批量结算不改变单笔数学（settleBatch 就是 N 次 settle），
+ *  但把「面对自己」从逐笔的负担变成一次清晰的对账。 */
+function batchModal(dueNow) {
+  const overlay = betEl('div', { class: 'modal-overlay' });
+  const choices = {};
+  const rows = betEl('div', { class: 'batch-list' });
+
+  for (const pred of dueNow) {
+    const row = betEl('div', { class: 'batch-row', 'data-id': pred.id }, [
+      betEl('div', { class: 'batch-text' }, [
+        betEl('div', { class: 'text' }, [document.createTextNode(pred.text)]),
+        betEl('div', { class: 'meta' }, [
+          betEl('span', { class: 'chip' }, [document.createTextNode(pred.p + '%')]),
+          betEl('span', { class: 'chip' }, [document.createTextNode(pred.stake + ' 点')]),
+          pred.note ? betEl('span', { class: 'note-inline' }, [document.createTextNode('「' + pred.note + '」')]) : null,
+        ]),
+      ]),
+      betEl('div', { class: 'batch-pick' }, [
+        betEl('button', {
+          class: 'btn-yes', onclick: (e) => {
+            choices[pred.id] = true;
+            row.classList.add('picked'); row.classList.remove('picked-no');
+          },
+        }, [document.createTextNode('成真 ✓')]),
+        betEl('button', {
+          class: 'btn-no', onclick: (e) => {
+            choices[pred.id] = false;
+            row.classList.add('picked'); row.classList.add('picked-no');
+          },
+        }, [document.createTextNode('落空 ✗')]),
+      ]),
+    ]);
+    rows.appendChild(row);
+  }
+
+  const commitBtn = betEl('button', { class: 'btn-primary' });
+  const pickedCount = () => Object.keys(choices).length;
+  const refreshCommit = () => {
+    commitBtn.textContent = `结算已选（${pickedCount()}/${dueNow.length}）`;
+  };
+  const doCommit = () => {
+    const n = pickedCount();
+    if (n < dueNow.length) {
+      toast(`还需为 ${dueNow.length - n} 笔选择成真/落空`, 'bad');
+      return;
+    }
+    const store = getStore();
+    const r = settleBatch(store, choices);
+    setStore(r.store);
+    toast(`批量结算 ${r.count} 笔 · 点数变动 ${r.delta >= 0 ? '+' : ''}${r.delta}`, r.delta >= 0 ? 'ok' : 'bad');
+    document.querySelectorAll('.modal-overlay').forEach((m) => m.remove());
+    window.dispatchEvent(new Event('echo:refresh'));
+  };
+  commitBtn.addEventListener('click', doCommit);
+
+  // 每行选择后刷新提交按钮（有仪式感的对账）
+  for (const pred of dueNow) {
+    const row = rows.querySelector(`[data-id="${pred.id}"]`);
+    if (!row) continue;
+    row.querySelector('.btn-yes').addEventListener('click', () => refreshCommit());
+    row.querySelector('.btn-no').addEventListener('click', () => refreshCommit());
+  }
+
+  const box = betEl('div', { class: 'modal-box modal-wide' }, [
+    betEl('h2', {}, [document.createTextNode('批量结算台')]),
+    betEl('p', { class: 'small', style: 'margin-top:4px' }, [
+      document.createTextNode(`已到期 ${dueNow.length} 笔。逐笔诚实作答——这是结算纪律的核心仪式。`),
+    ]),
+    rows,
+    betEl('div', { class: 'actions', style: 'margin-top:14px' }, [
+      commitBtn,
+      betEl('button', { onclick: () => overlay.remove() }, [document.createTextNode('取消')]),
+    ]),
+  ]);
+  refreshCommit();
+  openModal(overlay, box);
+}
+
+function resolveModal(pred) {
+  const overlay = betEl('div', { class: 'modal-overlay' });
+  const box = betEl('div', { class: 'modal-box' }, [
+    betEl('h2', {}, [document.createTextNode('结算预言')]),
+    betEl('p', {}, [document.createTextNode(pred.text)]),
+    betEl('p', { class: 'small', style: 'margin-top:8px' }, [
+      document.createTextNode(`你当时说 ${pred.p}% 概率成真，抵押 ${pred.stake} 点。`),
+    ]),
+    betEl('div', { class: 'actions' }, [
+      betEl('button', { class: 'btn-yes', onclick: () => doResolve(pred, true) }, [document.createTextNode('成真 ✓')]),
+      betEl('button', { class: 'btn-no', onclick: () => doResolve(pred, false) }, [document.createTextNode('落空 ✗')]),
+      betEl('button', { onclick: () => overlay.remove() }, [document.createTextNode('取消')]),
+    ]),
+  ]);
+  openModal(overlay, box);
+}
+
+function doResolve(pred, outcome) {
+  const store = getStore();
+  const r = settle(pred, outcome);
+  const nextBalance = Math.max(0, store.balance + r.delta);
+  setStore({
+    ...store,
+    balance: nextBalance,
+    predictions: store.predictions.map((p) => p.id === pred.id ? r.pred : p),
+  });
+  const won = outcome === true;
+  toast(won
+    ? `成真 ✓ 赢回 ${pred.stake + profit(pred.stake, pred.p)} 点`
+    : `落空 ✗ 损失 ${pred.stake} 点`,
+    won ? 'ok' : 'bad');
+  // 关闭所有 modal
+  document.querySelectorAll('.modal-overlay').forEach((m) => m.remove());
+  // 通知其他视图刷新（home/calib/history）
+  window.dispatchEvent(new Event('echo:refresh'));
+}
+
+/** 简易 toast */
+function toast(msg, kind) {
+  let container = document.querySelector('.toast-container');
+  if (!container) {
+    container = betEl('div', { class: 'toast-container', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
+    document.body.appendChild(container);
+  }
+  const t = betEl('div', { class: 'toast' + (kind === 'bad' ? ' red' : kind === 'ok' ? ' green' : '') }, [
+    document.createTextNode(msg),
+  ]);
+  container.appendChild(t);
+  setTimeout(() => {
+    t.classList.add('dismiss');
+    setTimeout(() => t.remove(), 300);
+  }, 3500);
+}
+
+// 订阅 store 变化 → 刷新待决列表
+let _pendingContainer = null;
+onChange(() => {
+  if (_pendingContainer && _pendingContainer.isConnected) {
+    renderPendingList(_pendingContainer);
+  }
+});
+
+/* ===== views-calibration.js ===== */
+/**
+ * ECHO · 回响 — 校准曲线视图（SVG 签名图表）
+ *
+ * 这是产品的"认知之镜"：
+ *  X = 用户声称概率桶（50-59%, ..., 90-99%）
+ *  Y = 实际成真率
+ *  对角线 = 完美校准
+ *  曲线在上方 = 低估自己，在下方 = 高估自己
+ *
+ * 附加两块：
+ *  - 领域筛选（chip 行）：只看某个分类的已结算预测（本视图内有效，刷新即重置）
+ *  - 认知进步曲线：累计 Brier 随结算次数的变化（越低越了解自己）
+ */
+
+const NS = 'http://www.w3.org/2000/svg';
+
+/** 筛选用的分类表（顺序与 views-bets 一致） */
+const CAL_CATS = [
+  { v: 'health', lbl: '健康' },
+  { v: 'work', lbl: '工作' },
+  { v: 'finance', lbl: '理财' },
+  { v: 'learn', lbl: '学习' },
+  { v: 'habit', lbl: '习惯' },
+  { v: 'social', lbl: '社交' },
+  { v: 'other', lbl: '其他' },
+];
+
+/** 当前选中的领域（'all' = 全部）。模块级：视图重渲染时保留，刷新页面即重置。 */
+let calActiveCat = 'all';
+
+/** SVG element factory */
+function calEl(tag, attrs) {
+  const node = document.createElementNS(NS, tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v !== null && v !== undefined) node.setAttribute(k, v);
+    }
+  }
+  return node;
+}
+
+function calHtmlEl(tag, attrs, children) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') node.className = v;
+      else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v);
+    }
+  }
+  if (children) {
+    for (const c of children) if (c) node.appendChild(c);
+  }
+  return node;
+}
+
+/** 分类中文名 */
+function calCatLabel(v) {
+  const c = CAL_CATS.find((c) => c.v === v);
+  return c ? c.lbl : v;
+}
+
+/** 已结算预测列表（统一用 typeof 判定，兼容旧数据） */
+function calSettled(store) {
+  return (store.predictions || []).filter((p) => typeof p.resolved === 'boolean');
+}
+
+/** 领域筛选 chip 行。counts 形如 {all: 8, health: 3, ...}，空领域不出现。 */
+function calFilterRow(root, counts) {
+  const row = calHtmlEl('div', { class: 'calib-filter' });
+  // 选中领域已无已结算数据（例如导入后数据换了）时，把「全部」视为选中项
+  const activeKey = calActiveCat !== 'all' && !counts[calActiveCat] ? 'all' : calActiveCat;
+  const chip = (key, lbl, n) => calHtmlEl('button', {
+    class: key === activeKey ? 'active' : '',
+    onclick: () => {
+      calActiveCat = key;
+      renderCalibrationView(root);
+    },
+  }, [
+    document.createTextNode(lbl),
+    calHtmlEl('span', { class: 'cnt' }, [document.createTextNode(String(n))]),
+  ]);
+
+  row.appendChild(chip('all', '全部', counts.all));
+  for (const c of CAL_CATS) {
+    if (counts[c.v]) row.appendChild(chip(c.v, c.lbl, counts[c.v]));
+  }
+  // 兜底：导入的数据可能带自定义分类，也让它可筛
+  for (const [k, n] of Object.entries(counts)) {
+    if (k === 'all' || !n) continue;
+    if (CAL_CATS.some((c) => c.v === k)) continue;
+    row.appendChild(chip(k, calCatLabel(k), n));
+  }
+  return row;
+}
+
+/** 进步判定：比较趋势前 1/3 与后 1/3 的平均累计 Brier。
+ *  样本 < 3 笔直接说样本不足（均值没有意义）。 */
+function calTrendVerdict(trend) {
+  if (trend.length < 3) return { text: '样本不足，继续记录', cls: 'small' };
+  const k = Math.max(1, Math.floor(trend.length / 3));
+  const mean = (arr) => arr.reduce((s, t) => s + t.brier, 0) / arr.length;
+  const first = mean(trend.slice(0, k));
+  const last = mean(trend.slice(-k));
+  if (last < first - 0.02) return { text: '你在进步：最近一段的判断比早期更准', cls: 'green' };
+  if (last > first + 0.02) return { text: '近期校准变差：警惕过度自信回潮', cls: 'amber' };
+  return { text: '基本持平：还没有明显的自我认知进步', cls: '' };
+}
+
+/** 认知进步曲线：X = 结算顺序（1..N），Y = 累计 Brier。 */
+function calTrendChart(trend) {
+  const area = calHtmlEl('div', { class: 'chart-area' });
+  area.appendChild(calHtmlEl('h2', {}, [document.createTextNode('认知进步曲线')]));
+  area.appendChild(calHtmlEl('p', { class: 'small', style: 'margin-bottom:8px' }, [
+    document.createTextNode('累计 Brier 随结算次数变化 · 越低越了解自己'),
+  ]));
+
+  const W = 400, H = 240, PAD = 44;
+  const plotW = W - 2 * PAD;
+  const plotH = H - 2 * PAD;
+  const N = trend.length;
+
+  // Y 视窗：趋势值 min/max + 10% 留白；再把 0.25 随机猜测线纳入，保证参考线可见；
+  // 全平（所有值相等）时撑开 ±0.02，避免出现零高度的坐标轴。
+  const vals = trend.map((t) => t.brier);
+  let lo = Math.min(...vals);
+  let hi = Math.max(...vals);
+  if (hi - lo < 1e-9) {
+    lo = Math.max(0, lo - 0.02);
+    hi = hi + 0.02;
+  } else {
+    const padV = (hi - lo) * 0.1;
+    lo -= padV;
+    hi += padV;
+  }
+  lo = Math.max(0, Math.min(lo, 0.25));
+  hi = Math.min(1, Math.max(hi, 0.25));
+  if (hi - lo < 1e-9) hi = lo + 0.02;
+
+  const xAt = (i) => (N === 1 ? PAD + plotW / 2 : PAD + (i / (N - 1)) * plotW);
+  const yAt = (v) => PAD + ((hi - v) / (hi - lo)) * plotH;
+
+  const svg = calEl('svg', {
+    viewBox: `0 0 ${W} ${H}`,
+    role: 'img',
+    'aria-label': `认知进步曲线：按结算顺序展示 ${N} 笔已结算预测的累计 Brier，最新一笔为 ${trend[N - 1].brier.toFixed(3)}（越低越了解自己）；绿色圆点=判断成真，红色圆点=判断落空，虚线为 0.25 随机猜测线`,
+  });
+
+  // 横向网格 + Y 刻度（顶部 = hi，底部 = lo）
+  for (let i = 0; i <= 4; i++) {
+    const y = PAD + (i / 4) * plotH;
+    const isAxis = i === 0 || i === 4;
+    svg.appendChild(calEl('line', {
+      x1: PAD, y1: y, x2: W - PAD, y2: y,
+      stroke: '#252b3e', 'stroke-width': isAxis ? 1.5 : 0.5,
+    }));
+    const v = hi - (i / 4) * (hi - lo);
+    const lbl = calEl('text', {
+      x: PAD - 8, y: y + 3, 'text-anchor': 'end', fill: '#5a6378', 'font-size': 9,
+    });
+    lbl.textContent = v.toFixed(2);
+    svg.appendChild(lbl);
+  }
+
+  // 纵向网格 + X 刻度（最多 5 个，避免手机上刻度挤成一团）
+  const tickIdx = new Set();
+  const tickN = Math.min(5, N);
+  for (let i = 0; i < tickN; i++) {
+    tickIdx.add(tickN === 1 ? 0 : Math.round((i / (tickN - 1)) * (N - 1)));
+  }
+  for (const i of tickIdx) {
+    const x = xAt(i);
+    svg.appendChild(calEl('line', {
+      x1: x, y1: PAD, x2: x, y2: H - PAD,
+      stroke: '#252b3e', 'stroke-width': 0.5,
+    }));
+    const lbl = calEl('text', { x: x, y: H - 22, 'text-anchor': 'middle', fill: '#5a6378', 'font-size': 9 });
+    lbl.textContent = String(i + 1);
+    svg.appendChild(lbl);
+  }
+  // 左右边框
+  svg.appendChild(calEl('line', { x1: PAD, y1: PAD, x2: PAD, y2: H - PAD, stroke: '#252b3e', 'stroke-width': 1.5 }));
+  svg.appendChild(calEl('line', { x1: W - PAD, y1: PAD, x2: W - PAD, y2: H - PAD, stroke: '#252b3e', 'stroke-width': 1.5 }));
+
+  // 轴标题（左轴文字固定在 x=14，更小会在窄屏溢出）
+  const xTitle = calEl('text', { x: W / 2, y: H - 4, 'text-anchor': 'middle', fill: '#8b95a8', 'font-size': 10 });
+  xTitle.textContent = '结算顺序（笔）';
+  svg.appendChild(xTitle);
+  const yTitle = calEl('text', {
+    x: 14, y: H / 2, 'text-anchor': 'middle', fill: '#8b95a8', 'font-size': 10,
+    transform: `rotate(-90 14 ${H / 2})`,
+  });
+  yTitle.textContent = '累计 Brier';
+  svg.appendChild(yTitle);
+
+  // 随机猜测参考线（0.25）
+  const yRef = yAt(0.25);
+  svg.appendChild(calEl('line', {
+    x1: PAD, y1: yRef, x2: W - PAD, y2: yRef,
+    stroke: '#55a3ff', 'stroke-width': 1, 'stroke-dasharray': '6 3', opacity: 0.5,
+  }));
+
+  // 累计 Brier 折线
+  if (N >= 2) {
+    svg.appendChild(calEl('polyline', {
+      points: trend.map((t, i) => `${xAt(i)},${yAt(t.brier)}`).join(' '),
+      fill: 'none', stroke: '#06d6a0', 'stroke-width': 2, 'stroke-linejoin': 'round',
+    }));
+  }
+
+  // 每一笔一个点：绿=成真，红=落空
+  trend.forEach((t, i) => {
+    const dot = calEl('circle', {
+      cx: xAt(i), cy: yAt(t.brier), r: 3.5,
+      fill: t.outcome ? '#06d6a0' : '#e85d75', stroke: '#07080d', 'stroke-width': 1.5,
+      opacity: 0.9,
+    });
+    const title = calEl('title', {});
+    title.textContent = `第 ${t.n} 笔：${t.text} · 自估 ${t.p}% · ${t.outcome ? '成真' : '落空'} · 累计 Brier ${t.brier.toFixed(3)}`;
+    dot.appendChild(title);
+    svg.appendChild(dot);
+  });
+
+  // 图例
+  const leg = calEl('g', { transform: `translate(${W - 150}, 12)` });
+  leg.appendChild(calEl('line', {
+    x1: 0, y1: 0, x2: 16, y2: 0, stroke: '#55a3ff', 'stroke-width': 1, 'stroke-dasharray': '4 2', opacity: 0.8,
+  }));
+  const legT = calEl('text', { x: 20, y: 3, fill: '#8b95a8', 'font-size': 9 });
+  legT.textContent = '随机猜测线 0.25';
+  leg.appendChild(legT);
+  svg.appendChild(leg);
+
+  area.appendChild(svg);
+  return area;
+}
+
+/** 领域认知画像：横条 = 平均自估概率 − 实际成真率（偏差百分点）。
+ *  右（正）= 高估自己，左（负）= 低估自己，中线 0 = 完美自我认知。
+ *  这是 v1.2 的核心：不止告诉你「整体多准」，而是「哪方面准、哪方面不准」。 */
+function calDomainProfile(store) {
+  const prof = domainProfile(store);
+  if (prof.length === 0) return null;
+
+  const catLbl = calCatLabel;
+  const card = calHtmlEl('div', { class: 'domain-profile' });
+  card.appendChild(calHtmlEl('h2', {}, [document.createTextNode('领域认知画像')]));
+  card.appendChild(calHtmlEl('p', { class: 'small', style: 'margin-bottom:10px' }, [
+    document.createTextNode('每个领域你「自估」与实际成真的差距 · 右偏=高估，左偏=低估，贴中线=准'),
+  ]));
+
+  // 偏差范围：max(|biasPP|, 20)，保证最小可读宽度
+  const maxAbs = Math.max(20, ...prof.map((p) => Math.abs(p.biasPP)));
+  const rows = prof.map((p) => {
+    const pos = p.biasPP >= 0;
+    const wPct = Math.min(100, (Math.abs(p.biasPP) / maxAbs) * 50); // 中线在 50%
+    const barX = pos ? 50 : 50 - wPct;
+
+    const row = calHtmlEl('div', { class: 'dp-row' });
+    const head = calHtmlEl('div', { class: 'dp-head' }, [
+      calHtmlEl('span', { class: 'dp-cat' }, [document.createTextNode(catLbl(p.category))]),
+      calHtmlEl('span', { class: 'dp-meta' }, [
+        document.createTextNode(`${p.settled} 笔 · 自估 ${p.claimed.toFixed(0)}% · 实际 ${p.actual.toFixed(0)}%`),
+      ]),
+    ]);
+    row.appendChild(head);
+
+    // 偏差条形（中线 50%，右正左负）
+    const track = calHtmlEl('div', { class: 'dp-track' });
+    track.appendChild(calHtmlEl('div', { class: 'dp-center' }));
+    track.appendChild(calHtmlEl('div', {
+      class: 'dp-bar ' + (pos ? 'over' : 'under'),
+      style: `left:${barX}%;width:${wPct}%`,
+    }));
+    row.appendChild(track);
+
+    // 偏差数值标注：锚定在条形末端（over 右端、under 左端），避免移动端溢出
+    const tipX = pos ? 50 + wPct : 50 - wPct;
+    const tag = calHtmlEl('div', {
+      class: 'dp-bias ' + (pos ? 'over' : 'under'),
+      style: `left:${tipX}%;transform:translateX(-50%)`,
+    }, [document.createTextNode((pos ? '+' : '') + p.biasPP + ' pp')]);
+    row.appendChild(tag);
+
+    return row;
+  });
+
+  for (const r of rows) card.appendChild(r);
+
+  // 洞察句子：自动生成的人类可读结论
+  const insights = calInsights(prof);
+  const insBox = calHtmlEl('div', { class: 'dp-insights' });
+  insBox.appendChild(calHtmlEl('div', { class: 'dp-insight-title' }, [document.createTextNode('洞察')]));
+  for (const t of insights) {
+    insBox.appendChild(calHtmlEl('p', { class: 'dp-insight ' + t.cls }, [document.createTextNode(t.text)]));
+  }
+  card.appendChild(insBox);
+
+  return card;
+}
+
+/** 自动生成洞察句子。按偏差大小给出优先级排序的人类语言。 */
+function calInsights(prof) {
+  const out = [];
+  if (prof.length === 0) return out;
+
+  const worst = prof[0];
+  if (Math.abs(worst.biasPP) >= 15) {
+    if (worst.biasPP > 0) {
+      out.push({
+        text: `你在「${calCatLabel(worst.category)}」上高估自己 ${worst.biasPP} 个百分点——这是你最需要校准的领域。`,
+        cls: 'amber',
+      });
+    } else {
+      out.push({
+        text: `你在「${calCatLabel(worst.category)}」上低估了自己 ${-worst.biasPP} 个百分点——你其实比你想象的更靠谱。`,
+        cls: 'green',
+      });
+    }
+  } else {
+    out.push({ text: '各领域偏差都在 15pp 以内，你的自我认知整体相当靠谱。', cls: 'green' });
+  }
+
+  const over = prof.filter((p) => p.biasPP >= 10);
+  if (over.length >= 2) {
+    out.push({
+      text: `警惕过度自信：${over.map((p) => `「${calCatLabel(p.category)}」`).join('、')} 都高估了 10pp 以上。`,
+      cls: 'amber',
+    });
+  }
+
+  const under = prof.filter((p) => p.biasPP <= -10);
+  if (under.length >= 1 && over.length < 2) {
+    out.push({
+      text: `你倾向保守：${under.map((p) => `「${calCatLabel(p.category)}」`).join('、')} 低估了 10pp 以上。敢不敢把话说满一点？`,
+      cls: '',
+    });
+  }
+
+  return out;
+}
+
+/** 成就徽章（v1.4）：结算纪律的里程碑收集。未达成的灰显，已达成的点亮。 */
+function calAchievements(store) {
+  const a = achievements(store);
+  const card = calHtmlEl('div', { class: 'achieve' });
+  card.appendChild(calHtmlEl('h2', {}, [document.createTextNode(`成就徽章 · ${a.got}/${a.total}`)]));
+  card.appendChild(calHtmlEl('p', { class: 'small', style: 'margin-bottom:10px' }, [
+    document.createTextNode('结算纪律的里程碑 · 点亮越多，你越敢面对自己'),
+  ]));
+
+  const grid = calHtmlEl('div', { class: 'achieve-grid' });
+  for (const m of a.list) {
+    grid.appendChild(calHtmlEl('div', {
+      class: 'achieve-item' + (m.got ? ' got' : ''),
+      // aria-label 只允许在可命名角色上；无角色 div 用 aria-label 违反
+      // aria-prohibited-attr。加 role="group" 使其可命名（WCAG 合规）。
+      role: 'group',
+      'aria-label': `${m.name}：${m.got ? '已达成' : '未达成'}（${m.hint}）`,
+    }, [
+      calHtmlEl('div', { class: 'icon' }, [document.createTextNode(m.icon)]),
+      calHtmlEl('div', { class: 'name' }, [document.createTextNode(m.name)]),
+      calHtmlEl('div', { class: 'hint' }, [document.createTextNode(m.hint)]),
+    ]));
+  }
+  card.appendChild(grid);
+  return card;
+}
+
+/** 跨产品对照（v1.4.1）：我预测自己 vs 我预测外部世界。
+ *  读 PARALLAX 的 reviewed 决策（localStorage parallax.v1），
+ *  与 ECHO 的已结算预测同口径比 Brier。零依赖、纯前端、本地优先。 */
+function calCrossCompare(store) {
+  let para = null;
+  try {
+    const raw = localStorage.getItem('parallax.v1');
+    if (raw) para = JSON.parse(raw);
+  } catch { /* 非 JSON 或不可读：当作无数据 */ }
+  const r = compareCalibration(store, para || { decisions: [] });
+  if (r.self.brier == null && r.external.brier == null) return null;
+
+  const card = calHtmlEl('div', { class: 'cross-compare' });
+  card.appendChild(calHtmlEl('h2', {}, [document.createTextNode('我预测自己 vs 我预测外部')]));
+  card.appendChild(calHtmlEl('p', { class: 'small', style: 'margin-bottom:10px' }, [
+    document.createTextNode('同样是 Brier 平方误差，一个是自我预测（ECHO），一个是外部决策（PARALLAX）——口径一致，只差标签。'),
+  ]));
+
+  const row = calHtmlEl('div', { class: 'cc-row' });
+  const mk = (label, d) => calHtmlEl('div', { class: 'cc-cell' }, [
+    calHtmlEl('span', { class: 'cc-label' }, [document.createTextNode(label)]),
+    calHtmlEl('span', { class: 'cc-brier' }, [document.createTextNode(d.brier == null ? '—' : d.brier.toFixed(3))]),
+    calHtmlEl('span', { class: 'cc-n' }, [document.createTextNode(d.n + ' 笔')]),
+  ]);
+  row.appendChild(mk('自我预测', r.self));
+  row.appendChild(mk('外部世界', r.external));
+  card.appendChild(row);
+
+  if (r.delta != null) {
+    const better = r.delta < 0 ? '自我' : '外部';
+    card.appendChild(calHtmlEl('p', { class: 'small ' + (Math.abs(r.delta) < 0.02 ? '' : 'amber') }, [
+      document.createTextNode(`差 ${Math.abs(r.delta).toFixed(3)}（${better}更准）${Math.abs(r.delta) < 0.02 ? ' · 基本打平' : ''}`),
+    ]));
+  }
+  return card;
+}
+
+/** 预测-结果归因（v1.4.1）：按你写下的理由做关键词聚类。
+ *  「为什么老在理财上错」——note 文本是唯一能回答的，之前却被浪费。 */
+function calAttribution(store) {
+  const a = attribution(store);
+  if (!a.length) return null;
+  const card = calHtmlEl('div', { class: 'attr-card' });
+  card.appendChild(calHtmlEl('h2', {}, [document.createTextNode('预测-结果归因')]));
+  card.appendChild(calHtmlEl('p', { class: 'small', style: 'margin-bottom:10px' }, [
+    document.createTextNode('按你结算时写下的理由聚类 · 关键词分桶，不是因果'),
+  ]));
+  for (const row of a) {
+    card.appendChild(calHtmlEl('div', { class: 'attr-row' }, [
+      calHtmlEl('span', { class: 'attr-tag' }, [document.createTextNode(row.tag)]),
+      calHtmlEl('span', { class: 'attr-meta' }, [
+        document.createTextNode(`${row.n} 笔 · 成真率 ${(row.hitRate * 100).toFixed(0)}% · 自估高 ${row.overconfidence}pp`),
+      ]),
+    ]));
+  }
+  return card;
+}
+
+/** Render full calibration view */
+function renderCalibrationView(root) {
+  root.innerHTML = '';
+  const store = getStore();
+  const settledAll = calSettled(store);
+
+  const wrap = calHtmlEl('div', { class: 'calib-wrap' });
+  root.appendChild(wrap);
+
+  // 一笔已结算都没有 → 整页空状态
+  if (settledAll.length === 0) {
+    wrap.appendChild(calHtmlEl('div', { class: 'empty-state' }, [
+      calHtmlEl('div', { class: 'icon' }, [document.createTextNode('📊')]),
+      calHtmlEl('p', {}, [document.createTextNode('还没有已结算的预测。下注并结算后，校准曲线会出现在这里。')]),
+    ]));
+    return;
+  }
+
+  // 每个领域的已结算笔数（只给有数据的领域出 chip）
+  const counts = { all: settledAll.length };
+  for (const p of settledAll) {
+    const k = p.category || 'other';
+    counts[k] = (counts[k] || 0) + 1;
+  }
+
+  const settled = calActiveCat === 'all'
+    ? settledAll
+    : settledAll.filter((p) => (p.category || 'other') === calActiveCat);
+  const pairs = settled.map((p) => [p.p, p.resolved]);
+  const filterSuffix = calActiveCat === 'all' ? '' : ` · ${calCatLabel(calActiveCat)}`;
+
+  wrap.appendChild(calHtmlEl('h1', {}, [document.createTextNode('校准曲线')]));
+  wrap.appendChild(calHtmlEl('p', { class: 'small' }, [
+    document.createTextNode(`基于 ${settled.length} 笔已结算预测${filterSuffix} · 越接近对角线越了解自己`),
+  ]));
+  wrap.appendChild(calFilterRow(root, counts));
+
+  // 该领域一笔都没结算 → 复用空状态，但保留 chip 行以便切回去
+  if (pairs.length === 0) {
+    wrap.appendChild(calHtmlEl('div', { class: 'empty-state' }, [
+      calHtmlEl('div', { class: 'icon' }, [document.createTextNode('📊')]),
+      calHtmlEl('p', {}, [document.createTextNode(`「${calCatLabel(calActiveCat)}」还没有已结算的预测。换个领域，或先去结算几笔。`)]),
+    ]));
+    return;
+  }
+
+  const calib = calibration(pairs);
+  const b = brier(pairs);
+
+  // Chart area
+  const chartWrap = calHtmlEl('div', { class: 'chart-area' });
+  const W = 400, H = 348, PAD = 44;
+  const svg = calEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': '校准曲线' });
+
+  // Grid
+  for (let i = 0; i <= 10; i++) {
+    const x = PAD + (i / 10) * (W - 2 * PAD);
+    const y = PAD + (i / 10) * (H - 2 * PAD);
+    const isAxis = i === 0 || i === 10;
+    svg.appendChild(calEl('line', {
+      x1: PAD, y1: y, x2: W - PAD, y2: y,
+      stroke: '#252b3e', 'stroke-width': isAxis ? 1.5 : 0.5,
+    }));
+    svg.appendChild(calEl('line', {
+      x1: x, y1: PAD, x2: x, y2: H - PAD,
+      stroke: '#252b3e', 'stroke-width': isAxis ? 1.5 : 0.5,
+    }));
+    // labels（刻度在绘图区下方 8px，轴标题再下移 14px）
+    if (i % 2 === 0) {
+      const lbl = calEl('text', {
+        x: x, y: H - 22, 'text-anchor': 'middle', fill: '#5a6378', 'font-size': 9,
+      });
+      lbl.textContent = String(i * 10);
+      svg.appendChild(lbl);
+      const rlbl = calEl('text', {
+        x: PAD - 8, y: y + 3, 'text-anchor': 'end', fill: '#5a6378', 'font-size': 9,
+      });
+      rlbl.textContent = String((10 - i) * 10);
+      svg.appendChild(rlbl);
+    }
+  }
+
+  // Axis labels
+  const xLbl = calEl('text', {
+    x: W / 2, y: H - 4, 'text-anchor': 'middle', fill: '#8b95a8', 'font-size': 10,
+  });
+  xLbl.textContent = '你声称的概率 (%)';
+  svg.appendChild(xLbl);
+  const yLbl = calEl('text', {
+    x: 14, y: H / 2, 'text-anchor': 'middle', fill: '#8b95a8', 'font-size': 10,
+    transform: `rotate(-90 14 ${H / 2})`,
+  });
+  yLbl.textContent = '实际成真率 (%)';
+  svg.appendChild(yLbl);
+
+  // Perfect calibration diagonal
+  svg.appendChild(calEl('line', {
+    x1: PAD, y1: H - PAD, x2: W - PAD, y2: PAD,
+    stroke: '#55a3ff', 'stroke-width': 1.5, 'stroke-dasharray': '6 3',
+    opacity: 0.5,
+  }));
+
+  // Plot calibration points
+  const plotW = W - 2 * PAD;
+  const plotH = H - 2 * PAD;
+
+  // Polyline for calibration curve
+  const points = calib
+    .filter((b) => b.n > 0)
+    .map((b) => {
+      const px = PAD + (b.pAvg / 100) * plotW;
+      const py = PAD + ((1 - b.rate) * plotH);
+      return `${px},${py}`;
+    });
+
+  if (points.length >= 2) {
+    const polyline = calEl('polyline', {
+      points: points.join(' '),
+      fill: 'none', stroke: '#06d6a0', 'stroke-width': 2, 'stroke-linejoin': 'round',
+    });
+    svg.appendChild(polyline);
+  }
+
+  // Individual bucket dots with error region
+  for (const b of calib) {
+    const px = PAD + (b.pAvg / 100) * plotW;
+    const py = PAD + ((1 - b.rate) / 1) * plotH;
+    const aboveDiagonal = b.rate > b.pAvg / 100;
+    const color = aboveDiagonal ? '#06d6a0' : '#e85d75';
+
+    // Dot
+    const dot = calEl('circle', {
+      cx: px, cy: py, r: 5 + Math.min(b.n, 5),
+      fill: color, stroke: '#07080d', 'stroke-width': 1.5,
+      opacity: 0.9,
+    });
+    const title = calEl('title', {});
+    title.textContent = `${b.bucket}% 档：${b.n} 笔，自估 ${b.pAvg.toFixed(0)}%，实际 ${(b.rate * 100).toFixed(0)}%`;
+    dot.appendChild(title);
+    svg.appendChild(dot);
+  }
+
+  // Legend
+  const leg = calEl('g', { transform: `translate(${W - 140}, 12)` });
+  leg.appendChild(calEl('line', {
+    x1: 0, y1: 0, x2: 16, y2: 0, stroke: '#55a3ff', 'stroke-width': 1.5, 'stroke-dasharray': '4 2',
+  }));
+  const legT1 = calEl('text', { x: 20, y: 3, fill: '#8b95a8', 'font-size': 9 });
+  legT1.textContent = '完美校准';
+  leg.appendChild(legT1);
+  leg.appendChild(calEl('line', {
+    x1: 0, y1: 14, x2: 16, y2: 14, stroke: '#06d6a0', 'stroke-width': 2,
+  }));
+  const legT2 = calEl('text', { x: 20, y: 17, fill: '#8b95a8', 'font-size': 9 });
+  legT2.textContent = '你的曲线';
+  leg.appendChild(legT2);
+  svg.appendChild(leg);
+
+  chartWrap.appendChild(svg);
+  wrap.appendChild(chartWrap);
+
+  // Brier score card
+  const bs = b === null ? '—' : b.toFixed(4);
+  const brierCard = calHtmlEl('div', { class: 'brier-score' }, [
+    calHtmlEl('div', { class: 'big' }, [document.createTextNode(String(bs))]),
+    calHtmlEl('div', { class: 'label' }, [document.createTextNode('Brier 分数')]),
+    calHtmlEl('div', { class: 'small', style: 'margin-top:4px' }, [
+      document.createTextNode('0 = 完美 · 0.25 = 随机 · 1 = 全错'),
+    ]),
+  ]);
+
+  // Brier decomposition
+  if (calib.length >= 2) {
+    const reliab = calib.reduce((s, b) => s + b.n * ((b.pAvg / 100 - b.rate) ** 2), 0) / pairs.length;
+    const baseRate = pairs.reduce((s, [, o]) => s + (o ? 1 : 0), 0) / pairs.length;
+    const sharpness = 1 - calib.reduce((s, b) => s + b.n * ((b.pAvg / 100 - baseRate) ** 2), 0) / pairs.length;
+    const uncert = baseRate * (1 - baseRate);
+
+    const decomp = calHtmlEl('div', { class: 'brier-decomp' }, [
+      calHtmlEl('div', {}, [
+        calHtmlEl('div', { class: 'val' }, [document.createTextNode(reliab.toFixed(4))]),
+        calHtmlEl('div', { class: 'lbl' }, [document.createTextNode('可靠性')]),
+      ]),
+      calHtmlEl('div', {}, [
+        calHtmlEl('div', { class: 'val amber' }, [document.createTextNode((1 - sharpness).toFixed(4))]),
+        calHtmlEl('div', { class: 'lbl' }, [document.createTextNode('分辨率')]),
+      ]),
+      calHtmlEl('div', {}, [
+        calHtmlEl('div', { class: 'val' }, [document.createTextNode(uncert.toFixed(4))]),
+        calHtmlEl('div', { class: 'lbl' }, [document.createTextNode('不确定性')]),
+      ]),
+    ]);
+    brierCard.appendChild(decomp);
+
+    // Interpretation
+    const bias = reliab > sharpness ? '高估（可靠度偏低，需要调低你的自信）' : '分辨率不错（能区分成真和落空的场景）';
+    brierCard.appendChild(calHtmlEl('p', { class: 'small', style: 'margin-top:8px' }, [
+      document.createTextNode(bias),
+    ]));
+  }
+
+  wrap.appendChild(brierCard);
+
+  // ── v2.0 ECE（期望校准误差）──
+  if (pairs.length >= 5) {
+    const eceVal = ece(pairs);
+    if (eceVal !== null) {
+      const eceCard = calHtmlEl('div', { class: 'ece-card' });
+      eceCard.appendChild(calHtmlEl('h3', {}, [document.createTextNode('ECE 校准误差')]));
+      eceCard.appendChild(calHtmlEl('p', { class: 'small', style: 'margin-bottom:8px' }, [
+        document.createTextNode('分桶 |预测-实际| 按样本量加权 · 0=完美校准，越大越不准'),
+      ]));
+      eceCard.appendChild(calHtmlEl('div', { class: 'ece-val' }, [
+        calHtmlEl('span', { class: eceVal < 0.05 ? 'green' : eceVal < 0.1 ? 'amber' : 'red' }, [
+          document.createTextNode(eceVal.toFixed(4)),
+        ]),
+      ]));
+      eceCard.appendChild(calHtmlEl('p', { class: 'small' }, [
+        document.createTextNode(eceVal < 0.05 ? '✓ 校准优秀' : eceVal < 0.1 ? '⚠ 有轻微偏差' : '✗ 校准偏差较大'),
+      ]));
+      wrap.appendChild(eceCard);
+    }
+  }
+
+  // 领域认知画像（v1.2）：哪方面准、哪方面不准
+  const dp = calDomainProfile(settled === settledAll ? store : { ...store, predictions: settled });
+  if (dp) wrap.appendChild(dp);
+
+  // ── v2.0 认知模式识别 ──
+  if (settled.length >= 5) {
+    const patterns = detectPatterns(settled === settledAll ? store : { ...store, predictions: settled });
+    if (patterns.length > 0) {
+      const patCard = calHtmlEl('div', { class: 'patterns-card' });
+      patCard.appendChild(calHtmlEl('h2', {}, [document.createTextNode('认知模式识别')]));
+      patCard.appendChild(calHtmlEl('p', { class: 'small', style: 'margin-bottom:10px' }, [
+        document.createTextNode('从历史结算中提取系统性偏差模式 · 每条必须 ≥3 笔才出现'),
+      ]));
+      for (const p of patterns) {
+        const sevClass = p.severity >= 3 ? 'high' : p.severity >= 2 ? 'mid' : 'low';
+        const patRow = calHtmlEl('div', { class: 'pattern-row ' + sevClass });
+        patRow.appendChild(calHtmlEl('div', { class: 'pattern-head' }, [
+          calHtmlEl('span', { class: 'pattern-title' }, [document.createTextNode(p.title)]),
+          calHtmlEl('span', { class: 'pattern-n' }, [document.createTextNode(`${p.n} 笔`)]),
+        ]));
+        patRow.appendChild(calHtmlEl('p', { class: 'pattern-detail' }, [document.createTextNode(p.detail)]));
+        patRow.appendChild(calHtmlEl('p', { class: 'pattern-suggestion' }, [document.createTextNode('💡 ' + p.suggestion)]));
+        patCard.appendChild(patRow);
+      }
+      wrap.appendChild(patCard);
+    }
+  }
+
+  // ── v2.0 认知进化轨迹 ──
+  if (settled.length >= 6) {
+    const evo = cognitiveEvolution(settled === settledAll ? store : { ...store, predictions: settled }, 30);
+    if (evo) {
+      const evoCard = calHtmlEl('div', { class: 'evolution-card' });
+      evoCard.appendChild(calHtmlEl('h2', {}, [document.createTextNode('认知进化轨迹')]));
+      evoCard.appendChild(calHtmlEl('p', { class: 'small', style: 'margin-bottom:10px' }, [
+        document.createTextNode(`对比近 ${evo.splitDays} 天「早期」vs「近期」的校准变化`),
+      ]));
+
+      const evoGrid = calHtmlEl('div', { class: 'evo-grid' });
+      const mkCell = (label, data, cls) => calHtmlEl('div', { class: 'evo-cell' }, [
+        calHtmlEl('div', { class: 'evo-label' }, [document.createTextNode(label)]),
+        calHtmlEl('div', { class: 'evo-val ' + (cls || '') }, [document.createTextNode(data)]),
+      ]);
+
+      evoGrid.appendChild(mkCell('早期', `Brier ${evo.early.brier?.toFixed(3) ?? '—'}`, ''));
+      evoGrid.appendChild(mkCell('近期', `Brier ${evo.late.brier?.toFixed(3) ?? '—'}`, ''));
+      evoGrid.appendChild(mkCell('变化', evo.delta !== null ? (evo.delta < 0 ? '↓' : '↑') + Math.abs(evo.delta).toFixed(3) : '—',
+        evo.delta !== null ? (evo.delta < -0.02 ? 'green' : evo.delta > 0.02 ? 'red' : '') : ''));
+      evoGrid.appendChild(mkCell('趋势', evo.trend, evo.trend === '进步 ↓' ? 'green' : evo.trend === '退步 ↑' ? 'red' : ''));
+
+      evoCard.appendChild(evoGrid);
+
+      if (evo.delta !== null && Math.abs(evo.delta) < 0.02) {
+        evoCard.appendChild(calHtmlEl('p', { class: 'small amber', style: 'margin-top:8px' }, [
+          document.createTextNode('变化幅度小，继续记录更多数据以观察趋势。'),
+        ]));
+      }
+      wrap.appendChild(evoCard);
+    }
+  }
+
+  // 跨产品对照（v1.4.1）：自我 vs 外部预测校准
+  const cc = calCrossCompare(store);
+  if (cc) wrap.appendChild(cc);
+
+  // 预测-结果归因（v1.4.1）：note 关键词聚类
+  const at = calAttribution(store);
+  if (at) wrap.appendChild(at);
+
+  // 成就徽章（v1.4）：结算纪律里程碑
+  wrap.appendChild(calAchievements(store));
+
+  // 认知进步曲线（跟随当前筛选：只看该领域的结算序列）
+  const trend = brierTrend(settled === settledAll ? store : { ...store, predictions: settled });
+  const verdict = calTrendVerdict(trend);
+  wrap.appendChild(calTrendChart(trend));
+  wrap.appendChild(calHtmlEl('div', { class: 'trend-verdict' + (verdict.cls ? ' ' + verdict.cls : '') }, [
+    document.createTextNode(verdict.text),
+  ]));
+
+  // Sample warning（样本量按当前筛选口径）
+  if (settled.length < 20) {
+    wrap.appendChild(calHtmlEl('p', { class: 'small amber', style: 'margin-top:12px' }, [
+      document.createTextNode(`⚠ 样本 ${settled.length} 笔${filterSuffix}，达 20 笔后校准曲线才具统计意义。`),
+    ]));
+  }
+}
+
+/* ===== views-history.js ===== */
+/**
+ * ECHO · 回响 — 历史账本视图
+ *
+ * 展示：
+ *  - 总体统计（总数/成真/落空/失信/净点数）
+ *  - 已结算流水（按时间倒排）
+ *  - 导出/导入 JSON
+ */
+
+function histEl(tag, attrs, children) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') node.className = v;
+      else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v);
+    }
+  }
+  if (children) {
+    for (const c of children) if (c) node.appendChild(c);
+  }
+  return node;
+}
+
+function histCatLabel(v) {
+  const m = { health: '健康', work: '工作', finance: '理财', learn: '学习', habit: '习惯', social: '社交', other: '其他' };
+  return m[v] || v;
+}
+
+let histCat = 'all';
+let histResult = 'all';
+function renderHistoryView(root) {
+  root.innerHTML = '';
+  const store = getStore();
+  const s = summarize(store);
+
+  root.appendChild(histEl('h1', {}, [document.createTextNode('历史与账本')]));
+
+  // Summary cards
+  const cards = histEl('div', { class: 'summary-cards' }, [
+    histEl('div', { class: 'card' }, [
+      histEl('div', { class: 'num' }, [document.createTextNode(String(s.total))]),
+      histEl('div', { class: 'lbl' }, [document.createTextNode('预言总数')]),
+    ]),
+    histEl('div', { class: 'card' }, [
+      histEl('div', { class: 'num green' }, [document.createTextNode(String(s.wins))]),
+      histEl('div', { class: 'lbl' }, [document.createTextNode('成真')]),
+    ]),
+    histEl('div', { class: 'card' }, [
+      histEl('div', { class: 'num red' }, [document.createTextNode(String(s.losses))]),
+      histEl('div', { class: 'lbl' }, [document.createTextNode('落空')]),
+    ]),
+    histEl('div', { class: 'card' }, [
+      histEl('div', { class: 'num' }, [document.createTextNode(s.brier === null ? '—' : s.brier.toFixed(3))]),
+      histEl('div', { class: 'lbl' }, [document.createTextNode('Brier')]),
+    ]),
+    histEl('div', { class: 'card' }, [
+      histEl('div', { class: 'num ' + (s.credit >= 0 ? 'green' : 'red') }, [document.createTextNode((s.credit >= 0 ? '+' : '') + s.credit)]),
+      histEl('div', { class: 'lbl' }, [document.createTextNode('认知信用')]),
+    ]),
+    histEl('div', { class: 'card' }, [
+      histEl('div', { class: 'num amber' }, [document.createTextNode(String(s.dishonest))]),
+      histEl('div', { class: 'lbl' }, [document.createTextNode('失信')]),
+    ]),
+  ]);
+  root.appendChild(cards);
+
+  // 诚实结算连续记录（结算纪律激励）
+  const streak = honestyStreak(store);
+  root.appendChild(histEl('div', { class: 'streak-bar' }, [
+    histEl('span', { class: 'streak-num' }, [document.createTextNode(String(streak))]),
+    histEl('span', {}, [document.createTextNode(' 笔连续诚实结算')]),
+    streak > 0 ? histEl('span', { class: 'small muted' }, [document.createTextNode('· 失信会清零此记录')]) : null,
+  ]));
+
+  // Tools: export/import
+  const tools = histEl('div', { class: 'tools' }, [
+    histEl('button', { onclick: () => doExport() }, [document.createTextNode('📤 导出 JSON')]),
+    histEl('button', { onclick: () => doImport() }, [document.createTextNode('📥 导入 JSON')]),
+    histEl('button', { onclick: () => doReset() }, [document.createTextNode('🔄 重置')]),
+  ]);
+  root.appendChild(tools);
+
+  // 筛选：分类 + 结果（模块级，重渲染保留）
+  const allSettled = (store.predictions || [])
+    .filter((p) => p.resolved !== null && p.resolved !== undefined)
+    .sort((a, b) => (b.settledAt || '').localeCompare(a.settledAt || ''));
+
+  const histCats = ['all', 'health', 'work', 'finance', 'learn', 'habit', 'social', 'other'];
+  const catRow = histEl('div', { class: 'chip-row', style: 'margin-bottom:8px' });
+  const catBtn = (key, lbl) => histEl('button', {
+    class: 'chip-chip' + (histCat === key ? ' active' : ''),
+    onclick: () => { histCat = key; renderHistoryView(root); },
+  }, [document.createTextNode(lbl)]);
+  catRow.appendChild(catBtn('all', '全部'));
+  for (const c of histCats.slice(1)) {
+    catRow.appendChild(catBtn(c, histCatLabel(c)));
+  }
+  root.appendChild(catRow);
+
+  const resRow = histEl('div', { class: 'chip-row', style: 'margin-bottom:12px' });
+  const resBtn = (key, lbl) => histEl('button', {
+    class: 'chip-chip' + (histResult === key ? ' active' : ''),
+    onclick: () => { histResult = key; renderHistoryView(root); },
+  }, [document.createTextNode(lbl)]);
+  resRow.appendChild(resBtn('all', '全部结果'));
+  resRow.appendChild(resBtn('won', '成真'));
+  resRow.appendChild(resBtn('lost', '落空'));
+  resRow.appendChild(resBtn('dishonest', '失信'));
+  root.appendChild(resRow);
+
+  const settled = allSettled.filter((p) => {
+    if (histCat !== 'all' && (p.category || 'other') !== histCat) return false;
+    if (histResult === 'won' && p.resolved !== true) return false;
+    if (histResult === 'lost' && p.resolved !== false) return false;
+    if (histResult === 'dishonest' && !p.dishonest) return false;
+    return true;
+  });
+
+  root.appendChild(histEl('h2', {}, [document.createTextNode(`结算记录（${settled.length}）`)]));
+
+  if (settled.length === 0) {
+    root.appendChild(histEl('div', { class: 'empty-state' }, [
+      histEl('div', { class: 'icon' }, [document.createTextNode('📜')]),
+      histEl('p', {}, [document.createTextNode(histCat !== 'all' || histResult !== 'all' ? '当前筛选下没有结算记录。' : '暂无已结算预言。去「预言」台下注并结算。')]),
+    ]));
+  }
+
+  for (const pred of settled) {
+    const won = pred.resolved === true;
+    const card = histEl('div', { class: `bet-card resolved ${won ? 'won' : 'lost'}` }, [
+      histEl('div', { class: 'text' }, [document.createTextNode(pred.text)]),
+      pred.note ? histEl('div', { class: 'note' }, [document.createTextNode('「' + pred.note + '」')]) : null,
+      histEl('div', { class: 'meta' }, [
+        histEl('span', { class: 'chip' }, [document.createTextNode(pred.p + '%')]),
+        histEl('span', { class: 'chip' }, [document.createTextNode(pred.stake + ' 点')]),
+        histEl('span', { class: 'chip' }, [document.createTextNode(histCatLabel(pred.category))]),
+        histEl('span', {}, [document.createTextNode(won ? '成真 ✓' : '落空 ✗')]),
+        histEl('span', {}, [document.createTextNode(pred.settledAt ? new Date(pred.settledAt).toLocaleDateString() : '')]),
+        pred.dishonest ? histEl('span', { class: 'amber' }, [document.createTextNode('失信结算')]) : null,
+      ]),
+    ]);
+    root.appendChild(card);
+  }
+}
+
+function doExport() {
+  const json = exportJson();
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'echo-data-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('数据已导出', 'ok');
+}
+
+function doImport() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = () => {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const r = importJson(reader.result);
+      if (r.ok) {
+        toast('数据已导入', 'ok');
+      } else {
+        toast('导入失败：' + r.error, 'bad');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function doReset() {
+  if (!confirm('确定重置所有数据？此操作不可撤销。')) return;
+  resetStore();
+  toast('数据已重置', 'ok');
+}
+
+/* ===== app.js ===== */
+/**
+ * ECHO · 回响 — 应用入口（路由 + 初始化 + 到期扫描 + 全局导航）
+ *
+ * 架构：hash 路由，四个页面：
+ *   #home  → 回声环（views-core）
+ *   #bets  → 预言台（views-bets）
+ *   #calib → 校准曲线（views-calibration）
+ *   #hist  → 历史账本（views-history）
+ */
+
+/* ── 到期扫描 ── */
+function sweepOverdue() {
+  const store = getStore();
+  const r = sweep(store);
+  if (r.forced.length === 0) return;
+  const delta = r.delta;
+  setStore({
+    ...store,
+    balance: Math.max(0, store.balance + delta),
+    predictions: r.preds,
+  });
+  toast(`${r.forced.length} 笔逾期预言已强制结算（损失 ${-delta} 点）`, 'bad');
+}
+
+/* ── 视图渲染 ── */
+const ROUTES = {
+  home: {
+    label: '回响',
+    icon: '○',
+    render: (main) => {
+      const store = getStore();
+      const wrap = document.createElement('div');
+      wrap.className = 'echo-ring-wrap';
+
+      const homeH1 = document.createElement('h1');
+      homeH1.textContent = '回响';
+      homeH1.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;';
+      wrap.appendChild(homeH1);
+
+      const ringContainer = document.createElement('div');
+      ringContainer.className = 'ring-container';
+      renderEchoRing(ringContainer, store);
+      wrap.appendChild(ringContainer);
+
+      const statsContainer = document.createElement('div');
+      statsContainer.className = 'ring-stats';
+      renderHomeStats(statsContainer, store);
+      wrap.appendChild(statsContainer);
+
+      // 今日应结算批次（把结算纪律推到首页第一步）
+      const dueContainer = document.createElement('div');
+      dueContainer.className = 'due-batch-wrap';
+      renderDueBatch(dueContainer, store);
+      wrap.appendChild(dueContainer);
+
+      // 最紧迫的一笔（收敛注意力到唯一下一步）
+      const urgentContainer = document.createElement('div');
+      urgentContainer.className = 'urgent-wrap';
+      renderMostUrgent(urgentContainer, store);
+      wrap.appendChild(urgentContainer);
+
+      const hintContainer = document.createElement('div');
+      renderEmptyHint(hintContainer, store);
+      wrap.appendChild(hintContainer);
+
+      main.appendChild(wrap);
+    },
+  },
+  bets: {
+    label: '预言',
+    icon: '⊕',
+    render: (main) => renderBetsView(main),
+  },
+  calib: {
+    label: '校准',
+    icon: '≈',
+    render: (main) => renderCalibrationView(main),
+  },
+  hist: {
+    label: '历史',
+    icon: '☰',
+    render: (main) => renderHistoryView(main),
+  },
+};
+
+let _currentView = null;
+
+function navigate(hash, push = true) {
+  const route = hash.replace('#', '') || 'home';
+  if (!ROUTES[route]) { navigate('home'); return; }
+
+  _currentView = route;
+  if (push && window.location.hash !== '#' + route) {
+    window.location.hash = route;
+  }
+
+  // Update nav active states
+  document.querySelectorAll('.nav-item, .tab').forEach((el) => {
+    el.classList.toggle('active', el.dataset.route === route);
+  });
+
+  // Render view
+  const main = document.getElementById('main-view');
+  main.innerHTML = '';
+  ROUTES[route].render(main);
+}
+
+/* ── 余额更新 ── */
+function updateBalance() {
+  const store = getStore();
+  const el = document.getElementById('balance-display');
+  if (el) el.textContent = String(store.balance);
+  const sideEl = document.getElementById('side-balance');
+  if (sideEl) sideEl.textContent = String(store.balance);
+  const s = summarize(store);
+  const openEl = document.querySelector('#side-stats');
+  if (openEl) openEl.textContent = `${s.open} 待决`;
+}
+
+/* ── 初始化 ── */
+function init() {
+  // Sweep overdue on load
+  sweepOverdue();
+
+  // Set up hash routing
+  window.addEventListener('hashchange', () => navigate(window.location.hash, false));
+
+  // Navigate to current hash
+  navigate(window.location.hash || '#home');
+
+  // Subscribe to store changes → update balance only.
+  onChange(() => {
+    updateBalance();
+  });
+
+  // 持久化失败（如 localStorage 写满）→ 用户可见，不静默
+  onPersistError((err) => toast(err, 'bad'));
+
+  // 跨标签同步：另一标签写入 → 本标签采纳并刷新当前视图
+  window.addEventListener('storage', (e) => {
+    if (e.key !== STORAGE_KEY) return;
+    reloadFromStorage();
+    updateBalance();
+    window.dispatchEvent(new Event('echo:refresh'));
+  });
+
+  // Cross-view refresh: views dispatch 'echo:refresh' after a data mutation
+  // (e.g. settle). If we're not on the bets page (which manages its own
+  // pending list), re-render the current view so ring/calib/history stay live.
+  window.addEventListener('echo:refresh', () => {
+    if (_currentView === 'bets') return;
+    const main = document.getElementById('main-view');
+    main.innerHTML = '';
+    ROUTES[_currentView || 'home'].render(main);
+  });
+
+  // Initial balance
+  updateBalance();
+
+  // Esc 关闭任何打开的模态（可用性）
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay').forEach((m) => m.remove());
+    }
+  });
+}
+
+// Global for HTML onclick handlers
+window.navigate = navigate;
+
+// Auto-init on load
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+
+</script>
+<script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

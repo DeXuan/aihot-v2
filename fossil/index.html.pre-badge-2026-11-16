@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="FOSSIL 化石：认知化石博物馆。把人生错误按阶段沉积成地层，跨层做同模式指纹匹配——这个 bug 是否已在多个地层重演。地层剖面、化石四字段、挖掘进度、自欺指数。零依赖单文件，数据只存本机。">
+<title>FOSSIL 化石 · 认知化石博物馆</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23141210%27/%3E%3Cpath d=%27M5 10h22M5 17h22M5 24h22%27 stroke=%27%23e2b26a%27 stroke-width=%271.6%27/%3E%3Cellipse cx=%2720%27 cy=%2721%27 rx=%274%27 ry=%272.4%27 fill=%27%23c9704f%27/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0a0907;--panel:#141210;--panel2:#1c1916;--panel3:#28231d;
+  --line:#ffffff16;--tx:#ece4d6;--tx2:#a89b85;
+  --accent:#e2b26a;--accent2:#c98b52;
+  --red:#e08a72;--green:#8fbf9f;--amber:#e2b26a;--teal:#7fb3b0;--rust:#c9704f;
+  --l1:#332b22;--l2:#403427;--l3:#4d3e2c;--l4:#5a4732;--l5:#675038;
+  --ff:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;
+  --fs:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --shadow:0 10px 30px #0009;
+}
+[data-theme="light"]{
+  --bg:#f3efe6;--panel:#fffdf8;--panel2:#f8f3e9;--panel3:#ece4d6;
+  --line:#00000020;--tx:#221d16;--tx2:#5c5242;
+  --accent:#8a5a1c;--accent2:#6f4510;
+  --red:#a33a25;--green:#28603f;--amber:#8a5a1c;--teal:#1f5c5a;--rust:#96442a;
+  --l1:#ece4d4;--l2:#e4d8c2;--l3:#dbccb0;--l4:#d2c09d;--l5:#c9b48b;
+  --shadow:0 10px 30px #0002;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  background:
+    radial-gradient(900px 500px at 50% -220px,#e2b26a12,transparent 65%),
+    radial-gradient(700px 420px at 100% 0%,#c9704f0d,transparent 60%),
+    var(--bg);
+  color:var(--tx);font-family:var(--fs);font-size:13px;line-height:1.65;
+  -webkit-text-size-adjust:100%;
+}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 14px 64px}
+header{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px;flex-wrap:wrap}
+.logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(150deg,#2a2118,#4a3623);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--line)}
+.logo svg{width:28px;height:28px}
+h1{font-size:19px;letter-spacing:2px;font-weight:600}
+h1 small{display:block;font-size:12px;color:var(--tx2);letter-spacing:1px;font-weight:400;margin-top:3px}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.toolbar button,.btn{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:6px 11px;font-size:12px;font-family:var(--fs);cursor:pointer;white-space:nowrap}
+.toolbar button:hover,.btn:hover{border-color:var(--accent);color:var(--accent)}
+.toolbar button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.demo-banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:color-mix(in srgb,var(--accent) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:8px;padding:9px 12px;margin-bottom:14px;font-size:12px;color:var(--tx)}
+.demo-banner[hidden]{display:none}
+.demo-banner b{color:var(--accent)}
+.demo-banner button{margin-left:auto}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tab{background:none;border:none;color:var(--tx2);padding:9px 14px;font-size:12px;border-bottom:2px solid transparent;cursor:pointer;font-family:var(--fs);white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab:hover{color:var(--tx)}
+main{display:block}
+.view[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card h2{font-size:13px;color:var(--tx2);letter-spacing:1.5px;margin-bottom:12px;display:flex;align-items:center;gap:8px;font-weight:600;flex-wrap:wrap}
+.card h2::before{content:'';width:3px;height:14px;background:var(--accent);border-radius:2px;display:inline-block;flex-shrink:0}
+.card h2 .cnt{margin-left:auto;font-size:12px;font-weight:400;color:var(--tx2);letter-spacing:0}
+.sub-h{font-size:12px;color:var(--tx2);letter-spacing:1px;margin:18px 0 10px;display:flex;align-items:center;gap:6px}
+.sub-h::before{content:'';width:2px;height:12px;background:var(--accent);border-radius:1px;flex-shrink:0}
+.empty{color:var(--tx2);padding:26px 14px;text-align:center;border:1px dashed var(--line);border-radius:9px;background:var(--panel2)}
+.empty b{color:var(--tx)}
+.hint{font-size:12px;color:var(--tx2);background:var(--panel2);border:1px dashed var(--line);border-radius:8px;padding:11px 13px;margin-top:10px;line-height:1.7}
+.hint b{color:var(--tx)}
+.hint.warn{border-color:color-mix(in srgb,var(--amber) 45%,var(--line))}
+.chip{display:inline-block;background:var(--panel3);border:1px solid var(--line);border-radius:4px;padding:1px 7px;font-size:12px;color:var(--tx2);white-space:nowrap}
+.sr-only{position:absolute;left:-9999px;top:0;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* hero */
+.hero{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.ring{--pct:0;--ring-c:var(--accent);width:120px;height:120px;border-radius:50%;display:grid;place-content:center;text-align:center;position:relative;background:conic-gradient(var(--ring-c) calc(var(--pct)*1%),#ffffff10 0);flex-shrink:0}
+.ring::before{content:'';position:absolute;inset:7px;border-radius:50%;background:var(--panel)}
+.ring b{position:relative;font-size:30px;color:var(--ring-c);line-height:1}
+.ring span{position:relative;font-size:12px;color:var(--tx2);margin-top:2px}
+.hero-meta{flex:1;min-width:240px}
+.hero-level{font-size:16px;font-weight:600;letter-spacing:1px;margin-bottom:6px}
+.verdict{border-left:3px solid var(--accent);padding:9px 13px;background:var(--panel2);border-radius:0 8px 8px 0;font-size:12px;line-height:1.75;margin-bottom:12px}
+.verdict b{color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr));gap:8px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 6px;text-align:center}
+.kpi b{display:block;font-size:18px;color:var(--accent);line-height:1.35;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--tx2);display:block}
+.kpi.mut b{color:var(--tx2)}
+.kpi.danger b{color:var(--red)}
+.kpi.ok b{color:var(--green)}
+
+/* strata */
+.strata{display:flex;flex-direction:column;gap:8px}
+.layer{background:var(--l1);border:1px solid var(--line);border-radius:9px;padding:11px 13px;position:relative;overflow:hidden}
+.layer::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 3px,#0000000a 3px 4px);pointer-events:none}
+.layer.l2{background:var(--l2)}.layer.l3{background:var(--l3)}.layer.l4{background:var(--l4)}.layer.l5{background:var(--l5)}
+.layer-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.layer-no{font-size:12px;color:var(--tx2);letter-spacing:1px;font-variant-numeric:tabular-nums}
+.layer-name{font-size:14px;font-weight:600;letter-spacing:1px}
+.layer-count{margin-left:auto;font-size:12px;color:var(--tx2)}
+.layer-bar{height:5px;background:#00000020;border-radius:3px;overflow:hidden;margin:8px 0;position:relative;z-index:1}
+.layer-bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.layer-dots{display:flex;gap:6px;flex-wrap:wrap;position:relative;z-index:1;min-height:20px;align-items:center}
+.dot{width:18px;height:18px;border-radius:50%;border:1px solid #00000040;padding:0;cursor:pointer;flex-shrink:0;font-size:0;line-height:0}
+.dot.c1,.dot.c2{background:var(--green)}
+.dot.c3{background:var(--amber)}
+.dot.c4,.dot.c5{background:var(--red)}
+.dot:hover,.dot:focus-visible{box-shadow:0 0 0 3px #ffffff55}
+.layer-empty{font-size:12px;color:var(--tx2)}
+
+/* archive */
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:12px;color:var(--tx2)}
+.bar label{white-space:nowrap}
+input[type=text],input[type=date],input[type=search],select,textarea{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:6px 8px;font:inherit;font-size:12px;max-width:100%}
+input[type=search]{min-width:150px}
+textarea{width:100%;resize:vertical;min-height:54px;font-family:var(--ff);line-height:1.6}
+.flist{display:flex;flex-direction:column;gap:9px}
+.fossil{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px 14px;overflow-wrap:anywhere}
+.fossil.dug-false{background:var(--panel);border-style:dashed}
+.f-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}
+.f-title{font-size:14px;font-weight:600;flex:1;min-width:180px}
+.f-era{font-size:12px;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:4px;padding:1px 7px;white-space:nowrap}
+.f-cost{font-size:12px;color:var(--tx2);white-space:nowrap}
+.f-cost b{color:var(--red);font-size:14px}
+.f-meta{font-size:12px;color:var(--tx2);display:flex;gap:12px;flex-wrap:wrap;margin-bottom:7px}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.quad>div{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:7px 10px}
+.quad dt{font-size:12px;color:var(--tx2);letter-spacing:1px;margin-bottom:2px}
+.quad dd{font-size:12px;color:var(--tx);line-height:1.7;overflow-wrap:anywhere}
+.quad .root{border-left:2px solid var(--accent)}
+.quad .blamed{border-left:2px solid var(--red)}
+.f-tags{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+.tag{display:inline-block;background:var(--panel3);border:1px solid var(--line);border-radius:4px;padding:1px 7px;font-size:12px;color:var(--tx2)}
+.f-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.f-act button{background:var(--panel3);border:1px solid var(--line);color:var(--tx);border-radius:5px;padding:3px 10px;font-size:12px;font-family:var(--fs);cursor:pointer}
+.f-act button:hover{border-color:var(--accent);color:var(--accent)}
+.f-act button.danger:hover{border-color:var(--red);color:var(--red)}
+.badge-undug{color:var(--amber);border:1px dashed color-mix(in srgb,var(--amber) 50%,var(--line));border-radius:4px;padding:0 6px;font-size:12px}
+
+/* forms */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fgrid .full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:4px}
+.field>label{font-size:12px;color:var(--tx2);letter-spacing:.5px}
+.field>label .req{color:var(--red)}
+.cost-row{display:flex;gap:10px;align-items:center}
+.cost-row input[type=range]{flex:1;accent-color:var(--accent);min-width:80px}
+.cost-val{min-width:44px;text-align:right;color:var(--accent);font-variant-numeric:tabular-nums}
+.submit-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.primary{background:linear-gradient(135deg,#6b4a20,#8a5a1c);color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:12px;font-family:var(--fs);cursor:pointer;letter-spacing:1px}
+[data-theme="light"] .primary{background:linear-gradient(135deg,#8a5a1c,#6f4510)}
+.primary:hover{filter:brightness(1.12)}
+.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:8px 18px;font-size:12px;font-family:var(--fs);cursor:pointer}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+fieldset{border:none;padding:0;margin:0;min-width:0}
+fieldset[disabled]{opacity:.55}
+details.era-details{border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:0}
+details.era-details summary{cursor:pointer;padding:9px 12px;font-size:12px;color:var(--tx2);letter-spacing:.5px}
+details.era-details summary:hover{color:var(--accent)}
+.era-body{padding:0 12px 12px}
+.era-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.era-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px}
+.era-row .grow{flex:1;min-width:120px}
+.era-row button{background:none;border:1px solid var(--line);color:var(--tx2);border-radius:4px;padding:1px 8px;font-size:12px;font-family:var(--fs);cursor:pointer}
+.era-row button:hover{border-color:var(--red);color:var(--red)}
+
+/* patterns */
+.plist{display:flex;flex-direction:column;gap:11px}
+.pattern{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:9px;padding:12px 14px}
+.p-name{font-size:15px;font-weight:600;letter-spacing:1px;margin-bottom:3px}
+.p-meta{font-size:12px;color:var(--tx2);display:flex;gap:12px;flex-wrap:wrap;margin-bottom:7px}
+.p-chain{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;margin-bottom:8px}
+.p-chain .node{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1px 7px}
+.p-chain .arrow{color:var(--tx2)}
+.p-verdict{font-size:12px;color:var(--tx);background:var(--panel);border-left:2px solid var(--red);border-radius:0 6px 6px 0;padding:7px 10px;margin-bottom:8px;line-height:1.75}
+.p-items{list-style:none;display:flex;flex-direction:column;gap:5px}
+.p-items li{font-size:12px;color:var(--tx2);display:flex;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:5px}
+.p-items li b{color:var(--tx);font-weight:500}
+.p-items .pi-date{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* dig */
+.prog{margin-bottom:11px}
+.prog-top{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--tx2);margin-bottom:4px;flex-wrap:wrap}
+.prog-top b{color:var(--tx)}
+.prog-bar{height:8px;background:var(--panel3);border-radius:4px;overflow:hidden}
+.prog-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:4px}
+.dig-layer{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12px}
+.dig-layer:last-child{border-bottom:none}
+.dig-layer .dl-name b{color:var(--tx)}
+.dig-layer .dl-stat{color:var(--tx2);white-space:nowrap}
+.selfdecep{border-left:3px solid var(--red);background:var(--panel2);border-radius:0 8px 8px 0;padding:9px 12px;font-size:12px;margin-bottom:8px}
+.selfdecep b{color:var(--red)}
+.selfdecep .sd-score{float:right;font-size:17px;color:var(--red);font-variant-numeric:tabular-nums}
+
+/* fusion */
+.fuse{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.fuse-card{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:11px 13px}
+.fuse-card h3{font-size:13px;color:var(--accent);margin-bottom:4px;letter-spacing:.5px}
+.fuse-card p{font-size:12px;color:var(--tx2);line-height:1.7}
+
+footer{margin-top:26px;color:var(--tx2);font-size:12px;border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--panel3);color:var(--tx);border:1px solid var(--accent);padding:9px 18px;border-radius:8px;font-size:12px;opacity:0;visibility:hidden;transition:transform .25s,opacity .25s,visibility .25s;pointer-events:none;z-index:50;max-width:calc(100% - 32px);text-align:center}
+#toast.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:640px){
+  .wrap{padding:14px 11px 56px}
+  header{gap:10px}
+  .toolbar{width:100%;margin-left:0}
+  .toolbar button{flex:1 1 auto}
+  .hero{gap:14px}
+  .ring{width:96px;height:96px}
+  .ring b{font-size:26px}
+  .quad{grid-template-columns:1fr}
+  .fgrid{grid-template-columns:1fr}
+  .card{padding:13px}
+  .layer{padding:10px 11px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none" stroke="#e2b26a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9h24M4 16h24M4 23h24" opacity="0.75"/>
+        <path d="M4 23v-7h24v7" opacity="0.3"/>
+        <ellipse cx="20.5" cy="20.6" rx="3.7" ry="2.4" fill="#c9704f" fill-opacity="0.55" transform="rotate(-14 20.5 20.6)"/>
+        <circle cx="20.5" cy="20.6" r="0.9" fill="#e2b26a" stroke="none"/>
+      </svg>
+    </div>
+    <h1>FOSSIL 化石<small>认知化石博物馆 · 你的错误沉积成层，同一个 bug 跨层重演</small></h1>
+    <div class="toolbar">
+      <button id="btn-theme" type="button" aria-pressed="false" title="切换深浅主题">深色主题</button>
+      <button id="btn-demo" type="button">示例沉积</button>
+      <button id="btn-export" type="button">导出</button>
+      <button id="btn-import" type="button">导入</button>
+      <button id="btn-clear" type="button" style="color:var(--red)">清空</button>
+    </div>
+  </header>
+
+  <div id="demoBanner" class="demo-banner" role="status" hidden>
+    <span><b>示例沉积（只读）</b>：这里展示 13 块教学化石，不会写入你的真实记录。</span>
+    <button id="btn-exit-demo" class="btn" type="button">回到我的记录</button>
+  </div>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="FOSSIL 的视图">
+    <button class="tab" id="tab-overview" role="tab" aria-selected="true" aria-controls="view-overview" data-tab="overview" type="button">总览</button>
+    <button class="tab" id="tab-strata" role="tab" aria-selected="false" aria-controls="view-strata" data-tab="strata" type="button">地层剖面</button>
+    <button class="tab" id="tab-archive" role="tab" aria-selected="false" aria-controls="view-archive" data-tab="archive" type="button">化石档案</button>
+    <button class="tab" id="tab-patterns" role="tab" aria-selected="false" aria-controls="view-patterns" data-tab="patterns" type="button">模式检测</button>
+    <button class="tab" id="tab-dig" role="tab" aria-selected="false" aria-controls="view-dig" data-tab="dig" type="button">挖掘进度</button>
+    <button class="tab" id="tab-fusion" role="tab" aria-selected="false" aria-controls="view-fusion" data-tab="fusion" type="button">融合</button>
+  </nav>
+
+  <main>
+    <section id="view-overview" class="view" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="card"><h2>挖掘指数 · 你从人生地层里挖出了多少</h2><div id="overviewBox"></div></div>
+      <div class="card"><h2>正在重演的模式 <span class="cnt" id="overviewPatCnt"></span></h2><div id="overviewPatterns"></div></div>
+    </section>
+
+    <section id="view-strata" class="view" role="tabpanel" aria-labelledby="tab-strata" hidden>
+      <div class="card"><h2>地层剖面 · 越深的地层，越少被翻动 <span class="cnt" id="strataCnt"></span></h2><div id="strataBox"></div></div>
+      <div class="card"><h2>地层边界</h2>
+        <p class="hint" style="margin-top:0">默认按距今自动分层：近 1 年 / 1–3 年 / 3–5 年 / 5–8 年 / 8 年以上。也可以按人生阶段（求学、第一份工作、创业……）自定义。<b>自定义后，不在任何地层范围内的化石不会出现在剖面，但仍保留在档案里。</b></p>
+        <details class="era-details" id="eraDetails">
+          <summary>展开：自定义人生地层</summary>
+          <div class="era-body">
+            <form id="eraForm">
+              <fieldset id="eraFieldset">
+                <div class="fgrid">
+                  <div class="field"><label for="era-name">地层名称</label><input type="text" id="era-name" maxlength="24" placeholder="例：第一份工作" required></div>
+                  <div class="field"><label for="era-start">开始日期</label><input type="date" id="era-start" required></div>
+                  <div class="field"><label for="era-end">结束日期</label><input type="date" id="era-end" required></div>
+                </div>
+                <div class="submit-row"><button class="primary" type="submit">加上这一层</button></div>
+              </fieldset>
+            </form>
+            <div class="era-list" id="eraList"></div>
+            <div class="hint" id="eraHint">还没有自定义地层，正在使用自动分层。</div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="view-archive" class="view" role="tabpanel" aria-labelledby="tab-archive" hidden>
+      <div class="card"><h2>录入一块新化石</h2>
+        <form id="fossilForm">
+          <fieldset id="fossilFieldset">
+            <div class="fgrid">
+              <div class="field"><label for="f-date">发生日期 <span class="req">*</span></label><input type="date" id="f-date" required></div>
+              <div class="field"><label for="f-title">标题 <span class="req">*</span></label><input type="text" id="f-title" maxlength="80" placeholder="例：项目又延期了" required></div>
+              <div class="field full"><label for="f-surface">表象 · 当时发生了什么</label><textarea id="f-surface" maxlength="400" placeholder="客观描述：时间、地点、事件、结果"></textarea></div>
+              <div class="field full"><label for="f-blamed">当时归因 · 你当时怪谁 / 怪什么</label><textarea id="f-blamed" maxlength="400" placeholder="当时你给的解释。越诚实越好，包括那些不太体面的。"></textarea></div>
+              <div class="field full"><label for="f-root">真实根因 · 现在回看</label><textarea id="f-root" maxlength="400" placeholder="如果不再替自己辩护，真正的原因是什么？"></textarea></div>
+              <div class="field"><label for="f-blame">归因类别</label><select id="f-blame"><option value="">未归类</option></select></div>
+              <div class="field"><label for="f-tags">情境标签（逗号或空格分隔）</label><input type="text" id="f-tags" maxlength="120" placeholder="例：项目, 截止, 沟通"></div>
+              <div class="field full"><label for="f-cost">代价（1–5）</label>
+                <div class="cost-row">
+                  <input type="range" id="f-cost" min="1" max="5" step="1" value="3" aria-describedby="f-cost-val">
+                  <span class="cost-val" id="f-cost-val">3 / 5</span>
+                </div>
+              </div>
+            </div>
+            <div class="submit-row">
+              <button class="primary" type="submit" id="fossilSubmit">把这块化石钉进地层</button>
+              <button class="ghost" type="button" id="btn-cancel-edit" hidden>取消编辑</button>
+              <span class="chip" id="formMode">新化石</span>
+            </div>
+          </fieldset>
+        </form>
+        <div class="hint"><b>四字段缺一不可</b>：表象是事件，当时归因是当年的你，真实根因是现在的你，代价是它收走的钱、时间或关系。<b>当时归因与真实根因的背离越大，自欺指数越高。</b>挖掘可不是为了自责，是为了让同一块化石别再绊你第二次。</div>
+      </div>
+
+      <div class="card"><h2>化石档案 <span class="cnt" id="archiveCnt"></span></h2>
+        <div class="bar">
+          <label for="flt-era">地层</label><select id="flt-era"><option value="all">全部</option></select>
+          <label for="flt-blame">归因</label><select id="flt-blame"><option value="all">全部</option></select>
+          <label for="flt-q">搜索</label><input type="search" id="flt-q" placeholder="标题 / 根因 / 标签">
+          <button class="btn" id="flt-reset" type="button">重置筛选</button>
+        </div>
+        <div class="flist" id="archiveBox"></div>
+      </div>
+    </section>
+
+    <section id="view-patterns" class="view" role="tabpanel" aria-labelledby="tab-patterns" hidden>
+      <div class="card"><h2>跨层同模式检测 · 同一个 bug 换了几层皮 <span class="cnt" id="patternCnt"></span></h2>
+        <div id="patternsBox"></div>
+        <div class="hint"><b>检测口径（宁缺毋滥）</b>：只有当两件错事落在<b>不同地层</b>，且标签指纹、归因类别、标题/表象文字、代价四项加权 ≥ 0.55 时才算同模式。聚成族后，还必须<b>≥ 3 块化石、≥ 2 个地层</b>才会报出来。样本不足时保持沉默——不猜、不凑数。</div>
+      </div>
+    </section>
+
+    <section id="view-dig" class="view" role="tabpanel" aria-labelledby="tab-dig" hidden>
+      <div class="card"><h2>挖掘进度 · 你翻到了哪一层</h2><div id="digBox"></div></div>
+      <div class="card"><h2>自欺指数 · 当时归因与真实根因的背离</h2><div id="selfDeceptionBox"></div></div>
+    </section>
+
+    <section id="view-fusion" class="view" role="tabpanel" aria-labelledby="tab-fusion" hidden>
+      <div class="card"><h2>融合 · 把化石带到其它决策现场</h2>
+        <div class="fuse">
+          <div class="fuse-card"><h3>给决策审计</h3><p>导出模式族 JSON，带到 PARALLAX / GOVERN 一类决策工具里，用「历史重演次数」给新选项降权。</p></div>
+          <div class="fuse-card"><h3>给价值对齐</h3><p>把「代价 4–5 的化石」当作价值观证据：你嘴上说要什么，和你真正为此付过什么代价，往往不是一回事。</p></div>
+          <div class="fuse-card"><h3>给风险敞口</h3><p>同模式跨层重演 = 一个反复出现的风险源。把它记进 STAKES / ANCHOR，比单次事件更接近真实暴露。</p></div>
+          <div class="fuse-card"><h3>给预测校准</h3><p>「当时归因」就是一次事后预测。和 FATE 的校准曲线对照，看看你在哪些领域最会替自己找理由。</p></div>
+        </div>
+        <div class="submit-row">
+          <button class="btn" id="btn-export-patterns" type="button">下载模式族 JSON</button>
+          <button class="btn" id="btn-export-all" type="button">下载全部化石 JSON</button>
+        </div>
+        <div class="hint"><b>诚实边界</b>：本页不读取其它 app 的账本，也不把推断写成事实。融合只提供口径与导出；跨应用结论要等你在对应工具里自己复核。</div>
+      </div>
+      <div class="card"><h2>口径说明</h2>
+        <div class="hint" style="margin-top:0">
+          <b>地层</b>：默认按「距今」自动分层，也可自定义日期区间。<br>
+          <b>同模式</b>：0.40 × 标签 Jaccard + 0.25 × 归因类别相同 + 0.25 × 文本 Jaccard + 0.10 × 代价相近。<br>
+          <b>自欺指数</b>：归因越向外推（外因/他人/运气）且当时归因与真实根因文本越不像，分数越高；自己选择且看透，分数低。<br>
+          <b>空账本不读数</b>：没有化石时，所有指标显示「—」，不编造 0 分。<br>
+          <b>样本不足置信阻尼</b>：自欺指数少于 3 块有效化石时不读数。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>本地优先 · 数据存于浏览器 · 零外链 · 零依赖</span>
+    <span id="version">v1.0.0 · 认知化石博物馆</span>
+  </footer>
+</div>
+
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+
+// FOSSIL · 化石 — 引擎：地层 / 化石清洗 / 指纹聚类 / 挖掘统计。纯函数，零依赖。
+
+// ───────── 归因类别 ─────────
+const BLAME_TYPES = [
+  { id: 'external', name: '外因', desc: '环境、时机、行业' },
+  { id: 'other', name: '他人', desc: '某个人的决定或行为' },
+  { id: 'luck', name: '运气', desc: '纯粹偶然，没有可归因处' },
+  { id: 'ability', name: '自己能力', desc: '我没做到，因为不会' },
+  { id: 'choice', name: '自己选择', desc: '我选错了，但当时有能力选对' },
+  { id: 'system', name: '系统', desc: '规则/流程本身有缺陷' },
+];
+const BLAME_BY_ID = Object.fromEntries(BLAME_TYPES.map(b => [b.id, b]));
+
+// ───────── 工具 ─────────
+function localISO(d) {
+  const x = d instanceof Date ? d : new Date();
+  const off = x.getTimezoneOffset();
+  return new Date(x.getTime() - off * 60000).toISOString().slice(0, 10);
+}
+function isRealDate(s) {
+  return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s + 'T00:00:00'));
+}
+function daysBetween(a, b) {
+  return Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+}
+function yearsBetween(a, b) {
+  return daysBetween(a, b) / 365;
+}
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function fmt(n, d = 1) {
+  if (n === null || n === undefined || Number.isNaN(n)) return '—';
+  return Number(n).toFixed(d);
+}
+function pct(n, d = 0) {
+  if (n === null || n === undefined || Number.isNaN(n)) return '—';
+  return (n * 100).toFixed(d) + '%';
+}
+
+// ───────── 中文分词（零依赖，字符二元组 + 去停用字） ─────────
+const STOP = new Set('的了是在我有和就不人都一个上也到说要去你他会着没看好这那自己以为因所以但是而且然后又再还被把从对给让使能可以还是就是很太更最些么呢吧啊哦'.split(''));
+function tokens(text) {
+  const s = String(text || '')
+    .toLowerCase()
+    .replace(/<[^>]*>/g, '')
+    .replace(/[，。；：、！？…—""''（）《》【】·,.!?;:'"()\[\]{}<>\/\\|@#$%^&*+=~`_\-]/g, ' ');
+  const out = new Set();
+  for (const seg of s.split(/\s+/)) {
+    if (!seg) continue;
+    // 纯英文/数字：整词
+    if (/^[a-z0-9]+$/.test(seg)) {
+      if (seg.length > 1 && !STOP.has(seg)) out.add(seg);
+      continue;
+    }
+    // 中文：相邻两字
+    for (let i = 0; i < seg.length - 1; i++) {
+      const bg = seg.slice(i, i + 2);
+      if (!STOP.has(bg[0]) && !STOP.has(bg[1]) && !/^\s+$/.test(bg)) out.add(bg);
+    }
+  }
+  return out;
+}
+
+function jaccard(a, b) {
+  if (!a.size || !b.size) return 0;
+  let inter = 0;
+  for (const x of a) if (b.has(x)) inter++;
+  return inter / (a.size + b.size - inter);
+}
+
+// ───────── 地层 ─────────
+// 默认地层（按距今切分）
+const DEFAULT_ERAS = [
+  { id: 'e_recent', name: '近 1 年', start: null, end: null, span: [0, 1] },
+  { id: 'e_1_3', name: '1–3 年前', start: null, end: null, span: [1, 3] },
+  { id: 'e_3_5', name: '3–5 年前', start: null, end: null, span: [3, 5] },
+  { id: 'e_5_8', name: '5–8 年前', start: null, end: null, span: [5, 8] },
+  { id: 'e_deep', name: '8 年以上', start: null, end: null, span: [8, 999] },
+];
+
+// 自动按日期归层（无自定义 eras 时）
+function autoEraOf(date, today = localISO()) {
+  if (!isRealDate(date)) return null;
+  const y = Math.max(0, yearsBetween(date, today));
+  for (const e of DEFAULT_ERAS) {
+    const [lo, hi] = e.span;
+    if (y >= lo && y < hi) return e;
+  }
+  return DEFAULT_ERAS[DEFAULT_ERAS.length - 1];
+}
+
+// 自定义 eras（start/end 为 YYYY-MM-DD，左闭右闭）命中即返回；未命中的日期不回落自动分层
+function eraOf(date, eras, today = localISO()) {
+  if (!isRealDate(date)) return null;
+  if (Array.isArray(eras) && eras.length) {
+    for (const e of eras) {
+      if (!e || !isRealDate(e.start) || !isRealDate(e.end)) continue;
+      if (date >= e.start && date <= e.end) return e;
+    }
+    return null;
+  }
+  return autoEraOf(date, today);
+}
+
+// 化石按地层分组（深的地层在先）
+function groupByEra(fossils, eras, today = localISO()) {
+  const map = new Map();
+  for (const f of fossils) {
+    const e = eraOf(f.date, eras, today);
+    if (!e) continue;
+    if (!map.has(e.id)) map.set(e.id, { era: e, items: [] });
+    map.get(e.id).items.push(f);
+  }
+  const key = e => (e.span ? -e.span[0] : -Date.parse(e.start));   // 越早（越深）越小
+  return [...map.values()].sort((a, b) => key(a.era) - key(b.era));
+}
+
+// ───────── 指纹 / 同模式检测 ─────────
+// 单块化石的指纹特征
+function fingerprintOf(f) {
+  return {
+    tags: new Set((f.tags || []).map(x => String(x).trim().toLowerCase()).filter(Boolean)),
+    blameType: f.blameType || '',
+    text: tokens(`${f.title || ''} ${f.surface || ''}`),
+    cost: Number(f.cost) || 0,
+  };
+}
+
+function pairScore(fa, fb) {
+  const a = fingerprintOf(fa), b = fingerprintOf(fb);
+  const tagSim = jaccard(a.tags, b.tags);
+  const blameSame = a.blameType && a.blameType === b.blameType ? 1 : 0;
+  const textSim = jaccard(a.text, b.text);
+  const costNear = Math.abs(a.cost - b.cost) <= 1 ? 1 : 0;
+  return {
+    score: 0.40 * tagSim + 0.25 * blameSame + 0.25 * textSim + 0.10 * costNear,
+    tagSim, blameSame, textSim, costNear,
+  };
+}
+
+const PATTERN_THRESHOLD = 0.55;
+
+// 并查集
+function makeUF(n) {
+  const p = Array.from({ length: n }, (_, i) => i);
+  const find = i => { while (p[i] !== i) { p[i] = p[p[i]]; i = p[i]; } return i; };
+  const union = (a, b) => { const ra = find(a), rb = find(b); if (ra !== rb) p[ra] = rb; };
+  return { find, union };
+}
+
+// 检测模式族。返回 [{ fossils, eras, spanYears, score, name, blameTypes }]
+function detectPatterns(fossils, eras, today = localISO(), threshold = PATTERN_THRESHOLD) {
+  const list = fossils.filter(f => isRealDate(f.date));
+  const n = list.length;
+  if (n < 3) return [];
+  const uf = makeUF(n);
+  const scores = new Map();     // 族内平均边权（用边列表算）
+  const edges = [];
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const ea = eraOf(list[i].date, eras, today);
+      const eb = eraOf(list[j].date, eras, today);
+      if (!ea || !eb || ea.id === eb.id) continue;   // 必须跨层
+      const s = pairScore(list[i], list[j]);
+      if (s.score >= threshold) { uf.union(i, j); edges.push({ i, j, s }); }
+    }
+  }
+  const groups = new Map();
+  for (let i = 0; i < n; i++) {
+    const r = uf.find(i);
+    if (!groups.has(r)) groups.set(r, []);
+    groups.get(r).push(i);
+  }
+  const out = [];
+  for (const idxs of groups.values()) {
+    if (idxs.length < 3) continue;
+    const items = idxs.map(i => list[i]);
+    const eraSet = new Map();
+    for (const it of items) {
+      const e = eraOf(it.date, eras, today);
+      if (e) eraSet.set(e.id, e);
+    }
+    if (eraSet.size < 2) continue;              // 必须真的跨 ≥2 层
+    const ownEdges = edges.filter(e => idxs.includes(e.i) && idxs.includes(e.j));
+    const avg = ownEdges.length ? ownEdges.reduce((s, e) => s + e.s.score, 0) / ownEdges.length : 0;
+    // 高频标签
+    const tagCount = new Map();
+    for (const it of items) for (const t of (it.tags || [])) {
+      const k = String(t).trim();
+      if (k) tagCount.set(k, (tagCount.get(k) || 0) + 1);
+    }
+    const topTags = [...tagCount.entries()].sort((a, b) => b[1] - a[1])
+      .filter(([, c]) => c >= 2).slice(0, 3).map(([t]) => t);
+    // 归因分布
+    const blame = new Map();
+    for (const it of items) blame.set(it.blameType || '?', (blame.get(it.blameType || '?') || 0) + 1);
+    const topBlame = [...blame.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+    const dates = items.map(i => i.date).sort();
+    const spanYears = yearsBetween(dates[0], dates[dates.length - 1]);
+    out.push({
+      id: 'p' + idxs.sort((a, b) => a - b).join('-'),
+      fossils: items,
+      eras: [...eraSet.values()],
+      spanYears, avgScore: avg,
+      name: topTags.length ? topTags.join(' · ') : '未命名模式',
+      tags: topTags, blameType: topBlame,
+      blameTypes: [...blame.entries()].sort((a, b) => b[1] - a[1]),
+    });
+  }
+  return out.sort((a, b) => b.eras.length - a.eras.length || b.fossils.length - a.fossils.length);
+}
+
+// ───────── 挖掘进度 ─────────
+function digStats(fossils, eras, today = localISO()) {
+  const grouped = groupByEra(fossils, eras, today);
+  const total = fossils.length;
+  const digs = fossils.filter(f => f.dug !== false).length;
+  const layers = grouped.map(g => ({
+    era: g.era, count: g.items.length,
+    avgCost: g.items.length ? g.items.reduce((s, f) => s + (Number(f.cost) || 0), 0) / g.items.length : 0,
+  }));
+  return {
+    total, digs,
+    coverage: layers.length ? layers.filter(l => l.count > 0).length / Math.max(layers.length, 1) : 0,
+    layers,
+    avgCost: total ? fossils.reduce((s, f) => s + (Number(f.cost) || 0), 0) / total : 0,
+  };
+}
+
+// ───────── 自欺指数 ─────────
+// 当时归因 vs 真实根因的背离：blamed 与 root 文本相似度越低 + 归因类别越"外推" → 自欺越高
+const OUTSOURCE = { external: 1, other: 0.9, luck: 1, system: 0.7, ability: 0.35, choice: 0.1 };
+
+// 自己选择 + 看透 → 低分。归因权重 0.45 + 看透度 0.55。
+// 看透度 = 1 - 归因/根因文本相似度；归因越往外推分越高。
+function selfDeceptionScore(f) {
+  const sim = jaccard(tokens(f.blamed || ''), tokens(f.root || ''));
+  // 未归类/未知归因 → 中性权重 0.6（两侧必须用同一权重，否则非法归因会算出 NaN）
+  const w = OUTSOURCE[f.blameType] ?? 0.6;
+  return clamp(0.45 * w + 0.55 * (1 - sim) * w, 0, 1);
+}
+
+// ───────── 清洗 ─────────
+function sanitizeFossil(raw, idGen) {
+  if (!raw || typeof raw !== 'object') return null;
+  if (!isRealDate(raw.date)) return null;
+  const strip = s => String(s == null ? '' : s).replace(/<[^>]*>/g, '').trim();
+  const title = strip(raw.title).slice(0, 80);
+  if (!title) return null;
+  const tags = Array.isArray(raw.tags)
+    ? [...new Set(raw.tags.map(t => strip(t).slice(0, 20)).filter(Boolean))].slice(0, 8)
+    : [];
+  const blameType = BLAME_BY_ID[raw.blameType] ? raw.blameType : '';
+  return {
+    id: strip(raw.id) || (typeof idGen === 'function' ? idGen() : 'f' + Math.random().toString(36).slice(2, 10)),
+    date: raw.date,
+    title,
+    surface: strip(raw.surface).slice(0, 400),
+    blamed: strip(raw.blamed).slice(0, 400),
+    root: strip(raw.root).slice(0, 400),
+    blameType,
+    cost: clamp(Math.round(Number(raw.cost) || 1), 1, 5),
+    tags,
+    dug: raw.dug !== false,
+  };
+}
+
+function sanitizeEras(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const e of raw) {
+    if (!e || !isRealDate(e.start) || !isRealDate(e.end)) continue;
+    if (e.end < e.start) continue;
+    const id = String(e.id || '').trim() || 'e' + out.length;
+    const name = String(e.name || '').trim().slice(0, 24) || '未命名地层';
+    if (out.some(x => x.id === id)) continue;
+    out.push({ id, name, start: e.start, end: e.end });
+  }
+  return out.sort((a, b) => a.start.localeCompare(b.start));
+}
+
+function sanitizeStore(raw) {
+  const s = raw && typeof raw === 'object' ? raw : {};
+  const list = Array.isArray(s.fossils) ? s.fossils : [];
+  const seen = new Set();
+  const fossils = [];
+  for (const r of list) {
+    const f = sanitizeFossil(r);
+    if (!f || seen.has(f.id)) continue;
+    seen.add(f.id);
+    fossils.push(f);
+  }
+  fossils.sort((a, b) => a.date.localeCompare(b.date));
+  return { version: 1, eras: sanitizeEras(s.eras), fossils, demo: !!s.demo };
+}
+
+// FOSSIL · 化石 — 数据层：存储键 / 空账本 / 示例沉积 / 导入导出
+// 示例数据只进 fossil.demo.v1，真实记录只进 fossil.store.v1，物理隔离。
+'use strict';
+
+const KEY = 'fossil.store.v1';
+const DEMO_KEY = 'fossil.demo.v1';
+const THEME_KEY = 'fossil.theme';
+const DATA_VERSION = 1;
+
+function uid() {
+  return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+function emptyStore() {
+  return { version: DATA_VERSION, eras: [], fossils: [], demo: false };
+}
+
+// 相对今天生成日期，示例永不过期
+const AGO = n => localISO(new Date(Date.now() - Math.round(n * 86400000)));
+
+function demoFossils() {
+  const Y = 365.25;
+  const mk = (id, daysAgo, title, surface, blamed, root, blameType, cost, tags, dug = true) => ({
+    id, date: AGO(daysAgo), title, surface, blamed, root, blameType, cost, tags, dug,
+  });
+  return [
+    // ── 模式 A：项目 · 截止（三个地层各一次） ──
+    mk('d1', 10 * Y, '项目延期两个月', '客户临时改需求，排期直接崩', '客户不专业，需求乱变',
+      '我从不写缓冲，也不在启动时锁死范围', 'external', 3, ['项目', '截止']),
+    mk('d2', 6 * Y + 40, '项目又延期', '评审后才发现工作量翻倍', '评审太晚，怪流程',
+      '我明知估不准，却用最乐观的数哄自己', 'external', 4, ['项目', '截止']),
+    mk('d3', 3 * Y + 90, '项目再次延期', '上线前一周还在加需求', '老板又加塞',
+      '我从来没在开始前说清「不做什么」', 'external', 4, ['项目', '截止']),
+
+    // ── 模式 B：沟通 · 合作（三个地层各一次） ──
+    mk('d4', 7 * Y, '没把需求说清楚', '合作方做出来的东西完全不是我要的', '对方理解能力差',
+      '我以为说清楚了，其实只说了结论没给例子', 'other', 2, ['沟通', '合作']),
+    mk('d5', 4 * Y + 120, '又一次没把话说开', '积压三个月后在会上爆发', '他先不尊重我',
+      '我用沉默记账，等对方猜', 'other', 3, ['沟通', '合作']),
+    mk('d6', 1 * Y + 200, '憋着不说，最后翻脸', '一件小事变成关系破裂', '对方太敏感',
+      '我把「不冲突」当成「不表达」', 'other', 3, ['沟通', '合作']),
+
+    // ── 模式 C：投资 · 风险（三个地层各一次） ──
+    mk('d7', 3 * Y + 10, '追高买入', '听朋友说稳赚就重仓', '朋友害我',
+      '我没写退出条件，也没算最坏情况', 'choice', 5, ['投资', '风险']),
+    mk('d8', 1 * Y + 30, '又追了一次高', '看到涨了怕错过', '市场太疯',
+      '我怕的是错过，不是亏钱', 'choice', 4, ['投资', '风险']),
+    mk('d9', 0.4 * Y, '加杠杆抄底', '跌了 20% 后补仓', '运气不好',
+      '我在用加大赌注来否认第一次判断错了', 'choice', 5, ['投资', '风险']),
+
+    // ── 噪音：单独成层，不参与上面的模式 ──
+    mk('d10', 9 * Y, '熬夜赶工后大病一场', '连续两周凌晨三点睡', '工作太多',
+      '我把休息当成可以透支的额度', 'system', 4, ['健康', '作息']),
+    mk('d11', 5 * Y, '答应朋友又放鸽子', '临时不想出门就装忙', '那天太累',
+      '我不敢直接说不，就用失约代替拒绝', 'ability', 2, ['朋友', '边界']),
+    mk('d12', 2 * Y, '报了个课没学完', '买完就踏实了', '课程质量差',
+      '我买的是「我会变好」的感觉', 'choice', 2, ['学习', '消费']),
+    mk('d13', 0.2 * Y, '把重要决定拖到最后一刻', '截止日前一天才拍板', '信息不够',
+      '我在用拖延逃避承担选择的责任', 'choice', 3, ['决策', '拖延'], false),
+  ];
+}
+
+function demoState() {
+  return sanitizeStore({ version: DATA_VERSION, eras: [], fossils: demoFossils(), demo: true });
+}
+
+// ───────── 存储（真实 / 示例物理隔离） ─────────
+function hasLS() {
+  return typeof localStorage !== 'undefined' && localStorage;
+}
+
+function readKey(key) {
+  if (!hasLS()) return null;
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const store = sanitizeStore(JSON.parse(raw));
+    if (!store.fossils.length && !store.eras.length) return null;
+    return store;
+  } catch (e) { return null; }
+}
+
+function writeKey(key, store) {
+  if (!hasLS()) return false;
+  try {
+    localStorage.setItem(key, JSON.stringify(sanitizeStore(store)));
+    return true;
+  } catch (e) { return false; }
+}
+
+function loadStore() { return readKey(KEY); }
+function saveStore(store) { return writeKey(KEY, store); }
+function loadDemo() { return readKey(DEMO_KEY); }
+function saveDemo(store) { return writeKey(DEMO_KEY, store); }
+
+function clearStore() {
+  if (!hasLS()) return false;
+  try { localStorage.removeItem(KEY); return true; } catch (e) { return false; }
+}
+
+// ───────── 导入 / 导出 ─────────
+function parseImport(input) {
+  let data = input;
+  if (typeof input === 'string') {
+    try { data = JSON.parse(input); }
+    catch (e) { throw new Error('不是合法的 JSON'); }
+  }
+  const raw = Array.isArray(data) ? { fossils: data } : data;
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.fossils)) {
+    throw new Error('缺少 fossils 列表');
+  }
+  if (!raw.fossils.length) throw new Error('化石列表为空');
+  const store = sanitizeStore(raw);
+  if (!store.fossils.length) throw new Error('没有可导入的合法化石');
+  return store;
+}
+
+function exportJSON(store) {
+  const s = sanitizeStore(store || emptyStore());
+  return JSON.stringify({ version: DATA_VERSION, eras: s.eras, fossils: s.fossils }, null, 2);
+}
+
+// FOSSIL · 化石 — UI 层：DOM 构造 / 七个渲染器 / toast / 主题
+// 与 build 顺序一致：engine → data → ui → app，全部函数共享同一作用域。
+
+// ───────── 小工具 ─────────
+function $id(x) { return document.getElementById(x); }
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+
+function blameName(id) {
+  return BLAME_BY_ID[id] ? BLAME_BY_ID[id].name : '未归类';
+}
+
+function eraNameOf(f, model) {
+  const e = eraOf(f.date, model.eras, model.today);
+  return e ? e.name : '未归层';
+}
+
+function yearsAgo(date, today) {
+  if (!isRealDate(date) || !isRealDate(today)) return '—';
+  const y = yearsBetween(date, today);
+  if (y < 0.02) return '就是最近';
+  if (y < 1) return `${Math.round(y * 12)} 个月前`;
+  return `${fmt(y, y < 10 ? 1 : 0)} 年前`;
+}
+
+// ───────── toast ─────────
+let toastTimer = null;
+function showToast(msg) {
+  const t = $id('toast');
+  if (!t) return;
+  t.textContent = String(msg);
+  t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.classList.remove('show'); toastTimer = null; }, 2400);
+}
+
+function hideToast() {
+  const t = $id('toast');
+  if (!t) return;
+  if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+  t.classList.remove('show');
+}
+
+// ───────── 主题 ─────────
+function initTheme() {
+  let theme = 'dark';
+  try { theme = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) { theme = 'dark'; }
+  applyTheme(theme === 'light' ? 'light' : 'dark', false);
+}
+
+function applyTheme(theme, persist) {
+  const t = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  const btn = $id('btn-theme');
+  if (btn) {
+    btn.textContent = t === 'light' ? '浅色主题' : '深色主题';
+    btn.setAttribute('aria-pressed', t === 'light' ? 'true' : 'false');
+  }
+  if (persist !== false) {
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* 忽略 */ }
+  }
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  applyTheme(cur === 'light' ? 'dark' : 'light', true);
+  showToast(cur === 'light' ? '已切回深井（深色主题）' : '已切到日光（浅色主题）');
+}
+
+// ───────── 示例横幅 ─────────
+function renderBanner(model) {
+  const b = $id('demoBanner');
+  if (b) b.hidden = model.mode !== 'demo';
+}
+
+// ───────── 1. 总览 ─────────
+function digLevel(idx) {
+  if (idx == null) return '尚未下铲';
+  if (idx >= 90) return '地层通透';
+  if (idx >= 70) return '翻动过半';
+  if (idx >= 45) return '已揭开表层';
+  if (idx > 0) return '刚下铲';
+  return '尚未下铲';
+}
+
+function renderOverview(model) {
+  const box = $id('overviewBox');
+  const patCnt = $id('overviewPatCnt');
+  const patBox = $id('overviewPatterns');
+  if (!box) return;
+
+  if (!model.total) {
+    box.innerHTML = `
+      <div class="empty">
+        <b>地层还是空的。</b><br>
+        先把最近一次「当时怪别人、后来发现是自己没做到」的错钉进来——<br>
+        它会被按发生日期自动沉积到某一层，然后和其它年代的错一起被比对指纹。
+        <div class="submit-row" style="justify-content:center">
+          <button class="btn" type="button" data-act="demo">看看示例沉积</button>
+        </div>
+      </div>`;
+  } else {
+    const idx = model.digIndex;
+    const lvl = digLevel(idx);
+    const deepest = model.layers.filter(l => l.items.length)[0];   // L1 = 最深
+    const undug = model.fossils.filter(f => f.dug === false).length;
+    const sdPct = model.sd.score == null ? null : Math.round(model.sd.score * 100);
+    const avgCost = model.fossils.reduce((s, f) => s + (Number(f.cost) || 0), 0) / model.total;
+
+    const verdict = [
+      `你已经从 <b>${model.total}</b> 块化石里挖出 <b>${model.digs}</b> 块，翻动了 <b>${model.covered}/${model.layers.length}</b> 层地层。`,
+      deepest ? `最深被翻到的是「<b>${esc(deepest.era.name)}</b>」。` : '',
+      model.patterns.length
+        ? `检测器确认了 <b>${model.patterns.length}</b> 个跨层重演的模式族——同一个 bug 换了几层皮，还没被真正挖出来。`
+        : '还没确认跨层重演——样本不够时检测器保持沉默，不猜、不凑数。',
+      undug ? `另有 <b>${undug}</b> 块记下了但还没回看（未出土）。` : '',
+    ].filter(Boolean).join(' ');
+
+    box.innerHTML = `
+      <div class="hero">
+        <div class="ring" style="--pct:${idx == null ? 0 : idx}" role="img" aria-label="挖掘指数 ${idx == null ? '未读数' : idx + ' 分'}">
+          <b>${idx == null ? '—' : idx}</b>
+          <span>挖掘指数</span>
+        </div>
+        <div class="hero-meta">
+          <div class="hero-level">${esc(lvl)}</div>
+          <div class="verdict">${verdict}</div>
+          <div class="kpis">
+            <div class="kpi"><b>${model.total}</b><span>块化石</span></div>
+            <div class="kpi ok"><b>${model.digs}</b><span>已出土</span></div>
+            <div class="kpi"><b>${model.covered}/${model.layers.length}</b><span>地层覆盖</span></div>
+            <div class="kpi ${sdPct == null ? 'mut' : (sdPct >= 60 ? 'danger' : '')}"><b>${sdPct == null ? '—' : sdPct}</b><span>自欺指数</span></div>
+            <div class="kpi mut"><b>${fmt(avgCost, 1)}</b><span>平均代价</span></div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // 正在重演的模式（总览版，只给结论不列清单）
+  if (patCnt) patCnt.textContent = model.patterns.length ? `${model.patterns.length} 个模式族` : '—';
+  if (patBox) {
+    if (!model.total) {
+      patBox.innerHTML = '<div class="hint">没有化石就没有指纹可比对。</div>';
+    } else if (!model.patterns.length) {
+      patBox.innerHTML = `<div class="empty">当前没有确认的跨层重演。<br>检测口径：两两指纹 ≥ 0.55 且必须跨地层，聚成族后还要 ≥ 3 块化石、≥ 2 个地层。<br>你现在有 <b>${model.total}</b> 块化石，分布在 <b>${model.covered}</b> 个地层。</div>`;
+    } else {
+      patBox.innerHTML = `<div class="plist">${model.patterns.slice(0, 3).map(p => `
+        <div class="pattern">
+          <div class="p-name">${esc(p.name)}</div>
+          <div class="p-meta">
+            <span>${p.fossils.length} 块化石</span>
+            <span>${p.eras.length} 个地层</span>
+            <span>跨度 ${fmt(p.spanYears, 1)} 年</span>
+          </div>
+          <div class="p-chain">${p.eras.map((e, i) => `${i ? '<span class="arrow">→</span>' : ''}<span class="node">${esc(e.name)}</span>`).join('')}</div>
+        </div>`).join('')}</div>
+      ${model.patterns.length > 3 ? '<div class="hint">还有 ' + (model.patterns.length - 3) + ' 个模式族，切到「模式检测」看完整判读。</div>' : ''}`;
+    }
+  }
+}
+
+// ───────── 2. 地层剖面 ─────────
+function renderStrata(model) {
+  const box = $id('strataBox');
+  const cnt = $id('strataCnt');
+  if (!box) return;
+
+  if (!model.total) {
+    if (cnt) cnt.textContent = '—';
+    box.innerHTML = `<div class="empty"><b>剖面上还没有沉积物。</b><br>录入第一块化石后，它会按发生日期落在「近 1 年 / 1–3 年 / 3–5 年 / 5–8 年 / 8 年以上」中的一层。<br>越往下，越少被翻动。</div>`;
+    return;
+  }
+  if (cnt) cnt.textContent = `${model.layers.length} 层 · ${model.total} 块化石`;
+  const maxN = Math.max(1, ...model.layers.map(l => l.items.length));
+
+  const html = model.layers.map(l => {
+    const barW = Math.round((l.items.length / maxN) * 100);
+    const dots = l.items.slice().sort((a, b) => b.date.localeCompare(a.date)).map(f =>
+      `<button class="dot c${clamp(Number(f.cost) || 1, 1, 5)}" type="button" data-act="dot" data-id="${esc(f.id)}"
+        aria-label="${esc(`${f.date} ${f.title}，代价 ${f.cost}，${f.dug === false ? '未出土' : '已出土'}`)}"
+        title="${esc(`${f.title} · 代价 ${f.cost}`)}"></button>`
+    ).join('');
+    return `<div class="layer l${l.depth}">
+      <div class="layer-head">
+        <span class="layer-no">L${l.depth}</span>
+        <span class="layer-name">${esc(l.era.name)}</span>
+        <span class="layer-count">${l.items.length} 块 · 已出土 ${l.dugCount}</span>
+      </div>
+      <div class="layer-bar"><i style="width:${barW}%"></i></div>
+      <div class="layer-dots">${dots || '<span class="layer-empty">这一层还没有化石</span>'}</div>
+    </div>`;
+  }).join('');
+
+  box.innerHTML = `<div class="strata">${html}</div>
+    <div class="hint">每块化石是一个点，颜色按代价：绿 1–2 · 琥珀 3 · 红 4–5。点一下点，会跳进档案并高亮那一块。</div>`;
+}
+
+// ───────── 2b. 地层边界（自定义） ─────────
+function renderEras(model) {
+  const list = $id('eraList');
+  const hint = $id('eraHint');
+  const fs = $id('eraFieldset');
+  if (!list || !hint) return;
+  if (fs) fs.disabled = model.mode === 'demo';
+
+  if (!model.eras.length) {
+    list.innerHTML = '';
+    hint.className = 'hint';
+    hint.innerHTML = '还没有自定义地层，正在使用<b>自动分层</b>：近 1 年 / 1–3 年 / 3–5 年 / 5–8 年 / 8 年以上。';
+    return;
+  }
+  hint.className = 'hint warn';
+  hint.innerHTML = `正在使用 <b>${model.eras.length}</b> 层自定义地层。不在任何地层日期范围内的化石不会出现在剖面，但仍完整保留在档案里。`;
+  const rows = model.eras.map(e => `
+    <div class="era-row">
+      <span class="grow"><b>${esc(e.name)}</b> <span class="chip">${esc(e.start)} – ${esc(e.end)}</span></span>
+      <button type="button" data-act="era-del" data-id="${esc(e.id)}" aria-label="${esc(`删除地层 ${e.name}`)}">删除</button>
+    </div>`).join('');
+  list.innerHTML = rows + `<div class="era-row"><span class="grow">想回到按距今自动分层？</span>
+    <button type="button" data-act="era-auto">恢复自动分层</button></div>`;
+}
+
+// ───────── 3. 化石档案 ─────────
+function syncOptions(sel, pairs, value) {
+  if (!sel) return;
+  const sig = pairs.map(p => p[0] + '\u0001' + p[1]).join('\u0002');
+  if (sel.dataset.sig !== sig) {
+    sel.innerHTML = pairs.map(p => `<option value="${esc(p[0])}">${esc(p[1])}</option>`).join('');
+    sel.dataset.sig = sig;
+  }
+  const ok = pairs.some(p => p[0] === value);
+  sel.value = ok ? value : (pairs[0] ? pairs[0][0] : '');
+}
+
+function renderArchiveControls(model) {
+  const eraPairs = [['all', '全部层']].concat(model.layerDefs.map(e => [
+    e.id, `${e.name}（${(model.layers.find(l => l.era.id === e.id) || { items: [] }).items.length}）`,
+  ]));
+  syncOptions($id('flt-era'), eraPairs, state.filters.era);
+  const blamePairs = [['all', '全部归因'], ['none', '未归类']].concat(BLAME_TYPES.map(b => [b.id, b.name]));
+  syncOptions($id('flt-blame'), blamePairs, state.filters.blame);
+}
+
+function fossilCardHTML(f, model) {
+  const tags = (f.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+  const badge = f.dug === false ? '<span class="badge-undug">未出土</span>' : '';
+  const readOnly = model.mode === 'demo';
+  const acts = readOnly
+    ? '<span class="chip">示例 · 只读</span>'
+    : `<button type="button" data-act="edit" data-id="${esc(f.id)}">编辑</button>
+       <button type="button" data-act="dig" data-id="${esc(f.id)}">${f.dug === false ? '标记出土' : '标记未出土'}</button>
+       <button type="button" class="danger" data-act="del" data-id="${esc(f.id)}">删除</button>`;
+  return `<div class="fossil${f.dug === false ? ' dug-false' : ''}" data-id="${esc(f.id)}">
+    <div class="f-head">
+      <span class="f-title">${esc(f.title)}</span>
+      <span class="f-era">${esc(eraNameOf(f, model))}</span>
+      ${badge}
+      <span class="f-cost">代价 <b>${f.cost}</b>/5</span>
+    </div>
+    <div class="f-meta">
+      <span>${esc(f.date)}</span>
+      <span>${esc(yearsAgo(f.date, model.today))}</span>
+      <span>归因：${esc(blameName(f.blameType))}</span>
+    </div>
+    <dl class="quad">
+      <div><dt>表象</dt><dd>${f.surface ? esc(f.surface) : '（没写）'}</dd></div>
+      <div class="blamed"><dt>当时归因</dt><dd>${f.blamed ? esc(f.blamed) : '（没写）'}</dd></div>
+      <div class="root"><dt>真实根因</dt><dd>${f.root ? esc(f.root) : '（还没挖到这一层）'}</dd></div>
+      <div><dt>代价</dt><dd>${f.cost} / 5 · ${f.dug === false ? '未出土' : '已出土'}</dd></div>
+    </dl>
+    ${tags ? `<div class="f-tags">${tags}</div>` : ''}
+    <div class="f-act">${acts}</div>
+  </div>`;
+}
+
+function renderArchiveList(model) {
+  const box = $id('archiveBox');
+  const cnt = $id('archiveCnt');
+  if (!box) return;
+  if (!model.total) {
+    if (cnt) cnt.textContent = '—';
+    box.innerHTML = `<div class="empty"><b>还没有化石。</b><br>把最近一次「当时怪别人、后来发现是自己的问题」的错钉进来。<br>日期和标题必填，其余四栏越诚实，越有用。</div>`;
+    return;
+  }
+  if (cnt) cnt.textContent = `${model.filtered.length} / ${model.total} 块`;
+  if (!model.filtered.length) {
+    box.innerHTML = '<div class="empty">当前筛选没有命中任何化石。<br>试试「重置筛选」。</div>';
+    return;
+  }
+  box.innerHTML = model.filtered.map(f => fossilCardHTML(f, model)).join('');
+}
+
+// ───────── 4. 模式检测 ─────────
+function patternVerdict(p) {
+  const n = p.eras.length;
+  const first = p.eras[0] ? p.eras[0].name : '最早那一层';
+  const last = p.eras[p.eras.length - 1] ? p.eras[p.eras.length - 1].name : '最近这一层';
+  const outward = !(p.blameType === 'choice' || p.blameType === 'ability');
+  const tail = outward
+    ? '你每次都把它推给别人或环境——正是这份「不是我的问题」，让它能在新地层里再长一次。'
+    : '至少这次归因是向内看的——剩下的只是改法，不是找原因。';
+  return `同一个模式已在 <b>${n}</b> 个地层重演，时间跨度 <b>${fmt(p.spanYears, 1)}</b> 年：从「${esc(first)}」一路长到「${esc(last)}」。
+    你当时的解释始终是「<b>${esc(blameName(p.blameType))}</b>」。${tail}`;
+}
+
+function renderPatterns(model) {
+  const box = $id('patternsBox');
+  const cnt = $id('patternCnt');
+  if (!box) return;
+  if (cnt) cnt.textContent = model.patterns.length ? `${model.patterns.length} 个模式族` : '—';
+  if (!model.total) {
+    box.innerHTML = '<div class="empty"><b>没有化石，就没有指纹可比。</b><br>先去档案页录入至少 3 块、跨越至少 2 个地层的化石。</div>';
+    return;
+  }
+  if (!model.patterns.length) {
+    const crossPairs = model.layers.filter(l => l.items.length).length;
+    box.innerHTML = `<div class="empty"><b>当前没有确认的跨层重演。</b><br>
+      检测器只报「真跑出来的重演」：需要 <b>≥ 3 块化石</b>、落在 <b>≥ 2 个地层</b>，且两两指纹相似度 <b>≥ 0.55</b>。<br>
+      你现在有 <b>${model.total}</b> 块化石，分布在 <b>${crossPairs}</b> 个地层。<br>
+      样本不足时它保持沉默——不猜、不凑数。</div>`;
+    return;
+  }
+  box.innerHTML = `<div class="plist">${model.patterns.map(p => `
+    <div class="pattern" data-pid="${esc(p.id)}">
+      <div class="p-name">${esc(p.name)}</div>
+      <div class="p-meta">
+        <span>${p.fossils.length} 块化石</span>
+        <span>${p.eras.length} 个地层</span>
+        <span>跨度 ${fmt(p.spanYears, 1)} 年</span>
+        <span>平均相似度 ${pct(p.avgScore, 0)}</span>
+      </div>
+      <div class="p-chain">${p.eras.map((e, i) => `${i ? '<span class="arrow">→</span>' : ''}<span class="node">${esc(e.name)}</span>`).join('')}</div>
+      <div class="p-verdict">${patternVerdict(p)}</div>
+      <ul class="p-items">${p.fossils.map(f => `
+        <li>
+          <span class="pi-date">${esc(f.date)}</span>
+          <b>${esc(f.title)}</b>
+          <span>代价 ${f.cost}</span>
+          <span>归因 ${esc(blameName(f.blameType))}</span>
+        </li>`).join('')}</ul>
+    </div>`).join('')}</div>`;
+}
+
+// ───────── 5. 挖掘进度 + 自欺指数 ─────────
+function renderDig(model) {
+  const box = $id('digBox');
+  if (!box) return;
+  if (!model.total) {
+    box.innerHTML = '<div class="empty"><b>还没开始挖。</b><br>挖掘进度按「已出土 / 总数」和「被翻动的地层 / 全部地层」两项算。</div>';
+    return;
+  }
+  const digPct = Math.round((model.digs / model.total) * 100);
+  const covPct = Math.round((model.covered / Math.max(1, model.layers.length)) * 100);
+  const rows = model.layers.map(l => `
+    <div class="dig-layer">
+      <div class="dl-name"><b>${esc(l.era.name)}</b> · ${l.items.length ? `出土 ${l.dugCount}/${l.items.length}` : '还没挖到'}</div>
+      <div class="dl-stat">${l.items.length ? '平均代价 ' + fmt(l.avgCost, 1) : '—'}</div>
+    </div>`).join('');
+
+  box.innerHTML = `
+    <div class="prog">
+      <div class="prog-top"><span>已出土 / 全部化石</span><b>${model.digs} / ${model.total} · ${digPct}%</b></div>
+      <div class="prog-bar"><i style="width:${digPct}%"></i></div>
+    </div>
+    <div class="prog">
+      <div class="prog-top"><span>被翻动的地层 / 全部地层</span><b>${model.covered} / ${model.layers.length} · ${covPct}%</b></div>
+      <div class="prog-bar"><i style="width:${covPct}%"></i></div>
+    </div>
+    <div class="sub-h">逐层出土情况（越往下越深）</div>
+    ${rows}`;
+}
+
+function renderSelfDeception(model) {
+  const box = $id('selfDeceptionBox');
+  if (!box) return;
+  if (model.sd.n < 3) {
+    box.innerHTML = `<div class="empty"><b>样本不足，不读数。</b><br>
+      自欺指数需要至少 <b>3</b> 块同时写了「当时归因」与「真实根因」的化石，当前只有 <b>${model.sd.n}</b> 块。<br>
+      少于这个数时，任何分数都是猜的。</div>`;
+    return;
+  }
+  const overall = Math.round(model.sd.score * 100);
+  const top = model.sd.top.map(x => `
+    <div class="selfdecep">
+      <span class="sd-score">${Math.round(x.s * 100)}</span>
+      <b>${esc(x.f.title)}</b> · ${esc(x.f.date)} · ${esc(blameName(x.f.blameType))}<br>
+      当时怪：${esc(x.f.blamed || '（没写）')}｜现在看：${esc(x.f.root || '（没写）')}
+    </div>`).join('');
+
+  box.innerHTML = `
+    <div class="selfdecep">
+      <span class="sd-score">${overall}</span>
+      <b>整体自欺指数 ${overall} / 100</b><br>
+      基于 <b>${model.sd.n}</b> 块同时写了「当时归因」与「真实根因」的化石取平均。归因越向外推、两段文字越不像，分数越高；自己选择且看透，分数就低。<br>
+      <span style="color:var(--tx2)">这不是骂你——分数高说明你有大量「解释」是可以被替换掉的。</span>
+    </div>
+    <div class="sub-h">最会替自己找理由的三块</div>
+    ${top}`;
+}
+
+// ───────── 6. 融合 ─────────
+function renderFusion(model) {
+  const view = $id('view-fusion');
+  if (!view) return;
+  const row = view.querySelector('.submit-row');
+  if (!row) return;
+  let chip = $id('fuseCnt');
+  if (!chip) {
+    chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.id = 'fuseCnt';
+    row.appendChild(chip);
+  }
+  chip.textContent = model.total
+    ? `可导出：${model.patterns.length} 个模式族 · ${model.total} 块化石`
+    : '可导出：暂无数据';
+}
+
+// ───────── 面板装载 ─────────
+function renderAll(model) {
+  renderBanner(model);
+  renderOverview(model);
+  renderStrata(model);
+  renderEras(model);
+  renderArchiveControls(model);
+  renderArchiveList(model);
+  renderPatterns(model);
+  renderDig(model);
+  renderSelfDeception(model);
+  renderFusion(model);
+  renderFormMode(model);
+}
+
+function renderFormMode(model) {
+  const mode = $id('formMode');
+  const submit = $id('fossilSubmit');
+  const cancel = $id('btn-cancel-edit');
+  const fs = $id('fossilFieldset');
+  const demo = model.mode === 'demo';
+  if (fs) fs.disabled = demo;
+  if (mode) {
+    mode.textContent = demo ? '示例只读' : (state.editingId ? '编辑中' : '新化石');
+  }
+  if (submit) {
+    submit.disabled = demo;
+    submit.textContent = state.editingId ? '保存修改' : '把这块化石钉进地层';
+  }
+  if (cancel) cancel.hidden = !state.editingId || demo;
+}
+
+// FOSSIL · 化石 — 应用层：状态 / 事件 / CRUD / 筛选 / 导入导出 / 示例模式
+'use strict';
+
+const state = {
+  mode: 'real',              // 'real' | 'demo'
+  store: null,               // 当前活动账本（demo 模式即 demo 账本，永不写真实键）
+  editingId: null,
+  filters: { era: 'all', blame: 'all', q: '' },
+  activeTab: 'overview',
+};
+
+const TABS = ['overview', 'strata', 'archive', 'patterns', 'dig', 'fusion'];
+
+// ───────── 模型 ─────────
+function orderedLayerDefs(eras) {
+  if (Array.isArray(eras) && eras.length) {
+    return eras.slice().sort((a, b) => a.start.localeCompare(b.start));   // 最早的（最深）在先
+  }
+  return DEFAULT_ERAS.slice().sort((a, b) => b.span[1] - a.span[1]);        // 8+ → 近 1 年
+}
+
+function matchesFilter(f, model) {
+  const { era, blame, q } = state.filters;
+  if (era !== 'all') {
+    const e = eraOf(f.date, model.eras, model.today);
+    if (!e || e.id !== era) return false;
+  }
+  if (blame === 'none') { if (f.blameType) return false; }
+  else if (blame !== 'all') { if (f.blameType !== blame) return false; }
+  const kw = String(q || '').trim().toLowerCase();
+  if (kw) {
+    const hay = `${f.title} ${f.surface} ${f.blamed} ${f.root} ${(f.tags || []).join(' ')}`.toLowerCase();
+    if (!hay.includes(kw)) return false;
+  }
+  return true;
+}
+
+function buildModel() {
+  const store = state.store || emptyStore();
+  const fossils = store.fossils || [];
+  const eras = store.eras || [];
+  const today = localISO();
+
+  const defs = orderedLayerDefs(eras);
+  const layers = defs.map((e, i) => {
+    const items = fossils.filter(f => {
+      const hit = eraOf(f.date, eras, today);
+      return hit && hit.id === e.id;
+    });
+    return {
+      era: e,
+      depth: i + 1,
+      items,
+      dugCount: items.filter(f => f.dug !== false).length,
+      avgCost: items.length ? items.reduce((s, f) => s + (Number(f.cost) || 0), 0) / items.length : 0,
+    };
+  });
+
+  const total = fossils.length;
+  const digs = fossils.filter(f => f.dug !== false).length;
+  const covered = layers.filter(l => l.items.length > 0).length;
+  const totalLayers = layers.length;
+  const digRatio = total ? digs / total : 0;
+  const covRatio = totalLayers ? covered / totalLayers : 0;
+  const digIndex = total ? Math.round(55 * digRatio + 45 * covRatio) : null;
+
+  const patterns = total >= 3 ? detectPatterns(fossils, eras, today) : [];
+
+  const scored = fossils
+    .filter(f => String(f.blamed || '').trim() && String(f.root || '').trim())
+    .map(f => ({ f, s: selfDeceptionScore(f) }))
+    .sort((a, b) => b.s - a.s);
+  const sd = {
+    n: scored.length,
+    score: scored.length >= 3 ? scored.reduce((s, x) => s + x.s, 0) / scored.length : null,
+    top: scored.slice(0, 3),
+  };
+
+  const model = {
+    mode: state.mode,
+    store, fossils, eras, today,
+    layers, layerDefs: defs, total, digs, covered, totalLayers, digIndex,
+    patterns, sd, filtered: [],
+  };
+  model.filtered = fossils.filter(f => matchesFilter(f, model))
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+  return model;
+}
+
+let model = null;
+
+function render() {
+  model = buildModel();
+  renderAll(model);
+}
+
+// ───────── 页签 ─────────
+function switchTab(name) {
+  if (!TABS.includes(name)) name = 'overview';
+  state.activeTab = name;
+  for (const t of TABS) {
+    const btn = $id('tab-' + t);
+    const view = $id('view-' + t);
+    const on = t === name;
+    if (btn) {
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.setAttribute('tabindex', on ? '0' : '-1');
+    }
+    if (view) view.hidden = !on;
+  }
+}
+
+// ───────── 表单 ─────────
+function fillBlameSelect() {
+  const sel = $id('f-blame');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">未归类</option>' + BLAME_TYPES.map(b =>
+    `<option value="${esc(b.id)}">${esc(b.name)} · ${esc(b.desc)}</option>`).join('');
+}
+
+function resetForm() {
+  state.editingId = null;
+  const form = $id('fossilForm');
+  if (form) form.reset();
+  const d = $id('f-date');
+  if (d) d.value = localISO();
+  const c = $id('f-cost');
+  const cv = $id('f-cost-val');
+  if (c) c.value = '3';
+  if (cv) cv.textContent = '3 / 5';
+  renderFormMode(model || { mode: state.mode });
+}
+
+function prefillForm(f) {
+  state.editingId = f.id;
+  const set = (id, v) => { const el = $id(id); if (el) el.value = v == null ? '' : v; };
+  set('f-date', f.date);
+  set('f-title', f.title);
+  set('f-surface', f.surface);
+  set('f-blamed', f.blamed);
+  set('f-root', f.root);
+  set('f-blame', f.blameType || '');
+  set('f-cost', String(f.cost));
+  set('f-tags', (f.tags || []).join(', '));
+  const cv = $id('f-cost-val');
+  if (cv) cv.textContent = `${f.cost} / 5`;
+  renderFormMode(model || { mode: state.mode });
+}
+
+function readForm() {
+  const v = id => { const el = $id(id); return el ? el.value : ''; };
+  return {
+    id: state.editingId || uid(),
+    date: v('f-date'),
+    title: v('f-title'),
+    surface: v('f-surface'),
+    blamed: v('f-blamed'),
+    root: v('f-root'),
+    blameType: v('f-blame'),
+    cost: Number(v('f-cost')) || 3,
+    tags: String(v('f-tags') || '').split(/[,，\s]+/).map(s => s.trim()).filter(Boolean),
+    dug: true,
+  };
+}
+
+function persist() {
+  // demo 模式只写 demo 键；真实模式只写真实键——物理隔离
+  if (state.mode === 'demo') return saveDemo(state.store);
+  return saveStore(state.store);
+}
+
+function onSubmit(e) {
+  e.preventDefault();
+  if (state.mode === 'demo') { showToast('示例沉积是只读的，先「回到我的记录」'); return; }
+  const raw = readForm();
+  if (!state.editingId) {
+    const kept = state.store.fossils.find(f => f.id === raw.id);
+    if (kept) raw.id = uid();
+  }
+  const f = sanitizeFossil(raw);
+  if (!f) { showToast('日期和标题必须有效'); return; }
+
+  if (state.editingId) {
+    const i = state.store.fossils.findIndex(x => x.id === state.editingId);
+    if (i >= 0) {
+      f.dug = state.store.fossils[i].dug;
+      state.store.fossils[i] = f;
+    }
+    state.editingId = null;
+    showToast('已保存修改');
+  } else {
+    state.store.fossils.push(f);
+    showToast('化石已钉进地层');
+  }
+  state.store = sanitizeStore(state.store);
+  if (!persist()) showToast('本地存储写入失败（可能是隐私模式）');
+  resetForm();
+  render();
+}
+
+// ───────── 事件 ─────────
+function switchToArchiveWith(id) {
+  state.filters = { era: 'all', blame: 'all', q: '' };
+  const q = $id('flt-q'); if (q) q.value = '';
+  switchTab('archive');
+  render();
+  const card = document.querySelector(`.fossil[data-id="${CSS.escape(String(id))}"]`);
+  if (card) {
+    card.scrollIntoView({ block: 'center' });
+    card.style.outline = '2px solid var(--accent)';
+    card.style.outlineOffset = '2px';
+    setTimeout(() => { card.style.outline = ''; card.style.outlineOffset = ''; }, 1800);
+  }
+}
+
+function bindEvents() {
+  // 页签
+  const tabs = $id('tabs');
+  if (tabs) {
+    tabs.addEventListener('click', e => {
+      const b = e.target.closest('.tab');
+      if (!b) return;
+      switchTab(b.dataset.tab);
+    });
+    tabs.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') return;
+      // 以「当前聚焦的页签」为基准移动（ARIA roving tabindex 的正确口径）
+      const focused = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.tab') : null;
+      const from = focused && TABS.includes(focused.dataset.tab) ? TABS.indexOf(focused.dataset.tab) : TABS.indexOf(state.activeTab);
+      const i = from < 0 ? 0 : from;
+      let n = i;
+      if (e.key === 'ArrowLeft') n = (i - 1 + TABS.length) % TABS.length;
+      if (e.key === 'ArrowRight') n = (i + 1) % TABS.length;
+      if (e.key === 'Home') n = 0;
+      if (e.key === 'End') n = TABS.length - 1;
+      e.preventDefault();
+      switchTab(TABS[n]);
+      const btn = $id('tab-' + TABS[n]);
+      if (btn) btn.focus();
+    });
+  }
+
+  // 表单
+  const form = $id('fossilForm');
+  if (form) form.addEventListener('submit', onSubmit);
+  const cancel = $id('btn-cancel-edit');
+  if (cancel) cancel.addEventListener('click', () => { resetForm(); showToast('已取消编辑'); });
+  const cost = $id('f-cost');
+  if (cost) cost.addEventListener('input', () => {
+    const cv = $id('f-cost-val');
+    if (cv) cv.textContent = `${cost.value} / 5`;
+  });
+
+  // 档案操作（事件委托）
+  const arch = $id('archiveBox');
+  if (arch) arch.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    const id = b.dataset.id;
+    const f = state.store.fossils.find(x => x.id === id);
+    if (!f) return;
+    if (b.dataset.act === 'edit') {
+      if (state.mode === 'demo') { showToast('示例沉积是只读的'); return; }
+      switchTab('archive');
+      prefillForm(f);
+      const t = $id('f-title');
+      if (t) t.focus();
+      showToast('编辑模式：改完点「保存修改」');
+    } else if (b.dataset.act === 'del') {
+      if (state.mode === 'demo') { showToast('示例沉积是只读的'); return; }
+      if (!window.confirm(`删除「${f.title}」？这一步不可撤销。`)) return;
+      state.store.fossils = state.store.fossils.filter(x => x.id !== id);
+      if (state.editingId === id) resetForm();
+      state.store = sanitizeStore(state.store);
+      persist();
+      render();
+      showToast('已删除这块化石');
+    } else if (b.dataset.act === 'dig') {
+      if (state.mode === 'demo') { showToast('示例沉积是只读的'); return; }
+      f.dug = f.dug === false;
+      state.store = sanitizeStore(state.store);
+      persist();
+      render();
+      showToast(f.dug ? '已标记出土' : '已标记未出土');
+    }
+  });
+
+  // 总览空态里的「看看示例沉积」按钮（内容由渲染动态生成，走委托）
+  const ov = $id('overviewBox');
+  if (ov) ov.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act="demo"]');
+    if (b) enterDemo();
+  });
+
+  // 地层剖面圆点
+  const strata = $id('strataBox');
+  if (strata) strata.addEventListener('click', e => {
+    const d = e.target.closest('.dot[data-id]');
+    if (!d) return;
+    switchToArchiveWith(d.dataset.id);
+  });
+
+  // 筛选
+  const fe = $id('flt-era');
+  if (fe) fe.addEventListener('change', () => { state.filters.era = fe.value; render(); });
+  const fb = $id('flt-blame');
+  if (fb) fb.addEventListener('change', () => { state.filters.blame = fb.value; render(); });
+  const fq = $id('flt-q');
+  if (fq) {
+    let timer = null;
+    fq.addEventListener('input', () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => { state.filters.q = fq.value; render(); timer = null; }, 160);
+    });
+  }
+  const fr = $id('flt-reset');
+  if (fr) fr.addEventListener('click', () => {
+    state.filters = { era: 'all', blame: 'all', q: '' };
+    if (fq) fq.value = '';
+    render();
+    showToast('筛选已重置');
+  });
+
+  // 地层编辑
+  const eraForm = $id('eraForm');
+  if (eraForm) eraForm.addEventListener('submit', e => {
+    e.preventDefault();
+    if (state.mode === 'demo') { showToast('示例沉积是只读的，先「回到我的记录」'); return; }
+    const nm = $id('era-name') ? $id('era-name').value.trim() : '';
+    const st = $id('era-start') ? $id('era-start').value : '';
+    const en = $id('era-end') ? $id('era-end').value : '';
+    if (!nm || !isRealDate(st) || !isRealDate(en)) { showToast('名称与起止日期都要填'); return; }
+    if (en < st) { showToast('结束日期不能早于开始日期'); return; }
+    const eras = (state.store.eras || []).concat([{ id: 'e' + Date.now().toString(36), name: nm, start: st, end: en, }]);
+    state.store.eras = sanitizeEras(eras);
+    state.store = sanitizeStore(state.store);
+    persist();
+    eraForm.reset();
+    render();
+    showToast('地层已加上');
+  });
+
+  const eraList = $id('eraList');
+  if (eraList) eraList.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    if (state.mode === 'demo') { showToast('示例沉积是只读的'); return; }
+    if (b.dataset.act === 'era-del') {
+      state.store.eras = (state.store.eras || []).filter(x => x.id !== b.dataset.id);
+      state.store = sanitizeStore(state.store);
+      persist();
+      render();
+      showToast('地层已删除');
+    } else if (b.dataset.act === 'era-auto') {
+      state.store.eras = [];
+      state.store = sanitizeStore(state.store);
+      persist();
+      render();
+      showToast('已恢复按距今自动分层');
+    }
+  });
+
+  // 工具条
+  const bd = $id('btn-demo');
+  if (bd) bd.addEventListener('click', enterDemo);
+  const bx = $id('btn-exit-demo');
+  if (bx) bx.addEventListener('click', exitDemo);
+  const bt = $id('btn-theme');
+  if (bt) bt.addEventListener('click', toggleTheme);
+  const be = $id('btn-export');
+  if (be) be.addEventListener('click', () => doExport(exportJSON(state.store), 'fossil-ledger.json'));
+  const bea = $id('btn-export-all');
+  if (bea) bea.addEventListener('click', () => doExport(exportJSON(state.store), 'fossil-all.json'));
+  const bep = $id('btn-export-patterns');
+  if (bep) bep.addEventListener('click', exportPatterns);
+
+  const bi = $id('btn-import');
+  const fi = $id('importFile');
+  if (bi && fi) {
+    bi.addEventListener('click', () => fi.click());
+    fi.addEventListener('change', async () => {
+      const file = fi.files && fi.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const incoming = parseImport(text);
+        if (state.mode === 'demo') { showToast('示例模式不能导入，先「回到我的记录」'); fi.value = ''; return; }
+        const have = new Set(state.store.fossils.map(f => f.id));
+        let added = 0;
+        for (const f of incoming.fossils) {
+          if (have.has(f.id)) continue;
+          state.store.fossils.push(f);
+          have.add(f.id);
+          added++;
+        }
+        state.store.eras = sanitizeEras((state.store.eras || []).concat(incoming.eras || []));
+        state.store = sanitizeStore(state.store);
+        persist();
+        render();
+        showToast(added ? `已导入 ${added} 块化石` : '没有新化石（id 全部重复）');
+      } catch (err) {
+        showToast('导入失败：' + (err && err.message ? err.message : '文件不可读'));
+      } finally {
+        fi.value = '';
+      }
+    });
+  }
+
+  const bc = $id('btn-clear');
+  if (bc) bc.addEventListener('click', () => {
+    if (!window.confirm('清空全部真实记录？示例沉积不受影响，但这一步不可撤销。')) return;
+    clearStore();
+    if (state.mode === 'demo') { exitDemo(); } else {
+      state.store = emptyStore();
+      state.editingId = null;
+      state.filters = { era: 'all', blame: 'all', q: '' };
+      resetForm();
+      render();
+    }
+    showToast('真实账本已清空');
+  });
+}
+
+// ───────── 导入 / 导出 ─────────
+function doExport(json, filename) {
+  try {
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 4000);
+    showToast(`已导出 ${filename}`);
+  } catch (e) {
+    showToast('导出失败：' + (e && e.message ? e.message : '未知错误'));
+  }
+}
+
+function exportPatterns() {
+  const m = model || buildModel();
+  const payload = {
+    version: DATA_VERSION,
+    kind: 'fossil-patterns',
+    generatedAt: new Date().toISOString(),
+    patterns: m.patterns.map(p => ({
+      id: p.id + ':' + p.name,
+      name: p.name,
+      eras: p.eras.map(e => e.name),
+      fossils: p.fossils.map(f => ({
+        id: f.id, date: f.date, title: f.title, blameType: f.blameType,
+        blameName: blameName(f.blameType), cost: f.cost, tags: f.tags,
+      })),
+      spanYears: Number(p.spanYears.toFixed(2)),
+      avgScore: Number(p.avgScore.toFixed(3)),
+    })),
+  };
+  doExport(JSON.stringify(payload, null, 2), 'fossil-patterns.json');
+}
+
+// ───────── 示例模式 ─────────
+function enterDemo() {
+  let demo = loadDemo();
+  if (!demo) { demo = demoState(); saveDemo(demo); }
+  state.mode = 'demo';
+  state.store = demo;
+  state.editingId = null;
+  state.filters = { era: 'all', blame: 'all', q: '' };
+  const q = $id('flt-q'); if (q) q.value = '';
+  resetForm();
+  render();
+  showToast('已载入示例沉积（只读，不写真实账本）');
+}
+
+function exitDemo() {
+  state.mode = 'real';
+  state.store = loadStore() || emptyStore();
+  state.editingId = null;
+  state.filters = { era: 'all', blame: 'all', q: '' };
+  const q = $id('flt-q'); if (q) q.value = '';
+  resetForm();
+  render();
+  showToast(state.store.fossils.length ? '回到你的记录' : '真实账本还是空的');
+}
+
+// ───────── 启动 ─────────
+function boot() {
+  initTheme();
+  fillBlameSelect();
+  bindEvents();
+  const real = loadStore();
+  if (real && (real.fossils.length || real.eras.length)) {
+    state.mode = 'real';
+    state.store = real;
+    render();
+  } else {
+    // 真实账本为空：自动进示例模式（只写 fossil.demo.v1）
+    enterDemo();
+  }
+  switchTab('overview');
+  const d = $id('f-date');
+  if (d && !d.value) d.value = localISO();
+  render();
+}
+
+boot();
+</script>
+</body>
+</html>

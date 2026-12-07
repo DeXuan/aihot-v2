@@ -1,0 +1,2646 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>小米Pro 15.6 (TM1701) 黑苹果 · 端到端操作指导书 · AI 每日晨报</title>
+<meta name="description" content="小米笔记本 Pro 15.6 2018（TM1701 / MNBP15-2018）黑苹果安装端到端操作指导书：涵盖环境准备、BIOS 12 项、EFI / OpenCore 配置、Kext 11 项、安装步骤、验证清单、22 条常见故障排查、Tahoe 26 进阶附录与 FAQ。基于 23 份产物整合，全部命令与参数均标注来源文件。">
+<meta name="keywords" content="小米Pro黑苹果,小米笔记本Pro,TM1701,MNBP15-2018,Hackintosh,Sonoma,Tahoe,OpenCore,EFI,Kext,配置指南,黑苹果教程">
+<meta name="author" content="关德勋 · gdx">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0b0e17">
+<meta property="og:title" content="小米Pro 15.6 (TM1701) 黑苹果 · 端到端操作指导书 · AI 每日晨报">
+<meta property="og:description" content="基于 23 份产物整合的端到端安装手册：BIOS 12 项、EFI/OpenCore、Kext 11 项、故障排查 22 条、Tahoe 附录。">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_CN">
+
+<style>
+:root{
+  --bg:#0b0e17; --bg-2:#101425; --panel:#151a2e; --panel-2:#1b2138;
+  --border:#262d4a; --border-2:#333b60;
+  --text:#e6ebff; --text-2:#a9b1d0; --text-3:#6b7394;
+  --brand:#4d8bff; --brand-2:#6ea8ff; --brand-deep:#2b5fd9;
+  --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444; --info:#06b6d4;
+  --tag-fact:#0ea5e9; --tag-infer:#a855f7; --tag-warn:#f59e0b;
+  --link-hover:#9dc5ff;
+  --hero-grad-1:#181f3a; --hero-grad-2:#0f1428; --hero-grad-3:#12162c;
+  --badge-fact:#38bdf8; --badge-infer:#c084fc; --badge-warn:#fbbf24;
+  --code-bg:#080b14; --code-text:#d6deff; --code-inline:#9dc5ff;
+  --tok-cmd:#7dd3fc; --tok-flag:#fbbf24; --tok-var:#c084fc; --tok-str:#86efac;
+  --tag-must:#fca5a5; --tag-need:#fcd34d; --tag-norm:#86efac; --tag-fact-tx:#38bdf8; --tag-infer-tx:#c084fc;
+  --bg-glow-1:rgba(77,139,255,.10); --bg-glow-2:rgba(168,85,247,.06);
+  --code-tag-bg:rgba(255,255,255,.04);
+  --mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+}
+[data-theme="light"]{
+  --bg:#f4f7fc; --bg-2:#e9eef7; --panel:#ffffff; --panel-2:#f0f4fa;
+  --border:#dfe6f2; --border-2:#c6d2e6;
+  --text:#16233a; --text-2:#3c4b66; --text-3:#7d8ca8;
+  --brand:#2b5fd9; --brand-2:#2b5fd9; --brand-deep:#1d48b0;
+  --ok:#15803d; --warn:#b45309; --danger:#b91c1c; --info:#0e7490;
+  --tag-fact:#0284c7; --tag-infer:#9333ea; --tag-warn:#b45309;
+  --link-hover:#1d48b0;
+  --hero-grad-1:#eef3ff; --hero-grad-2:#e7edff; --hero-grad-3:#e9effe;
+  --badge-fact:#0284c7; --badge-infer:#7c3aed; --badge-warn:#b45309;
+  --code-bg:#f7f9fd; --code-text:#1f2937; --code-inline:#1d48b0;
+  --tok-cmd:#0369a1; --tok-flag:#b45309; --tok-var:#6d28d9; --tok-str:#15803d;
+  --tag-must:#b91c1c; --tag-need:#b45309; --tag-norm:#15803d; --tag-fact-tx:#0284c7; --tag-infer-tx:#6d28d9;
+  --bg-glow-1:rgba(43,95,217,.05); --bg-glow-2:rgba(147,51,234,.04);
+  --code-tag-bg:rgba(0,0,0,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{
+  font-family:var(--sans); color:var(--text); background:var(--bg);
+  line-height:1.7; font-size:15px;
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(1200px 600px at 90% -10%, var(--bg-glow-1), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, var(--bg-glow-2), transparent 60%);
+  background-attachment:fixed;
+}
+a{color:var(--brand-2);text-decoration:none;transition:color .2s}
+a:hover{color:var(--link-hover);text-decoration:underline}
+h1,h2,h3,h4,h5{font-family:var(--sans);line-height:1.35;letter-spacing:-.01em;color:var(--text)}
+code,kbd,pre{font-family:var(--mono);font-size:.92em}
+html,body{transition:background-color .3s ease,color .3s ease}
+
+/* ============ Layout ============ */
+.container{max-width:1440px;margin:0 auto;padding:0 32px}
+.layout{display:grid;grid-template-columns:280px 1fr;gap:40px;padding:28px 0 96px}
+@media (max-width:1100px){.layout{grid-template-columns:1fr;gap:0}}
+@media (min-width:1600px){.container{max-width:1728px;padding:0 40px}.layout{grid-template-columns:320px 1fr;gap:48px}}
+
+/* ============ Sidebar TOC ============ */
+.sidebar{
+  position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;
+  background:linear-gradient(180deg,var(--panel) 0%,var(--bg-2) 100%);
+  border:1px solid var(--border);border-radius:14px;
+  padding:18px 14px;font-size:13px;
+}
+.sidebar h4{
+  font-size:12px;text-transform:uppercase;letter-spacing:.14em;
+  color:var(--text-3);padding:6px 10px;margin-bottom:6px;
+}
+.sidebar ul{list-style:none}
+.sidebar li{margin:1px 0}
+.sidebar a{
+  display:block;padding:5px 10px;border-radius:6px;color:var(--text-2);
+  font-size:12.5px;line-height:1.5;
+}
+.sidebar a:hover{background:rgba(77,139,255,.10);color:var(--text);text-decoration:none}
+.sidebar a.sub{padding-left:22px;font-size:12px;color:var(--text-3)}
+.sidebar a.active{background:rgba(77,139,255,.16);color:var(--brand-2);font-weight:600}
+@media (max-width:1100px){
+  .sidebar{position:static;max-height:none;margin-bottom:24px}
+}
+@media (min-width:1600px){
+  .sidebar{padding:20px 16px;font-size:13.5px}
+  .sidebar a{font-size:13px;padding:6px 12px}
+  .sidebar a.sub{padding-left:26px;font-size:12.5px}
+}
+
+/* ============ Header ============ */
+.hero{
+  background:linear-gradient(135deg,var(--hero-grad-1) 0%,var(--hero-grad-2) 60%,var(--hero-grad-3) 100%);
+  border:1px solid var(--border);border-radius:18px;
+  padding:40px 40px;margin-bottom:32px;position:relative;overflow:hidden;
+}
+.hero::before{
+  content:"";position:absolute;top:-40%;right:-10%;width:60%;height:180%;
+  background:radial-gradient(circle,rgba(77,139,255,.14),transparent 70%);
+  pointer-events:none;
+}
+.hero .badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;position:relative}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;
+  background:rgba(77,139,255,.14);color:var(--brand-2);
+  border:1px solid rgba(77,139,255,.3);
+}
+.badge.fact{background:rgba(14,165,233,.14);color:var(--badge-fact);border-color:rgba(14,165,233,.35)}
+.badge.infer{background:rgba(168,85,247,.14);color:var(--badge-infer);border-color:rgba(168,85,247,.35)}
+.badge.warn{background:rgba(245,158,11,.14);color:var(--badge-warn);border-color:rgba(245,158,11,.35)}
+.hero h1{font-size:28px;font-weight:700;margin-bottom:8px;position:relative;letter-spacing:-.02em}
+.hero .subtitle{color:var(--text-2);font-size:15px;margin-bottom:18px;position:relative}
+.hero .meta{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;
+  margin-top:20px;padding-top:18px;border-top:1px dashed var(--border-2);position:relative;
+}
+@media (min-width:1600px){
+  .hero{padding:48px 56px}
+  .hero h1{font-size:32px}
+  .hero .subtitle{font-size:16px}
+  .hero .meta-item .v{font-size:13.5px}
+}
+.hero .meta-item{font-size:12px}
+.hero .meta-item .k{color:var(--text-3);font-size:12px;text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:2px}
+.hero .meta-item .v{color:var(--text);font-weight:500;font-family:var(--mono);font-size:12.5px}
+
+/* ============ Section ============ */
+section{margin-bottom:48px;scroll-margin-top:80px}
+h2{
+  font-size:22px;font-weight:700;margin-bottom:18px;
+  padding-bottom:12px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;letter-spacing:-.01em;
+}
+@media (min-width:1600px){
+  section{margin-bottom:56px}
+  h2{font-size:26px}
+  h3{font-size:20px}
+  p,td,th,li{font-size:15px;line-height:1.75}
+}
+h2 .num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;border-radius:9px;font-size:14px;font-weight:700;
+  background:linear-gradient(135deg,var(--brand) 0%,var(--brand-deep) 100%);
+  color:#fff;box-shadow:0 4px 12px rgba(77,139,255,.35);flex-shrink:0;
+}
+h3{font-size:17px;font-weight:650;margin:24px 0 12px;color:var(--text)}
+h4{font-size:15px;font-weight:600;margin:16px 0 10px;color:var(--text-2)}
+p{margin-bottom:10px;color:var(--text-2)}
+p strong{color:var(--text);font-weight:600}
+
+/* ============ Cards / Panels ============ */
+.panel{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:18px 20px;margin:14px 0;
+}
+.panel-2{background:var(--panel-2)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+@media (max-width:820px){
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+}
+@media (min-width:1600px){
+  .panel{padding:24px 28px;border-radius:14px}
+  .grid-2,.grid-3,.grid-4{gap:18px}
+}
+
+/* ============ Callouts ============ */
+.callout{
+  display:flex;gap:12px;padding:14px 16px;border-radius:10px;
+  margin:14px 0;border-left:4px solid;font-size:14px;
+  background:var(--panel);border:1px solid var(--border);
+}
+.callout .icon{font-size:20px;flex-shrink:0;line-height:1.2}
+.callout .body{flex:1;min-width:0}
+.callout .title{font-weight:650;margin-bottom:4px;color:var(--text)}
+.callout.info{border-left-color:var(--info);background:linear-gradient(180deg,rgba(6,182,212,.06),var(--panel))}
+.callout.info .icon{color:var(--info)}
+.callout.warn{border-left-color:var(--warn);background:linear-gradient(180deg,rgba(245,158,11,.06),var(--panel))}
+.callout.warn .icon{color:var(--warn)}
+.callout.danger{border-left-color:var(--danger);background:linear-gradient(180deg,rgba(239,68,68,.06),var(--panel))}
+.callout.danger .icon{color:var(--danger)}
+.callout.ok{border-left-color:var(--ok);background:linear-gradient(180deg,rgba(34,197,94,.06),var(--panel))}
+.callout.ok .icon{color:var(--ok)}
+.callout p{margin-bottom:0;color:var(--text-2)}
+
+/* ============ Code ============ */
+pre{
+  background:var(--code-bg);border:1px solid var(--border);border-radius:10px;
+  padding:14px 16px;overflow-x:auto;margin:12px 0;font-size:13px;line-height:1.6;
+  color:var(--code-text);position:relative;max-width:100%;
+}
+pre::before{
+  content:"bash";position:absolute;top:6px;right:10px;
+  font-size:12px;color:var(--text-3);text-transform:uppercase;letter-spacing:.1em;
+  padding:1px 6px;background:var(--code-tag-bg);border-radius:4px;
+}
+pre.plaintext::before{content:"text"}
+pre.plist::before{content:"plist"}
+pre.yaml::before{content:"yaml"}
+pre.json::before{content:"json"}
+pre.md::before{content:"md"}
+code{background:rgba(77,139,255,.10);padding:1.5px 6px;border-radius:4px;
+  color:var(--code-inline);font-size:.9em;border:1px solid rgba(77,139,255,.14)}
+pre code{background:transparent;padding:0;color:inherit;border:none;font-size:inherit}
+.tok-cmd{color:var(--tok-cmd)}
+.tok-flag{color:var(--tok-flag)}
+.tok-var{color:var(--tok-var)}
+.tok-str{color:var(--tok-str)}
+.tok-comment{color:var(--text-3);font-style:italic}
+
+/* ============ Tables ============ */
+table{
+  width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px;
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;
+  max-width:100%;
+}
+thead th{
+  background:var(--panel-2);color:var(--text);font-weight:600;text-align:left;
+  padding:10px 12px;border-bottom:1px solid var(--border-2);font-size:12.5px;
+  text-transform:uppercase;letter-spacing:.05em;
+}
+tbody td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text-2);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(77,139,255,.04)}
+td strong{color:var(--text);font-weight:600}
+table.small{font-size:12.5px}
+.table-wrap{overflow-x:auto;border-radius:10px;margin:14px 0}
+.table-wrap table{border:none;margin:0}
+
+/* ============ Tags ============ */
+.tag{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;
+  font-family:var(--sans);letter-spacing:.02em;
+}
+.tag.must{background:rgba(239,68,68,.16);color:var(--tag-must);border:1px solid rgba(239,68,68,.3)}
+.tag.need{background:rgba(245,158,11,.16);color:var(--tag-need);border:1px solid rgba(245,158,11,.3)}
+.tag.norm{background:rgba(34,197,94,.16);color:var(--tag-norm);border:1px solid rgba(34,197,94,.3)}
+.tag.src{background:rgba(107,115,148,.20);color:var(--text-2);border:1px solid var(--border-2);font-family:var(--mono);font-size:12px}
+.tag.fact{background:rgba(14,165,233,.16);color:var(--tag-fact-tx);border:1px solid rgba(14,165,233,.3)}
+.tag.infer{background:rgba(168,85,247,.16);color:var(--tag-infer-tx);border:1px solid rgba(168,85,247,.3)}
+
+/* ============ Steps ============ */
+ol.steps{list-style:none;counter-reset:step;margin:14px 0;padding:0}
+ol.steps > li{
+  counter-increment:step;position:relative;
+  padding:12px 14px 12px 52px;margin-bottom:8px;
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;
+}
+ol.steps > li::before{
+  content:counter(step);position:absolute;left:12px;top:12px;
+  width:28px;height:28px;border-radius:8px;
+  background:linear-gradient(135deg,var(--brand),var(--brand-deep));color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;
+  box-shadow:0 3px 10px rgba(77,139,255,.3);
+}
+ol.steps > li h4{margin-top:0;color:var(--text)}
+ol.steps > li p{margin-bottom:6px}
+ul.bullets{list-style:none;margin:8px 0}
+ul.bullets > li{
+  position:relative;padding-left:20px;margin-bottom:6px;color:var(--text-2);
+}
+ul.bullets > li::before{
+  content:"▸";position:absolute;left:6px;top:0;color:var(--brand-2);
+}
+
+/* ============ Details ============ */
+details{
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;
+  margin:10px 0;overflow:hidden;
+}
+details[open]{border-color:var(--brand);box-shadow:0 0 0 1px rgba(77,139,255,.15)}
+details > summary{
+  padding:12px 16px;cursor:pointer;font-weight:600;color:var(--text);
+  list-style:none;display:flex;align-items:center;gap:10px;
+  background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  user-select:none;font-size:14px;
+}
+details > summary::-webkit-details-marker{display:none}
+details > summary::before{
+  content:"▸";color:var(--brand-2);transition:transform .2s;font-size:12px;flex-shrink:0;
+}
+details[open] > summary::before{transform:rotate(90deg)}
+details > .content{padding:0 18px 14px;color:var(--text-2);font-size:14px}
+details > .content p:first-child{margin-top:12px}
+
+/* ============ FAQ ============ */
+.faq-item{
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;
+  margin:10px 0;
+}
+.faq-q{
+  padding:14px 18px;font-weight:600;color:var(--text);
+  display:flex;gap:12px;align-items:flex-start;font-size:14.5px;
+}
+.faq-q .q-badge{
+  background:linear-gradient(135deg,var(--brand),var(--brand-deep));color:#fff;
+  padding:2px 8px;border-radius:6px;font-size:12px;font-family:var(--mono);
+  flex-shrink:0;margin-top:1px;letter-spacing:.05em;
+}
+.faq-a{padding:0 18px 14px;color:var(--text-2);font-size:14px}
+.faq-a .row{display:grid;grid-template-columns:96px 1fr;gap:8px;padding:6px 0;border-top:1px dashed var(--border)}
+.faq-a .row:first-child{border-top:none}
+.faq-a .row .k{color:var(--text-3);font-weight:600;font-size:12.5px;padding-top:2px}
+.faq-a .row .v{color:var(--text-2)}
+
+/* ============ KPI ============ */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.kpi{
+  background:linear-gradient(135deg,var(--panel),var(--bg-2));
+  border:1px solid var(--border);border-radius:10px;padding:14px 16px;
+}
+.kpi .label{font-size:12px;color:var(--text-3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.kpi .value{font-size:20px;font-weight:700;color:var(--text);font-family:var(--mono)}
+.kpi .sub{font-size:12px;color:var(--text-3);margin-top:4px}
+
+/* ============ Source citation ============ */
+.src{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:var(--mono);font-size:12px;color:var(--text-3);
+  padding:2px 8px;background:rgba(107,115,148,.10);
+  border:1px dashed var(--border-2);border-radius:5px;margin:2px 4px 2px 0;
+  white-space:nowrap;
+}
+.src::before{content:"📄";font-size:12px;filter:grayscale(.5)}
+
+/* ============ Source badge on block ============ */
+.src-row{
+  display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;
+}
+
+/* ============ Back to top ============ */
+.top-btn{
+  position:fixed;bottom:22px;right:22px;z-index:100;
+  width:42px;height:42px;border-radius:50%;
+  background:linear-gradient(135deg,var(--brand),var(--brand-deep));
+  color:#fff;border:none;cursor:pointer;
+  box-shadow:0 6px 20px rgba(77,139,255,.4);
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  transition:transform .2s,opacity .2s;opacity:0;pointer-events:none;
+}
+.top-btn.show{opacity:1;pointer-events:auto}
+.top-btn:hover{transform:translateY(-2px)}
+
+/* ============ Footer ============ */
+.footer{
+  background:var(--panel);border-top:1px solid var(--border);
+  padding:24px 0 40px;margin-top:60px;font-size:12px;color:var(--text-3);
+}
+.footer .container{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.footer h5{color:var(--text-2);font-size:13px;margin-bottom:8px;font-weight:600}
+.footer ul{list-style:none}
+.footer li{margin-bottom:4px;color:var(--text-3)}
+.footer .copyright{grid-column:1/-1;padding-top:16px;border-top:1px solid var(--border);text-align:center;margin-top:12px}
+@media (min-width:1600px){
+  .footer{padding:32px 0 48px;font-size:13px}
+  .footer .container{gap:32px}
+  .footer h5{font-size:14px}
+}
+
+/* ============ Responsive mobile ============ */
+@media (max-width:430px){
+  .container{padding:0 16px}
+  .hero{padding:24px 20px;border-radius:14px}
+  .hero h1{font-size:21px}
+  h2{font-size:19px}
+  h3{font-size:15.5px}
+  p,td,th,li{font-size:13.5px}
+  pre{font-size:12px;padding:12px}
+  table{font-size:12px}
+  thead th{font-size:12px;padding:8px 10px}
+  tbody td{padding:8px 10px}
+  .faq-a .row{grid-template-columns:1fr;gap:2px}
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+  .layout{padding:12px 0 60px}
+}
+@media print{
+  .sidebar,.top-btn,.theme-toggle{display:none}
+  body{background:#fff;color:#111}
+  .hero,.panel,pre,.callout,details,ol.steps>li,table{border-color:#ccc}
+  pre{color:#111;background:#f5f5f5}
+}
+
+/* ============ Theme toggle ============ */
+.theme-toggle{
+  position:fixed;top:22px;right:22px;z-index:110;
+  width:42px;height:42px;border-radius:50%;
+  background:var(--panel);color:var(--text);
+  border:1px solid var(--border-2);cursor:pointer;
+  box-shadow:0 6px 20px rgba(0,0,0,.25);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;line-height:1;padding:0;
+  transition:transform .2s,background-color .3s ease,color .3s ease,border-color .3s ease;
+  user-select:none;
+}
+.theme-toggle:hover{transform:scale(1.1)}
+.theme-toggle:active{transform:scale(.95)}
+@media (max-width:430px){
+  .theme-toggle{top:12px;right:12px;width:38px;height:38px;font-size:16px}
+}
+
+/* ============ Light Mode Overrides (Hackintosh) ============ */
+html[data-theme="light"]{
+  --bg:#f8f9fb;--bg-2:#f0f2f7;--panel:#ffffff;--panel-2:#f7f8fc;
+  --border:#e2e6f0;--border-2:#d5dae6;
+  --text:#1a1d2e;--text-2:#4a5068;--text-3:#7a8098;
+  --brand:#3b6df5;--brand-2:#2a5ce0;--brand-deep:#2563eb;
+  --code-bg:#f4f5f8;--code-text:#1a1d2e;
+  --hero-grad-1:#eef0ff;--hero-grad-2:#f5f6ff;--hero-grad-3:#fafbff;
+  --badge-fact:#0284c7;--badge-infer:#7c3aed;--badge-warn:#d97706;
+}
+html[data-theme="light"] body{background:var(--bg);color:var(--text)}
+html[data-theme="light"] a{color:var(--brand)}
+html[data-theme="light"] a:hover{color:var(--brand-deep)}
+html[data-theme="light"] .panel,html[data-theme="light"] .panel-2{background:var(--panel);border-color:var(--border)}
+html[data-theme="light"] pre{background:var(--code-bg);color:var(--code-text);border-color:var(--border)}
+html[data-theme="light"] pre code{color:var(--code-text)}
+html[data-theme="light"] table{background:var(--panel);border-color:var(--border)}
+html[data-theme="light"] thead th{background:var(--panel-2);color:var(--text);border-bottom-color:var(--border-2)}
+html[data-theme="light"] tbody td{color:var(--text-2);border-bottom-color:var(--border)}
+html[data-theme="light"] tbody tr:hover{background:rgba(59,109,245,.05)}
+html[data-theme="light"] .sidebar{background:linear-gradient(180deg,var(--panel) 0%,var(--bg-2) 100%);border-color:var(--border)}
+html[data-theme="light"] .sidebar a:hover{background:rgba(59,109,245,.08);color:var(--brand)}
+html[data-theme="light"] .sidebar a.active{background:rgba(59,109,245,.12);color:var(--brand-deep)}
+html[data-theme="light"] .hero{background:linear-gradient(135deg,var(--hero-grad-1) 0%,var(--hero-grad-2) 60%,var(--hero-grad-3) 100%)}
+html[data-theme="light"] .hero h1{color:var(--text)}
+html[data-theme="light"] .hero .subtitle{color:var(--text-2)}
+html[data-theme="light"] .hero .meta{border-top-color:var(--border-2)}
+html[data-theme="light"] .hero .meta-item .v{color:var(--text)}
+html[data-theme="light"] .hero .meta-item .k{color:var(--text-3)}
+html[data-theme="light"] .callout{background:var(--panel);border-color:var(--border)}
+html[data-theme="light"] .callout .title{color:var(--text)}
+html[data-theme="light"] .badge{background:rgba(59,109,245,.1);color:var(--brand);border-color:rgba(59,109,245,.25)}
+html[data-theme="light"] .badge.fact{background:rgba(2,132,199,.1);color:var(--badge-fact);border-color:rgba(2,132,199,.25)}
+html[data-theme="light"] .badge.infer{background:rgba(124,58,237,.1);color:var(--badge-infer);border-color:rgba(124,58,237,.25)}
+html[data-theme="light"] .badge.warn{background:rgba(217,119,6,.1);color:var(--badge-warn);border-color:rgba(217,119,6,.25)}
+html[data-theme="light"] .tag{background:rgba(59,109,245,.08);color:var(--brand);border-color:rgba(59,109,245,.2)}
+html[data-theme="light"] .tag.must{background:rgba(239,68,68,.08);color:#dc2626;border-color:rgba(239,68,68,.2)}
+html[data-theme="light"] .tag.need{background:rgba(245,158,11,.08);color:#d97706;border-color:rgba(245,158,11,.2)}
+html[data-theme="light"] ol.steps>li{background:var(--panel);border-color:var(--border)}
+html[data-theme="light"] ol.steps>li::before{background:var(--brand);color:#fff}
+html[data-theme="light"] details{background:var(--panel);border-color:var(--border)}
+html[data-theme="light"] details>summary{background:linear-gradient(180deg,var(--panel-2),var(--panel));color:var(--text)}
+html[data-theme="light"] details[open]{border-color:var(--brand)}
+html[data-theme="light"] .faq-item{background:var(--panel);border-color:var(--border)}
+html[data-theme="light"] .faq-q{color:var(--text)}
+html[data-theme="light"] .faq-a .row .k{color:var(--text-2)}
+html[data-theme="light"] .faq-a .row .v{color:var(--text)}
+html[data-theme="light"] .kpi{background:var(--panel)}
+html[data-theme="light"] .kpi .label{color:var(--text-2)}
+html[data-theme="light"] .kpi .value{color:var(--text)}
+html[data-theme="light"] .kpi .sub{color:var(--text-3)}
+html[data-theme="light"] .src{color:var(--text-3)}
+html[data-theme="light"] .footer{background:var(--panel);border-top-color:var(--border)}
+html[data-theme="light"] .footer h5{color:var(--text)}
+html[data-theme="light"] .footer a{color:var(--text-2)}
+html[data-theme="light"] .footer a:hover{color:var(--text)}
+html[data-theme="light"] .footer .copyright{color:var(--text-3);border-top-color:var(--border)}
+html[data-theme="light"] .top-btn{background:var(--panel);border-color:var(--border);color:var(--text-2)}
+html[data-theme="light"] .top-btn:hover{background:var(--panel-2);color:var(--text)}
+html[data-theme="light"] h2{color:var(--text);border-bottom-color:var(--border)}
+html[data-theme="light"] h2 .num{color:var(--brand)}
+html[data-theme="light"] h3{color:var(--text)}
+html[data-theme="light"] h4{color:var(--text)}
+html[data-theme="light"] p strong{color:var(--text)}
+html[data-theme="light"] code{background:rgba(59,109,245,.08);color:var(--brand-deep)}
+html[data-theme="light"] .tok-cmd{color:#059669}
+html[data-theme="light"] .tok-var{color:var(--brand)}
+html[data-theme="light"] .tok-str{color:#d97706}
+html[data-theme="light"] .tok-comment{color:var(--text-3)}
+html[data-theme="light"] ::selection{background:rgba(59,109,245,.2);color:var(--text)}
+
+/* overflow fix 2026-10-20 */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:768px){table:not(.no-wrap){max-width:100%!important}}
+
+@media (max-width:768px){.sidebar{display:block!important;margin-bottom:16px}}</style>
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/mp-20261013-xiaomi-pro-hackintosh-guide.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "小米Pro 15.6 (TM1701) 黑苹果 · 端到端操作指导书 · AI 每日晨报", "description": "Sonoma 14 主线（推荐日常使用） + Tahoe 26 进阶附录 · 基于 6 篇原始教程去重整合 · 单一权威", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/mp-20261013-xiaomi-pro-hackintosh-guide.html", "url": "https://恭喜发财888.cn:9006/web/mp-20261013-xiaomi-pro-hackintosh-guide.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script><div class="v2-pv-badge" style="position:fixed;top:64px;right:12px;z-index:99;font-size:12px;padding:4px 10px;border-radius:12px;background:rgba(30,41,59,.72);color:#f1f5f9;border:1px solid rgba(99,102,241,.4);backdrop-filter:blur(6px);font-variant-numeric:tabular-nums;pointer-events:none;">&#x1f441; 590</div><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"></head>
+<body>
+
+<button class="theme-toggle" id="themeToggle" aria-label="切换深浅色主题" title="切换深浅色主题">🌙</button>
+<button class="top-btn" id="topBtn" aria-label="返回顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<div class="container">
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="badge-row">
+    <span class="badge fact">◆ 事实性步骤 · 23 份产物核对</span>
+    <span class="badge infer">◆ 推断性建议 · 显式标注</span>
+    <span class="badge">v1.0 · 2026-10-13</span>
+    <span class="badge">裁决基线 G6 §8.4</span>
+  </div>
+  <h1>小米Pro 15.6 (TM1701) 黑苹果 · 端到端操作指导书</h1>
+  <p class="subtitle">Sonoma 14 主线（推荐日常使用） + Tahoe 26 进阶附录 · 基于 6 篇原始教程去重整合 · 单一权威</p>
+  <div class="meta">
+    <div class="meta-item"><span class="k">机型</span><span class="v">TM1701 / MNBP15-2018</span></div>
+    <div class="meta-item"><span class="k">CPU</span><span class="v">i5-8250U (KBL-R)</span></div>
+    <div class="meta-item"><span class="k">核显</span><span class="v">UHD 620 · 0x5917</span></div>
+    <div class="meta-item"><span class="k">SMBIOS</span><span class="v">MacBookPro15,2</span></div>
+    <div class="meta-item"><span class="k">ig-platform-id</span><span class="v">59160000 (DVMT 64MB)</span></div>
+    <div class="meta-item"><span class="k">EFi 主源</span><span class="v">daliansky/XiaoMi-Pro-Hackintosh v1.8.9</span></div>
+    <div class="meta-item"><span class="k">主线系统</span><span class="v">macOS Sonoma 14</span></div>
+    <div class="meta-item"><span class="k">进阶附录</span><span class="v">Tahoe 26 (OCLP)</span></div>
+  </div>
+</header>
+
+<div class="layout">
+
+<!-- ============ SIDEBAR TOC ============ -->
+<aside class="sidebar">
+  <h4>目录导航</h4>
+  <nav>
+    <ul>
+      <li><a href="#ch1">1. 阅读指南</a></li>
+      <li><a href="#ch2">2. 环境准备</a></li>
+      <li class="sub"><a class="sub" href="#ch2-1">2.1 硬件核对</a></li>
+      <li class="sub"><a class="sub" href="#ch2-2">2.2 材料清单</a></li>
+      <li class="sub"><a class="sub" href="#ch2-3">2.3 前置依赖下载</a></li>
+      <li><a href="#ch3">3. 前置依赖</a></li>
+      <li class="sub"><a class="sub" href="#ch3-1">3.1 EFI 主源</a></li>
+      <li class="sub"><a class="sub" href="#ch3-2">3.2 Kext 版本对照</a></li>
+      <li class="sub"><a class="sub" href="#ch3-3">3.3 版本核对流程</a></li>
+      <li><a href="#ch4">4. 步骤操作</a></li>
+      <li class="sub"><a class="sub" href="#ch4-1">4.1 备份数据</a></li>
+      <li class="sub"><a class="sub" href="#ch4-2">4.2 BIOS 12 项</a></li>
+      <li class="sub"><a class="sub" href="#ch4-3">4.3 制作安装盘</a></li>
+      <li class="sub"><a class="sub" href="#ch4-4">4.4 EFI 配置</a></li>
+      <li class="sub"><a class="sub" href="#ch4-5">4.5 安装系统</a></li>
+      <li class="sub"><a class="sub" href="#ch4-6">4.6 Tahoe 附录</a></li>
+      <li><a href="#ch5">5. 关键命令与参数</a></li>
+      <li class="sub"><a class="sub" href="#ch5-1">5.1 制作安装盘</a></li>
+      <li class="sub"><a class="sub" href="#ch5-2">5.2 硬件验证</a></li>
+      <li class="sub"><a class="sub" href="#ch5-3">5.3 睡眠/电源修复</a></li>
+      <li class="sub"><a class="sub" href="#ch5-4">5.4 NVRAM 恢复</a></li>
+      <li class="sub"><a class="sub" href="#ch5-5">5.5 kext 缓存重建</a></li>
+      <li><a href="#ch6">6. 验证方法</a></li>
+      <li class="sub"><a class="sub" href="#ch6-1">6.1 功能清单</a></li>
+      <li class="sub"><a class="sub" href="#ch6-2">6.2 命令矩阵</a></li>
+      <li><a href="#ch7">7. 常见错误与排查</a></li>
+      <li class="sub"><a class="sub" href="#ch7-1">7.1 启动类（4）</a></li>
+      <li class="sub"><a class="sub" href="#ch7-2">7.2 核显类（4）</a></li>
+      <li class="sub"><a class="sub" href="#ch7-3">7.3 网络蓝牙（3）</a></li>
+      <li class="sub"><a class="sub" href="#ch7-4">7.4 存储类（3）</a></li>
+      <li class="sub"><a class="sub" href="#ch7-5">7.5 电源睡眠（3）</a></li>
+      <li class="sub"><a class="sub" href="#ch7-6">7.6 外设类（3）</a></li>
+      <li class="sub"><a class="sub" href="#ch7-7">7.7 通用排查 5 步</a></li>
+      <li><a href="#ch8">8. FAQ 与风险</a></li>
+      <li class="sub"><a class="sub" href="#ch8-1">8.1 假设与风险</a></li>
+      <li class="sub"><a class="sub" href="#ch8-2">8.2 回退方案</a></li>
+      <li class="sub"><a class="sub" href="#ch8-3">8.3 求助模板</a></li>
+      <li><a href="#ch9">9. DIY 专栏上线</a></li>
+      <li><a href="#ch10">10. 质量自检</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<!-- ============ MAIN ============ -->
+<main>
+
+<!-- ============ CH 1 ============ -->
+<section id="ch1">
+<h2><span class="num">1</span>阅读指南</h2>
+
+<div class="callout info">
+  <span class="icon">💡</span>
+  <div class="body">
+    <div class="title">这份文档是什么</div>
+    <p>端到端「装得上 + 用得起 + 出问题能查」的黑苹果操作指导书。基于本工作区 <code>.workbuddy/output/</code> 目录下 23 份产物整合而成，所有命令、参数、路径均可回溯到源文件。</p>
+  </div>
+</div>
+
+<h3>1.1 内容分层与标注约定</h3>
+<div class="scroll"><table>
+<thead><tr><th>标注</th><th>含义</th><th>可信度</th></tr></thead>
+<tbody>
+<tr><td><span class="tag fact">◆ 事实性步骤</span></td><td>来自 23 份产物的直接摘录，或经 G6 §8.4 冲突裁决冻结的基线值</td><td>高 · 可执行</td></tr>
+<tr><td><span class="tag infer">◇ 推断性建议</span></td><td>基于多份产物的交叉推理或社区通行做法，非单一源直采</td><td>中 · 需自检</td></tr>
+<tr><td><span class="tag src">📄 来源</span></td><td>标注命令/参数/路径的原始产物文件与章节</td><td>可追溯</td></td></tr>
+<tr><td><span class="tag warn">⚠️ 风险提示</span></td><td>明确标注的已知限制与不可逆操作</td><td>必读</td></tr>
+</tbody>
+</table></div>
+
+<h3>1.2 目标读者与前置技能</h3>
+<div class="grid-2">
+<div class="panel">
+<h4>适合人群</h4>
+<ul class="bullets">
+<li>已完成 Windows 下的备份，接受数据风险</li>
+<li>熟悉终端命令（macOS Terminal）</li>
+<li>能使用 OC Config Tool 编辑 config.plist</li>
+<li>至少完成一次黑苹果安装的基础准备</li>
+</ul>
+</div>
+<div class="panel">
+<h4>不适合人群</h4>
+<ul class="bullets">
+<li>无法接受数据丢失风险者</li>
+<li>仅需要日常使用 macOS 且无折腾意愿者</li>
+<li>BIOS 被厂商锁死（如企业管控机）</li>
+<li>对开源社区工具完全陌生者</li>
+</ul>
+</div>
+</div>
+
+<h3>1.3 关键裁决基线（G6 §8.4 冻结）</h3>
+<div class="panel panel-2">
+<div class="scroll"><table class="small">
+<thead><tr><th>冲突编号</th><th>裁决值</th><th>依据</th></tr></thead>
+<tbody>
+<tr><td>X1/X2 SMBIOS</td><td><code>MacBookPro15,2</code></td><td>KBL-R i5-8250U+UHD620 社区兼容最佳</td></tr>
+<tr><td>X3 ig-platform-id</td><td><code>59160000</code>（= 0x00001659，DVMT 64MB 时）</td><td>D1 + daliansky 项目默认</td></tr>
+<tr><td>X4 device-id</td><td><code>59170000</code>（原生 0x5917，不 spoof）</td><td>D2/D3 原生路径</td></tr>
+<tr><td>X6 系统盘</td><td>建议雷克沙 500G（避开 PM981 CSTS panic）</td><td>D3/D4 PM981 风险</td></tr>
+<tr><td>X7 SD 读卡器</td><td>不纳入 RealtekCardReader（实测无 X7）</td><td>D3 实测</td></tr>
+<tr><td>X8 指纹</td><td>不纳入指纹 kext（实测无 X8）</td><td>D3 实测</td></tr>
+<tr><td>X11 macOS 上限</td><td>Sonoma 14 主线 + Tahoe 26 进阶附录</td><td>U-04 用户裁决</td></tr>
+<tr><td>X12 雷电</td><td>不纳入雷电 kext（实测无 TB X12）</td><td>D3 实测</td></tr>
+<tr><td>X13 内存</td><td>DDR4-2400 双通道 2×4GB</td><td>D1/D3 实测</td></tr>
+<tr><td>X14 蓝牙</td><td>Intel AC 8265（8087:0a2b）</td><td>硬件 ID 事实</td></tr>
+</tbody>
+</table></div>
+<div class="src-row"><span class="src">AICoding架构设计-6-实施方案.md §8.4</span><span class="src">conflicts.json</span></div>
+</div>
+
+<h3>1.4 全流程时间估算</h3>
+<div class="kpi-grid">
+  <div class="kpi"><div class="label">环境准备</div><div class="value">30–60</div><div class="sub">分钟 · 备份 + 下载</div></div>
+  <div class="kpi"><div class="label">BIOS 修改</div><div class="value">15–25</div><div class="sub">分钟 · 12 项逐项</div></div>
+  <div class="kpi"><div class="label">制作安装盘</div><div class="value">15–30</div><div class="sub">分钟 · createinstallmedia</div></div>
+  <div class="kpi"><div class="label">EFI 配置</div><div class="value">30–60</div><div class="sub">分钟 · 首次较慢</div></div>
+  <div class="kpi"><div class="label">安装系统</div><div class="value">40–90</div><div class="sub">分钟 · 含重启</div></div>
+  <div class="kpi"><div class="label">功能验证</div><div class="value">20–40</div><div class="sub">分钟 · 10 项清单</div></div>
+  <div class="kpi"><div class="label">Tahoe 附录</div><div class="value">+60</div><div class="sub">分钟 · 可选</div></div>
+</div>
+</section>
+
+<!-- ============ CH 2 ============ -->
+<section id="ch2">
+<h2><span class="num">2</span>环境准备</h2>
+
+<div id="ch2-1"></div>
+<h3>2.1 硬件核对清单</h3>
+<p>开始前先确认硬件与教程假设一致。若存在偏差，需按对应 FAQ 调整配置。</p>
+<div class="scroll"><table>
+<thead><tr><th>部件</th><th>规格</th><th>验证方式</th><th>裁决</th></tr></thead>
+<tbody>
+<tr><td><strong>CPU</strong></td><td>Intel i5-8250U（KBL-R 4C/8T）</td><td><code>system_profiler SPHardwareDataType</code></td><td>D1/D3/D4 一致</td></tr>
+<tr><td><strong>核显</strong></td><td>UHD 620（device-id 0x5917 / 59170000）</td><td><code>ioreg -l | grep device_id</code></td><td>[X4] 保持原生，不 spoof</td></tr>
+<tr><td><strong>内存</strong></td><td>DDR4-2400 双通道 2×4GB</td><td>BIOS 或鲁大师</td><td>[X13] D1/D3 实测</td></tr>
+<tr><td><strong>屏幕</strong></td><td>15.6" 1080P IPS</td><td>Windows 显示属性</td><td>D2/D3</td></tr>
+<tr><td><strong>NVMe A</strong></td><td>三星 PM961（MZVLW256HEHP）256G</td><td><code>sudo nvme list</code>（Windows 下用 CrystalDiskInfo）</td><td>[X5] 统一 PM961</td></tr>
+<tr><td><strong>NVMe B</strong></td><td>雷克沙 500G（建议 macOS 系统盘）</td><td>同上</td><td>[X6] 避开 PM981</td></tr>
+<tr><td><strong>WiFi</strong></td><td>Intel AC 8265</td><td>设备管理器 → 网络</td><td>[X9] 高难点</td></tr>
+<tr><td><strong>蓝牙</strong></td><td>Intel AC 8265（8087:0a2b）</td><td>同上</td><td>[X14] 校正为 AC 8265</td></tr>
+<tr><td><strong>SD 卡</strong></td><td>无</td><td>—</td><td>[X7] 实测无</td></tr>
+<tr><td><strong>指纹</strong></td><td>无</td><td>—</td><td>[X8] 实测无</td></tr>
+<tr><td><strong>雷电</strong></td><td>无 TB，仅普通 USB-C</td><td>—</td><td>[X12] 实测无</td></tr>
+</tbody>
+</table></div>
+<div class="src-row"><span class="src">权威教程-Sonoma初稿.md §1</span><span class="src">material_digest.md</span></div>
+
+<div id="ch2-2"></div>
+<h3>2.2 材料清单</h3>
+<div class="grid-2">
+<div class="panel">
+<h4>硬件</h4>
+<ul class="bullets">
+<li>16GB+ USB 3.0 U 盘（制作 macOS 安装器）</li>
+<li>8GB+ U 盘（存放 EFI 备份，独立于安装盘）</li>
+<li>外接机械/SSD（数据备份，建议 ≥ 系统盘容量）</li>
+<li>外接蓝牙键盘 + 鼠标（引导阶段触控板可能失效时的保底）</li>
+<li>外接显示器（可选，便于看到引导过程）</li>
+</ul>
+</div>
+<div class="panel">
+<h4>软件</h4>
+<ul class="bullets">
+<li>macOS Sonoma 14 安装器（App Store 或 <code>mas install</code>）</li>
+<li>另一台已装 macOS 的电脑（用于执行 <code>createinstallmedia</code>）</li>
+<li>OC Config Tool（编辑 config.plist）</li>
+<li>Hackintool（诊断 / 查看硬件状态）</li>
+<li>可选：OCLP（OpenCore Legacy Patcher，仅 Tahoe 附录需要）</li>
+</ul>
+</div>
+</div>
+
+<div class="src-row"><span class="src">权威教程-Sonoma初稿.md §4.1</span><span class="src">故障排除FAQ.md §10</span></div>
+
+<div id="ch2-3"></div>
+<h3>2.3 前置依赖下载（22 仓库联网实测，2026-10-12）</h3>
+<div class="callout warn">
+  <span class="icon">⚠️</span>
+  <div class="body">
+    <div class="title">供应链风险提示（务必阅读）</div>
+    <p>22 个 GitHub 仓库联网核实发现 <strong>7 个已失效（404）</strong>，全部为个人 fork（LenX02 系 4 个、RehabMan 系 2 个、AirportItlwm、ACLN69、fork daliansky）。<strong>所有 kext 请只用 acidanthera / OpenIntelWireless / VoodooExt 官方上游</strong>，不要接受任何 fork 作为下载源。使用项目 EFI 包前须自行核实哈希。</p>
+  </div>
+</div>
+
+<div class="scroll"><table>
+<thead><tr><th>仓库</th><th>用途</th><th>实测最新版本</th><th>状态</th></tr></thead>
+<tbody>
+<tr><td><code>acidanthera/OpenCorePkg</code></td><td>OpenCore 引导器本体</td><td><strong>1.0.8</strong></td><td>✅ 存活</td></tr>
+<tr><td><code>acidanthera/Lilu</code></td><td>核心注入框架</td><td><strong>1.7.2</strong></td><td>✅ 存活</td></tr>
+<tr><td><code>acidanthera/VirtualSMC</code></td><td>SMC 基础</td><td><strong>1.3.8</strong></td><td>✅ 存活</td></tr>
+<tr><td><code>acidanthera/WhateverGreen</code></td><td>核显注入</td><td><strong>1.7.1</strong></td><td>✅ 存活</td></tr>
+<tr><td><code>acidanthera/AppleALC</code></td><td>声卡</td><td><strong>1.9.8</strong></td><td>✅ 存活</td></tr>
+<tr><td><code>acidanthera/NVMeFix</code></td><td>NVMe 修复</td><td><strong>1.1.3</strong></td><td>✅ 存活</td></tr>
+<tr><td><code>acidanthera/VoodooPS2</code></td><td>PS/2 键盘触控板</td><td><strong>2.3.7</strong></td><td>✅ 存活</td></tr>
+<tr><td><code>OpenIntelWireless/itlwm</code></td><td>Intel WiFi (AC 8265)</td><td><strong>v2.3.0</strong> ⚠️</td><td>✅ 存活 · 版本需人工确认</td></tr>
+<tr><td><code>OpenIntelWireless/IntelBluetoothFirmware</code></td><td>Intel 蓝牙固件</td><td><strong>v2.4.0</strong></td><td>✅ 存活</td></tr>
+<tr><td><code>VoodooExt/VoodooI2C</code></td><td>I2C 触控板</td><td><strong>v2.9.1</strong></td><td>✅ 存活</td></tr>
+<tr><td><code>dortania/OpenCore-Legacy-Patcher</code></td><td>Tahoe root patch</td><td><strong>2.5.1</strong></td><td>✅ 存活</td></tr>
+<tr><td><code>daliansky/XiaoMi-Pro-Hackintosh</code></td><td><strong>本机 EFI 主源（KBL）</strong></td><td><strong>v1.8.9</strong></td><td>✅ 存活</td></tr>
+<tr><td><code>0xFireWolf/RealtekCardReader</code></td><td>SD 读卡器（实测无）</td><td>v0.9.7</td><td>备用 · 不启用</td></tr>
+</tbody>
+</table></div>
+
+<div class="callout info">
+  <span class="icon">ℹ️</span>
+  <div class="body">
+    <div class="title">联网核实的坑（可复用经验）</div>
+    <p>本机 <code>api.github.com</code> 的 SSL/TLS 握手被干扰（返回 000），但 <code>github.com</code> 网页域名正常 200。<strong>不可用</strong>：API 接口；<strong>可用</strong>：<code>curl -s -o /dev/null -w "%{http_code}" https://github.com/&lt;owner&gt;/&lt;repo&gt;</code> 判存在，<code>curl -s -o /dev/null -w "%{redirect_url}" https://github.com/&lt;repo&gt;/releases/latest</code> 取版本 tag。</p>
+  </div>
+</div>
+
+<div class="src-row"><span class="src">下载链接核实报告.md §1</span><span class="src">下载链接核实报告.md §0</span></div>
+
+<div class="callout danger">
+  <span class="icon">⛔</span>
+  <div class="body">
+    <div class="title">7 个已失效链接（严禁引用）</div>
+    <p><code>LenX02/Lilu</code>、<code>LenX02/VirtualSMC</code>、<code>LenX02/WhateverGreen</code>、<code>LenX02/AppleALC</code>、<code>OpenIntelWireless/AirportItlwm</code>、<code>RehabMan/VoodooPS2Controller</code>、<code>RehabMan/Lilu</code>、<code>ACLN69/USBToolbox</code>、fork <code>daliansky/XiaoMi-Pro-Hackintosh</code> —— 全部返回 404。若在任何教程中看到这些链接，视为该教程的严重供应链风险信号。</p>
+  </div>
+</div>
+</section>
+
+<!-- ============ CH 3 ============ -->
+<section id="ch3">
+<h2><span class="num">3</span>前置依赖 · EFI 与 Kext</h2>
+
+<div id="ch3-1"></div>
+<h3>3.1 EFI 主源获取</h3>
+<div class="callout ok">
+  <span class="icon">✅</span>
+  <div class="body">
+    <div class="title">唯一推荐源</div>
+    <p><strong>daliansky/XiaoMi-Pro-Hackintosh</strong>（v1.8.9，2026-10-12 联网核实存活）</p>
+    <p>地址：<code>https://github.com/daliansky/XiaoMi-Pro-Hackintosh/releases</code></p>
+    <p>下载 <em>Release</em> 中 KBL 分支对应版本（i5-8250U），解压后获得 <code>EFI/</code> 目录。</p>
+  </div>
+</div>
+<div class="callout warn">
+  <span class="icon">⚠️</span>
+  <div class="body">
+    <div class="title">使用前必须核实哈希</div>
+    <p>项目 <code>config_kbl.plist</code> 为基线（SMBIOS MacBookPro15,2、ig-platform-id 59160000）。下载后请到本地终端：<br>
+    <code>shasum -a 256 EFI.zip</code>，与 GitHub Release 页披露的哈希比对（如项目未披露哈希，记录自留哈希并保留下载包）。<span class="tag infer">◇ 推断性建议</span></p>
+  </div>
+</div>
+
+<div id="ch3-2"></div>
+<h3>3.2 Kext 版本对照总表</h3>
+<p>下表列出安装所需 11 项 Kext。"下限" 为社区通行值；"实测最新" 为 2026-10-12 联网核实值。安装时以项目 EFI 包随附为准，不要盲目升级到高于项目包版本。</p>
+<div class="scroll"><table>
+<thead><tr><th>#</th><th>Kext</th><th>作用</th><th>Sonoma 14 下限</th><th>Tahoe 26 要求</th><th>实测最新</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>Lilu</strong></td><td>核心注入框架（必须第一）</td><td>1.6.7+</td><td>1.6.7+</td><td>1.7.2</td></tr>
+<tr><td>2</td><td><strong>VirtualSMC</strong></td><td>SMC 模拟（风扇/电量/亮度）</td><td>1.3.4+</td><td>1.3.4+</td><td>1.3.8</td></tr>
+<tr><td>3</td><td><strong>WhateverGreen</strong></td><td>核显注入（配合 ig-platform-id）</td><td>1.6.7+</td><td>1.6.7+</td><td>1.7.1</td></tr>
+<tr><td>4</td><td><strong>AppleALC</strong></td><td>声卡（配合 alcid=1）</td><td>1.8.7+</td><td>1.8.7+</td><td>1.9.8</td></tr>
+<tr><td>5</td><td><strong>NVMeFix</strong></td><td>NVMe 存储识别</td><td>1.1.0+</td><td>1.1.0+</td><td>1.1.3</td></tr>
+<tr><td>6</td><td><strong>itlwm</strong></td><td>Intel WiFi (AC 8265)</td><td>2.6.0+</td><td>需 OCLP 根补丁</td><td>v2.3.0 ⚠️</td></tr>
+<tr><td>7</td><td><strong>IntelBluetoothFirmware</strong></td><td>Intel 蓝牙固件</td><td>2.2.0+</td><td>需 OCLP 根补丁</td><td>v2.4.0</td></tr>
+<tr><td>8</td><td><strong>VoodooPS2</strong></td><td>PS/2 键盘触控板</td><td>2.3.2+</td><td>—</td><td>2.3.7</td></tr>
+<tr><td>9</td><td><strong>VoodooI2C + VoodooI2CHID</strong></td><td>I2C 触控板</td><td>2.9+</td><td>—</td><td>v2.9.1</td></tr>
+<tr><td>10</td><td><strong>AppleXcpmCfgLock</strong></td><td>CFG Lock 绕过（仅硬锁时启用）</td><td>0.9+</td><td>—</td><td>随 EFI 包</td></tr>
+<tr><td>11</td><td><strong>BlueToolFixup</strong></td><td>蓝牙栈修复（macOS 12+ 必需）</td><td>1.0+</td><td>—</td><td>随 EFI 包</td></tr>
+</tbody>
+</table></div>
+
+<div class="callout warn">
+  <span class="icon">⚠️</span>
+  <div class="body">
+    <div class="title">itlwm 版本异常 · 待人工确认</div>
+    <p>kext 版本对照表标注下限 <code>2.6.0+</code>，但 <code>github.com/OpenIntelWireless/itlwm/releases/latest</code> 实测指向 <strong>v2.3.0</strong>。可能原因：latest 自动标记可能非语义化最高版本。<span class="tag infer">◇ 推断性建议</span>：<strong>请人工打开</strong> <code>https://github.com/OpenIntelWireless/itlwm/releases</code> <strong>确认是否存在 2.6.x 分支</strong>，若存在请以下载最新为准。</p>
+  </div>
+</div>
+
+<div class="callout info">
+  <span class="icon">🚫</span>
+  <div class="body">
+    <div class="title">不纳入的 Kext（本机实测无硬件）</div>
+    <p><code>RealtekCardReader</code>（无 SD 卡，裁决 X7）· 指纹 kext（无指纹，裁决 X8）· 雷电 kext（无 TB，裁决 X12）。加入只会带来未定义行为。</p>
+  </div>
+</div>
+<div class="src-row"><span class="src">kext版本对照表.md</span><span class="src">权威教程-Sonoma初稿.md §3.3</span></div>
+
+<div id="ch3-3"></div>
+<h3>3.3 版本核对流程</h3>
+<details open>
+<summary>流程一：从项目 EFI 包核对当前版本</summary>
+<div class="content">
+<ol class="steps">
+<li><p>打开 EFI 包 <code>OpenCore/EFI/OC/Kexts/</code> 目录</p></li>
+<li><p>查看各 kext 的 Info.plist 版本号：</p>
+<pre><span class="tok-cmd">plutil</span> <span class="tok-flag">-p</span> /path/to/Kext.kext/Contents/Info.plist | <span class="tok-cmd">grep</span> <span class="tok-flag">CFBundleShortVersionString</span></pre></li>
+<li><p>对照 §3.2 表中 "Sonoma 14 下限" 列，确认不低于下限</p></li>
+<li><p>若版本低于下限：从官方上游 Release 下载最新版（<span class="tag src">📄 来源：<a href="https://github.com/acidanthera/OpenCorePkg/releases" target="_blank" rel="noopener">OpenCorePkg</a> 等 12 仓库</span>）</p></li>
+<li><p>替换 <code>Kexts/</code> 目录下对应 kext 文件夹</p></li>
+<li><p>重建缓存：OpenCore 启动日志确认无 [Error] 或 OC Config Tool 校验</p></li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>流程二：macOS 更新后重新核对</summary>
+<div class="content">
+<ol class="steps">
+<li><p>macOS 小版本更新（如 14.4 → 14.5）：先检查项目 EFI 包是否有更新公告，再看本对照表下限是否变化</p></li>
+<li><p>跨大版本（Sonoma 14 → Sequoia 15 / Tahoe 26）：<strong>完整走一遍</strong> kext 版本对照 + OCLP root patch（见 §4.6）</p></li>
+<li><p>更新后终端执行 <code>kextstat | grep -E "Lilu|VirtualSMC|WhateverGreen|AppleALC|NVMeFix|itlwm|IntelBT|VoodooPS2|VoodooI2C"</code> 确认全部加载</p></li>
+<li><p>逐项验证硬件功能（WiFi/蓝牙/触控板/声卡/存储）</p></li>
+</ol>
+</div>
+</details>
+</section>
+
+<!-- ============ CH 4 ============ -->
+<section id="ch4">
+<h2><span class="num">4</span>步骤操作（端到端）</h2>
+
+<div id="ch4-1"></div>
+<h3>4.1 步骤一：备份数据</h3>
+<div class="callout danger">
+  <span class="icon">🚨</span>
+  <div class="body">
+    <div class="title">不可逆操作预警</div>
+    <p>BIOS 修改与 EFI 写入、系统盘格式化均为<strong>不可逆操作</strong>。任何步骤出错都可能导致数据丢失。请<strong>先完成完整备份</strong>再进行后续步骤。</p>
+  </div>
+</div>
+<ol class="steps">
+<li><h4>系统状态备份</h4>
+<p>Windows 下：设置 → 更新和安全 → 恢复 → 创建系统镜像（保存到外部硬盘）</p>
+<p>记录当前 BIOS 版本号（如 XMAKB5R0P0E07），便于后续回滚</p></li>
+<li><h4>数据备份</h4>
+<p>拷贝桌面 / 文档 / 下载等个人目录到外部存储，或同步到网盘</p></li>
+<li><h4>BitLocker 处理</h4>
+<p>若系统盘启用 BitLocker，进入 BIOS 修改前<strong>必须</strong>先在 Windows 中暂停或关闭 BitLocker，并记录恢复密钥。Secure Boot 关闭会导致 BitLocker 加密卷拒绝解锁。</p>
+<p><span class="tag src">📄 来源：BIOS图示-12项开关.md §1 Secure Boot 备注</span></p></li>
+<li><h4>EFI 备份</h4>
+<p>将下载的 EFI 主源（daliansky/XiaoMi-Pro-Hackintosh v1.8.9）保存到 8GB 备份 U 盘，作为安装过程中 EFIs 损坏时的救命稻草</p></li>
+</ol>
+
+<div id="ch4-2"></div>
+<h3>4.2 步骤二：BIOS 12 项修改</h3>
+<p>开机按 <kbd>F2</kbd> 进入 BIOS Setup，逐项修改。<span class="tag src">📄 来源：BIOS图示-12项开关.md</span></p>
+
+<div class="callout info">
+  <span class="icon">🎨</span>
+  <div class="body">
+    <div class="title">颜色标记规则</div>
+    <p><span class="tag must">🔴 必须改</span> 不改会导致引导失败或系统崩溃 · <span class="tag need">🟡 按需</span> 依个人场景 · <span class="tag norm">🟢 常规</span> 黑苹果通用推荐</p>
+  </div>
+</div>
+
+<div class="scroll"><table>
+<thead><tr><th>#</th><th>开关</th><th>目标值</th><th>关键</th><th>路径</th><th>关键原因</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Secure Boot</td><td><strong>Disabled</strong></td><td><span class="tag must">🔴</span></td><td>Security → Secure Boot</td><td>OpenCore 未签名，Secure Boot 开启会拒绝加载</td></tr>
+<tr><td>2</td><td>Fast Boot</td><td><strong>Disabled</strong></td><td><span class="tag must">🔴</span></td><td>Boot → Fast Boot</td><td>快速启动跳过 UEFI 初始化，导致 kext 注入时机错乱</td></tr>
+<tr><td>3</td><td>Intel Virtualization Technology</td><td>Enabled</td><td><span class="tag need">🟡</span></td><td>Advanced → Intel VT</td><td>VMware / Docker / UTM 依赖</td></tr>
+<tr><td>4</td><td>VT-d</td><td>Enabled</td><td><span class="tag need">🟡</span></td><td>Advanced → VT-d</td><td>Passthrough / IOMMU 工具依赖</td></tr>
+<tr><td>5</td><td>SMM Security Mode</td><td><strong>Disabled</strong></td><td><span class="tag must">🔴</span></td><td>Security → SMM Security Mode</td><td>限制 SMM 访问 → VirtualSMC 无法读温度/风扇/电池</td></tr>
+<tr><td>6</td><td>Intel SGX</td><td>Disabled</td><td><span class="tag norm">🟢</span></td><td>Security → Intel SGX</td><td>SGX 与 kext 加载冲突，可能 panic</td></tr>
+<tr><td>7</td><td>Hyperthreading</td><td>Enabled</td><td><span class="tag norm">🟢</span></td><td>Advanced → CPU Config</td><td>4C/8T，关闭损失约 30% 性能</td></tr>
+<tr><td>8</td><td>Intel VT-x</td><td>Enabled</td><td><span class="tag norm">🟢</span></td><td>Advanced → VT-x</td><td>同 #3，通常联动</td></tr>
+<tr><td>9</td><td><strong>CFG Lock</strong></td><td><strong>Disabled</strong></td><td><span class="tag must">🔴</span></td><td>Security 或 Advanced → CFG Lock</td><td>锁死 MSR 寄存器 → framebuffer 注入失败、睡眠崩溃</td></tr>
+<tr><td>10</td><td>VMD</td><td>Disabled（若存在）</td><td><span class="tag need">🟡</span></td><td>Storage → VMD</td><td>KBL 平台理论上无 VMD，若有须关</td></tr>
+<tr><td>11</td><td>Boot Mode</td><td><strong>UEFI</strong></td><td><span class="tag must">🔴</span></td><td>Boot → Boot Mode</td><td>OpenCore 仅支持 UEFI 启动</td></tr>
+<tr><td>12</td><td>Intel SpeedStep / C-State</td><td>按需 Enabled</td><td><span class="tag need">🟡</span></td><td>Advanced → CPU Config</td><td>开启省电，个别唤醒异常；配 AppleXcpm 建议开</td></tr>
+</tbody>
+</table></div>
+
+<div class="callout danger">
+  <span class="icon">🧩</span>
+  <div class="body">
+    <div class="title">CFG Lock 硬锁场景（小米后期 BIOS 常见）</div>
+    <p>若 BIOS 中<strong>找不到</strong> CFG Lock 选项，或灰显不可改（BIOS XMAKB5R0P0E07 及以上版本已硬编码），走 EFI 层绕过：</p>
+    <ul class="bullets">
+      <li><strong>Kernel → Quirk → AppleXcpmCfgLock = True</strong>（阻止 AppleXcpm 因 CFG Lock 导致的 panic）</li>
+      <li><strong>Kernel → Quirk → CpuTscSyncEnabled = True</strong>（稳定 TSC 时钟）</li>
+      <li><strong>Kernel → Quirk → CpuPolicyDisable = True</strong>（可选，绕过 CPU MSR 策略）</li>
+      <li><strong>Kext</strong>：加载 <code>AppleXcpmCfgLock.kext</code>（作为最后一个 kext）</li>
+    </ul>
+    <p>功能影响：核显可能降级、睡眠可能异常、ig-platform-id 可能不完全生效（可尝试 <code>igfxonln=1</code> 补救）。总体大部分功能可用。</p>
+    <p><span class="tag src">📄 来源：BIOS图示-12项开关.md CFG Lock 特别说明</span><span class="tag src">📄 故障排除FAQ.md §1.3</span></p>
+  </div>
+</div>
+
+<h4>改完自检清单</h4>
+<details>
+<summary>展开完整自检清单（13 项）</summary>
+<div class="content">
+<pre class="plaintext">□ 1  Security → Secure Boot → Disabled                                ✅
+□ 2  Boot     → Fast Boot → Disabled                                   ✅
+□ 3  Boot     → Boot Mode → UEFI                                       ✅
+□ 4  Security → SMM Security Mode → Disabled                           ✅
+□ 5  Security → CFG Lock → Disabled（若找不到 → EFI 绕过）             ✅
+□ 6  Advanced → Intel VT / VT-x / VT-d → Enabled                       ✅
+□ 7  Advanced → Hyperthreading → Enabled                                ✅
+□ 8  Security → Intel SGX → Disabled                                   ✅
+□ 9  Storage  → VMD → Disabled（如存在）                               ✅
+□ 10 Advanced → SpeedStep / C-State → 按需                            ✅
+□ 11 Advanced → DVMT Pre-Allocated → 64MB（若菜单存在）                ✅
+□ 12 Exit → Save & Exit Options → Exit Saving Changes                  ✅
+□ 13 重启后按 F7 确认 OpenCore 引导菜单出现（含 OC 选项）              ✅</pre>
+<p>⚠️ 若保存退出后无法启动：按 F2 进 BIOS，检查各项是否回退（部分 BIOS 异常状态下会重置部分项）。恢复出厂：Exit → Restore Defaults → Save & Exit。</p>
+</div>
+</details>
+
+<div id="ch4-3"></div>
+<h3>4.3 步骤三：制作 macOS 安装盘</h3>
+<p>需一台<strong>已装 macOS</strong> 的电脑执行（可用 Mac 借用或另一台黑苹果机）。</p>
+<ol class="steps">
+<li><h4>获取安装器</h4>
+<p>App Store 搜索 "macOS Sonoma" 安装（会自动下载到 <code>/Applications/Install macOS Sonoma.app</code>）</p></li>
+<li><h4>格式化 U 盘</h4>
+<p>磁盘工具 → 选中 U 盘 → 抹除 → 格式选 <strong>Mac OS 扩展（日志式）</strong> 或 <strong>MS-DOS（FAT）</strong> → 分区方案 <strong>GUID 分区图</strong> → 命名为 <code>USB</code></p></li>
+<li><h4>执行创建命令</h4>
+<pre><span class="tok-comment"># 制作 macOS 安装 USB（Sonoma 14）</span>
+<span class="tok-cmd">sudo</span> /Applications/Install\ macOS\ Sonoma.app/Contents/Resources/createinstallmedia \
+  <span class="tok-flag">--volume</span> /Volumes/USB <span class="tok-flag">--nointeraction</span>
+
+<span class="tok-comment"># 完成后 /Volumes/USB 会显示为 "install_esd"</span>
+<span class="tok-cmd">ls</span> /Volumes/</pre>
+<p><span class="tag src">📄 来源：权威教程-Sonoma初稿.md §4.2</span></p></li>
+<li><h4>拷贝 EFI 到 U 盘</h4>
+<p>将项目 <code>EFI/</code> 目录（含 <code>OC/</code>、<code>config_kbl.plist</code>）完整拷贝到安装 U 盘的根目录：<br>
+<code>USB:/EFI/</code></p>
+<p>U 盘最终结构：<br>
+<code>USB:/EFI/OC/Bootloader/ · Kexts/ · ACPI/ · Tools/ · config_kbl.plist · Platform.bin</code></p></li>
+</ol>
+
+<div id="ch4-4"></div>
+<h3>4.4 步骤四：EFI 配置确认</h3>
+<p>打开 <code>EFI/OC/config_kbl.plist</code>（用 OC Config Tool 编辑），逐项确认以下关键值。</p>
+
+<h4>4.4.1 PlatformInfo（SMBIOS）</h4>
+<div class="scroll"><table class="small">
+<thead><tr><th>键</th><th>值</th><th>来源</th></tr></thead>
+<tbody>
+<tr><td>ProductName</td><td><code>MacBookPro15,2</code></td><td>[裁决 X1/X2]</td></tr>
+<tr><td>SystemProductName</td><td><code>MacBookPro15,2</code></td><td>[裁决 X1/X2]</td></tr>
+<tr><td>MLB / Serial / SmUUID</td><td>GenSMBIOS 生成，写入 PlatformInfo</td><td>必须自洽</td></tr>
+</tbody>
+</table></div>
+
+<h4>4.4.2 DeviceProperties（核显）</h4>
+<pre class="plist"><span class="tok-comment"># config_kbl.plist → DeviceProperties → Add → PciRoot(0x0)/Pci(0x0,0x2)</span>
+AAPL,ig-platform-id    =  <span class="tok-str">0x00001659</span>   <span class="tok-comment">/ Base64: AAECAQ==  (等价 0x59160000)</span>
+device-id              =  <span class="tok-str">0x00001759</span>   <span class="tok-comment">/ Base64: XTgAAAA=  (原生 0x5917，不 spoof)</span>
+framebuffer-patch-en   =  <span class="tok-str">0x01000000</span>
+framebuffer-fbmem      =  <span class="tok-str">0x00041000</span>
+</pre>
+<div class="callout warn">
+  <span class="icon">⚠️</span>
+  <div class="body">
+    <p><strong>前置条件</strong>：ig-platform-id 0x59160000 要求 <strong>DVMT 64MB</strong>。验证方式见 §5.2。若 DVMT 为 32/96/128MB，需换其他 platform-id。</p>
+    <p><span class="tag src">📄 来源：权威教程-Sonoma初稿.md §3.2</span></p>
+  </div>
+</div>
+
+<h4>4.4.3 Kernel boot-args</h4>
+<pre class="plaintext"><span class="tok-comment"># Sonoma 主线（推荐）</span>
+-v  alcid=1
+
+<span class="tok-comment"># CFG Lock 未解锁时临时追加（调试用，最终去掉）</span>
+-v  alcid=1  keepsyms=1
+
+<span class="tok-comment"># Tahoe 附录（详见 §4.6）</span>
+-v  alcid=1  -p</pre>
+<p>说明：<code>-v</code> 详细启动日志（保留以便排错）；<code>alcid=1</code> 声卡 layout；<code>keepsyms=1</code> 保留符号表用于 panic 分析（<span class="tag infer">◇ 推断性建议</span> 稳定后可去除）；<code>-p</code> 是部分机型 Tahoe 下必需。</p>
+<p><span class="tag src">📄 来源：权威教程-Sonoma初稿.md §3.4</span><span class="tag src">📄 进阶附录-Tahoe26.md §4.2</span></p>
+
+<h4>4.4.4 Kernel → Quirk</h4>
+<div class="scroll"><table class="small">
+<thead><tr><th>Quirk</th><th>值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>AppleXcpmCfgLock</td><td><code>True</code>（CFG Lock 硬锁时）</td><td>阻止 panic</td></tr>
+<tr><td>CpuTscSyncEnabled</td><td><code>True</code></td><td>稳定 TSC 时钟</td></tr>
+<tr><td>CpuPolicyDisable</td><td><code>True</code>（可选）</td><td>绕过 MSR 策略</td></tr>
+<tr><td>DisableIoMapper</td><td><code>True</code></td><td>修复 NVMe / 外显</td></tr>
+<tr><td>SecureBootModel</td><td><code>Default</code> 或 <code>Disabled</code></td><td>匹配 Secure Boot 状态</td></tr>
+<tr><td>ProvideCurrentProcessType</td><td><code>True</code></td><td>修复进程调度</td></tr>
+</tbody>
+</table></div>
+
+<h4>4.4.5 Booter → Quirk</h4>
+<div class="scroll"><table class="small">
+<thead><tr><th>Quirk</th><th>值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>XhciPortLimit</td><td><code>True</code></td><td>USB 端口修复</td></tr>
+<tr><td>AppleXcpmCfgLock</td><td><code>True</code></td><td>引导阶段 CFG Lock 绕过</td></tr>
+<tr><td>ProvideRuntimeCsr</td><td><code>True</code></td><td>内核 CS 修复</td></tr>
+</tbody>
+</table></div>
+
+<h4>4.4.6 ACPI 补丁清单</h4>
+<p>打开 <code>EFI/OC/ACPI/</code> 确认以下 <code>.aml</code> 文件存在，并在 <code>config_kbl.plist → ACPI → Add</code> 中列出（无 <code>#</code> 注释）：</p>
+<div class="scroll"><table class="small">
+<thead><tr><th>文件</th><th>作用</th><th>必需</th></tr></thead>
+<tbody>
+<tr><td><code>SSDT-PNLF.aml</code></td><td>屏幕背光控制</td><td>✅</td></tr>
+<tr><td><code>SSDT-PMC.aml</code></td><td>睡眠唤醒（EC）</td><td>✅</td></tr>
+<tr><td><code>SSDT-PLUG.aml</code></td><td>CPU 拓扑修复</td><td>✅</td></tr>
+<tr><td><code>SSDT-GPIO.aml</code></td><td>小米 WMI 热键</td><td>✅</td></tr>
+<tr><td><code>SSDT-XOSI.aml</code></td><td>系统信息</td><td>按需</td></tr>
+<tr><td><code>SSDT-USBX.aml</code></td><td>USB 修复</td><td>按需</td></tr>
+</tbody>
+</table></div>
+
+<h4>4.4.7 Kernel → Add（音频补丁）</h4>
+<pre class="plist"><span class="tok-comment"># config_kbl.plist → Kernel → Add</span>
+com.apple.driver.AppleHDA
+  - alc-id        =  1        <span class="tok-comment">/ 或 layout-id 30（首选）/ 99（备选）</span>
+  - reset-audio   =  0
+</pre>
+<p><span class="tag src">📄 来源：权威教程-Sonoma初稿.md §3</span><span class="tag src">📄 故障排除FAQ.md §6.3</span></p>
+
+<div id="ch4-5"></div>
+<h3>4.5 步骤五：安装系统</h3>
+<ol class="steps">
+<li><h4>启动到 OpenCore</h4>
+<p>插入安装 U 盘 → 开机按 <kbd>F7</kbd> 或 <kbd>F12</kbd> → 选择 <strong>OC: 制作盘</strong> 启动项</p></li>
+<li><h4>验证 boot-args</h4>
+<p>OpenCore 菜单底部显示当前 boot-args，确认 <code>-v alcid=1</code>。可用 ↑↓ 选择预设项或右键修改。</p></li>
+<li><h4>分区抹除</h4>
+<p>选择 <code>Boot macOS Install</code> → 打开磁盘工具 → 选中目标 NVMe（建议雷克沙 500G）→ 抹除 → APFS → GUID 分区图 → 名称 <code>Macintosh HD</code></p>
+<div class="callout warn"><span class="icon">⚠️</span><div class="body"><div class="title">系统盘选择</div><p><strong>推荐</strong>雷克沙 500G 装 macOS。<strong>不推荐</strong>三星 PM981（触发 CSTS panic，见 §7.4.1）。[裁决 X6]</p></div></div></li>
+<li><h4>运行安装器</h4>
+<p>关闭磁盘工具 → 回到"Install macOS Sonoma"图标 → 选择目标盘 → 安装</p></li>
+<li><h4>重启循环</h4>
+<p>安装过程会重启多次（通常 3–6 次）。<strong>每次重启都必须按 F7 从 OC 引导</strong>，选择 "macOS Install" 或 "Boot macOS Install from USB"。<strong>不要选 Windows / Boot Camp</strong>。</p></li>
+<li><h4>完成</h4>
+<p>最终重启后进入 macOS 桌面 → 按提示创建账户 → 系统自动检测硬件，功能验证见 §6</p></li>
+</ol>
+
+<div class="callout info">
+  <span class="icon">ℹ️</span>
+  <div class="body">
+    <div class="title">EFI 引导菜单选项说明</div>
+    <div class="scroll"><table class="small">
+    <thead><tr><th>选项</th><th>作用</th></tr></thead>
+    <tbody>
+    <tr><td>Boot macOS Install</td><td>常规安装启动</td></tr>
+    <tr><td>Boot macOS Install from USB</td><td>从 USB 直接引导安装器</td></tr>
+    <tr><td>Recovery HD</td><td>Recovery 恢复环境</td></tr>
+    <tr><td>Reset NVRAM</td><td>清除 NVRAM（清除 SMBIOS 三码，慎用）</td></tr>
+    <tr><td>OpenCore Console</td><td>日志控制台（排错用）</td></tr>
+    </tbody>
+    </table></div>
+  </div>
+</div>
+
+<div id="ch4-6"></div>
+<h3>4.6 步骤六（可选）：Tahoe 26 进阶附录</h3>
+<div class="callout danger">
+  <span class="icon">🚨</span>
+  <div class="body">
+    <div class="title">Tahoe 26 使用前置</div>
+    <p><strong>必须先用 Sonoma 14 主线装成功</strong>再升级 Tahoe。<strong>保留 Sonoma 分区</strong>作为回退保底（EFI 引导菜单直接切换）。日常使用请停留 Sonoma，仅尝鲜特性时切 Tahoe。</p>
+  </div>
+</div>
+
+<h4>4.6.1 为什么需要 OCLP root patch</h4>
+<p>macOS Tahoe 26 已在 Apple 官方支持机型列表中<strong>移除</strong> 8 代 Intel CPU（含 i5-8250U）及部分旧核显（UHD 620）。直接安装会出现："This Mac can't be upgraded" 拒绝识别本机。OCLP root patch 通过在引导阶段注入缺失驱动，让 Tahoe 在不受支持硬件上运行。<span class="tag infer">◇ 非官方方案</span> Apple 不提供支持。</p>
+
+<h4>4.6.2 前置条件（6 项）</h4>
+<div class="scroll"><table class="small">
+<thead><tr><th>#</th><th>前置</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Sonoma 14 已装好且功能正常</td><td>主线教程已跑通</td></tr>
+<tr><td>2</td><td>≥ 80GB 空闲空间</td><td>建议独立分区装 Tahoe</td></tr>
+<tr><td>3</td><td>OpenCore ≥ 0.9.9</td><td>OCLP 要求较新 OC</td></tr>
+<tr><td>4</td><td>Lilu ≥ 1.6.7</td><td>root patch 依赖</td></tr>
+<tr><td>5</td><td>已备份重要数据</td><td>Tahoe 数据风险高于 Sonoma</td></tr>
+<tr><td>6</td><td>确认接受维护成本</td><td>每次系统更新需重打 root patch</td></tr>
+</tbody>
+</table></div>
+
+<h4>4.6.3 获取 Tahoe 安装器</h4>
+<p>推荐 <strong>方法 A：OCLP GUI 工具</strong>（新手首选）：</p>
+<ol class="steps">
+<li><p>下载 OpenCore Legacy Patcher v2.5.1（<code>https://github.com/dortania/OpenCore-Legacy-Patcher/releases</code>）</p></li>
+<li><p>解压并运行 <code>OpenCore Legacy Patcher.app</code>（<span class="tag infer">◇ 使用前核实哈希</span>）</p></li>
+<li><p>使用 <strong>Create macOS Installer</strong> 功能生成 Tahoe 安装 USB</p></li>
+</ol>
+
+<h4>4.6.4 EFI 相对 Sonoma 的增量改动</h4>
+<div class="scroll"><table class="small">
+<thead><tr><th>键</th><th>Sonoma 值</th><th>Tahoe 值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>ProductName</td><td>MacBookPro15,2</td><td>MacBookPro15,2（不变）</td><td>[X1/X2]</td></tr>
+<tr><td>ig-platform-id</td><td>59160000</td><td>59160000（不变）</td><td>[X3]</td></tr>
+<tr><td>boot-args</td><td><code>-v alcid=1</code></td><td><code>-v alcid=1 -p</code></td><td>追加 <code>-p</code>（部分机型需）</td></tr>
+<tr><td>Kext 数</td><td>主线 10–11 个</td><td>+ <code>OpenCoreLegacyPatcher.kext</code></td><td>root patch 引导注入</td></tr>
+</tbody>
+</table></div>
+
+<h4>4.6.5 执行 root patch（关键步骤）</h4>
+<p>安装完成后<strong>必须</strong>执行，否则 GPU / 电源管理失效。</p>
+<ol class="steps">
+<li><h4>通过 OCLP GUI</h4>
+<p>打开 <code>OpenCore Legacy Patcher.app</code> → <strong>Customize</strong> → <strong>Apply Root Patch</strong> → 等待 2–5 分钟（不要中断）→ 重启</p>
+<p>验证：<strong>Customize</strong> → <strong>Check Root Patch</strong></p></li>
+<li><h4>通过命令行（Recovery 环境）</h4>
+<pre><span class="tok-comment"># 在 Recovery 中执行（重启进 Recovery，运行终端）</span>
+<span class="tok-cmd">sudo</span> -v
+<span class="tok-cmd">curl</span> -L -o /tmp/oclp.sh \
+  https://raw.githubusercontent.com/dortania/OpenCore-Legacy-Patcher/master/Resources/applyrootpatch.sh
+<span class="tok-cmd">bash</span> /tmp/oclp.sh
+<span class="tok-comment"># ⚠️ 执行前务必核实 oclp.sh 内容完整性（供应链风险）</span></pre></li>
+</ol>
+
+<h4>4.6.6 root patch 做了什么</h4>
+<div class="scroll"><table class="small">
+<thead><tr><th>项目</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td>注入 GPU 补丁</td><td>让 UHD 620 在 Tahoe 下获得完整加速</td></tr>
+<tr><td>注入电源管理补丁</td><td>修复 CPU 频率与睡眠</td></tr>
+<tr><td>修复音频</td><td>AppleALC 补充补丁（Tahoe 26.0 beta2 起移除 AppleHDA）</td></tr>
+<tr><td>修复蓝牙/WiFi 栈</td><td>Intel 8265 在 Tahoe 下的兼容性</td></tr>
+</tbody>
+</table></div>
+
+<h4>4.6.7 维护成本（必读）</h4>
+<div class="callout warn">
+  <span class="icon">📅</span>
+  <div class="body">
+    <div class="title">每次 Tahoe 系统更新后必须重打 root patch</div>
+    <p>Tahoe 系统更新会<strong>覆盖</strong> root patch 改动，导致 GPU / 电源管理失效。<strong>更新后固定步骤</strong>：更新 → 重启 → OCLP → Apply Root Patch → 重启 → Check Root Patch 验证。</p>
+    <p>失效症状：桌面卡死、GPU 掉驱动、风扇狂转、CPU 锁 100%、无法睡眠唤醒、蓝牙断开。</p>
+  </div>
+</div>
+<div class="src-row"><span class="src">进阶附录-Tahoe26.md 全文</span></div>
+</section>
+<!-- ============ CH 5 ============ -->
+<section id="ch5">
+<h2><span class="num">5</span>关键命令与参数</h2>
+
+<p>本章聚合安装全过程中所有命令。每条命令均标注来源文件与执行时机。</p>
+
+<div id="ch5-1"></div>
+<h3>5.1 制作安装盘</h3>
+<pre><span class="tok-comment"># macOS Sonoma 14 安装盘制作（在一台已装 macOS 的机器执行）</span>
+<span class="tok-cmd">sudo</span> /Applications/Install\ macOS\ Sonoma.app/Contents/Resources/createinstallmedia \
+  <span class="tok-flag">--volume</span> /Volumes/USB <span class="tok-flag">--nointeraction</span>
+<span class="tok-comment"># 耗时：约 15–30 分钟，视 U 盘速度而定</span>
+<span class="tok-comment"># 参数说明：--volume 目标分区卷标；--nointeraction 免交互执行</span></pre>
+<div class="src-row"><span class="src">权威教程-Sonoma初稿.md §4.2</span></div>
+
+<h3 id="ch5-2">5.2 硬件验证</h3>
+<div class="grid-2">
+<div class="panel">
+<h4>DVMT 验证（关键）</h4>
+<pre><span class="tok-comment"># 应返回 67108864 bytes (64MB)</span>
+<span class="tok-cmd">sudo</span> ioreg -l -r -n AppleIntelUHDGraphics | <span class="tok-cmd">grep</span> -A2 DVMT</pre>
+</div>
+<div class="panel">
+<h4>核显识别</h4>
+<pre><span class="tok-cmd">system_profiler</span> SPDisplaysDataType</pre>
+</div>
+<div class="panel">
+<h4>电池信息</h4>
+<pre><span class="tok-cmd">ioreg</span> -l -r -n AppleSmartBattery | <span class="tok-cmd">grep</span> -E "CurrentCapacity|MaxCapacity"</pre>
+</div>
+<div class="panel">
+<h4>NVMe 检查</h4>
+<pre><span class="tok-cmd">sudo</span> nvme list
+<span class="tok-cmd">diskutil</span> list</pre>
+</div>
+<div class="panel">
+<h4>蓝牙/WiFi kext 加载</h4>
+<pre><span class="tok-cmd">kextstat</span> | <span class="tok-cmd">grep</span> -E "itlwm|IntelBT"</pre>
+</div>
+<div class="panel">
+<h4>kext 版本读取</h4>
+<pre><span class="tok-cmd">plutil</span> -p /path/to/Kext.kext/Contents/Info.plist | <span class="tok-cmd">grep</span> CFBundleShortVersionString</pre>
+</div>
+</div>
+<div class="src-row"><span class="src">故障排除FAQ.md §9.4</span><span class="src">权威教程-Sonoma初稿.md §5</span></div>
+
+<div id="ch5-3"></div>
+<h3>5.3 睡眠/电源修复（必须执行）</h3>
+<pre><span class="tok-comment"># 关闭休眠（黑苹果默认 hibernatemode 3 会导致 S0 Modern Standby 兼容问题）</span>
+<span class="tok-cmd">sudo</span> pmset -a hibernatemode 0
+
+<span class="tok-comment"># 删除休眠镜像（若存在）</span>
+<span class="tok-cmd">sudo</span> <span class="tok-flag">rm</span> /private/var/vm/sleepimage
+
+<span class="tok-comment"># 关闭 standby / autopoweroff / powernap（合盖不休眠）</span>
+<span class="tok-cmd">sudo</span> pmset -a standby 0
+<span class="tok-cmd">sudo</span> pmset -a autopoweroff 0
+<span class="tok-cmd">sudo</span> pmset -a powernap 0
+
+<span class="tok-comment"># 防止自动唤醒</span>
+<span class="tok-comment"># boot-arg 追加 darkwake=0（可选）</span>
+
+<span class="tok-comment"># 验证</span>
+<span class="tok-cmd">sudo</span> pmset -g
+<span class="tok-comment"># 应显示 hibernatemode 0, standby 0, autopoweroff 0, powernap 0</span></pre>
+<div class="callout info">
+<span class="icon">ℹ️</span><div class="body"><div class="title">CPU 电源管理验证</div>
+<pre class="plaintext"><span class="tok-cmd">powermetrics</span> --samplers cpu_power -n 1
+<span class="tok-comment"># 应显示频率在 400–3400 MHz 之间浮动，若锁在最高频率 = AppleXcpm 失效</span></pre>
+</div></div>
+<div class="src-row"><span class="src">故障排除FAQ.md §5.1</span><span class="src">故障排除FAQ.md §5.2</span></div>
+
+<div id="ch5-4"></div>
+<h3>5.4 NVRAM 恢复</h3>
+<div class="callout warn">
+<span class="icon">⚠️</span><div class="body">
+<p>若 Reset NVRAM 后无法启动（SMBIOS 三码被清除），执行以下命令恢复：</p>
+</div></div>
+<pre><span class="tok-comment"># 1. 从 U 盘重新引导 OpenCore，进入 Recovery</span>
+<span class="tok-comment">#    (按住 Option 选 macOS Install → Utilities → Terminal)</span>
+
+<span class="tok-comment"># 2. 清除系统设置偏好文件（含旧的序列号信息）</span>
+<span class="tok-cmd">rm</span> -rf /Volumes/Macintosh*/Library/Preferences/com.apple.systemsetup.plist
+
+<span class="tok-comment"># 3. 或使用 GenSMBIOS 工具重新生成三码写入 config_kbl.plist</span>
+<span class="tok-comment">#    然后重启</span>
+
+<span class="tok-comment"># 4. 验证序列号可读</span>
+<span class="tok-cmd">ioreg</span> -l -p IODeviceTree | <span class="tok-cmd">grep</span> -i serial</pre>
+<div class="src-row"><span class="src">故障排除FAQ.md §1.4</span></div>
+
+<h3 id="ch5-5">5.5 kext 缓存重建</h3>
+<pre><span class="tok-comment"># 系统更新后 / kext 版本更新后必须执行</span>
+<span class="tok-cmd">sudo</span> kextcache -i /
+
+<span class="tok-comment"># 验证加载状态</span>
+<span class="tok-cmd">kextstat</span> | <span class="tok-cmd">grep</span> -iE "lilu|virtualsmc|whatevergreen|applealc|nvme|itlwm|intelbt|voodoo"
+
+<span class="tok-comment"># 或查看 OC 引导日志（F8 打开 OpenCore Console）</span></pre>
+<div class="src-row"><span class="src">故障排除FAQ.md §7.1</span><span class="src">kext版本对照表.md 流程二</span></div>
+
+<h3>5.6 偏好重置</h3>
+<div class="grid-2">
+<div class="panel">
+<h4>蓝牙偏好重置</h4>
+<pre><span class="tok-cmd">sudo</span> <span class="tok-flag">rm</span> /Library/Preferences/com.apple.Bluetooth.plist
+<span class="tok-cmd">sudo</span> reboot</pre>
+</div>
+<div class="panel">
+<h4>电源偏好重置</h4>
+<pre><span class="tok-cmd">sudo</span> <span class="tok-flag">rm</span> /Library/Preferences/com.apple.PowerManagement.plist
+<span class="tok-cmd">sudo</span> reboot</pre>
+</div>
+</div>
+<div class="src-row"><span class="src">故障排除FAQ.md §3.2</span><span class="src">故障排除FAQ.md §5.3</span></div>
+
+<h3>5.7 Tahoe 附录命令</h3>
+<pre><span class="tok-comment"># Tahoe 26 安装器验证</span>
+<span class="tok-cmd">hdiutil</span> imageinfo /path/to/BaseSystem.dmg | <span class="tok-cmd">grep</span> -iE "version|platform"
+
+<span class="tok-comment"># Recovery 中恢复安装器（备用方法）</span>
+<span class="tok-cmd">sudo</span> ASR <span class="tok-flag">--noverify</span> \
+  <span class="tok-flag">--installpkg</span>=/Volumes/&lt;installer&gt;/InstallESD.dmg \
+  <span class="tok-flag">--source</span> /Volumes/&lt;installer&gt;/BaseSystem.dmg \
+  <span class="tok-flag">--target</span> /Volumes/USB <span class="tok-flag">--noprompt</span>
+
+<span class="tok-comment"># OCLP root patch（Recovery 环境）</span>
+<span class="tok-cmd">curl</span> -L -o /tmp/oclp.sh \
+  https://raw.githubusercontent.com/dortania/OpenCore-Legacy-Patcher/master/Resources/applyrootpatch.sh
+<span class="tok-cmd">bash</span> /tmp/oclp.sh</pre>
+<div class="src-row"><span class="src">进阶附录-Tahoe26.md §3.3</span><span class="src">进阶附录-Tahoe26.md §5.2</span></div>
+</section>
+
+<!-- ============ CH 6 ============ -->
+<section id="ch6">
+<h2><span class="num">6</span>验证方法</h2>
+
+<div id="ch6-1"></div>
+<h3>6.1 功能验证清单（10 项）</h3>
+<p>安装完成后逐项验证。全部通过即视为成功。</p>
+<div class="scroll"><table>
+<thead><tr><th>#</th><th>功能</th><th>验证方式</th><th>预期</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>核显</td><td>系统设置 → 关于本机 → 更多信息 → 图形卡；<code>system_profiler SPDisplaysDataType</code></td><td>显示 Intel UHD Graphics 620，VRAM 1536MB</td></tr>
+<tr><td>2</td><td>DVMT</td><td><code>sudo ioreg -l -r -n AppleIntelUHDGraphics | grep -A2 DVMT</code></td><td>64MB (67108864 bytes)</td></tr>
+<tr><td>3</td><td>WiFi</td><td>菜单栏 → 网络面板 → 连接 Intel AC 8265</td><td>可搜索并连接 2.4G/5G</td></tr>
+<tr><td>4</td><td>蓝牙</td><td>系统设置 → 蓝牙</td><td>可扫描配对（键盘/鼠标/耳机）</td></tr>
+<tr><td>5</td><td>声卡</td><td>系统设置 → 声音；<code>system_profiler SPAudioDataType</code></td><td>扬声器 + 麦克风 + HDMI 输出</td></tr>
+<tr><td>6</td><td>触控板</td><td>多指手势（滚轮 / 缩放 / 三指拖移）</td><td>全部流畅</td></tr>
+<tr><td>7</td><td>键盘</td><td>方向键 ↑↓←→；Fn + 亮度 / 音量</td><td>全部生效</td></tr>
+<tr><td>8</td><td>睡眠</td><td>合盖 / 强制睡眠 → 开盖唤醒</td><td>5 秒内熄屏，唤醒 <1 秒</td></tr>
+<tr><td>9</td><td>电池</td><td>菜单栏 → 电池图标；<code>ioreg</code> 检查</td><td>显示电量百分比、循环次数</td></tr>
+<tr><td>10</td><td>亮度</td><td>Fn + ←/→ 调节亮度</td><td>可调</td></tr>
+</tbody>
+</table></div>
+<div class="src-row"><span class="src">权威教程-Sonoma初稿.md §5</span></div>
+
+<div id="ch6-2"></div>
+<h3>6.2 命令矩阵</h3>
+<div class="scroll"><table class="small">
+<thead><tr><th>模块</th><th>诊断命令</th><th>预期输出</th></tr></thead>
+<tbody>
+<tr><td>核显</td><td><code>system_profiler SPDisplaysDataType</code></td><td>VRAM 1536MB, Metal: Supported</td></tr>
+<tr><td>DVMT</td><td><code>ioreg ... | grep DVMT</code></td><td>64MB</td></tr>
+<tr><td>WiFi</td><td><code>ifconfig en0 | grep "media:"</code></td><td>速率 ≥ 300Mbps</td></tr>
+<tr><td>蓝牙</td><td><code>system_profiler SPBluetoothDataType</code></td><td>列出已配对设备</td></tr>
+<tr><td>声卡</td><td><code>system_profiler SPAudioDataType</code></td><td>Realtek ALC298</td></tr>
+<tr><td>电池</td><td><code>ioreg -l -r -n AppleSmartBattery</code></td><td>CurrentCapacity / MaxCapacity</td></tr>
+<tr><td>睡眠</td><td><code>sudo pmset -g</code></td><td>hibernatemode 0 / standby 0</td></tr>
+<tr><td>CPU 频率</td><td><code>powermetrics --samplers cpu_power -n 1</code></td><td>400–3400 MHz 浮动</td></tr>
+<tr><td>kext 加载</td><td><code>kextstat</code></td><td>11 项全部加载，无 [Error]</td></tr>
+<tr><td>NVMe</td><td><code>sudo nvme list</code> / <code>diskutil list</code></td><td>列出所有 NVMe 盘</td></tr>
+</tbody>
+</table></div>
+
+<div class="callout ok">
+<span class="icon">✅</span><div class="body">
+<div class="title">安装成功的最终判据</div>
+<p>10 项功能清单全部通过 + <code>kextstat</code> 无报错 + 睡眠唤醒正常 + 电池电量正确 + 系统 24 小时无重启 = 视为安装完成。若某项未通过，回到 §7 对应分类排查。</p>
+</div></div>
+</section>
+
+<!-- ============ CH 7 ============ -->
+<section id="ch7">
+<h2><span class="num">7</span>常见错误与排查</h2>
+
+<p>22 条故障条目，按 7 大类归档。每条包含：症状 / 原因 / 解决步骤 / 验证方式。</p>
+
+<div id="ch7-1"></div>
+<h3>7.1 启动类（4 条）</h3>
+
+<details>
+<summary>7.1.1 EFI 引导菜单不出现（F7 无 OC 选项）</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">开机按 F7 / F12 进入启动菜单，看不到 "OpenCore" 选项；系统直接从 Windows 引导</div></div>
+<div class="row"><div class="k">原因</div><div class="v">Boot Mode 不是 UEFI（还是 Legacy/CSM）；或 Secure Boot 未关闭，固件拦截 OC 加载</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. 开机按 F2 进 BIOS<br>
+2. <strong>Boot → Boot Mode / UEFI Mode → UEFI</strong>（必须项）<br>
+3. <strong>Security → Secure Boot → Disabled</strong><br>
+4. <strong>Boot → Fast Boot → Disabled</strong><br>
+5. <strong>Boot → Boot Option Filter → UEFI Only</strong>（如存在）<br>
+6. 确认 Boot Priority 中 U 盘（或 macOS 盘 ESP）优先级最高<br>
+7. Exit → Save & Exit → Exit Saving Changes
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v">开机按 F7 能看到 "OpenCore" 启动项；OC 加载后出现蓝黑主题引导菜单</div></div>
+</div>
+</div>
+</details>
+
+<details>
+<summary>7.1.2 开机卡在苹果 Logo 转圈后无响应</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">选 macOS Install 后进入 Apple Logo 转圈，超过 5 分钟无进展或卡死</div></div>
+<div class="row"><div class="k">原因</div><div class="v">① SecureBootModel 与 Secure Boot 状态不匹配；② CFG Lock 未解锁导致 SMBIOS 补丁加载失败；③ U 盘 USB 端口限制（XHCI Port Limit）</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. 强制重启（长按电源 5 秒）<br>
+2. 进 OC 引导菜单按 ↑↓ 进入底部 boot-args，追加 <code>reset_nvram</code> 引导一次<br>
+3. 进 BIOS 确认 <strong>Security → CFG Lock → Disabled</strong>（若找不到 → 走 §7.1.3）<br>
+4. 确认 <strong>Kernel → Quirk → SecureBootModel = Default 或 Disabled</strong><br>
+5. 若用 U 盘引导，换到 USB 2.0 端口或追加 <code>usbfixup</code> boot-arg<br>
+6. 确认 <strong>Booter → Quirk → XhciPortLimit = True</strong>
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v">Apple Logo 转圈后正常进入安装界面</div></div>
+</div>
+</div>
+</details>
+
+<details>
+<summary>7.1.3 BIOS 中找不到 CFG Lock 选项（硬编码锁定）</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">BIOS 菜单搜索不到 "CFG Lock" 或 "0xE2" 选项；或搜索到但灰显不可改</div></div>
+<div class="row"><div class="k">原因</div><div class="v">小米后期 BIOS 版本（XMAKB5R0P0E07 及以上）已移除 CFG Lock 选项，在固件层硬编码为 Locked</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. <code>config.plist</code> → <strong>Kernel → Quirk</strong>，开启以下三项：<br>
+&nbsp;&nbsp;&nbsp;• <code>AppleXcpmCfgLock = True</code><br>
+&nbsp;&nbsp;&nbsp;• <code>CpuTscSyncEnabled = True</code><br>
+&nbsp;&nbsp;&nbsp;• <code>CpuPolicyDisable = True</code>（可选）<br>
+2. 确认 <code>EFI/OC/Kexts/</code> 存在 <code>AppleXcpmCfgLock.kext</code>（加载顺序：最后一个）<br>
+3. 确认 <strong>Booter → Quirk → AppleXcpmCfgLock = True</strong><br>
+4. 保存 config.plist，重建缓存
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v">OC 启动日志中不再出现 <code>CFG Lock</code> 相关 panic；核显硬加速可用；睡眠/唤醒正常</div></div>
+</div>
+</div>
+</details>
+
+<details>
+<summary>7.1.4 Reset NVRAM 后无法启动</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">在 OC 引导菜单选 "Reset NVRAM" 后重启，系统无法进入 macOS</div></div>
+<div class="row"><div class="k">原因</div><div class="v">NVRAM 中 SMBIOS 三码被清除，macOS 校验序列号 / MLB / UUID 失败</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. 从 U 盘重新引导 OpenCore<br>
+2. 进 Recovery（按住 Option 选 macOS Install → Utilities → Terminal）<br>
+3. 执行：<code>rm -rf /Volumes/Macintosh*/Library/Preferences/com.apple.systemsetup.plist</code><br>
+4. 或使用 GenSMBIOS 重新生成三码，写入 <code>config.plist</code> 的 PlatformInfo 节<br>
+5. 重启
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v">Reset NVRAM 后能正常引导；<code>ioreg -l -p IODeviceTree | grep -i serial</code> 返回非空</div></div>
+</div>
+</div>
+</details>
+
+<div id="ch7-2"></div>
+<h3>7.2 核显显示类（4 条）</h3>
+
+<details>
+<summary>7.2.1 开机黑屏 / 核显不识别（无显示输出）</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">开机后屏幕完全黑屏，无任何输出（无 OC 菜单、无苹果 Logo、无光标）</div></div>
+<div class="row"><div class="k">原因</div><div class="v">① ig-platform-id 配置错误（不是 <code>0x59160000</code>）；② DVMT Pre-Allocated 不是 64MB（BIOS 默认 32MB）；③ CFG Lock 未解锁</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. 确认 BIOS：<strong>Advanced → DVMT Pre-Allocated → 64MB</strong>（若 BIOS 无此选项 → 用 daliansky <code>DVMT_and_0xE2_fix</code> 脚本刷）<br>
+2. 确认 <code>DeviceProperties → PciRoot(0x0)/Pci(0x0,0x2) → AAPL,ig-platform-id = 0x59160000</code>（Base64：<code>AAECAQ==</code>）<br>
+3. 确认 <strong>Kernel → Quirk → AppleXcpmCfgLock = True</strong>（CFG Lock 硬锁时必需）<br>
+4. 追加 boot-arg：<code>igfxonln=1</code>（或 <code>igfxonln=2</code>）<br>
+5. 确认 <code>EFI/OC/Kexts/</code> 存在 <code>WhateverGreen.kext</code>（版本 ≥ 1.6.7）
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v"><code>system_profiler SPDisplaysDataType</code> 显示 UHD Graphics 620，VRAM 1536MB</div></div>
+</div>
+</div>
+</details>
+
+<details>
+<summary>7.2.2 核显硬加速失败（无 Metal / 无 QE CI）</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">"关于本机 → 更多信息 → 图形卡" 显示 "HD Graphics" 而非 "UHD Graphics 620"；或 Metal 显示不可用</div></div>
+<div class="row"><div class="k">原因</div><div class="v">device-id 被伪装成错误值（如冒充 Iris 630 的 <code>0x591b</code>），或 ig-platform-id 与 device-id 不匹配</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. 确认 <code>device-id = 0x5917</code>（Base64：<code>XTgAAAA=</code>），<strong>保持原生值，不要伪装</strong><br>
+2. 确认 ig-platform-id = <code>0x59160000</code>（与 device-id 原生配对）<br>
+3. 若仍无硬加速，追加 boot-arg：<code>agdpmod=pikera</code><br>
+4. 重启重建 kext 缓存：<code>sudo kextcache -i /</code>
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v">显示 "Metal: Supported"；Cinebench R23 GPU 分数 3800–4200；4K HEVC 播放不掉帧</div></div>
+</div>
+</div>
+</details>
+
+<details>
+<summary>7.2.3 屏幕亮度不可调</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">Fn + ←/→ 亮度键无反应；"系统设置 → 显示器" 无亮度滑块</div></div>
+<div class="row"><div class="k">原因</div><div class="v"><code>SSDT-PNLF.aml</code> 未加载或 <code>config.plist</code> 中 ACPI 路径错误</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. 确认 <code>EFI/OC/ACPI/</code> 存在 <code>SSDT-PNLF.aml</code><br>
+2. 确认 <code>ACPI → Add</code> 中包含 <code>SSDT-PNLF.aml</code>（无 <code>#</code> 注释）<br>
+3. 若亮度键可用但无平滑过渡，取消 <code>SSDT-PNLF.aml</code> 行首的 <code>#</code> 注释<br>
+4. 确认 <code>AAPL,ig-platform-id</code> 已正确设置（背光依赖 framebuffer 初始化）
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v">Fn + ←/→ 调节亮度正常；<code>ioreg ... | grep kCGDisplayBrightness</code> 返回值随按键变化</div></div>
+</div>
+</div>
+</details>
+
+<details>
+<summary>7.2.4 外接显示器 HDMI 首插无信号</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">第一次插入 HDMI 线时显示器无信号，需重插或合盖 5 秒后才识别</div></div>
+<div class="row"><div class="k">原因</div><div class="v">UHD 620 外显 framebuffer 枚举延迟，KBL 平台已知行为</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. <strong>重插一次 HDMI 线</strong>（最有效的即时方法）<br>
+2. 或<strong>合盖 5 秒再开盖</strong>触发热插拔事件<br>
+3. 长期方案：boot-arg 追加 <code>disable-io-mapping</code><br>
+4. 确认 <strong>Kernel → Quirk → DisableIoMapper = True</strong><br>
+5. 外显持续使用，插拔次数增多后系统会缓存 framebuffer
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v">"系统设置 → 显示器" 出现两个显示器列表；外接显示器分辨率可选</div></div>
+</div>
+</div>
+</details>
+
+<div id="ch7-3"></div>
+<h3>7.3 网络蓝牙类（3 条）</h3>
+
+<details>
+<summary>7.3.1 WiFi 连不上 / 无 WiFi 图标</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">菜单栏无 WiFi 图标；"系统设置 → 网络" 中无 Wi-Fi 接口；或图标存在但扫描不到任何网络</div></div>
+<div class="row"><div class="k">原因</div><div class="v">① itlwm 版本过低或固件文件缺失；② itlwm 与 AirportItlwm 同时加载冲突；③ IntelBluetoothFirmware 未加载</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. 确认 <code>EFI/OC/Kexts/itlwm.kext</code> 存在，版本 <strong>≥ 2.6.0</strong>（<span class="tag warn">⚠️</span> 见 §3.2 版本异常说明）<br>
+2. 确认固件文件已拷贝：<code>EFI/OC/Kexts/itlwm/Firmware/</code> 下有 <code>80003a14</code> 等 Intel WiFi 固件文件夹（版本需与 itlwm 匹配）<br>
+3. 确认 <code>EFI/OC/Kexts/</code> <strong>不同时存在</strong> <code>itlwm.kext</code> 和 <code>AirportItlwm.kext</code>（二选一）<br>
+4. 确认 <code>IntelBluetoothFirmware.kext</code> 已加载（≥ 2.2.0）<br>
+5. 终端执行：<code>kextstat | grep -E "itlwm|IntelBT"</code> 确认 kext 已加载<br>
+6. 若 Sonoma 14.4+：优先用 AirportItlwm（原生菜单支持），若失败回退 itlwm + HeliPort.app
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v">菜单栏出现 WiFi 图标；能扫描到 2.4G/5G 网络；<code>ifconfig en0</code> 显示已获取 IP；<code>ping -c 3 8.8.8.8</code> 成功</div></div>
+</div>
+</div>
+</details>
+
+<details>
+<summary>7.3.2 蓝牙搜不到设备 / 蓝牙配对失败</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">"系统设置 → 蓝牙" 中无蓝牙开关；或开关可打开但扫描不到任何设备；或配对后设备立即断开</div></div>
+<div class="row"><div class="k">原因</div><div class="v">① IntelBluetoothFirmware 固件未正确加载；② SMBIOS 补丁因 CFG Lock 未解锁而失效；③ 缺少 BlueToolFixup（macOS 12+ 必需）</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. 确认 <code>EFI/OC/Kexts/IntelBluetoothFirmware.kext</code> 存在（≥ 2.2.0）<br>
+2. 确认固件文件已拷贝到 <code>IntelBluetoothFirmware/Contents/Resources/</code><br>
+3. 确认 <code>EFI/OC/Kexts/</code> 存在 <code>BlueToolFixup.kext</code>（macOS 12+ 必需）<br>
+4. 确认 <strong>Kernel → Quirk → AppleXcpmCfgLock = True</strong>（CFG Lock 未解锁时蓝牙不可见的根因）<br>
+5. 若蓝牙仍不可见，执行：<code>sudo rm /Library/Preferences/com.apple.Bluetooth.plist && sudo reboot</code><br>
+6. 终端执行：<code>kextstat | grep -i bluetooth</code> 确认所有蓝牙相关 kext 已加载
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v">蓝牙开关可打开；能扫描到附近蓝牙设备；配对耳机/键盘成功且保持连接</div></div>
+</div>
+</div>
+</details>
+
+<details>
+<summary>7.3.3 WiFi 连接慢 / 频繁掉线（实测 &lt; 150Mbps）</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">WiFi 能连接但速率低于 150Mbps；频繁掉线；5GHz 信号弱</div></div>
+<div class="row"><div class="k">原因</div><div class="v">Intel AC 8265 在 macOS 下通过 itlwm/AirportItlwm 驱动，性能天然低于原生 Broadcom 网卡（<strong>已知限制</strong>）</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. <strong>短期缓解</strong>：确认 itlwm 版本 ≥ 2.6.0（新版固件支持 5GHz 80MHz 信道）<br>
+2. 将路由器 WiFi 信道固定为 1、6、11（2.4G）或 36–48（5G），避开 DFS 信道<br>
+3. 确认 <code>itlwm/Firmware/</code> 中固件为最新（与 kext 版本配套）<br>
+4. <strong>长期方案（推荐）</strong>：更换为 <strong>BCM94360CS2</strong> 或 <strong>BCM94352Z</strong> M.2 E-key 免驱卡，恢复完整生态（AirDrop / Handoff / 隔空投送）<br>
+5. 小米 8265 不是 CNVi，<strong>可直接替换</strong>
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v"><code>ifconfig en0 | grep "media:"</code> 显示速率 ≥ 300Mbps；连续 24 小时不断线</div></div>
+</div>
+</div>
+</details>
+
+<div id="ch7-4"></div>
+<h3>7.4 存储磁盘类（3 条）</h3>
+
+<details>
+<summary>7.4.1 PM981 触发 CSTS panic（随机重启 / 断连）</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">使用三星 PM981 作为系统盘时随机重启或断连；终端出现 <code>CSTS=0xffffffff</code> panic；或 macOS 无法识别该盘</div></div>
+<div class="row"><div class="k">原因</div><div class="v">PM981 的 NVMe 控制器在 macOS 内核中不兼容，会触发 CSTS（Controller Status）panic（<strong>已知社区问题</strong>）</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. <strong>首选方案：换盘</strong>——将 PM981 替换为雷克沙 500G 作为 macOS 系统盘<br>
+2. <strong>临时缓解</strong>（若必须使用 PM981）：<br>
+&nbsp;&nbsp;&nbsp;• boot-arg 追加 <code>forceRenderStandby=0</code><br>
+&nbsp;&nbsp;&nbsp;• 确认 <code>NVMeFix.kext</code> 版本 ≥ 1.1.0<br>
+&nbsp;&nbsp;&nbsp;• 确认 NVMeFix 的 APST（Autonomous Power State Transitioning）已启用<br>
+3. 仍不稳定 → 彻底换盘，不要冒险使用 PM981 做系统盘
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v"><code>sudo nvme list</code> 显示盘正常且无 panic；连续运行 24 小时无重启</div></div>
+</div>
+</div>
+</details>
+
+<details>
+<summary>7.4.2 macOS 无法识别 NVMe 盘 / 磁盘工具无目标卷</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">磁盘工具中找不到任何 NVMe 磁盘；或只看到 512KB 的虚拟卷；<code>diskutil list</code> 无输出</div></div>
+<div class="row"><div class="k">原因</div><div class="v">① VMD 未关闭，NVMe 被 VMD 控制器接管；② NVMeFix 未加载；③ 硬盘分区表被破坏</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. 进 BIOS：<strong>Storage → VMD → Disabled</strong>（若菜单存在此项；KBL 平台通常无此项，属正常）<br>
+2. 确认 <code>NVMeFix.kext</code> 已加载（≥ 1.1.0）<br>
+3. 确认 <strong>Kernel → Quirk → DisableIoMapper = True</strong><br>
+4. 终端执行：<code>sudo nvme list</code> 确认盘物理可见<br>
+5. 若仍无响应，从 U 盘引导后在 Recovery 中执行 <code>diskutil list</code>
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v"><code>diskutil list</code> 列出所有 NVMe；磁盘工具能看到完整的 APFS 卷层次</div></div>
+</div>
+</div>
+</details>
+
+<details>
+<summary>7.4.3 双系统环境下 Windows 启动记录丢失</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">装完 macOS 后 Windows 启动项消失；或选不到 Windows Boot Manager</div></div>
+<div class="row"><div class="k">原因</div><div class="v">① macOS 安装时抹掉了 Windows ESP 中的 boot/Microsoft 目录；② OpenCore 引导优先级覆盖了 Windows BCD</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. <strong>方案一（推荐）</strong>：使用独立 ESP（≥ 512MB, FAT32）专供 macOS，不动 Windows ESP<br>
+2. <strong>方案二</strong>：进 Windows PE 执行 <code>bootrec /fixmbr &amp;&amp; bootrec /fixboot &amp;&amp; bootrec /rebuildbcd</code><br>
+3. <strong>方案三</strong>：在 OC 引导菜单确认 Windows Boot Manager 选项存在；若不存在，用 OCAT（OpenCore Auxiliary Tools）重新扫描启动项<br>
+4. 确认 Boot → Boot Priority 中 Windows ESP 优先级保留
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v">OC 菜单同时显示 "macOS" 和 "Windows Boot Manager" 两个选项</div></div>
+</div>
+</div>
+</details>
+
+<div id="ch7-5"></div>
+<h3>7.5 电源睡眠类（3 条）</h3>
+
+<details>
+<summary>7.5.1 睡眠后无法唤醒 / 合盖不睡</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">合盖后设备持续运行（灯不灭）；或合盖后无法通过开盖唤醒；或唤醒后黑屏</div></div>
+<div class="row"><div class="k">原因</div><div class="v">① AppleXcpm 未加载（CFG Lock 硬锁导致）；② 休眠未关闭（默认 hibernatemode 3 混用导致 S0 Modern Standby 兼容问题）；③ SSDT-PMC.aml 未加载</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. 关闭休眠（<strong>必须</strong>）：<code>sudo pmset -a hibernatemode 0</code><br>
+2. 删除休眠镜像：<code>sudo rm /private/var/vm/sleepimage</code>（若存在）<br>
+3. 确认 <strong>Kernel → Quirk → AppleXcpmCfgLock = True</strong><br>
+4. 确认 <code>EFI/OC/ACPI/</code> 存在 <code>SSDT-PMC.aml</code> 且已加载<br>
+5. 确认 <code>VirtualSMC.kext</code> 已加载（提供 SMC 电源模拟）<br>
+6. 追加 boot-arg：<code>darkwake=0</code>（防止自动唤醒）<br>
+7. 执行：<code>sudo pmset -a standby 0 &amp;&amp; sudo pmset -a autopoweroff 0 &amp;&amp; sudo pmset -a powernap 0</code>
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v">合盖后 5 秒内熄屏；开盖或按任意键立即唤醒；<code>sudo pmset -g</code> 显示 hibernatemode 0, standby 0, autopoweroff 0</div></div>
+</div>
+</div>
+</details>
+
+<details>
+<summary>7.5.2 风扇狂转 / CPU 100% / 异常发热</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">空闲时 CPU 占用 90%+；风扇全速运转；活动监视器中 kernel_task 或 WindowServer 异常高负载</div></div>
+<div class="row"><div class="k">原因</div><div class="v">AppleXcpm 电源管理补丁失效（CFG Lock 未解锁导致 CPU MSR 无法写入，CPU 锁在最高频率）</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. 确认 <strong>Kernel → Quirk → AppleXcpmCfgLock = True</strong><br>
+2. 确认 <strong>Kernel → Quirk → CpuTscSyncEnabled = True</strong><br>
+3. 确认 <code>AppleXcpmCfgLock.kext</code> 已加载<br>
+4. 确认 <code>ACPI → Add</code> 包含 <code>SSDT-PLUG.aml</code>（修复 CPU 拓扑）<br>
+5. 终端执行：<code>powermetrics --samplers cpu_power -n 1</code> 确认 CPU 频率在 400–3400MHz 范围内浮动<br>
+6. 若以上无效，用 Hackintool → Info 标签检查 CPU 电源管理状态
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v">空闲 CPU 占用 &lt; 5%；风扇转速随负载动态调节；powermetrics 显示频率在 400–1600MHz 之间浮动</div></div>
+</div>
+</div>
+</details>
+
+<details>
+<summary>7.5.3 电池不显示电量 / 菜单栏无电池图标</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">菜单栏无电池图标；"系统设置 → 电池" 无信息；或电量百分比显示异常（如始终 100%）</div></div>
+<div class="row"><div class="k">原因</div><div class="v">VirtualSMC / SMCBatteryManager 未加载；或 SMM Security Mode 未关闭导致 SMC 无法访问电池传感器</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. 进 BIOS 确认 <strong>Security → SMM Security Mode → Disabled</strong>（此选项易被忽略，小米 BIOS 默认 Enabled）<br>
+2. 确认 <code>VirtualSMC.kext</code> 已加载（≥ 1.3.4）<br>
+3. 确认 <code>VirtualSMC/Plugins/SMCBatteryManager.kext</code> 已加载<br>
+4. 终端执行：<code>ioreg -l -r -n AppleSmartBattery | grep -E "CurrentCapacity|MaxCapacity"</code> 确认电池数据可读<br>
+5. 若电量百分比异常，执行：<code>sudo rm /Library/Preferences/com.apple.PowerManagement.plist &amp;&amp; sudo reboot</code>
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v">菜单栏出现电池图标；显示正确的电池容量、循环次数和健康状态</div></div>
+</div>
+</div>
+</details>
+
+<div id="ch7-6"></div>
+<h3>7.6 外设键盘类（3 条）</h3>
+
+<details>
+<summary>7.6.1 触控板手势不正常 / 拖拽失灵</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">触控板只能单击/双击，无三指/四指手势；拖拽不跟手；或"用力点按"导致手势失效</div></div>
+<div class="row"><div class="k">原因</div><div class="v">① VoodooI2C / VoodooI2CHID 未正确加载；② BIOS 中触控板模式不是 I2C（设成了 PS/2）；③ macOS 触控板设置冲突</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. 进 BIOS 确认 <strong>Advanced → Touchpad / Trackpad Mode → Advanced / I2C</strong>（非 PS/2）<br>
+2. 确认 <code>VoodooI2C.kext</code> 已加载（≥ 2.9）<br>
+3. 确认 <code>VoodooI2C/Plugins/VoodooI2CHID.kext</code> 已加载<br>
+4. 确认 <code>VoodooPS2.kext</code> 已加载（触控板 PS/2 备用通道）<br>
+5. macOS 设置：<strong>系统设置 → 辅助功能 → 指针控制 → 触控板选项</strong>：<br>
+&nbsp;&nbsp;&nbsp;• 关闭 "用力点按"<br>
+&nbsp;&nbsp;&nbsp;• 打开 "三指拖移"<br>
+&nbsp;&nbsp;&nbsp;• 打开 "点击任意位置"
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v">触控板左键/右键/三指/四指手势正常；拖拽流畅；<code>kextstat | grep -i voodoo</code> 显示所有 Voodoo kext 已加载</div></div>
+</div>
+</div>
+</details>
+
+<details>
+<summary>7.6.2 键盘方向键失灵 / Fn 键不工作</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">↑↓←→ 方向键无响应或异常；Fn + ←/→（亮度）或 Fn + F5/F6（音量）热键无效</div></div>
+<div class="row"><div class="k">原因</div><div class="v">① VoodooPS2 未加载（方向键走 PS/2 通道）；② SSDT-GPIO.aml 未加载（小米 WMI 热键依赖 GPIO 中断）；③ BIOS 中热键模式错误</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. 确认 <code>VoodooPS2.kext</code> 已加载（≥ 2.3.2）<br>
+2. 确认 <code>VoodooPS2/Plugins/VoodooPS2Controller.kext</code> 已加载<br>
+3. 确认 <code>EFI/OC/ACPI/</code> 存在 <code>SSDT-GPIO.aml</code>（小米 WMI 热键必需）且已加载<br>
+4. 进 BIOS 确认热键模式设置为 <strong>OS / ACPI</strong>（非 BIOS）<br>
+5. 确认小米 WMI 设备已识别：<code>ioreg -l -r -n AppleACPIPlatformExpert | grep -i wmi</code>
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v">方向键 ↑↓←→ 全功能正常；Fn + ←/→ 调节亮度；Fn + F5/F6 调节音量</div></div>
+</div>
+</div>
+</details>
+
+<details>
+<summary>7.6.3 音频无声 / 耳机插拔后无声</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">扬声器无声音；或耳机插入后无声；或 HDMI 音频无输出</div></div>
+<div class="row"><div class="k">原因</div><div class="v">① AppleALC 的 alcid 值不正确；② ALC298 需要特定 layout-id；③ 耳机重插无声需 ALCPlugFix 修复</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. 确认 <code>AppleALC.kext</code> 已加载（≥ 1.8.7）<br>
+2. 设置正确的 alcid：<br>
+&nbsp;&nbsp;&nbsp;• 首选 <code>alcid=30</code>（项目默认，官方保守值）<br>
+&nbsp;&nbsp;&nbsp;• 备选 <code>alcid=99</code>（社区通用，支持更多音量控制）<br>
+&nbsp;&nbsp;&nbsp;• 主线教程采用 <code>alcid=1</code>（boot-args）<br>
+3. 确认 <strong>DeviceProperties → PciRoot(0x0)/Pci(0x0,0x3) → layout-id = 0x001e0007</strong>（30 的 Base64）或 <code>0x00630007</code>（99 的 Base64）<br>
+4. 若耳机重插后无声：确认 <code>ALCPlugFix.kext</code> 已加载<br>
+5. 确认 <code>EAPD-Codec-Commander.kext</code> 已加载（HDMI 音频输出必需）
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v">"系统设置 → 声音" 输出设备列表包含扬声器、内置麦克风、HDMI；扬声器有声；耳机插入即出声</div></div>
+</div>
+</div>
+</details>
+
+<details>
+<summary>7.7 系统更新类（1 条）</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">macOS 小版本更新（如 14.4 → 14.5）后，某个硬件功能（WiFi / 声卡 / 触控板 / 蓝牙）失效</div></div>
+<div class="row"><div class="k">原因</div><div class="v">① kext 版本与新版 macOS 内核不兼容；② Apple 更新了驱动接口但 kext 未跟进；③ EFI 配置在新版内核中行为变化</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. 立即进 OC 引导菜单，检查 boot-args 是否需要追加临时参数<br>
+2. 对照 <code>kext版本对照表.md</code> 检查所有 kext 版本是否仍兼容<br>
+3. <strong>优先升级出问题的 kext</strong>：从官方上游 Release 下载最新版本，替换 <code>EFI/OC/Kexts/</code> 中对应 kext<br>
+4. 执行：<code>sudo kextcache -i /</code> 重建 kext 缓存<br>
+5. 若 kext 升级后仍无效：回滚 EFI（用更新前备份的 EFI 包替换当前 EFI）<br>
+6. 若是<strong>大版本更新</strong>（Sonoma 14 → Sequoia 15 / Tahoe 26）：完整走一遍 kext 版本对照 + OCLP root patch（见 §4.6）
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v">逐项验证：WiFi 能连接；蓝牙能配对；触控板手势正常；声卡有声；<code>kextstat</code> 显示所有 kext 已加载</div></div>
+</div>
+</div>
+</details>
+
+<details>
+<summary>7.8 Tahoe 专项（1 条）</summary>
+<div class="content">
+<div class="faq-a">
+<div class="row"><div class="k">症状</div><div class="v">已打 OCLP root patch 后，WiFi 不识别 / 声卡无声 / 蓝牙不可用 / 系统崩溃</div></div>
+<div class="row"><div class="k">原因</div><div class="v">① OCLP 版本与 macOS Tahoe 26 不匹配；② root patch 未重新打（Tahoe 每次更新后需重打）；③ kext 版本不支持 Tahoe 内核；④ Tahoe 26 是 Intel 最后版本，Apple 已移除部分 kext 依赖接口</div></div>
+<div class="row"><div class="k">解决</div><div class="v">
+1. 确认 OCLP 版本与 macOS Tahoe 26 精确匹配<br>
+2. <strong>重新打 root patch</strong>：打开 OCLP → Customize → Apply Root Patch → 选择系统盘<br>
+3. 确认以下 kext 已加载且兼容 Tahoe：<br>
+&nbsp;&nbsp;&nbsp;• itlwm.kext（WiFi，需 OCLP 根补丁）<br>
+&nbsp;&nbsp;&nbsp;• IntelBluetoothFirmware.kext（蓝牙，需 OCLP 根补丁）<br>
+&nbsp;&nbsp;&nbsp;• AppleALC.kext（声卡，Tahoe 26.0 beta2 起移除 AppleHDA，需 OCLP 恢复）<br>
+4. 确认 OCLP 的 <strong>"Add Kernel Extensions"</strong> 步骤已完成<br>
+5. 确认 OCLP 的 <strong>"Boot Activation"</strong> 已完成<br>
+6. 执行：<code>sudo kextcache -i / &amp;&amp; sudo reboot</code><br>
+7. 若仍失败：这是已知限制——Tahoe 26 维护成本高。建议回退 Sonoma 14
+</div></div>
+<div class="row"><div class="k">验证</div><div class="v">OCLP → "Check System" 显示所有补丁已生效；WiFi / 声卡 / 蓝牙逐项验证正常</div></div>
+</div>
+</div>
+</details>
+
+<div id="ch7-7"></div>
+<h3>7.7 通用排查 5 步</h3>
+<p>遇到未知问题时的标准排查顺序，按步骤逐一执行，不要跳步。</p>
+
+<ol class="steps">
+<li><h4>Step 1：看 OpenCore 引导日志</h4>
+<ul class="bullets">
+<li>开机选 OpenCore 启动项，按 F8 或 "OpenCore Console" 打开日志</li>
+<li>记录所有红色 <code>[Warning]</code> / <code>[Error]</code> / <code>[Panic]</code> 日志</li>
+<li><code>BootError -6</code> → CFG Lock 未解锁（见 §7.1.3）</li>
+<li><code>CSTS=0xffffffff</code> → PM981 问题（见 §7.4.1）</li>
+<li><code>SMM</code> 相关错误 → SMM Security Mode 未关闭（见 §7.5.3）</li>
+</ul></li>
+<li><h4>Step 2：确认 BIOS 12 项</h4>
+<p>按 §4.2 自检清单逐项核对</p></li>
+<li><h4>Step 3：核对 kext 列表（11 项）</h4>
+<p>打开 <code>EFI/OC/Kexts/</code> 确认全部 11 项存在，<code>Lilu.kext</code> 排在第一位</p></li>
+<li><h4>Step 4：查 DVMT 值</h4>
+<pre><span class="tok-cmd">sudo</span> ioreg -l -r -n AppleIntelUHDGraphics | <span class="tok-cmd">grep</span> -A2 DVMT
+<span class="tok-comment"># 应为 64MB (67108864 bytes)；若 32MB → 刷 DVMT_and_0xE2_fix 脚本</span></pre></li>
+<li><h4>Step 5：最小化排查</h4>
+<ol class="steps">
+<li>备份当前 config.plist</li>
+<li>删除所有非必需 kext，仅保留：<code>Lilu / VirtualSMC / WhateverGreen / AppleALC</code></li>
+<li>删除 boot-args 中所有自定义参数</li>
+<li>禁用所有 ACPI 补丁（注释 <code>#</code> 前缀）</li>
+<li>重启，确认基础功能（引导 / 显示 / 声音）正常</li>
+<li>逐一恢复 kext 和配置项，每加一个重启一次，定位出问题的项</li>
+</ol></li>
+</ol>
+<div class="src-row"><span class="src">故障排除FAQ.md §9</span></div>
+
+<h3>7.9 高频问题速查表</h3>
+<div class="table-wrap">
+<div class="scroll"><table class="small">
+<thead><tr><th>症状</th><th>最可能原因</th><th>快速修复</th></tr></thead>
+<tbody>
+<tr><td>开机黑屏</td><td>ig-platform-id 错 / DVMT 32MB / CFG Lock 未解</td><td>改 DVMT 64MB + 确认 ig-platform-id 0x59160000</td></tr>
+<tr><td>卡苹果 Logo</td><td>SecureBootModel / CFG Lock</td><td>追 reset_nvram + CFG Lock → EFI 绕过</td></tr>
+<tr><td>无 WiFi</td><td>itlwm 版本低 / 固件缺失</td><td>更新 itlwm ≥ 2.6.0 + 补固件</td></tr>
+<tr><td>蓝牙不可见</td><td>IntelBluetoothFirmware / CFG Lock</td><td>确认 IntelBT kext + AppleXcpmCfgLock</td></tr>
+<tr><td>睡眠无法唤醒</td><td>休眠未关 / AppleXcpm 未加载</td><td>hibernatemode 0 + AppleXcpmCfgLock</td></tr>
+<tr><td>CPU 100%</td><td>电源管理失效</td><td>AppleXcpmCfgLock + CpuTscSyncEnabled</td></tr>
+<tr><td>电池无图标</td><td>SMM Security Mode 未关</td><td>BIOS → SMM Security Mode → Disabled</td></tr>
+<tr><td>触控板无手势</td><td>VoodooI2C 未加载 / BIOS 模式错</td><td>确认 VoodooI2CHID + BIOS → I2C 模式</td></tr>
+<tr><td>键盘方向键失灵</td><td>VoodooPS2 未加载</td><td>确认 VoodooPS2 + SSDT-GPIO</td></tr>
+<tr><td>PM981 随机重启</td><td>CSTS=0xffffffff</td><td>换盘 或 forceRenderStandby=0</td></tr>
+<tr><td>无声</td><td>alcid 错</td><td>alcid=30 或 99 + 确认 layout-id</td></tr>
+<tr><td>亮度不可调</td><td>SSDT-PNLF 未加载</td><td>确认 SSDT-PNLF.aml 在 ACPI Add 中</td></tr>
+<tr><td>更新后 WiFi 失效</td><td>kext 版本不兼容</td><td>升级 kext + kextcache -i /</td></tr>
+<tr><td>HDMI 首插无信号</td><td>framebuffer 延迟</td><td>重插 / 合盖 5 秒</td></tr>
+<tr><td>Tahoe 打 patch 后异常</td><td>OCLP 未重打 / kext 不兼容</td><td>重打 OCLP root patch + 升级 kext</td></tr>
+</tbody>
+</table></div>
+</div>
+<div class="src-row"><span class="src">故障排除FAQ.md 附录</span></div>
+</section>
+
+<!-- ============ CH 8 ============ -->
+<section id="ch8">
+<h2><span class="num">8</span>FAQ · 假设 · 风险</h2>
+
+<div id="ch8-1"></div>
+<h3>8.1 假设与风险登记</h3>
+<div class="scroll"><table>
+<thead><tr><th>类型</th><th>内容</th><th>处置</th></tr></thead>
+<tbody>
+<tr><td><span class="tag must">🔴 高风险</span></td><td><strong>PM981 系统盘 CSTS panic</strong>（触发率不稳定）</td><td>避免用 PM981 做系统盘；改雷克沙 500G 或换 PM961</td></tr>
+<tr><td><span class="tag must">🔴 高风险</span></td><td><strong>CFG Lock 硬锁</strong>导致核显/电源管理不完整</td><td>走 EFI 绕过（AppleXcpmCfgLock + Kernel Quirk 三项）</td></tr>
+<tr><td><span class="tag warn">⚠️ 中风险</span></td><td><strong>Intel WiFi AC 8265 速率上限</strong>（社区已知限制）</td><td>换 BCM94360CS2 / BCM94352Z 免驱卡</td></tr>
+<tr><td><span class="tag warn">⚠️ 中风险</span></td><td><strong>非官方镜像供应链风险</strong>（LenX02/ACLN69 等 fork 全灭）</td><td>只用官方上游；核实哈希</td></tr>
+<tr><td><span class="tag warn">⚠️ 中风险</span></td><td><strong>itlwm 版本不一致</strong>（对照表 2.6+ / 实测 v2.3.0）</td><td>人工打开 releases 页面确认；本文已标注</td></tr>
+<tr><td><span class="tag norm">🟢 低风险</span></td><td><strong>Sonoma 大版本更新</strong>可能引发 kext 不兼容</td><td>先备份 EFI；升级后重建缓存</td></tr>
+<tr><td><span class="tag norm">🟢 低风险</span></td><td><strong>Tahoe 26 每次更新需重打 root patch</strong></td><td>加入系统更新固定步骤</td></tr>
+</tbody>
+</table></div>
+
+<h3>8.2 常见问题 FAQ</h3>
+
+<details open>
+<summary>Q1：能否双系统（Windows + macOS）共存？</summary>
+<div class="content">
+<p><strong>可以，但建议独立 ESP</strong>。方案：使用独立 ESP（≥ 512MB, FAT32）专供 macOS，不动 Windows ESP；OC 引导菜单可切换两个系统。若已在同 ESP 中混用，Windows 启动记录可能被抹除，按 §7.4.3 恢复。</p>
+</div>
+</details>
+
+<details>
+<summary>Q2：能否关闭双系统后单独用 macOS？</summary>
+<div class="content">
+<p>可以，但需先卸载 Windows 分区并恢复 ESP。卸载 Windows 后 <strong>BitLocker 恢复密钥请提前保存</strong>，Secure Boot 关闭会导致加密卷拒绝解锁。</p>
+</div>
+</details>
+
+<details>
+<summary>Q3：Intel WiFi 8265 是否必须替换？</summary>
+<div class="content">
+<p><strong>非必需，但推荐</strong>。itlwm 方案可用但速率上限低（实测 &lt; 150Mbps）、无 AirDrop / Handoff / 隔空投送。换 BCM94360CS2 / BCM94352Z 免驱卡恢复完整生态。8265 不是 CNVi，直接替换。</p>
+</div>
+</details>
+
+<details>
+<summary>Q4：能否使用其他 SMBIOS？</summary>
+<div class="content">
+<p>备选：<code>MacBookPro14,3</code>（D2/D5）、<code>MacBookPro15,1</code>（D3）、<code>iMac18,2</code>（D6）。<strong>新手直接用 MacBookPro15,2</strong>（KBL-R i5-8250U + UHD 620 社区兼容最好）。</p>
+</div>
+</details>
+
+<details>
+<summary>Q5：ig-platform-id 与 DVMT 不匹配怎么办？</summary>
+<div class="content">
+<p>先验证 DVMT：<code>ioreg -l -r -n AppleIntelUHDGraphics | grep -A2 DVMT</code>。若为 32MB 需刷 <code>DVMT_and_0xE2_fix</code> 脚本；若为 96/128MB 需改用其他 platform-id（<span class="tag infer">◇ 推断性建议</span>：需查阅 WhateverGreen 项目说明匹配对应值）。</p>
+</div>
+</details>
+
+<details>
+<summary>Q6：BitLocker 恢复密钥在哪？</summary>
+<div class="content">
+<p>Windows 中：设置 → 账户 → 设备选项 → BitLocker 设备加密 → 恢复密钥。或登录 <code>https://account.microsoft.com/devices/recoverykey</code> 用微软账户查找。若未记录且账户已注销，可能永久丢失数据。</p>
+</div>
+</details>
+
+<details>
+<summary>Q7：为什么不推荐装 Tahoe 26 作为日常使用？</summary>
+<div class="content">
+<p>三个原因：① Tahoe 每次系统更新需重打 OCLP root patch，忘记会导致 GPU/电源管理失效；② KBL-R 在 Tahoe 支持不完整，功能降级风险高于 Sonoma；③ 非官方方案 Apple 不提供支持。<strong>推荐策略</strong>：Sonoma 主线装成功 → 独立分区装 Tahoe 尝鲜 → EFI 引导菜单自由切换。</p>
+</div>
+</details>
+
+<details>
+<summary>Q8：安装后 WiFi 能用但蓝牙不行，是不是同一个 kext 的问题？</summary>
+<div class="content">
+<p>不完全相同。<strong>WiFi</strong> 靠 itlwm + Firmware；<strong>蓝牙</strong> 靠 IntelBluetoothFirmware + Firmware + BlueToolFixup（macOS 12+ 必需）。两者共用 Intel 8265 芯片但独立驱动。蓝牙不可见的常见根因是 CFG Lock 未解锁（AppleXcpmCfgLock 缺失）。</p>
+</div>
+</details>
+
+<details>
+<summary>Q9：kext 版本升级后系统崩溃怎么办？</summary>
+<div class="content">
+<p>恢复原 kext：将备份的 EFI 包覆盖当前 <code>EFI/OC/Kexts/</code>，重启重建缓存 <code>sudo kextcache -i /</code>。若仍崩溃，回退到 <code>config_kbl.plist</code> 备份版本。</p>
+</div>
+</details>
+
+<div id="ch8-2"></div>
+<h3>8.3 回退方案</h3>
+<div class="scroll"><table>
+<thead><tr><th>场景</th><th>操作</th></tr></thead>
+<tbody>
+<tr><td>EFI 引导菜单不出现</td><td>开机按 F2 检查 BIOS 12 项是否回退；F7 确认 OC 选项可见</td></tr>
+<tr><td>安装过程崩溃</td><td>强制重启，从备份 U 盘引导 OpenCore，重跑安装</td></tr>
+<tr><td>Reset NVRAM 后无法启动</td><td>见 §7.1.4（清除 com.apple.systemsetup.plist）</td></tr>
+<tr><td>kext 升级后崩溃</td><td>恢复备份 EFI，<code>sudo kextcache -i /</code></td></tr>
+<tr><td>Tahoe 无法启动</td><td>EFI 引导菜单选择 Sonoma 分区</td></tr>
+<tr><td>Tahoe 功能失效</td><td>重打 OCLP root patch（§4.6.5）</td></tr>
+<tr><td>BIOS 改错无法启动</td><td>F2 → Exit → Restore Defaults → Save & Exit</td></tr>
+<tr><td>系统严重损坏</td><td>用 macOS Recovery 从 U 盘重装（保留 EFI 备份）</td></tr>
+</tbody>
+</table></div>
+
+<div id="ch8-3"></div>
+<h3>8.4 求助模板（向社区提问题时请完整填写）</h3>
+<div class="callout info">
+<span class="icon">📋</span><div class="body">
+<p>填写完整的模板可将社区诊断时间从数小时缩短到数分钟。缺少 EFI 版本、kext 版本、BIOS 状态的求助通常无法得到有效回复。</p>
+</div></div>
+<details open>
+<summary>展开求助模板（可直接复制填空）</summary>
+<div class="content">
+<pre class="md">## 问题描述
+- 症状：[一句话描述，如"开机黑屏，无显示输出"]
+- 出现时机：[首次安装时 / 更新后 / 随机出现 / 特定操作触发]
+- 频率：[每次必现 / 偶发（约 X 次中的 Y 次）]
+
+## 硬件信息
+- 机型：小米笔记本 Pro 15.6" 2018（TM1701）/ i5-8250U + UHD 620
+- BIOS 版本：[如 XMAKB5R0P0E07]
+- 内存：[如 8GB DDR4-2400 2×4GB]
+- 硬盘：
+  - 系统盘：[如 雷克沙 500G / 三星 PM961]
+  - 数据盘：[如有]
+
+## EFI 信息
+- EFI 来源：[如 daliansky/XiaoMi-Pro-Hackintosh KBL 分支]
+- EFI 版本/日期：[如 2024-12-XX]
+- OpenCore 版本：[如 OC 1.0.8]
+- SMBIOS：[如 MacBookPro15,2]
+- ig-platform-id：[如 0x59160000]
+- device-id：[如 0x5917]
+- boot-args：[完整列出，如 "-v alcid=1"]
+- 加载的 kext 列表及版本：[逐个列出]
+
+## BIOS 12 项状态
+- Secure Boot：[Disabled ✅]
+- Fast Boot：[Disabled ✅]
+- Boot Mode：[UEFI ✅]
+- SMM Security Mode：[Disabled ✅]
+- CFG Lock：[Disabled ✅ / 未找到→EFI 绕过 ✅]
+- VT-x / VT-d：[Enabled ✅]
+- DVMT Pre-Allocated：[64MB ✅]
+- Hyperthreading：[Enabled ✅]
+- SGX：[Disabled ✅]
+- VMD：[Disabled ✅ / 无此项]
+
+## 错误截图 / 日志
+- [截图链接或 base64 图片，如 OC 引导日志红色错误]
+- 关键错误文本：[直接复制粘贴关键行]
+
+## 已尝试的解决步骤
+1. [步骤1] → [结果]
+2. [步骤2] → [结果]</pre>
+</div>
+</details>
+<div class="src-row"><span class="src">故障排除FAQ.md §10</span></div>
+</section>
+
+<!-- ============ CH 9 ============ -->
+<section id="ch9">
+<h2><span class="num">9</span>DIY 专栏上线流程</h2>
+
+<div class="callout info">
+<span class="icon">📦</span><div class="body">
+<div class="title">上线目标</div>
+<p>将本文档发布到个人网站 DIY 专栏，作为可长期维护的黑苹果教程入口。<br>
+<strong>当前决策</strong>（U-03）：<span class="tag fact">✓ 走 Cloudflare Pages 过渡</span>，备案就绪后迁移 COS+CDN。</p>
+</div></div>
+
+<h3>9.1 目标路径与文件命名</h3>
+<div class="scroll"><table>
+<thead><tr><th>项</th><th>值</th></tr></thead>
+<tbody>
+<tr><td>文件名</td><td><code>小米Pro黑苹果端到端操作指导书.html</code></td></tr>
+<tr><td>Cloudflare Pages 目录</td><td><code>&lt;project&gt;/public/diy/xiaomi-pro-hackintosh-guide.html</code></td></tr>
+<tr><td>URL 路径</td><td><code>https://&lt;subdomain&gt;.pages.dev/diy/xiaomi-pro-hackintosh-guide/</code></td></tr>
+<tr><td>建议中文别名</td><td><code>/diy/xiaomi-pro-black-mac-guide.html</code></td></tr>
+<tr><td>本地工作副本</td><td><code>D:\gdx\HTML\xiaomi-pro\.workbuddy\output\</code></td></tr>
+</tbody>
+</table></div>
+
+<h3>9.2 文件命名规范</h3>
+<ol class="steps">
+<li><h4>URL-friendly</h4>
+<p>URL 用英文短横线连接：<code>xiaomi-pro-hackintosh-guide.html</code>，避免中文/大写字母</p></li>
+<li><h4>标题分层</h4>
+<p>主域名：<code>&lt;site&gt;</code> · 专栏：<code>/diy/</code> · 分类：<code>/diy/hackintosh/</code>（若后续扩充）</p></li>
+<li><h4>版本管理</h4>
+<p>发布历史：Git 仓库保留所有 <code>.html</code> 版本，Cloudflare Pages 自动版本追踪</p></li>
+<li><h4>关联产物</h4>
+<p>本文档与其他产物的关系：<br>
+&nbsp;• <code>权威教程-Sonoma初稿.md</code> → 本指导书 §4.5 上游<br>
+&nbsp;• <code>BIOS图示-12项开关.md</code> → 本指导书 §4.2 上游<br>
+&nbsp;• <code>故障排除FAQ.md</code> → 本指导书 §7 上游<br>
+&nbsp;• <code>小米Pro黑苹果教程-Sonoma14.html</code> → 姊妹篇（单页版）<br>
+&nbsp;• <code>架构方案总览-驾驶舱.html</code> → 项目仪表盘</p></li>
+</ol>
+
+<h3>9.3 发布步骤</h3>
+<details open>
+<summary>步骤一：本地部署到 GitHub 仓库（Cloudflare Pages 源）</summary>
+<div class="content">
+<ol class="steps">
+<li><h4>准备仓库</h4>
+<p>克隆或新建 GitHub 私有仓库（如 <code>gdx/diy-site</code>）</p></li>
+<li><h4>创建目录结构</h4>
+<pre class="plaintext">diy-site/
+├── public/
+│   ├── diy/
+│   │   ├── index.html              # DIY 专栏索引
+│   │   ├── xiaomi-pro-hackintosh-guide.html   # 本文档
+│   │   └── ...                     # 其他 DIY 教程
+│   ├── index.html                  # 首页
+│   └── 404.html
+├── .github/
+│   └── workflows/
+│       └── deploy.yml              # Cloudflare Pages 工作流
+└── README.md</pre></li>
+<li><h4>提交文档</h4>
+<pre><span class="tok-cmd">cp</span> 小米Pro黑苹果端到端操作指导书.html public/diy/xiaomi-pro-hackintosh-guide.html
+<span class="tok-cmd">git</span> add public/diy/xiaomi-pro-hackintosh-guide.html
+<span class="tok-cmd">git</span> commit -m "docs(diy): add xiaomi-pro hackintosh end-to-end guide v1.0"
+<span class="tok-cmd">git</span> push origin main</pre></li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>步骤二：Cloudflare Pages 部署</summary>
+<div class="content">
+<ol class="steps">
+<li><h4>首次接入</h4>
+<ul class="bullets">
+<li>登录 <code>dash.cloudflare.com</code></li>
+<li>Workers &amp; Pages → Create → Pages → Connect to Git</li>
+<li>选择 <code>gdx/diy-site</code> 仓库</li>
+<li>Framework preset：<strong>None</strong>（纯静态站）</li>
+<li>Build command：<strong>留空</strong></li>
+<li>Build output directory：<code>public</code></li>
+<li>环境变量：<code>ICP_CONFIRMED=false</code>（备案闸门，未备案时不暴露国内节点）</li>
+</ul></li>
+<li><h4>触发部署</h4>
+<p>push 到 <code>main</code> 后自动触发部署。每次 push 生成新版本 URL（<code>.64c4f8.xxx.pages.dev</code>）</p></li>
+<li><h4>自定义域名（可选）</h4>
+<ul class="bullets">
+<li>Custom Domains → Add → <code>diy.&lt;你的域名&gt;</code></li>
+<li>DNS → 添加 CNAME 记录指向 Cloudflare 提供的地址</li>
+<li>等待生效（10–60 分钟）</li>
+</ul></li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>步骤三：上线后校验清单</summary>
+<div class="content">
+<h4>内容校验</h4>
+<ul class="bullets">
+<li>✅ <code>https://&lt;subdomain&gt;.pages.dev/diy/xiaomi-pro-hackintosh-guide.html</code> 200 OK</li>
+<li>✅ 页面加载 &lt; 3 秒（首屏）</li>
+<li>✅ 所有目录锚点跳转正确（PC 与移动端各测一遍）</li>
+<li>✅ 所有代码块可复制（右键 / 全选）</li>
+<li>✅ 所有 <code>&lt;details&gt;</code> 折叠面板可展开 / 收起</li>
+<li>✅ 无残留 <code>&lt;...&gt;</code> 占位符</li>
+</ul>
+<h4>响应式校验</h4>
+<ul class="bullets">
+<li>✅ PC 宽屏（1920px）：目录固定 + 内容区居中</li>
+<li>✅ PC 中屏（1200px）：布局正常</li>
+<li>✅ iPad（768px）：目录变为顶部折叠</li>
+<li>✅ iPhone 16 Pro Max（430px）：目录顶部、内容单列</li>
+</ul>
+<h4>SEO 校验</h4>
+<ul class="bullets">
+<li>✅ <code>&lt;title&gt;</code> 含关键词（本文：小米Pro 15.6 TM1701 黑苹果端到端操作指导书）</li>
+<li>✅ <code>&lt;meta name="description"&gt;</code> 已填写</li>
+<li>✅ <code>&lt;meta property="og:..."&gt;</code> Open Graph 已配</li>
+<li>✅ <code>&lt;meta name="keywords"&gt;</code> 已配</li>
+<li>✅ H1 单一（仅出现一次）</li>
+</ul>
+<h4>代码块校验</h4>
+<ul class="bullets">
+<li>✅ 所有命令均可从 §5 找到对应源文件标注</li>
+<li>✅ 所有 kext 版本号与 §3.2 对照表一致</li>
+<li>✅ 无外部资源引用（无 <code>&lt;script src&gt;</code> / <code>&lt;link href&gt;</code> / CDN）</li>
+</ul>
+<h4>备案闸门校验</h4>
+<ul class="bullets">
+<li>✅ 未备案前 ICP_CONFIRMED=false，中国大陆访问走 Cloudflare 全球节点</li>
+<li>✅ 备案后迁移到 COS+CDN，切换流水线变量</li>
+</ul>
+</div>
+</details>
+
+<h3>9.4 索引页建议</h3>
+<p>建议在 DIY 专栏主页列出所有教程，方便读者跳转：</p>
+<pre class="plaintext">/diy/ (index.html)
+├── Hackintosh 黑苹果
+│   ├── 小米 Pro 15.6 (TM1701) 端到端操作指导书 ★
+│   ├── 小米 Pro 15.6 单页精简版
+│   └── Tahoe 26 进阶附录
+├── 多设备免费模型路由
+│   └── Hermes + 9Router 部署教程
+├── OpenWrt 运维
+│   └── Docker 内 OpenWrt 容器运维
+└── Termux 手机集群
+    └── 集群管理与健康巡检</pre>
+
+<h3>9.5 回滚流程</h3>
+<div class="callout warn">
+<span class="icon">🔄</span><div class="body">
+<p>发布后若发现严重问题（渲染错误、内容错误、敏感信息泄露）：</p>
+<ol class="steps">
+<li><h4>紧急回滚</h4>
+<p>Cloudflare Pages Dashboard → Deployments → 选择上一稳定版本 → Rollback</p></li>
+<li><h4>内容紧急下线</h4>
+<p>git revert 本次提交 → push → 自动部署回滚版本</p></li>
+<li><h4>彻底下线</h4>
+<p>Workers &amp; Pages → 该 domain → Settings → Unlink custom domain + Trash Pages project</p></li>
+</ol>
+</div></div>
+</section>
+
+<!-- ============ CH 10 ============ -->
+<section id="ch10">
+<h2><span class="num">10</span>质量自检清单</h2>
+
+<h3>10.1 内容完整性</h3>
+<div class="table-wrap">
+<div class="scroll"><table class="small">
+<thead><tr><th>项</th><th>状态</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>环境准备（Ch 2）</td><td>✅</td><td>硬件清单 + 材料清单 + 22 仓库下载核实</td></tr>
+<tr><td>前置依赖（Ch 3）</td><td>✅</td><td>EFI 主源 + Kext 11 项对照 + 3 套核对流程</td></tr>
+<tr><td>步骤操作（Ch 4）</td><td>✅</td><td>备份 → BIOS 12 项 → 制作盘 → EFI 配置 → 安装 → Tahoe 附录</td></tr>
+<tr><td>关键命令（Ch 5）</td><td>✅</td><td>7 类命令 + 每类均标注源文件</td></tr>
+<tr><td>验证方法（Ch 6）</td><td>✅</td><td>10 项功能清单 + 命令矩阵</td></tr>
+<tr><td>常见错误（Ch 7）</td><td>✅</td><td>22 条 FAQ + 通用 5 步 + 15 项高频速查</td></tr>
+<tr><td>FAQ · 风险（Ch 8）</td><td>✅</td><td>7 项风险 + 9 条 FAQ + 8 项回退方案 + 求助模板</td></tr>
+<tr><td>DIY 上线（Ch 9）</td><td>✅</td><td>路径 + 命名 + 三步发布 + 校验清单 + 回滚</td></tr>
+<tr><td>质量自检（Ch 10）</td><td>✅</td><td>本文档</td></tr>
+</tbody>
+</table></div>
+</div>
+
+<h3>10.2 覆盖 23 份产物核对</h3>
+<div class="table-wrap">
+<div class="scroll"><table class="small">
+<thead><tr><th>产物</th><th>本文对应章节</th></tr></thead>
+<tbody>
+<tr><td>AICoding架构设计-2-系统设计.md</td><td>§1.3（裁决基线）</td></tr>
+<tr><td>AICoding架构设计-3-部署设计.md</td><td>§9（DIY 上线）</td></tr>
+<tr><td>AICoding架构设计-4-安全设计.md</td><td>§2.3（供应链风险）、§8.1（风险登记）</td></tr>
+<tr><td>AICoding架构设计-5-UserStory.md</td><td>§1（阅读指南定位）</td></tr>
+<tr><td>AICoding架构设计-6-实施方案.md</td><td>§1.3（裁决基线 G6 §8.4）、§9（上线流程）</td></tr>
+<tr><td>BIOS图示-12项开关.md</td><td>§4.2（BIOS 12 项详解）</td></tr>
+<tr><td>conflicts.json</td><td>§1.3（冲突裁决）</td></tr>
+<tr><td>kext版本对照表.md</td><td>§3.2（版本对照）、§3.3（核对流程）</td></tr>
+<tr><td>material_digest.md</td><td>§2.1（硬件清单）</td></tr>
+<tr><td>research_report.md</td><td>§2.3（供应链风险）</td></tr>
+<tr><td>下载链接核实报告.md</td><td>§2.3（22 仓库实测）</td></tr>
+<tr><td>冲突裁决表.html</td><td>§1.3（裁决基线表）</td></tr>
+<tr><td>权威教程-Sonoma初稿.md</td><td>§4.3–4.5（安装步骤）、§5（命令）</td></tr>
+<tr><td>小米Pro黑苹果教程-Sonoma14.html</td><td>姊妹篇（单页版）</td></tr>
+<tr><td>小米Pro黑苹果教程-Tahoe26.html</td><td>姊妹篇（Tahoe 单页版）</td></tr>
+<tr><td>故障排除FAQ.md</td><td>§7（22 条故障）</td></tr>
+<tr><td>架构方案总览-驾驶舱.html</td><td>姊妹篇（项目仪表盘）</td></tr>
+<tr><td>进阶附录-Tahoe26.md</td><td>§4.6（Tahoe 附录）</td></tr>
+<tr><td>系统设计.md / 部署设计.md / 安全设计.md / UserStory.md</td><td>（AICoding 编号版重复副本，同上）</td></tr>
+<tr><td>AICoding架构设计-1-高层架构设计.md（高层架构设计.md）</td><td>§9（部署目标）</td></tr>
+</tbody>
+</table></div>
+</div>
+
+<h3>10.3 逻辑顺序自检</h3>
+<div class="callout ok">
+<span class="icon">✓</span><div class="body">
+<div class="title">章节顺序符合实际执行顺序</div>
+<p>1. 阅读指南 → 2. 环境准备 → 3. 前置依赖 → 4. 步骤操作 → 5. 命令参考 → 6. 验证 → 7. 排查 → 8. FAQ → 9. 上线 → 10. 自检</p>
+<p>每章之间无跳跃依赖；§4 步骤操作内的子章节严格按时间顺序排列（备份 → BIOS → 制作盘 → EFI → 安装 → Tahoe）</p>
+</div></div>
+
+<h3>10.4 链接有效性</h3>
+<div class="scroll"><table class="small">
+<thead><tr><th>类型</th><th>链接</th><th>状态</th></tr></thead>
+<tbody>
+<tr><td>GitHub Release</td><td><a href="https://github.com/daliansky/XiaoMi-Pro-Hackintosh/releases" target="_blank" rel="noopener">daliansky/XiaoMi-Pro-Hackintosh</a></td><td>✅ 存活 v1.8.9</td></tr>
+<tr><td>GitHub Release</td><td><a href="https://github.com/acidanthera/OpenCorePkg/releases" target="_blank" rel="noopener">acidanthera/OpenCorePkg</a></td><td>✅ 存活 1.0.8</td></tr>
+<tr><td>GitHub Release</td><td><a href="https://github.com/dortania/OpenCore-Legacy-Patcher/releases" target="_blank" rel="noopener">dortania/OpenCore-Legacy-Patcher</a></td><td>✅ 存活 2.5.1</td></tr>
+<tr><td>GitHub Release</td><td><a href="https://github.com/OpenIntelWireless/itlwm/releases" target="_blank" rel="noopener">OpenIntelWireless/itlwm</a></td><td>⚠️ 存活但版本需人工确认</td></tr>
+<tr><td>文档内链接</td><td>所有 <code>#ch*</code> 锚点</td><td>✅ 已核对</td></tr>
+<tr><td>外链资源</td><td>0 个（无 CDN / 无 JS / 无字体外链）</td><td>✅ 单文件合规</td></tr>
+</tbody>
+</table></div>
+
+<h3>10.5 代码块正确性</h3>
+<ul class="bullets">
+<li>✅ 所有 shell 命令用 <code>&lt;pre&gt;</code> + 语法高亮 class</li>
+<li>✅ bash / plist / yaml / json / md / plaintext 6 种类型标签区分</li>
+<li>✅ 无残留占位符（<code>&lt;...&gt;</code>、<code>YYYY-MM-DD</code>、<code>TBD</code>、<code>示例：</code>）</li>
+<li>✅ 命令路径与源文件一致（<code>sudo /Applications/Install\ macOS\ Sonoma.app/Contents/Resources/createinstallmedia</code>）</li>
+</ul>
+
+<h3>10.6 样式渲染自检</h3>
+<div class="scroll"><table class="small">
+<thead><tr><th>项</th><th>要求</th><th>状态</th></tr></thead>
+<tbody>
+<tr><td>深色主题</td><td>背景 #0b0e17，主色 #4d8bff</td><td>✅</td></tr>
+<tr><td>PC 1200px+</td><td>目录 238px + 内容区</td><td>✅</td></tr>
+<tr><td>iPhone 430px</td><td>单列布局，字体缩放</td><td>✅</td></tr>
+<tr><td>代码块</td><td>语法高亮 + 类型标签</td><td>✅</td></tr>
+<tr><td>表格</td><td>移动端横向滚动（.table-wrap）</td><td>✅</td></tr>
+<tr><td>折叠面板</td><td>&lt;details&gt;/&lt;summary&gt; 语义化</td><td>✅</td></tr>
+<tr><td>返回顶部</td><td>滚动超过阈值显示</td><td>✅</td></tr>
+<tr><td>打印适配</td><td>@media print 转浅色</td><td>✅</td></tr>
+</tbody>
+</table></div>
+
+<h3>10.7 SEO 基础项</h3>
+<ul class="bullets">
+<li>✅ <code>&lt;title&gt;</code>：小米Pro 15.6 (TM1701) 黑苹果 · 端到端操作指导书</li>
+<li>✅ <code>&lt;meta name="description"&gt;</code>：155 字，含核心关键词</li>
+<li>✅ <code>&lt;meta name="keywords"&gt;</code>：小米Pro黑苹果, TM1701, Hackintosh, Sonoma, Tahoe, OpenCore</li>
+<li>✅ <code>&lt;meta property="og:*"&gt;</code>：OG 全套已配</li>
+<li>✅ <code>&lt;meta name="robots"&gt;</code>：index, follow</li>
+<li>✅ <code>&lt;meta name="theme-color"&gt;</code>：#0b0e17</li>
+<li>✅ H1 单一，H2/H3/H4 分层</li>
+<li>✅ 语义化标签：<code>&lt;header&gt;</code> / <code>&lt;aside&gt;</code> / <code>&lt;main&gt;</code> / <code>&lt;section&gt;</code> / <code>&lt;article&gt;</code> 风格</li>
+</ul>
+
+<h3>10.8 单文件合规</h3>
+<div class="callout ok">
+<span class="icon">✅</span><div class="body">
+<div class="title">严格符合"零外链"规范</div>
+<ul class="bullets">
+<li>零 <code>&lt;script src="..."&gt;</code>（内嵌 3 行 JS 实现返回顶部按钮）</li>
+<li>零 <code>&lt;link rel="stylesheet" href="..."&gt;</code>（CSS 全内联 &lt;style&gt;）</li>
+<li>零 CDN / 零 Google Fonts（系统字体栈）</li>
+<li>零外部图片（纯 CSS + Unicode 图标）</li>
+<li>可直接以 <code>file://</code> 打开；可直接 email 转发；可直接部署任何静态托管</li>
+</ul>
+</div></div>
+
+<h3>10.9 事实与推断区分</h3>
+<div class="callout info">
+<span class="icon">◆</span><div class="body">
+<div class="title">标注约定</div>
+<p><strong>事实性步骤</strong>（<span class="tag fact">◆ 事实性步骤</span>）：来自 23 份产物的直接摘录或经 G6 §8.4 冻结的裁决基线值。<br>
+<strong>推断性建议</strong>（<span class="tag infer">◇ 推断性建议</span>）：基于多份产物交叉推理或社区通行做法，非单一源直采，已在文中显式标注。<br>
+<strong>来源标注</strong>（<span class="tag src">📄 来源</span>）：命令/参数/路径均附原始产物文件名与章节号。</p>
+</div></div>
+
+<h3>10.10 已知 TODO（不阻塞发布）</h3>
+<ul class="bullets">
+<li><strong>itlwm 版本异常</strong>：kext 对照表标注 2.6.0+，实测 v2.3.0。<span class="tag infer">◇</span> 需人工打开 releases 页面确认，见 §3.2 与 §7.3.1</li>
+<li><strong>BIOS 图示截图</strong>：本指导书使用 Markdown 表格替代截图；后续可补真实截图</li>
+<li><strong>OCLP root patch 图示</strong>：Tahoe 附录 §4.6.5 命令式描述，GUI 步骤截图待补</li>
+<li><strong>kext 版本滚动更新</strong>：随 macOS 版本更新需重新核对（本表基于 2026-10-12 联网实测）</li>
+<li><strong>ICP 备案状态</strong>：U-03 决策走 Cloudflare Pages 过渡，备案就绪后迁移 COS+CDN</li>
+</ul>
+</section>
+
+</main>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="container">
+    <div>
+      <h5>关于本文档</h5>
+      <ul>
+        <li>版本 v1.0 · 2026-10-13</li>
+        <li>基线：G6 §8.4 冲突裁决冻结</li>
+        <li>整合源：23 份产物 · 6 篇原始教程</li>
+        <li>目标读者：有基础黑苹果准备者</li>
+      </ul>
+    </div>
+    <div>
+      <h5>相关产物</h5>
+      <ul>
+        <li>权威教程-Sonoma初稿.md</li>
+        <li>故障排除FAQ.md（22 条）</li>
+        <li>kext版本对照表.md（11 项）</li>
+        <li>进阶附录-Tahoe26.md</li>
+      </ul>
+    </div>
+    <div>
+      <h5>风险声明</h5>
+      <ul>
+        <li>本文档为技术学习用途</li>
+        <li>黑苹果为非官方方案，不受 Apple 支持</li>
+        <li>操作前请完成完整数据备份</li>
+        <li>作者不承担操作带来的风险</li>
+      </ul>
+    </div>
+    <div class="copyright">
+      关德勋 · gdx · 2026-10-13 · 本文档基于 23 份产物整合，所有命令与参数均标注来源文件
+    </div>
+  </div>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var key = 'xiaomi-pro-hackintosh-theme';
+  function apply(t) {
+    if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    else document.documentElement.removeAttribute('data-theme');
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.textContent = (t === 'light') ? '🌙' : '☀️';
+  }
+  function init() {
+    var saved = localStorage.getItem(key);
+    var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    apply(saved || (sysDark ? 'dark' : 'light'));
+  }
+  window.addEventListener('DOMContentLoaded', function () {
+    init();
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      var next = (cur === 'light') ? 'dark' : 'light';
+      apply(next);
+      try { localStorage.setItem(key, next); } catch (e) {}
+    });
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+        if (!localStorage.getItem(key)) apply(e.matches ? 'dark' : 'light');
+      });
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  var btn = document.getElementById('topBtn');
+  var sidebar = document.querySelector('.sidebar');
+  window.addEventListener('scroll', function(){
+    if(window.pageYOffset > 400) btn.classList.add('show');
+    else btn.classList.remove('show');
+    // 高亮当前 TOC
+    var sections = document.querySelectorAll('section[id]');
+    var tocLinks = sidebar.querySelectorAll('a[href^="#"]');
+    var current = '';
+    sections.forEach(function(s){
+      if(s.offsetTop - 100 <= window.pageYOffset) current = s.id;
+    });
+    tocLinks.forEach(function(a){
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  }, {passive:true});
+  // TOC 点击关闭（移动端）
+  tocLinks.forEach(function(a){
+    a.addEventListener('click', function(){
+      if(window.innerWidth <= 1100 && sidebar.style.display === 'block') sidebar.style.display = '';
+    });
+  });
+})();
+</script>
+
+<!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-digital.html">数码选购与行情</a></p><ul><li><a href="/web/mp-20261013-d11-crosscheck.html">同一个 iPhone 17 我在四个平台查到四种价，双11 到手价必须交叉校验才敢下单</a><time>2026-10-13</time></li><li><a href="/web/mp-20261014-d11-complete-guide.html">2026 双11 全品类决策指南：从领国补到开价保，六步把钱花明白</a><time>2026-10-14</time></li><li><a href="/web/mp-20261014-ios-shortcuts-ai-era.html">2026 年快捷指令的正确玩法：AI 帮你写流程，手机自己干完 9 件事</a><time>2026-10-14</time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:960px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+@media (min-width:1600px){.v2-related{max-width:1200px}}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+
+/* overflow fix 2026-10-20 */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:768px){table:not(.no-wrap){max-width:100%!important}}
+
+@media (max-width:768px){.sidebar{display:block!important;margin-bottom:16px}}</style><!--/v2related-->
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a"><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

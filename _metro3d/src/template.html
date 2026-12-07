@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+<meta name="color-scheme" content="light dark">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b12">
+<meta name="description" content="上海轨道交通隧道工程纵断面可视化：里程—埋深剖面与三维沿线视图双向对照，呈现 9 号线及全网 19 条线路（含市域机场线）的隧道埋深起伏、越江段与深层换乘站。">
+<title>上海轨道交通 · 隧道纵断面工程图</title>
+<style>
+:root{
+  --bg:#070b12; --bg2:#0b1220; --panel:rgba(12,19,31,.9);
+  --brd:rgba(120,190,230,.15); --brd2:rgba(120,190,230,.3);
+  --t1:#e9f2f8; --t2:#8da5ba; --t3:#5a6f85;
+  --acc:#71C5E8; --acc2:#a8e2f8; --warn:#F5B841;
+  --ground:#4A9DE0; --tunnel:#F5872E; --cursor:#FFD84D; --xp:#FF4D5A;
+  --r:12px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--t1);
+  font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+canvas{display:block}
+#app{display:flex;flex-direction:column;height:100%}
+
+/* ============ 顶栏 ============ */
+header{
+  flex:0 0 auto;display:flex;align-items:center;gap:13px;padding:9px 15px;
+  background:linear-gradient(180deg,#0d1727,#0a111b);
+  border-bottom:1px solid var(--brd);z-index:30;min-height:52px;
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:0 1 auto}
+.mark{
+  width:33px;height:33px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(150deg,#84d6f2,#2f7fa3);color:#04141c;font-weight:800;font-size:15px;
+  letter-spacing:-.5px;box-shadow:0 5px 16px rgba(113,197,232,.26);
+}
+.tt{min-width:0}
+.tt h1{margin:0;font-size:14px;font-weight:650;letter-spacing:.2px;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt p{margin:2px 0 0;font-size:10.5px;color:var(--t3);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.tt p b{color:var(--acc);font-weight:600}
+/* ============ 线路选择：下拉 ============ */
+.selwrap{
+  position:relative;display:flex;align-items:center;gap:7px;flex:0 0 auto;
+  margin-left:auto;height:32px;padding:0 30px 0 10px;border-radius:9px;
+  border:1px solid var(--brd2);background:linear-gradient(180deg,rgba(30,48,68,.92),rgba(16,26,40,.92));
+  transition:border-color .15s,box-shadow .15s;
+}
+.selwrap:hover{border-color:rgba(140,205,240,.5)}
+.selwrap:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px rgba(113,197,232,.14)}
+.selwrap .sw{width:9px;height:9px;border-radius:2.5px;flex:0 0 auto;
+  box-shadow:0 0 0 2px rgba(255,255,255,.1) inset}
+#lineSel{
+  -webkit-appearance:none;appearance:none;border:none;background:none;outline:none;
+  color:var(--t1);font-size:12px;font-family:inherit;font-weight:600;
+  height:100%;padding:0;cursor:pointer;max-width:230px;
+}
+#lineSel option{background:#0d1727;color:#e9f2f8;font-size:13px}
+#lineSel option.all{font-weight:700;color:#a8e2f8}
+.selwrap .arw{position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  font-size:9px;color:var(--t2);pointer-events:none}
+/* 全网叠加态：下拉描边换成青色，提示当前不是单线 */
+.selwrap.all{border-color:rgba(99,210,224,.55);
+  background:linear-gradient(180deg,rgba(22,58,70,.95),rgba(12,32,42,.95))}
+
+/* ============ 主区 ============ */
+main{flex:1 1 auto;display:flex;min-height:0;position:relative}
+.pane{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
+#pane3d{flex:1 1 52%;border-right:1px solid var(--brd)}
+#pane2d{flex:1 1 48%;background:#080d16;min-width:430px}
+.ph{
+  flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:6px 11px;
+  border-bottom:1px solid rgba(120,190,230,.07);background:rgba(8,13,22,.55);
+  font-size:10.5px;color:var(--t3);letter-spacing:.05em;min-height:31px;
+}
+.ph .tag{color:var(--acc);font-weight:650;letter-spacing:0;text-transform:none;font-size:11px}
+.ph .sub{color:var(--t3);font-variant-numeric:tabular-nums}
+.ph .sp{margin-left:auto;display:flex;gap:4px}
+.mini{height:21px;padding:0 7px;border-radius:6px;border:1px solid var(--brd);
+  background:rgba(255,255,255,.03);color:var(--t2);font-size:10.5px;transition:all .15s}
+.mini:hover{background:rgba(120,190,230,.12);color:var(--t1)}
+.mini.on{background:rgba(120,190,230,.18);color:var(--acc2);border-color:var(--brd2)}
+.cw{flex:1 1 auto;position:relative;min-height:0;overflow:hidden}
+.cw>canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* ============ 控制面板 ============ */
+#panel{
+  position:relative;flex:0 0 228px;width:228px;
+  background:var(--panel);border-left:1px solid var(--brd);
+  backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);
+  padding:11px 12px;overflow-y:auto;z-index:25;
+  scrollbar-width:thin;scrollbar-color:rgba(120,190,230,.26) transparent;
+}
+#panel::-webkit-scrollbar{width:5px}
+#panel::-webkit-scrollbar-thumb{background:rgba(120,190,230,.24);border-radius:3px}
+.sec{margin-bottom:13px}
+.sec+.sec{padding-top:11px;border-top:1px solid rgba(120,190,230,.09)}
+.sec h2{margin:0 0 6px;font-size:9.5px;font-weight:650;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--t3)}
+.row{display:flex;align-items:center;justify-content:space-between;height:26px;
+  font-size:12px;color:var(--t2);cursor:pointer;user-select:none;transition:color .14s}
+.row:hover{color:var(--t1)}
+.sw{position:relative;width:29px;height:16px;border-radius:8px;flex:0 0 auto;
+  background:rgba(255,255,255,.11);transition:background .16s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;
+  background:#c9d8e4;transition:transform .16s,background .16s}
+.row.on .sw{background:rgba(120,190,230,.55)}
+.row.on .sw::after{transform:translateX(13px);background:#eaf8ff}
+.row.on{color:var(--t1)}
+.row.dis{opacity:.34;pointer-events:none}
+.vg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.vb{height:26px;border-radius:7px;border:1px solid var(--brd);background:rgba(255,255,255,.03);
+  color:var(--t2);font-size:11px;transition:all .15s}
+.vb:hover{background:rgba(120,190,230,.12);color:var(--t1)}
+.vb.on{background:rgba(120,190,230,.18);color:var(--acc2);border-color:var(--brd2);font-weight:650}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;
+  color:var(--t2);margin-bottom:4px}
+.sl label b{color:var(--acc);font-weight:650;font-variant-numeric:tabular-nums;font-size:11.5px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:15px;
+  background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;
+  background:rgba(120,190,230,.2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;
+  border-radius:50%;background:var(--acc);margin-top:-4.5px;
+  box-shadow:0 0 0 3px rgba(113,197,232,.14)}
+input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:rgba(120,190,230,.2)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border:none;border-radius:50%;
+  background:var(--acc)}
+.hint{font-size:10px;line-height:1.6;color:var(--t3);margin-top:5px}
+.hint b{color:var(--acc);font-weight:600}
+
+/* ============ 浮层 ============ */
+#tip{
+  position:absolute;z-index:20;pointer-events:none;min-width:180px;max-width:250px;
+  padding:8px 10px;border-radius:9px;background:rgba(7,13,22,.95);
+  border:1px solid var(--brd2);box-shadow:0 14px 34px rgba(0,0,0,.6);
+  font-size:11px;line-height:1.6;opacity:0;transition:opacity .13s;
+}
+#tip.show{opacity:1}
+#tip .nm{font-size:12.5px;font-weight:650;color:#fff;margin-bottom:3px;
+  display:flex;align-items:center;gap:5px}
+#tip .nm i{width:6px;height:6px;border-radius:50%;flex:0 0 auto;display:block}
+#tip .kv{display:flex;justify-content:space-between;gap:8px;color:var(--t2)}
+#tip .kv b{color:var(--t1);font-weight:600;font-variant-numeric:tabular-nums}
+#tip .xp{margin-top:4px;padding-top:4px;border-top:1px solid rgba(120,190,230,.13);
+  color:var(--warn);font-size:10.5px;line-height:1.5}
+#tip .src{margin-top:3px;color:var(--t3);font-size:9.5px;line-height:1.45}
+
+#legend{
+  position:absolute;left:10px;top:10px;z-index:15;pointer-events:none;
+  padding:7px 9px;border-radius:8px;background:rgba(7,13,22,.88);
+  border:1px solid var(--brd);font-size:10px;color:var(--t2);line-height:1.9;
+}
+#legend i{display:inline-block;width:13px;height:2.5px;border-radius:2px;
+  vertical-align:middle;margin-right:5px}
+#legend .rv{color:#63d2e0;font-weight:650}
+#legend s{display:inline-block;width:8px;height:8px;border-radius:50%;
+  vertical-align:middle;margin-right:5px;text-decoration:none}
+
+#labels{position:absolute;inset:0;pointer-events:none;z-index:12;overflow:hidden}
+.lbl{
+  position:absolute;transform:translate(-50%,-100%);white-space:nowrap;
+  font-size:10.5px;font-weight:600;color:#dceef8;
+  padding:1.5px 5px;border-radius:5px;
+  background:rgba(6,11,19,.8);border:1px solid rgba(120,190,230,.3);
+  transition:opacity .15s;letter-spacing:.2px;
+}
+.lbl.xp{color:#fff;border-color:rgba(255,77,90,.55);background:rgba(40,10,14,.85)}
+.lbl.hide{opacity:0}
+
+#loading{position:fixed;inset:0;z-index:90;display:grid;place-items:center;
+  background:var(--bg);transition:opacity .3s;font-size:12.5px;color:var(--t2)}
+#loading.hide{opacity:0;pointer-events:none}
+#loading .sp{width:24px;height:24px;border:2px solid rgba(120,190,230,.18);
+  border-top-color:var(--acc);border-radius:50%;animation:spin .75s linear infinite;margin:0 auto 11px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#mtoggle{display:none}
+
+/* ============ 移动端 ============ */
+@media (max-width:980px){
+  header{padding:8px 11px;gap:8px;min-height:48px}
+  .tt h1{font-size:12.5px}
+  .tt p{font-size:9.5px}
+  .mark{width:29px;height:29px;font-size:13px;border-radius:8px}
+  main{flex-direction:column}
+  #pane3d{flex:1 1 50%;border-right:none;border-bottom:1px solid var(--brd2)}
+  #pane2d{flex:1 1 50%}
+  #panel{
+    position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:auto;
+    max-height:62vh;border-left:none;border-top:1px solid var(--brd2);
+    border-radius:15px 15px 0 0;padding:9px 13px calc(14px + env(safe-area-inset-bottom));
+    transform:translateY(101%);transition:transform .26s cubic-bezier(.4,0,.2,1);
+    z-index:45;box-shadow:0 -14px 36px rgba(0,0,0,.65);will-change:transform;
+  }
+  #panel.open{transform:none}
+  #panel .grab{display:block;width:36px;height:4px;border-radius:2px;
+    background:rgba(120,190,230,.32);margin:0 auto 8px}
+  #panel .sec h2{font-size:9px}
+  #mtoggle{
+    display:grid;place-items:center;position:fixed;
+    right:11px;bottom:calc(11px + env(safe-area-inset-bottom));z-index:40;
+    width:44px;height:44px;border-radius:50%;border:1px solid var(--brd2);
+    background:rgba(12,19,31,.95);color:var(--acc);font-size:16px;
+    box-shadow:0 8px 22px rgba(0,0,0,.55);
+  }
+  #mtoggle.on{background:rgba(120,190,230,.2);color:#fff}
+  #legend{font-size:9px;padding:5px 7px;line-height:1.75}
+  #tip{max-width:calc(100% - 20px);font-size:10.5px}
+  .ph{font-size:9.5px;padding:5px 9px;min-height:28px}
+  .ph .tag{font-size:10px}
+  .lbl{font-size:9.5px;padding:1px 4px}
+}
+@media (max-width:400px){
+  .tt p{display:none}
+  .selwrap{height:29px;padding:0 26px 0 8px}
+  #lineSel{font-size:11px;max-width:152px}
+}
+</style>
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="mark">S</div>
+      <div class="tt">
+        <h1>上海轨道交通 · 隧道纵断面工程图</h1>
+        <p id="statLine">—</p>
+      </div>
+    </div>
+    <div class="selwrap" id="selWrap">
+      <span class="sw" id="selSw" style="background:#71C5E8"></span>
+      <select id="lineSel" aria-label="选择线路"></select>
+      <span class="arw">▼</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="pane" id="pane3d">
+      <div class="ph">
+        <span class="tag">三维沿线</span>
+        <span class="sub" id="hd3d">透视漫游</span>
+        <div class="sp">
+          <button class="mini" data-view="side">侧视</button>
+          <button class="mini on" data-view="persp">立体</button>
+          <button class="mini" data-view="top">俯视</button>
+          <button class="mini" id="btnReset">重置</button>
+        </div>
+      </div>
+      <div class="cw">
+        <canvas id="cv3d"></canvas>
+        <div id="labels"></div>
+        <div id="legend">
+          <i style="background:var(--ground)"></i>地面高程<br>
+          <i style="background:var(--tunnel)"></i>隧道轨面<br>
+          <i style="background:var(--cursor)"></i>剖切位置<br>
+          <s style="background:#63d2e0"></s><span class="rv">越江段</span><br>
+          <s style="background:#f2f8ff"></s>普通站　<s style="background:#FF4D5A"></s>换乘站
+        </div>
+        <div id="tip"></div>
+      </div>
+    </section>
+
+    <section class="pane" id="pane2d">
+      <div class="ph">
+        <span class="tag">纵断面</span>
+        <span class="sub" id="hd2d">里程 / 高程</span>
+        <div class="sp">
+          <button class="mini on" id="btnFill">铺满</button>
+          <button class="mini on" id="btnNames">站名</button>
+        </div>
+      </div>
+      <div class="cw"><canvas id="cv2d"></canvas></div>
+    </section>
+
+    <aside id="panel">
+      <div class="grab"></div>
+
+      <div class="sec">
+        <h2>视图</h2>
+        <div class="vg">
+          <button class="vb" data-view="side">侧视纵断面</button>
+          <button class="vb on" data-view="persp">立体沿线</button>
+          <button class="vb" data-view="top">正交俯视</button>
+          <button class="vb" id="btnReset2">重置相机</button>
+        </div>
+        <div class="hint">拖拽旋转 · 滚轮缩放 · 右键平移</div>
+      </div>
+
+      <div class="sec">
+        <h2>图层</h2>
+        <div class="row on" data-layer="grid">地面网格<span class="sw"></span></div>
+        <div class="row on" data-layer="labels">站点标注<span class="sw"></span></div>
+        <div class="row on" data-layer="strata">地层参考面<span class="sw"></span></div>
+        <div class="row on" data-layer="shade">按埋深着色<span class="sw"></span></div>
+        <div class="row on" data-layer="ground">地面高程线<span class="sw"></span></div>
+        <div class="row on" data-layer="river">黄浦江江面<span class="sw"></span></div>
+        <div class="row" data-layer="allStations" data-allonly="1">全网普通站<span class="sw"></span></div>
+      </div>
+
+      <div class="sec">
+        <h2>纵向夸张系数</h2>
+        <div class="sl">
+          <label><span id="exagScope">深度夸张 3D</span><b id="exagVal">×240</b></label>
+          <input type="range" id="exag" min="1" max="300" value="240" step="1">
+        </div>
+        <div class="hint" id="exagHint">64 km 线路上 30 m 高差仅占 <b>0.05%</b>，真实比例下无法分辨。铺满模式下 2D 剖面按画框自适应定标（右上角标注实际等效倍数），此系数只作用于 3D；关闭铺满则 3D 与 2D 严格同尺度。</div>
+      </div>
+
+      <div class="sec">
+        <h2>剖切游标</h2>
+        <div class="sl">
+          <label>线路位置<b id="cutVal">0.0%</b></label>
+          <input type="range" id="cut" min="0" max="1000" value="0">
+        </div>
+        <div class="hint" id="cutInfo">—</div>
+      </div>
+
+      <div class="sec">
+        <h2>数据说明</h2>
+        <div class="hint" id="srcNote">—</div>
+      </div>
+    </aside>
+    <button id="mtoggle">☰</button>
+  </main>
+</div>
+
+<div id="loading"><div><div class="sp"></div>正在装载线路几何</div></div>
+
+<script>__THREE__</script>
+<script>window.__METRO__ = __DATA__;</script>
+<script>
+'use strict';
+/* =====================================================================
+ * 上海轨道交通隧道纵断面工程图
+ * 左：Three.js 三维沿线  右：Canvas 2D 里程-高程剖面  两者共用一个夸张系数
+ * ===================================================================== */
+
+const DATA = window.__METRO__;
+const HAS_THREE = typeof THREE !== 'undefined';
+/* 黄浦江河道（OSM 实测中心线），供 3D 江面绘制 */
+const WATER = DATA.water || null;
+
+/* ---------------- 常量 ---------------- */
+const K3 = 2.8e-4;          // 3D 竖向：世界单位/米（乘 exag）  30m × 240 × K3 ≈ 2.0 单位
+const M = 0.001;            // 米 → 世界单位（1 单位 = 1 km）
+const ORIG = DATA.origin;
+
+const S = {
+  ref: '9',
+  view: 'persp',
+  exag: 240,
+  cut: 0,
+  layers: { grid: true, labels: true, strata: true, shade: true, ground: true, river: true, allStations: false },
+  showNames2d: true,
+  fill2d: true,
+  cam: { th: 0.78, ph: 0.60, dist: 60, tx: 0, ty: 0, tz: 0 },
+};
+
+const BYREF = {};
+DATA.lines.forEach(l => { BYREF[l.ref] = l; });
+/* 「全网」伪线：不是真实线路，而是 19 线叠加视图的容器。
+   仅提供 bbox / 里程极值等聚合量，不给 path/stations（那些由 ALL 分支专门处理）。 */
+const REF_ALL = '__ALL__';
+const cur = () => (S.ref === REF_ALL ? null : BYREF[S.ref]);
+const isAll = () => S.ref === REF_ALL;
+
+/* 全部线路 / 全部站点 / 换乘枢纽（去重） */
+const ALL_LINES = DATA.lines;
+let ALL_ST = null, ALL_HUB = null;
+function allStations() {
+  if (ALL_ST) return ALL_ST;
+  const seen = new Map();
+  for (const l of ALL_LINES) {
+    for (const s of l.stations) {
+      /* ⚠️ 必须按【站名】去重，不能带上经纬度：同一换乘站在各线路数据里
+         经纬度最多相差约 200 m（OSM 各线独立标注），带坐标去重会得到
+         485 条「唯一站」、并把 202 条换乘行全部当成枢纽 —— 结果是同一站名
+         被重复标 2~3 次标签、顶栏统计口径也跟着错。按站名去重才是
+         510 − 202 + 90 = 398 唯一站 / 90 换乘枢纽。 */
+      const k = s.name;
+      const hit = seen.get(k);
+      if (hit) { hit.lines.push(l.ref); continue; }
+      seen.set(k, Object.assign({}, s, { lines: [l.ref] }));
+    }
+  }
+  ALL_ST = [...seen.values()];
+  return ALL_ST;
+}
+function allHubs() {
+  if (ALL_HUB) return ALL_HUB;
+  ALL_HUB = allStations().filter(s => s.xp && s.xp.length);
+  return ALL_HUB;
+}
+/* 全部换乘站「行」= 510 站行里带换乘的 202 行（同站在不同线各有一行，
+   里程互不相同）。2D 叠加剖面与游标吸附必须用这个而不是去重后的 90 个：
+   2D 横轴语义是「各线自 0 起算的里程对齐」，一个换乘枢纽在 A 线 19.5 km、
+   B 线 39.9 km、C 线 21.5 km 处都是真实存在的交叉点，去重后只剩一个
+   里程值，要么画错位置、要么把三条线的换乘点全挤到一处。 */
+let ALL_ROW = null;
+function allHubRows() {
+  if (ALL_ROW) return ALL_ROW;
+  ALL_ROW = [];
+  for (const l of ALL_LINES) {
+    for (const s of l.stations) {
+      if (s.xp && s.xp.length) ALL_ROW.push(Object.assign({}, s, { _line: l.ref, _color: l.color }));
+    }
+  }
+  return ALL_ROW;
+}
+/* 全网里程极值（2D 叠加剖面的横轴范围） */
+function mileExtent() {
+  let hi = 0;
+  for (const l of ALL_LINES) hi = Math.max(hi, l.length);
+  return { lo: 0, hi: hi || 1 };
+}
+
+/* ---------------- 工具 ---------------- */
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const fmtKM = m => (m / 1000).toFixed(2);
+/* 局部平面米 → 世界（x 东, z 指北取负） */
+const wx = xm => xm * M;
+const wz = ym => -ym * M;
+/* 高程米 → 3D 世界 y */
+const wy = e => e * K3 * S.exag;
+/* 埋深/高程记录：轨面高程 = ground - burial（burial 负=高架） */
+const railOf = (ground, burial) => ground - burial;
+
+/* =====================================================================
+ * 1. Three.js 场景
+ * ===================================================================== */
+let renderer, scene, camP, camO, activeCam;
+let gGrid, gStrata, gTube, gSite, gCursor, gRiver;
+let siteMeshes = [];
+let orthoSize = 40;
+
+function initThree() {
+  if (!HAS_THREE) return false;
+  const cv = document.getElementById('cv3d');
+  renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
+  renderer.setClearColor(0x070b12, 1);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+  scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x070b12, 70, 260);
+
+  camP = new THREE.PerspectiveCamera(40, 1, 0.05, 2000);
+  camO = new THREE.OrthographicCamera(-20, 20, 20, -20, -2000, 2000);
+  activeCam = camP;
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+  const l1 = new THREE.DirectionalLight(0xd8ecfa, 0.8); l1.position.set(40, 80, 30);
+  const l2 = new THREE.DirectionalLight(0x7fb4d4, 0.32); l2.position.set(-50, 30, -40);
+  scene.add(l1, l2);
+
+  gGrid = new THREE.Group();
+  gStrata = new THREE.Group();
+  gTube = new THREE.Group();
+  gSite = new THREE.Group();
+  gRiver = new THREE.Group();
+  gCursor = new THREE.Group();
+  scene.add(gGrid, gStrata, gTube, gSite, gRiver, gCursor);
+  return true;
+}
+
+function disposeGroup(g) {
+  for (let i = g.children.length - 1; i >= 0; i--) {
+    const c = g.children[i];
+    g.remove(c);
+    if (c.geometry) c.geometry.dispose();
+    if (c.material) {
+      const ms = Array.isArray(c.material) ? c.material : [c.material];
+      ms.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
+    }
+  }
+}
+
+/* 线路包围盒（世界单位） */
+function bbox(L) {
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (const p of L.path) {
+    const X = wx(p[1]), Z = wz(p[2]);
+    if (X < x0) x0 = X; if (X > x1) x1 = X;
+    if (Z < z0) z0 = Z; if (Z > z1) z1 = Z;
+  }
+  return { x0, x1, z0, z1, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2,
+           w: Math.max(1, x1 - x0), h: Math.max(1, z1 - z0) };
+}
+
+/* 多线包围盒（全网叠加用） */
+function bboxAll(lines) {
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (const L of lines) {
+    for (const p of L.path) {
+      const X = wx(p[1]), Z = wz(p[2]);
+      if (X < x0) x0 = X; if (X > x1) x1 = X;
+      if (Z < z0) z0 = Z; if (Z > z1) z1 = Z;
+    }
+  }
+  if (x0 > x1) return { x0: -1, x1: 1, z0: -1, z1: 1, cx: 0, cz: 0, w: 2, h: 2 };
+  return { x0, x1, z0, z1, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2,
+           w: Math.max(1, x1 - x0), h: Math.max(1, z1 - z0) };
+}
+
+/* 当前视口用的包围盒（单线 / 全网） */
+function viewBBox() {
+  return isAll() ? bboxAll(ALL_LINES) : bbox(cur());
+}
+
+/* 屏幕像素 → 世界单位的换算。
+   ⚠️ 不能直接读 S.cam.dist / orthoSize：buildScene() 在 applyAllCam() **之前**执行，
+      那时相机还是上一次的旧参数，按旧值反推管径会算错（实测全网态反而算出 1.26px，
+      比修复前更细）。所以由调用方在相机确定后显式 setPxCalib()。 */
+let __pxCalib = null;
+function setPxCalib() {
+  const ch = renderer ? renderer.domElement.clientHeight : 800;
+  __pxCalib = (S.view === 'persp')
+    ? ch / (2 * Math.max(1, S.cam.dist) * Math.tan((activeCam.fov || 40) * Math.PI / 360))
+    : ch / (2 * Math.max(0.01, orthoSize));
+  return __pxCalib;
+}
+/* buildScene 在相机生效前就要建图元，故按「即将生效」的参数预测标度。
+   系数必须与 setView() / fitCam() 保持一致，否则管径算错（曾实测算出 1.26px）。 */
+function predictPxCalib() {
+  const ch = renderer ? renderer.domElement.clientHeight : 800;
+  const bb = viewBBox();
+  const diag = Math.hypot(bb.w, bb.h);
+  let v;
+  if (S.view === 'persp') {
+    const d = diag * (isAll() ? 1.15 : 0.95);
+    v = ch / (2 * Math.max(1, d) * Math.tan(40 * Math.PI / 360));
+  } else if (S.view === 'side') {
+    v = ch / (2 * Math.max(0.01, diag * (isAll() ? 0.56 : 0.5)));
+  } else {
+    v = ch / (2 * Math.max(0.01, diag * (isAll() ? 0.62 : 0.56)));
+  }
+  __pxCalib = v;
+  return v;
+}
+function pxPerWorldAtCam() {
+  if (__pxCalib == null) setPxCalib();
+  return __pxCalib;
+}
+
+/* 屏幕像素半径 → 世界单位半径（当前相机下）。
+   所有「细长图元」的粗细都必须走这里，否则缩放一档就消失。 */
+function pxRadForPx(diameterPx) {
+  return clamp((diameterPx / 2) / Math.max(1e-6, pxPerWorldAtCam()), 0.006, 2.5);
+}
+
+/* 单条线路的隧道管（供单线与全网共用）。
+   ⚠️ 管径必须按**屏幕像素**定标，不能按 diag 比例：
+      曾用 clamp(diag*0.0042, 0.02, 0.11)，全网叠加态 diag≈107 时顶到上限 0.11，
+      但 fit 后相机 orthoSize≈60 → 1 世界单位仅 6.75px → 管径只有 **1.48px**。
+      19 条线的高程差全部挤在约 13.6px 竖向范围内，管子细于 2px 时被抗锯齿
+      打成断续碎点 —— 用户报的「轨道线在地下就断了」正是这个（几何并无断裂）。
+      实测：单线透视 3.8~13.1px（0% 低于 2px），全网透视仅 1.71~2.27px（68% 低于 2px）。 */
+function addTube(L, diag, segCap) {
+  const pts = [];
+  for (const p of L.path) {
+    pts.push(new THREE.Vector3(wx(p[1]), wy(railOf(p[4], p[3])), wz(p[2])));
+  }
+  if (pts.length < 2) return;
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.1);
+  const segs = clamp(Math.round(pts.length * 2.2), 90, segCap);
+  /* 目标直径（屏幕像素）：单线 3.2px、全网 2.6px。
+     全网给得略细是刻意的 —— 19 线叠加时不至于糊成一片色块；
+     但下限必须 >2px，否则抗锯齿会把管子打断成虚线。 */
+  const TARGET_PX = isAll() ? 2.6 : 3.2;
+  const rad = pxRadForPx(TARGET_PX);
+  const geo = new THREE.TubeGeometry(curve, segs, rad, isAll() ? 5 : 7, false);
+  const base = new THREE.Color(L.color);
+
+  if (S.layers.shade && !isAll()) {
+    const pos = geo.attributes.position;
+    const arr = new Float32Array(pos.count * 3);
+    const shallow = base.clone().lerp(new THREE.Color(0xffffff), 0.3);
+    const deep = new THREE.Color(0x453a86);
+    const maxB = Math.max(8, L.maxBurial);
+    for (let i = 0; i < pos.count; i++) {
+      const b = pos.getY(i) / (K3 * S.exag);      // 反算高程 m
+      const t = clamp((L.maxElev - b) / maxB, 0, 1);
+      const c = shallow.clone().lerp(deep, t * 0.85);
+      arr[i * 3] = c.r; arr[i * 3 + 1] = c.g; arr[i * 3 + 2] = c.b;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+    gTube.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+      vertexColors: true, color: 0xffffff,
+      emissive: 0x1a2a44, emissiveIntensity: 0.5,
+      roughness: 0.42, metalness: 0.15,
+    })));
+  } else {
+    // 全网叠加：只用线路主色，否则 19 线各自的深浅渐变反而看不出是哪条线
+    gTube.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+      color: base,
+      emissive: base.clone().multiplyScalar(0.55), emissiveIntensity: isAll() ? 0.72 : 0.3,
+      roughness: 0.4, metalness: 0.1,
+    })));
+  }
+}
+
+/* 单条线路的地面高程细线。rad 已经是世界单位半径（由调用方按像素定标传入） */
+function addGroundLine(L, rad) {
+  const gnd = [];
+  for (const p of L.path) {
+    gnd.push(new THREE.Vector3(wx(p[1]), wy(p[4]), wz(p[2])));
+  }
+  if (gnd.length < 2) return;
+  const gc = new THREE.CatmullRomCurve3(gnd, false, 'catmullrom', 0.1);
+  const segs = clamp(Math.round(gnd.length * 1.6), 60, 900);
+  const gg = new THREE.TubeGeometry(gc, segs, Math.max(1e-4, rad), 4, false);
+  gTube.add(new THREE.Mesh(gg, new THREE.MeshBasicMaterial({
+    color: 0x4A9DE0, transparent: true, opacity: isAll() ? 0.24 : 0.5,
+  })));
+}
+
+/* ---------------- 构建 ---------------- */
+function buildScene() {
+  if (!HAS_THREE) return;
+  if (!isAll() && !cur()) return;
+  [gGrid, gStrata, gTube, gSite, gRiver].forEach(disposeGroup);
+  siteMeshes = [];
+
+  const lines = isAll() ? ALL_LINES : [cur()];
+  const bb = viewBBox();
+  const diag = Math.hypot(bb.w, bb.h);
+  /* 全网时管径按最大包围盒算会过粗，压一档 */
+  const tubeDiag = isAll() ? diag * 0.62 : diag;
+  const segCap = isAll() ? 700 : 2600;
+  /* 像素标定必须在本帧构建图元**之前**算好（相机参数随后才由 applyAllCam/fitCam 生效） */
+  predictPxCalib();
+
+  /* --- 隧道管 + 地面线 --- */
+  for (const L of lines) {
+    addTube(L, tubeDiag, segCap);
+    if (S.layers.ground) {
+      /* 地面细线同步按像素定标（管径的 0.34 倍，且不低于 1.2px） */
+      addGroundLine(L, pxRadForPx(isAll() ? 1.1 : 1.3));
+    }
+  }
+
+  /* --- 站点球 --- */
+  /* 全网叠加态：**每个换乘枢纽只画 1 个球 + 1 根层梯柱**，全站统一珊瑚红。
+
+     ⚠️ 曾按「行」给每条线各画一球、用线路主色区分上下层：202 个球铺 19 种颜色
+        在 74 km 全景里彻底成了彩色噪点 —— 用户直接反馈"为什么这么多各种颜色小球"。
+        19 色既读不出"哪条线在上"（球太小，颜色无法辨认归属），又把真正的信息
+        （哪些站是换乘枢纽）淹没。层叠信息改为：
+          ① 球下挂一根层梯柱 = 该枢纽 N 层叠落，柱长按层数递增；
+          ② 标签文案 `站名 ·N` 标出层数；
+          ③ 精确到"第几层/层间高差多少米"交给 2D 剖面与提示框（那里有数值可读）。
+        真实 7 m 层距在全景只对应约 4 px，靠 3D 逐层画球本来就分辨不了。 */
+  const ST_COL = [];
+  if (isAll()) {
+    const hubRows = allHubRows();
+    const byName = new Map();
+    for (const s of hubRows) {
+      if (!byName.has(s.name)) byName.set(s.name, []);
+      byName.get(s.name).push(s);
+    }
+    /* 层梯柱长度：按**屏幕像素目标**反推世界单位。
+       先算当前相机下「1 世界单位 ≈ 多少屏幕像素」，再按目标像素反推，
+       并乘斜视压缩因子。不按 diag 比例估 —— 实测 diag*0.0075 在斜视下只落 2.2 px。 */
+    const PX_PER_LAYER = 13;
+    const _ch = renderer ? renderer.domElement.clientHeight : 800;
+    const _pxPerWorld = (S.view === 'persp')
+      ? _ch / (2 * Math.max(1, S.cam.dist) * Math.tan(40 * Math.PI / 360))
+      : _ch / (2 * Math.max(0.01, orthoSize));
+    const _tilt = Math.max(0.35, Math.abs(Math.sin(clamp(S.cam.ph, -1.4, 1.45))));
+    const LADDER = clamp(PX_PER_LAYER / Math.max(1e-6, _pxPerWorld * _tilt),
+                         0.02, 6.0);
+    for (const [nm, rows] of byName) {
+      /* 同枢纽各线 OSM 坐标相差可达 200 m，统一用质心，避免柱身歪斜 */
+      let cx = 0, cz = 0;
+      const ys = [];
+      for (const s of rows) {
+        cx += wx((s.lon - ORIG.lon) * 111320 * Math.cos(ORIG.lat * Math.PI / 180));
+        cz += wz((s.lat - ORIG.lat) * 110574);
+        ys.push(wy(railOf(s.groundElev, s.burial)));
+      }
+      cx /= rows.length; cz /= rows.length;
+      const yTop = Math.max(...ys);          // 最浅层轨面 = 球与柱的顶端
+      const n = rows.length;
+      const isXp = !!(rows[0].xp && rows[0].xp.length);
+      if (!isXp && !S.layers.allStations) continue;
+
+      /* 单个球：统一珊瑚红（与 2D 剖面同色）。球大小固定，不随层数放大，
+         否则多层枢纽会变成一堆大小不一的球，又是一片噪点。 */
+      const r = clamp(diag * 0.0042, 0.02, 0.09);
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(r, 12, 9),
+        new THREE.MeshStandardMaterial({
+          color: 0xFF4D5A, emissive: 0xFF2A3C,
+          emissiveIntensity: 0.72, roughness: 0.3, metalness: 0.1,
+        })
+      );
+      mesh.position.set(cx, yTop, cz);
+      mesh.userData.station = Object.assign({}, rows[0], {
+        _layerN: n, _realY: yTop,
+      });
+      gSite.add(mesh);
+      siteMeshes.push(mesh);
+      ST_COL.push({ el: null, v: new THREE.Vector3(cx, yTop, cz), s: rows[0] });
+
+      /* 层梯柱：只在 ≥2 层时挂。柱长 = (n-1) 个层格，视觉上「柱越长 = 叠落越多层」；
+         柱身不上色区分线路（那是上一版的做法，19 色在 4 px 空间里完全不可辨）。 */
+      if (n >= 2) {
+        const yBot = yTop - (n - 1) * LADDER;
+        const hh = Math.max(1e-4, LADDER * (n - 1) + r * 1.2);
+        const cr = clamp(r * 0.16, 0.003, 0.014);
+        const cyl = new THREE.Mesh(
+          new THREE.CylinderGeometry(cr, cr, hh, 8, 1, false),
+          new THREE.MeshBasicMaterial({
+            color: 0xFF4D5A, transparent: true, opacity: 0.55,
+            depthWrite: false,
+          })
+        );
+        cyl.position.set(cx, (yTop + yBot) / 2, cz);
+        gSite.add(cyl);
+        siteMeshes.push(cyl);
+        cyl.userData.stackHub = nm;
+        /* 深端小圆片：标出「最底层轨面」，暗示真正的下界 */
+        const cap = new THREE.Mesh(
+          new THREE.CylinderGeometry(cr * 3.2, cr * 3.2, Math.max(1e-4, r * 0.28), 10, 1, false),
+          new THREE.MeshBasicMaterial({ color: 0xFF8B95, transparent: true, opacity: 0.72 })
+        );
+        cap.position.set(cx, yBot, cz);
+        gSite.add(cap);
+        siteMeshes.push(cap);
+        cap.userData.stackHub = nm;
+      }
+    }
+  } else {
+    const sts = cur().stations || [];
+    if (S.layers.labels) {
+      for (const s of sts) {
+        const X = wx((s.lon - ORIG.lon) * 111320 * Math.cos(ORIG.lat * Math.PI / 180));
+        const Z = wz((s.lat - ORIG.lat) * 110574);
+        const Y = wy(railOf(s.groundElev, s.burial));
+        const isXp = !!(s.xp && s.xp.length);
+        const r = clamp(diag * (isXp ? 0.0072 : 0.0048), 0.03, 0.2);
+        const mesh = new THREE.Mesh(
+          new THREE.SphereGeometry(r, isXp ? 12 : 8, isXp ? 8 : 6),
+          new THREE.MeshStandardMaterial({
+            color: isXp ? 0xFF4D5A : 0xf2f8ff,
+            emissive: isXp ? 0xFF2A3C : 0x9fd0e8,
+            emissiveIntensity: isXp ? 0.7 : 0.3,
+            roughness: 0.3, metalness: 0.1,
+          })
+        );
+        mesh.position.set(X, Y, Z);
+        mesh.userData.station = s;
+        gSite.add(mesh);
+        siteMeshes.push(mesh);
+      }
+    }
+  }
+
+  /* --- 地层参考面 --- */
+  if (S.layers.strata) {
+    const w = bb.w * 0.52, h = bb.h * 0.52;
+    const levels = [
+      { e: 0, c: 0x4A9DE0, o: 0.055, name: '地面' },
+      { e: -10, c: 0x2f5c86, o: 0.05 },
+      { e: -20, c: 0x27506f, o: 0.05 },
+      { e: -30, c: 0x1f4459, o: 0.05 },
+    ];
+    for (const lv of levels) {
+      const pg = new THREE.PlaneGeometry(w, h);
+      const mesh = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({
+        color: lv.c, transparent: true, opacity: lv.o,
+        side: THREE.DoubleSide, depthWrite: false,
+      }));
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set(bb.cx, wy(lv.e), bb.cz);
+      gStrata.add(mesh);
+      const el = new THREE.LineSegments(
+        new THREE.EdgesGeometry(pg),
+        new THREE.LineBasicMaterial({ color: lv.c, transparent: true, opacity: lv.o * 3.4 })
+      );
+      el.rotation.x = -Math.PI / 2;
+      el.position.copy(mesh.position);
+      gStrata.add(el);
+    }
+  }
+
+  /* --- 地面网格 --- */
+  if (S.layers.grid) {
+    const step = Math.max(1, Math.round(diag / 16));
+    const nx = Math.ceil(bb.w / step) + 3, nz = Math.ceil(bb.h / step) + 3;
+    const v = [];
+    for (let i = -nx; i <= nx; i++) {
+      const x = bb.cx + i * step;
+      v.push(x, 0, bb.cz - nz * step, x, 0, bb.cz + nz * step);
+    }
+    for (let j = -nz; j <= nz; j++) {
+      const z = bb.cz + j * step;
+      v.push(bb.cx - nx * step, 0, z, bb.cx + nx * step, 0, z);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+    gGrid.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({
+      color: 0x1c3852, transparent: true, opacity: 0.72,
+    })));
+  }
+
+  /* --- 越江段：江面 + 河床剖面示意（真实河道几何来自 OSM） --- */
+  if (WATER && WATER.pts && WATER.pts.length > 2 && S.layers.river) {
+    // 黄浦江河道中心线（WGS84 → 世界坐标）
+    const wpts = [];
+    for (const [la, lo] of WATER.pts) {
+      const X = wx((lo - ORIG.lon) * 111320 * Math.cos(ORIG.lat * Math.PI / 180));
+      const Z = wz((la - ORIG.lat) * 110574);
+      wpts.push(new THREE.Vector3(X, wy(0.6), Z));
+    }
+    // 河道主体用带状面片，宽度取 OSM 标注河宽的一半
+    const hw = (WATER.width || 420) * 0.5 * M;
+    const verts = [], idx = [];
+    for (let i = 0; i < wpts.length; i++) {
+      const p = wpts[i];
+      const q = wpts[Math.min(wpts.length - 1, i + 1)];
+      const o = wpts[Math.max(0, i - 1)];
+      let dx = q.x - o.x, dz = q.z - o.z;
+      const L2 = Math.hypot(dx, dz) || 1;
+      const nx = -dz / L2 * hw, nz = dx / L2 * hw;   // 法向
+      verts.push(p.x + nx, p.y, p.z + nz, p.x - nx, p.y, p.z - nz);
+    }
+    for (let i = 0; i < wpts.length - 1; i++) {
+      const a = i * 2;
+      idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    }
+    const rg = new THREE.BufferGeometry();
+    rg.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    rg.setIndex(idx);
+    rg.computeVertexNormals();
+    gRiver.add(new THREE.Mesh(rg, new THREE.MeshStandardMaterial({
+      color: 0x2f9fc4, transparent: true, opacity: 0.30,
+      roughness: 0.15, metalness: 0.5, side: THREE.DoubleSide, depthWrite: false,
+    })));
+
+    // 越江点：竖直光柱，直接对齐 2D 剖面的青色色带
+    const crossLines = isAll() ? ALL_LINES : [cur()];
+    for (const LL of crossLines) {
+      for (const [cm] of (LL.riverCross || [])) {
+        const p = pointAtMile(cm, LL);
+        if (!p) continue;
+        const X = wx(p[1]), Z = wz(p[2]);
+        const hh = Math.abs(wy(0) - wy(railOf(p[4], p[3]))) + Math.abs(wy(0)) * 0.2;
+        const cr = clamp(diag * (isAll() ? 0.0011 : 0.0016), 0.006, 0.05);
+        const cg = new THREE.CylinderGeometry(cr, cr, hh, 8, 1, true);
+        const cyl = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({
+          color: 0x63d2e0, transparent: true, opacity: isAll() ? 0.3 : 0.42,
+          side: THREE.DoubleSide, depthWrite: false,
+        }));
+        cyl.position.set(X, (wy(0) + wy(railOf(p[4], p[3]))) / 2, Z);
+        gRiver.add(cyl);
+      }
+    }
+  }
+
+  /* --- 剖切游标 --- */
+  const cg = new THREE.SphereGeometry(clamp(diag * 0.0095, 0.06, 0.26), 14, 10);
+  gCursor.add(new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ color: 0xFFD84D })));
+  updateCursor();
+
+  fitCam();
+}
+
+/* ---------------- 相机 ---------------- */
+function fitCam() {
+  if (!isAll() && !cur()) return;
+  const bb = viewBBox();
+  const diag = Math.hypot(bb.w, bb.h);
+  S.cam.tx = bb.cx;
+  S.cam.tz = bb.cz;
+  let eHi, eLo;
+  if (isAll()) {
+    eHi = 0; eLo = -30;
+    for (const L of ALL_LINES) { eHi = Math.max(eHi, L.maxElev); eLo = Math.min(eLo, L.minElev); }
+  } else {
+    const L = cur();
+    eHi = L.maxElev; eLo = L.minElev;
+  }
+  S.cam.ty = wy((eHi + Math.min(eLo, -10)) / 2);
+  orthoSize = diag * 0.68;
+  applyCam();
+}
+
+function applyCam() {
+  const { th, ph, dist, tx, ty, tz } = S.cam;
+  const isO = (S.view === 'top' || S.view === 'side');
+  if (!isO) {
+    activeCam = camP;
+    camP.position.set(
+      tx + dist * Math.cos(ph) * Math.sin(th),
+      ty + dist * Math.sin(ph),
+      tz + dist * Math.cos(ph) * Math.cos(th)
+    );
+    camP.lookAt(tx, ty, tz);
+  } else {
+    activeCam = camO;
+    const a = camO.aspect || 1.6;
+    camO.left = -orthoSize * a; camO.right = orthoSize * a;
+    camO.top = orthoSize; camO.bottom = -orthoSize;
+    camO.near = -3000; camO.far = 3000;
+    camO.updateProjectionMatrix();
+    const d = orthoSize * 4;
+    const st = Math.sin(th), ct = Math.cos(th);
+    const sp = Math.sin(ph), cp = Math.cos(ph);
+    camO.position.set(tx + d * cp * st, ty + d * sp, tz + d * cp * ct);
+    camO.up.set(0, S.view === 'top' ? 0 : 1, S.view === 'top' ? -1 : 0);
+    camO.lookAt(tx, ty, tz);
+  }
+}
+
+/* 全网叠加下的相机距离：视图范围从单线 ~60km 变成全城 ~90km，
+   正交与人视都需要重新标定，否则要么糊成一团、要么飞出画面 */
+function applyAllCam() {
+  const bb = viewBBox();
+  const diag = Math.hypot(bb.w, bb.h);
+  S.cam.dist = diag * 1.15;
+  orthoSize = diag * 0.62;
+  applyCam();
+}
+
+function updateCursor() {
+  if (!HAS_THREE || !gCursor.children.length) return;
+  // 全网叠加：剖切游标没有单一归属线，用换乘站「行」里里程最近的做标记
+  // （与 draw2D 叠加竖线、面板文字同一判据，三处必须一致）
+  if (isAll()) {
+    const { hi } = mileExtent();
+    const target = hi * (S.cut / 1000);
+    let best = null, bd = 1e18;
+    for (const s of allHubRows()) {
+      const d = Math.abs(s.mile - target);
+      if (d < bd) { bd = d; best = s; }
+    }
+    if (!best) return;
+    gCursor.children[0].position.set(
+      wx((best.lon - ORIG.lon) * 111320 * Math.cos(ORIG.lat * Math.PI / 180)),
+      wy(railOf(best.groundElev, best.burial)),
+      wz((best.lat - ORIG.lat) * 110574)
+    );
+    return;
+  }
+  const c = cutPoint();
+  if (!c) return;
+  gCursor.children[0].position.set(wx(c.xm), wy(c.rail), wz(c.ym));
+}
+
+/* ---------------- 剖切点 ---------------- */
+function cutPoint() {
+  if (isAll()) return null;
+  const L = cur();
+  if (!L || !L.path.length) return null;
+  const total = L.length || L.path[L.path.length - 1][0];
+  const target = total * (S.cut / 1000);
+  let best = L.path[0], bd = 1e18;
+  for (const p of L.path) {
+    const d = Math.abs(p[0] - target);
+    if (d < bd) { bd = d; best = p; }
+  }
+  return { mile: best[0], xm: best[1], ym: best[2], burial: best[3],
+           ground: best[4], rail: railOf(best[4], best[3]) };
+}
+
+/* 按里程取路径点（越江标记等需要任意里程定位）。LL 缺省取当前线路 */
+function pointAtMile(m, LL) {
+  const L = LL || cur();
+  if (!L || !L.path.length) return null;
+  if (m <= L.path[0][0]) return L.path[0];
+  const last = L.path[L.path.length - 1];
+  if (m >= last[0]) return last;
+  for (let i = 1; i < L.path.length; i++) {
+    const b = L.path[i];
+    if (b[0] >= m) {
+      const a = L.path[i - 1];
+      const t = (m - a[0]) / Math.max(1e-6, b[0] - a[0]);
+      return [m, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t,
+              a[3] + (b[3] - a[3]) * t, a[4] + (b[4] - a[4]) * t];
+    }
+  }
+  return last;
+}
+
+/* =====================================================================
+ * 2. 3D 站点标签（HTML 覆盖层，手动投影）
+ * ===================================================================== */
+const labelLayer = document.getElementById('labels');
+let labelEls = [];
+
+function buildLabels3D() {
+  labelLayer.innerHTML = '';
+  labelEls = [];
+  if (!S.layers.labels) return;
+  if (!isAll() && !cur()) return;
+  /* 全网叠加：398 个站全标会糊死，只标 90 个换乘枢纽（它们正是换乘关系所在）。
+     标签贴在枢纽质心 + 最浅层轨面（= 球与层梯柱的顶端），
+     文案带「N 线」标出换乘线路数 —— 用「·N」单数字会被读成层数/编号。 */
+  if (isAll()) {
+    const byName = new Map();
+    for (const s of allHubRows()) {
+      if (!byName.has(s.name)) byName.set(s.name, []);
+      byName.get(s.name).push(s);
+    }
+    for (const [nm, rows] of byName) {
+      let cx = 0, cz = 0, topY = -1e18;
+      for (const s of rows) {
+        cx += wx((s.lon - ORIG.lon) * 111320 * Math.cos(ORIG.lat * Math.PI / 180));
+        cz += wz((s.lat - ORIG.lat) * 110574);
+        topY = Math.max(topY, wy(railOf(s.groundElev, s.burial)));
+      }
+      const d = document.createElement('div');
+      d.className = 'lbl xp';
+      d.textContent = rows.length >= 2 ? `${nm} ${rows.length}线` : nm;
+      labelLayer.appendChild(d);
+      labelEls.push({ el: d, v: new THREE.Vector3(cx / rows.length, topY, cz / rows.length), xp: true });
+    }
+    return;
+  }
+  const sts = cur().stations || [];
+  for (const s of sts) {
+    const isXp = !!(s.xp && s.xp.length);
+    const d = document.createElement('div');
+    d.className = 'lbl' + (isXp ? ' xp' : '');
+    d.textContent = isXp && s.layerSpan > 1
+      ? `${s.name} ·第${(s.layerOrder || 0) + 1}/${s.layerSpan}层`
+      : s.name;
+    labelLayer.appendChild(d);
+    const X = wx((s.lon - ORIG.lon) * 111320 * Math.cos(ORIG.lat * Math.PI / 180));
+    const Z = wz((s.lat - ORIG.lat) * 110574);
+    const Y = wy(railOf(s.groundElev, s.burial));
+    labelEls.push({ el: d, v: new THREE.Vector3(X, Y, Z), xp: isXp });
+  }
+}
+
+const _proj = { x: 0, y: 0, vis: false };
+function projectPoint(v3) {
+  const t = v3.clone().project(activeCam);
+  if (t.z > 1 || t.z < -1) { _proj.vis = false; return _proj; }
+  const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+  _proj.x = (t.x * 0.5 + 0.5) * w;
+  _proj.y = (-t.y * 0.5 + 0.5) * h;
+  _proj.vis = _proj.x > -80 && _proj.x < w + 80 && _proj.y > -40 && _proj.y < h + 40;
+  return _proj;
+}
+
+function layoutLabels() {
+  if (!labelEls.length) return;
+  const placed = [];
+  // 换乘站优先
+  const order = labelEls.slice().sort((a, b) => (b.xp ? 1 : 0) - (a.xp ? 1 : 0));
+  for (const it of order) {
+    const p = projectPoint(it.v);
+    if (!p.vis) { it.el.classList.add('hide'); continue; }
+    // ⚠️ 高度必须取实测 offsetHeight：.lbl 有 padding + 10.5px 字号，
+    //    实际高度约 19px，硬编码 14 会让碰撞检测漏判（实测漏 4 对重叠）
+    const w = it.el.offsetWidth || 48, h = it.el.offsetHeight || 18;
+    let px = p.x, py = p.y - 8;
+    // 上下左右四个候选位
+    const cands = [
+      [px, py],
+      [px, py - h - 6],
+      [px + 14, py - h / 2],
+      [px - 14, py - h / 2],
+    ];
+    let ok = null;
+    for (const [cx, cy] of cands) {
+      const r = [cx - w / 2, cy - h, cx + w / 2, cy];
+      if (r[0] < 2 || r[2] > labelLayer.clientWidth - 2 || r[1] < 2) continue;
+      const hit = placed.some(q => !(r[2] < q[0] || r[0] > q[2] || r[3] < q[1] || r[1] > q[3]));
+      if (!hit) { ok = [cx, cy, r]; break; }
+    }
+    if (!ok) { it.el.classList.add('hide'); continue; }
+    placed.push(ok[2]);
+    it.el.classList.remove('hide');
+    it.el.style.left = ok[0] + 'px';
+    it.el.style.top = ok[1] + 'px';
+  }
+}
+
+/* =====================================================================
+ * 3. 2D 纵断面
+ * ===================================================================== */
+const cv2 = document.getElementById('cv2d');
+const ctx2 = cv2.getContext('2d');
+let dpr2 = 1;
+
+function resize2D() {
+  const box = cv2.parentElement;
+  const w = Math.max(10, box.clientWidth), h = Math.max(10, box.clientHeight);
+  dpr2 = Math.min(window.devicePixelRatio || 1, 2);
+  cv2.width = Math.round(w * dpr2);
+  cv2.height = Math.round(h * dpr2);
+  cv2.style.width = w + 'px';
+  cv2.style.height = h + 'px';
+  draw2D();
+}
+
+function draw2D() {
+  if (!ctx2) return;
+  const all = isAll();
+  const lines = all ? ALL_LINES : [cur()];
+  const L0 = lines[0];
+  if (!L0) return;
+
+  const box = cv2.parentElement;
+  const W = Math.max(10, box.clientWidth), H = Math.max(10, box.clientHeight);
+  ctx2.setTransform(dpr2, 0, 0, dpr2, 0, 0);
+  ctx2.clearRect(0, 0, W, H);
+
+  const isMobile = W < 560;
+  const pl = isMobile ? 34 : 44, pr = isMobile ? 12 : 22;
+  const pt = isMobile ? 18 : 24, pb = isMobile ? 30 : 34;
+  const iw = Math.max(20, W - pl - pr);
+  const ih = Math.max(20, H - pt - pb);
+
+  const maxMile = all ? mileExtent().hi
+                      : (L0.length || L0.path[L0.path.length - 1][0]);
+
+  /* 高程范围：地面线与轨面线的总包络（叠加态取 19 线并集） */
+  let eLo = 1e9, eHi = -1e9;
+  for (const L of lines) {
+    for (const p of L.path) {
+      const r = railOf(p[4], p[3]);
+      if (p[4] < eLo) eLo = p[4];
+      if (p[4] > eHi) eHi = p[4];
+      if (r < eLo) eLo = r;
+      if (r > eHi) eHi = r;
+    }
+  }
+  eLo = Math.min(eLo, -6); eHi = Math.max(eHi, 6);
+  const padE = Math.max(1.6, (eHi - eLo) * 0.10);
+  eLo -= padE; eHi += padE;
+
+  const kx = iw / maxMile;                // px / m 横向
+  const fillKy = ih / Math.max(1e-6, eHi - eLo);
+  const idealKy = kx * S.exag;            // 严格按夸张系数（与 3D 同尺度）
+
+  /* 竖向映射：
+     · 铺满（默认）：按数据包络自适应填满可用高度。64 km 线路上真实高差
+       仅 40 m 级，即使 exag=240 充满率也只有约 10%，上半幅全是空白（用户反馈
+       的直接原因），故改为「按画框定标 + 如实标注等效倍数」。
+     · 关闭：沿用严格 exag（可能与 3D 严格同尺度，但留白很大）。
+     两种模式都如实写出实际等效倍数，不把「视觉撑满」谎标成面板系数。 */
+  const ky = S.fill2d ? fillKy : Math.min(idealKy, fillKy);
+  const effExag = ky / kx;
+  const shrink = !S.fill2d && effExag < S.exag * 0.995;
+  const X = m => pl + m * kx;
+  const Y = e => pt + ih - (e - eLo) * ky;
+
+  /* --- 网格 --- */
+  ctx2.strokeStyle = 'rgba(120,190,230,.08)';
+  ctx2.lineWidth = 1;
+  const nY = 5;
+  for (let i = 0; i <= nY; i++) {
+    const y = pt + (ih / nY) * i;
+    ctx2.beginPath(); ctx2.moveTo(pl, y); ctx2.lineTo(pl + iw, y); ctx2.stroke();
+  }
+  const nX = isMobile ? 4 : 6;
+  for (let i = 0; i <= nX; i++) {
+    const x = pl + (iw / nX) * i;
+    ctx2.beginPath(); ctx2.moveTo(x, pt); ctx2.lineTo(x, pt + ih); ctx2.stroke();
+  }
+
+  /* --- 越江段色带（画在网格之上、曲线之下） --- */
+  const spans = [];
+  for (const L of lines) for (const sp of (L.riverSpans || [])) spans.push(sp);
+  if (spans.length) {
+    for (const [m0, m1] of spans) {
+      const x0 = X(Math.max(0, m0)), x1 = X(Math.min(maxMile, m1));
+      if (x1 <= pl || x0 >= pl + iw) continue;
+      // 越江段实际长度约 1.2 km，在长线路上仅十余像素，
+      // 为保证可辨识给最小可见宽度（视觉最小尺寸，不改数据）
+      let a = clamp(x0, pl, pl + iw), b = clamp(x1, pl, pl + iw);
+      if (b - a < 7) { const c0 = (a + b) / 2; a = clamp(c0 - 3.5, pl, pl + iw); b = a + 7; }
+      ctx2.fillStyle = all ? 'rgba(99,210,224,.055)' : 'rgba(99,210,224,.085)';
+      ctx2.fillRect(a, pt, Math.max(1, b - a), ih);
+      ctx2.strokeStyle = all ? 'rgba(99,210,224,.26)' : 'rgba(99,210,224,.4)';
+      ctx2.lineWidth = 1;
+      ctx2.setLineDash([2, 3]);
+      ctx2.beginPath();
+      ctx2.moveTo(a, pt); ctx2.lineTo(a, pt + ih);
+      if (b - a > 4) { ctx2.moveTo(b, pt); ctx2.lineTo(b, pt + ih); }
+      ctx2.stroke();
+      ctx2.setLineDash([]);
+      if (!all && b - a > 14) {
+        ctx2.font = '600 8.5px system-ui,sans-serif';
+        ctx2.textAlign = 'center';
+        ctx2.fillStyle = 'rgba(99,210,224,.9)';
+        ctx2.fillText('越江', (a + b) / 2, pt + 9);
+      }
+    }
+  }
+
+  /* --- 零高程基准线（地面 0 m） --- */
+  if (eLo < 0 && eHi > 0) {
+    const y0 = Y(0);
+    ctx2.strokeStyle = 'rgba(120,190,230,.22)';
+    ctx2.setLineDash([3, 3]);
+    ctx2.beginPath(); ctx2.moveTo(pl, y0); ctx2.lineTo(pl + iw, y0); ctx2.stroke();
+    ctx2.setLineDash([]);
+  }
+
+  /* --- 地面线下方浅色填充 + 覆土区（仅单线：19 层叠加填充会糊成一块） --- */
+  if (!all) {
+    const path = L0.path;
+    ctx2.beginPath();
+    ctx2.moveTo(X(path[0][0]), Y(path[0][4]));
+    for (let i = 1; i < path.length; i++) ctx2.lineTo(X(path[i][0]), Y(path[i][4]));
+    ctx2.lineTo(X(path[path.length - 1][0]), pt + ih);
+    ctx2.lineTo(X(path[0][0]), pt + ih);
+    ctx2.closePath();
+    ctx2.fillStyle = 'rgba(74,157,224,.07)';
+    ctx2.fill();
+  }
+
+  /* --- 地面高程线 / 轨面线 --- */
+  if (all) {
+    // 叠加态：每条线先用低透明地面线打底，再用线路主色画轨面线，
+    // 这样 19 条线的埋深起伏差异一眼可比，又不会互相盖死。
+    ctx2.lineWidth = 0.8;
+    ctx2.strokeStyle = 'rgba(74,157,224,.22)';
+    for (const L of lines) {
+      ctx2.beginPath();
+      for (let i = 0; i < L.path.length; i++) {
+        const p = L.path[i];
+        i ? ctx2.lineTo(X(p[0]), Y(p[4])) : ctx2.moveTo(X(p[0]), Y(p[4]));
+      }
+      ctx2.stroke();
+    }
+    for (const L of lines) {
+      ctx2.beginPath();
+      for (let i = 0; i < L.path.length; i++) {
+        const p = L.path[i];
+        const y = Y(railOf(p[4], p[3]));
+        i ? ctx2.lineTo(X(p[0]), y) : ctx2.moveTo(X(p[0]), y);
+      }
+      ctx2.strokeStyle = L.color;
+      ctx2.lineWidth = 1.35;
+      ctx2.globalAlpha = 0.9;
+      ctx2.stroke();
+      ctx2.globalAlpha = 1;
+    }
+  } else {
+    const path = L0.path;
+    ctx2.beginPath();
+    ctx2.moveTo(X(path[0][0]), Y(path[0][4]));
+    for (let i = 1; i < path.length; i++) ctx2.lineTo(X(path[i][0]), Y(path[i][4]));
+    ctx2.strokeStyle = '#4A9DE0'; ctx2.lineWidth = 1.8; ctx2.stroke();
+
+    ctx2.beginPath();
+    ctx2.moveTo(X(path[0][0]), Y(railOf(path[0][4], path[0][3])));
+    for (let i = 1; i < path.length; i++) {
+      ctx2.lineTo(X(path[i][0]), Y(railOf(path[i][4], path[i][3])));
+    }
+    ctx2.strokeStyle = '#F5872E'; ctx2.lineWidth = 2.1; ctx2.stroke();
+
+    /* 覆土区（两线之间）用半透明填充强调隧道体 */
+    ctx2.beginPath();
+    ctx2.moveTo(X(path[0][0]), Y(path[0][4]));
+    for (let i = 1; i < path.length; i++) ctx2.lineTo(X(path[i][0]), Y(path[i][4]));
+    for (let i = path.length - 1; i >= 0; i--) {
+      ctx2.lineTo(X(path[i][0]), Y(railOf(path[i][4], path[i][3])));
+    }
+    ctx2.closePath();
+    ctx2.fillStyle = 'rgba(245,135,46,.10)';
+    ctx2.fill();
+  }
+
+  /* --- 站点 --- */
+  // 站点周边装饰图元（层叠徽标等）的包围盒：站名摆放时须一并避让，
+  // 否则密集段装饰会压住相邻站名。
+  const decoBoxes = [];
+  if (!all) {
+    for (const s of L0.stations) {
+      const sx = X(s.mile);
+      const sy = Y(railOf(s.groundElev, s.burial));
+      const isXp = !!(s.xp && s.xp.length);
+      const stacked = isXp && (s.layerSpan | 0) >= 2;
+      // 竖向引线到地面
+      ctx2.strokeStyle = 'rgba(120,190,230,.10)';
+      ctx2.lineWidth = 1;
+      ctx2.beginPath(); ctx2.moveTo(sx, sy); ctx2.lineTo(sx, Y(s.groundElev)); ctx2.stroke();
+
+      ctx2.beginPath();
+      ctx2.arc(sx, sy, isXp ? 4.2 : 2.9, 0, Math.PI * 2);
+      ctx2.fillStyle = isXp ? '#FF4D5A' : '#eaf4fa';
+      ctx2.fill();
+      if (isXp) {
+        ctx2.strokeStyle = 'rgba(255,77,90,.45)';
+        ctx2.lineWidth = 2.5;
+        ctx2.beginPath(); ctx2.arc(sx, sy, 7.2, 0, Math.PI * 2); ctx2.stroke();
+      }
+      /* 换乘枢纽：「本线在第几层」的层梯徽标。
+         单线视图只画得到自己这一层，但要让用户知道「本站其实是个 N 层叠落
+         枢纽、本线在其中第 k 层」—— 否则单独看一条线，站点仍是孤立一个点，
+         用户会以为它在那个深度上独享整层。
+
+         ⚠️ 必须**纯图形、不用文字**：面板实测 582 px / 34 站，站均 17 px，
+            `1/2` 这类 8px 文字本身就宽 14 px，必然与站名糊在一起
+            （chk_v3b 实测 8 对可见重叠，全部来自这行字）。
+         所以统一画「n 格短横线 + 竖杆」：格数 = 该枢纽的线路层数，
+         最亮最长的那格 = 本线所在层。所有换乘站用同一尺寸、同一规则，
+         不做「宽敞处精细 / 拥挤处退化」的分叉，避免同一张图上两种画法。
+         徽标包围盒记入 decoBoxes，站名摆放时避让。 */
+      if (stacked) {
+        const n = s.layerSpan, k = s.layerOrder | 0;
+        const step = 4.0;                                     // px，层梯间距（示意，非等比）
+        // 以本线轨面点为基准上下展开：j<k 在上（更浅）、j>k 在下（更深）
+        const yyOf = (j) => sy + (j - k) * step;
+        ctx2.strokeStyle = 'rgba(255,77,90,.34)';
+        ctx2.lineWidth = 1;
+        ctx2.beginPath();
+        ctx2.moveTo(sx, yyOf(0)); ctx2.lineTo(sx, yyOf(n - 1));
+        ctx2.stroke();
+        for (let j = 0; j < n; j++) {
+          const yy = yyOf(j);
+          const me = (j === k);
+          ctx2.strokeStyle = me ? '#ff8b95' : 'rgba(255,77,90,.30)';
+          ctx2.lineWidth = me ? 1.9 : 1;
+          const w2 = me ? 4.6 : 2.6;
+          ctx2.beginPath();
+          ctx2.moveTo(sx - w2, yy); ctx2.lineTo(sx + w2, yy);
+          ctx2.stroke();
+        }
+        decoBoxes.push([sx - 6, yyOf(0) - 3, sx + 6, yyOf(n - 1) + 3]);
+      }
+    }
+  } else {
+    /* 叠加态只标换乘站「行」（202 条）：398 个站在 74 km 横轴上会糊成一片，
+       而去重后的 90 个枢纽丢掉了「同一站在各线里程不同」这一关键信息。
+
+       ⚠️ 换乘站必须画出**层叠**：同一枢纽的各线行在轨面高程上相差 7/14/21 m，
+       若一律画同样大小的圆点，视觉上仍是一堆散点、看不出「上下几层」。
+       做法：按枢纽分组，画一条竖向「层间连接线」串起各线轨面点，
+       点位用该线的线路主色、大小随层号递减，最浅层再套一圈环。 */
+    const rowByHub = new Map();
+    for (const s of allHubRows()) {
+      if (!rowByHub.has(s.name)) rowByHub.set(s.name, []);
+      rowByHub.get(s.name).push(s);
+    }
+    for (const [nm, rows] of rowByHub) {
+      rows.sort((a, b) => b.tunnelElev - a.tunnelElev || b.burial - a.burial);  // 浅 → 深
+      const n = rows.length;
+      /* 层间竖向连接线：只有 ≥2 层时才画，同里程相邻的点直接连起来 */
+      if (n >= 2) {
+        const xs = rows.map(s => X(s.mile));
+        const ys = rows.map(s => Y(s.tunnelElev));
+        const x0 = xs.reduce((a, b) => a + b, 0) / n;
+        ctx2.strokeStyle = 'rgba(255,77,90,.42)';
+        ctx2.lineWidth = 1.6;
+        ctx2.beginPath();
+        ctx2.moveTo(x0, Math.min(...ys));
+        ctx2.lineTo(x0, Math.max(...ys));
+        ctx2.stroke();
+      }
+      for (let k = 0; k < n; k++) {
+        const s = rows[k];
+        const sx = X(s.mile), sy = Y(s.tunnelElev);
+        /* 浅层球略大、深层略小 —— 用尺寸差强化"层级"读数 */
+        const rr2 = 2.9 - k * 0.35;
+        ctx2.beginPath();
+        ctx2.arc(sx, sy, Math.max(1.5, rr2), 0, Math.PI * 2);
+        ctx2.fillStyle = s._color || '#FF4D5A';
+        ctx2.globalAlpha = 0.95;
+        ctx2.fill();
+        ctx2.globalAlpha = 1;
+        if (k === 0) {                       // 顶层加环，标出枢纽位置
+          ctx2.strokeStyle = 'rgba(255,77,90,.5)';
+          ctx2.lineWidth = 1.2;
+          ctx2.beginPath(); ctx2.arc(sx, sy, 5.2, 0, Math.PI * 2); ctx2.stroke();
+        }
+      }
+    }
+  }
+
+  /* --- 站名（2D，仅单线） --- */
+  if (S.showNames2d && !all) {
+    ctx2.font = `${isMobile ? 8.5 : 9.5}px system-ui,"PingFang SC",sans-serif`;
+    ctx2.textAlign = 'center';
+    const placed = [];
+    // 站点装饰图元（层梯徽标）先占位：站名宁可换位或省略，也不能压住它
+    for (const d of decoBoxes) placed.push(d);
+    // 不再按站数抽样：四候选位 + 碰撞避让已能自行决定取舍，
+    // 抽样会让密集段整片丢名（34 站按 1/3 抽样只剩 12 个）。
+    // 换乘站优先摆放，普通站再补位。
+    const order = L0.stations.map((s, i) => ({ s, i }))
+      .sort((a, b) => ((b.s.xp && b.s.xp.length) ? 1 : 0) - ((a.s.xp && a.s.xp.length) ? 1 : 0));
+    for (let k = 0; k < order.length; k++) {
+      const { s, i } = order[k];
+      const sx = X(s.mile);
+      const sy = Y(railOf(s.groundElev, s.burial));
+      const tw = ctx2.measureText(s.name).width;
+      const up = i % 2 === 0;
+      // 四个候选位：上 / 下 / 更上 / 更下，避免密集段站名被整片丢弃
+      const cands = up
+        ? [[sx, sy - 8], [sx, sy + 14], [sx, sy - 21], [sx, sy + 27]]
+        : [[sx, sy + 14], [sx, sy - 8], [sx, sy + 27], [sx, sy - 21]];
+      let put = null;
+      for (const [cx, cy] of cands) {
+        if (cy < pt + 9 || cy > pt + ih + 11) continue;
+        const r = [cx - tw / 2 - 2, cy - 9, cx + tw / 2 + 2, cy + 3];
+        if (r[0] < pl - 6 || r[2] > pl + iw + 6) continue;
+        const hit = placed.some(q => !(r[2] < q[0] || r[0] > q[2] || r[3] < q[1] || r[1] > q[3]));
+        if (!hit) { put = [cx, cy, r]; break; }
+      }
+      if (!put) continue;
+      placed.push(put[2]);
+      ctx2.fillStyle = (s.xp && s.xp.length) ? '#ff8b95' : 'rgba(200,222,236,.85)';
+      ctx2.fillText(s.name, put[0], put[1]);
+    }
+  }
+
+  /* --- 剖切竖线 --- */
+  if (all) {
+    const { hi } = mileExtent();
+    const target = hi * (S.cut / 1000);
+    let best = null, bd = 1e18;
+    for (const s of allHubRows()) {
+      const d = Math.abs(s.mile - target);
+      if (d < bd) { bd = d; best = s; }
+    }
+    if (best) {
+      const cx = X(best.mile);
+      const cy = Y(railOf(best.groundElev, best.burial));
+      ctx2.strokeStyle = 'rgba(255,216,77,.85)';
+      ctx2.lineWidth = 1.4;
+      ctx2.setLineDash([4, 3]);
+      ctx2.beginPath(); ctx2.moveTo(cx, pt); ctx2.lineTo(cx, pt + ih); ctx2.stroke();
+      ctx2.setLineDash([]);
+
+      ctx2.beginPath(); ctx2.arc(cx, cy, 4.2, 0, Math.PI * 2);
+      ctx2.fillStyle = '#FFD84D'; ctx2.fill();
+      ctx2.strokeStyle = 'rgba(255,216,77,.35)'; ctx2.lineWidth = 3;
+      ctx2.beginPath(); ctx2.arc(cx, cy, 7.5, 0, Math.PI * 2); ctx2.stroke();
+
+      const txt = fmtKM(best.mile) + ' km';
+      ctx2.font = '600 9.5px system-ui,sans-serif';
+      const tw = ctx2.measureText(txt).width + 8;
+      const lx = clamp(cx - tw / 2, pl, pl + iw - tw);
+      ctx2.fillStyle = 'rgba(255,216,77,.9)';
+      ctx2.beginPath();
+      rr(ctx2, lx, pt - 15, tw, 12, 3); ctx2.fill();
+      ctx2.fillStyle = '#1a1400';
+      ctx2.textAlign = 'center';
+      ctx2.fillText(txt, lx + tw / 2, pt - 5.5);
+    }
+  } else {
+    const c = cutPoint();
+    if (c) {
+      const cx = X(c.mile), cy = Y(c.rail);
+      ctx2.strokeStyle = 'rgba(255,216,77,.85)';
+      ctx2.lineWidth = 1.4;
+      ctx2.setLineDash([4, 3]);
+      ctx2.beginPath(); ctx2.moveTo(cx, pt); ctx2.lineTo(cx, pt + ih); ctx2.stroke();
+      ctx2.setLineDash([]);
+
+      ctx2.beginPath(); ctx2.arc(cx, cy, 4.6, 0, Math.PI * 2);
+      ctx2.fillStyle = '#FFD84D'; ctx2.fill();
+      ctx2.strokeStyle = 'rgba(255,216,77,.35)'; ctx2.lineWidth = 3;
+      ctx2.beginPath(); ctx2.arc(cx, cy, 8, 0, Math.PI * 2); ctx2.stroke();
+
+      // 里程标签
+      const txt = fmtKM(c.mile) + ' km';
+      ctx2.font = '600 9.5px system-ui,sans-serif';
+      const tw = ctx2.measureText(txt).width + 8;
+      const lx = clamp(cx - tw / 2, pl, pl + iw - tw);
+      ctx2.fillStyle = 'rgba(255,216,77,.9)';
+      ctx2.beginPath();
+      rr(ctx2, lx, pt - 15, tw, 12, 3); ctx2.fill();
+      ctx2.fillStyle = '#1a1400';
+      ctx2.textAlign = 'center';
+      ctx2.fillText(txt, lx + tw / 2, pt - 5.5);
+    }
+  }
+
+  /* --- 轴标签 --- */
+  ctx2.fillStyle = '#5a6f85';
+  ctx2.font = `${isMobile ? 8.5 : 9.5}px system-ui,sans-serif`;
+  ctx2.textAlign = 'right';
+  for (let i = 0; i <= nY; i++) {
+    const y = pt + (ih / nY) * i;
+    const e = eHi - (eHi - eLo) * (i / nY);
+    ctx2.fillText(e.toFixed(0), pl - 5, y + 3);
+  }
+  ctx2.textAlign = 'center';
+  for (let i = 0; i <= nX; i++) {
+    const x = pl + (iw / nX) * i;
+    ctx2.fillText((maxMile * i / nX / 1000).toFixed(0), x, pt + ih + 12);
+  }
+  ctx2.fillStyle = '#41556a';
+  ctx2.fillText('累计里程 km', pl + iw / 2, pt + ih + (isMobile ? 24 : 27));
+  ctx2.save();
+  ctx2.translate(11, pt + ih / 2);
+  ctx2.rotate(-Math.PI / 2);
+  ctx2.textAlign = 'center';
+  ctx2.fillText('高程 m', 0, 0);
+  ctx2.restore();
+
+  /* --- 实际竖向倍数标注（如实反映当前映射，不谎标面板系数） --- */
+  ctx2.textAlign = 'right';
+  ctx2.font = '9px system-ui,sans-serif';
+  ctx2.fillStyle = shrink ? '#F5B841' : (S.fill2d ? '#7fd6e6' : '#5a6f85');
+  const tail = S.fill2d ? ' 铺满' : (shrink ? ' 收敛' : '');
+  ctx2.fillText(`竖向 ×${Math.round(effExag)}${tail}`, pl + iw, pt + 9);
+}
+
+function rr(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+/* =====================================================================
+ * 4. 交互
+ * ===================================================================== */
+function buildLineSelect() {
+  const sel = document.getElementById('lineSel');
+  sel.innerHTML = '';
+  // 「全网叠加」置顶：19 条线同屏，呈现全网交织纵横形态
+  const oAll = document.createElement('option');
+  oAll.value = REF_ALL;
+  oAll.className = 'all';
+  oAll.textContent = `全网叠加 · ${ALL_LINES.length} 线 ${allStations().length} 站`;
+  sel.appendChild(oAll);
+
+  const grp = document.createElement('optgroup');
+  grp.label = '单线纵断面';
+  DATA.lines.forEach(l => {
+    const o = document.createElement('option');
+    o.value = l.ref;
+    o.textContent = `${(l.ref === '市域机场线' ? '机场线' : l.ref + ' 号线')}` +
+      ` · ${fmtKM(l.length)} km · ${l.stations.length} 站`;
+    o.title = `${l.name} · 最深 ${l.deepest} ${l.maxBurial} m` +
+      (l.opened ? ` · ${l.opened} 开通` : '');
+    grp.appendChild(o);
+  });
+  sel.appendChild(grp);
+
+  sel.value = S.ref;
+  sel.onchange = () => setLine(sel.value);
+}
+
+function setLine(ref) {
+  S.ref = ref;
+  S.cut = 0;
+  document.getElementById('cut').value = 0;
+
+  const sel = document.getElementById('lineSel');
+  if (sel.value !== ref) sel.value = ref;
+
+  const wrap = document.getElementById('selWrap');
+  const sws = document.getElementById('selSw');
+  wrap.classList.toggle('all', isAll());
+  // 全网态色块改成青色斜纹渐变的占位色（没有单一线路主色）
+  sws.style.background = isAll()
+    ? 'linear-gradient(135deg,#71C5E8,#FF4D5A 45%,#F5B841 72%,#63d2e0)'
+    : (BYREF[ref] ? BYREF[ref].color : '#71C5E8');
+
+  if (isAll()) {
+    // 全网统计：19 线 / 510 站（398 唯一站）/ 90 换乘枢纽 / 越江 N 处
+    const stAll = allStations();
+    const hubs = allHubs();
+    const rvN = ALL_LINES.reduce((a, l) => a + (l.riverCross ? l.riverCross.length : 0), 0);
+    const kmAll = ALL_LINES.reduce((a, l) => a + (l.length || 0), 0);
+    let eHi = -1e9, eLo = 1e9, deep = 0, deepLine = '';
+    for (const l of ALL_LINES) {
+      eHi = Math.max(eHi, l.maxElev);
+      eLo = Math.min(eLo, l.minElev);
+      if (l.maxBurial > deep) { deep = l.maxBurial; deepLine = l.ref; }
+    }
+    document.getElementById('statLine').innerHTML =
+      `<b>全网叠加</b> · ${ALL_LINES.length} 线 / ${kmAll / 1000 < 1000 ? (kmAll / 1000).toFixed(0) : (kmAll / 1000).toFixed(1)} km · ` +
+      `${stAll.length} 站 · 换乘枢纽 <b>${hubs.length}</b> · 越江 <b>${rvN}</b> 处`;
+    document.getElementById('hd2d').textContent =
+      `${ALL_LINES.length} 线叠加 · 站间换乘 ${hubs.length}`;
+    document.getElementById('hd3d').textContent = '全网交织';
+  } else {
+    const L = cur();
+    const km = fmtKM(L.length);
+    const rvTxt = (L.riverCross && L.riverCross.length)
+      ? ` · 越江 <b>${L.riverCross.length}</b> 处` : '';
+    document.getElementById('statLine').innerHTML =
+      `<b>${L.name}</b> · ${km} km · ${L.stations.length} 站 · ` +
+      `最深 <b>${L.deepest} ${L.maxBurial} m</b>` +
+      (L.opened ? ` · ${L.opened} 开通` : '') + rvTxt;
+    document.getElementById('hd2d').textContent = `${km} km · ${L.stations.length} 站`;
+  }
+
+  // 「全网普通站」图层只在叠加态有意义，单线态置灰
+  const rowAll = document.querySelector('[data-layer="allStations"]');
+  if (rowAll) rowAll.classList.toggle('dis', !isAll());
+
+  buildScene();
+  if (isAll()) applyAllCam();
+  buildLabels3D();
+  resize2D();
+  updateCutInfo();
+}
+
+function updateCutInfo() {
+  document.getElementById('cutVal').textContent = (S.cut / 10).toFixed(1) + '%';
+  document.getElementById('hd3d').textContent = isAll()
+    ? '全网交织'
+    : S.view === 'persp' ? '透视漫游' : S.view === 'top' ? '正交俯视' : '侧视纵断面';
+
+  const el = document.getElementById('cutInfo');
+
+  /* 全网叠加：没有单一归属线路，游标吸附到里程最近的换乘站「行」
+     （必须与 draw2D 叠加竖线同一判据，否则 2D 竖线与面板文字会指向不同的站） */
+  if (isAll()) {
+    const { hi } = mileExtent();
+    const target = hi * (S.cut / 1000);
+    let best = null, bd = 1e18;
+    for (const s of allHubRows()) {
+      const d = Math.abs(s.mile - target);
+      if (d < bd) { bd = d; best = s; }
+    }
+    if (!best) { el.innerHTML = '—'; return; }
+    const xpTxt = best.xp.map(x => x === '市域机场线' ? '机场线' : x + ' 号线').join(' · ');
+    /* 该站在各线上的里程、层位与主色（同一枢纽在各线里程不同、轨面高程也不同，
+       这正是叠加剖面的意义。chips 里带上「第 k/N 层」才能体现上下叠落） */
+    const rows = allHubRows().filter(s => s.name === best.name)
+      .sort((a, b) => b.tunnelElev - a.tunnelElev || b.burial - a.burial);
+    const nSpan = rows.length >= 2
+      ? Math.max(...rows.map(s => s.layerSpan | 0))
+      : 1;
+    const chips = rows.map((s, k) =>
+      `<i style="width:6px;height:6px;border-radius:2px;background:${s._color};display:inline-block;vertical-align:0"></i>` +
+      `<span style="color:var(--t2)">${s._line === '市域机场线' ? '机场' : s._line}·${fmtKM(s.mile)}` +
+      (nSpan >= 2 ? `<b style="color:#ff8b95"> ${k + 1}/${nSpan}层</b>` : '') + `</span>`)
+      .join('<span style="color:var(--t3)">／</span>');
+    const gapTxt = rows.length >= 2
+      ? `层间高差 <b style="color:#ff8b95">` +
+        `${(rows[0].tunnelElev - rows[rows.length - 1].tunnelElev).toFixed(1)} m</b> · `
+      : '';
+    el.innerHTML =
+      `<b style="color:#ff8b95">${best.name}</b>` +
+      `<span style="color:var(--t3)"> 换乘 ${xpTxt}` +
+      (nSpan >= 2 ? ` · ${nSpan} 层叠落` : '') + `</span><br>` +
+      `${gapTxt}本线累计 ${fmtKM(best.mile)} km · 地面 <b>${best.groundElev.toFixed(1)} m</b> · ` +
+      `轨面 <b>${(best.groundElev - best.burial).toFixed(1)} m</b> · ` +
+      `埋深 <b style="color:var(--warn)">${Math.abs(best.burial).toFixed(1)} m</b><br>` +
+      `<span style="font-size:9px;line-height:1.7">${chips}</span>`;
+    return;
+  }
+
+  const c = cutPoint();
+  const L = cur();
+  if (!c || !L) return;
+  const inRv = (L.riverSpans || []).some(([a, b]) => c.mile >= a && c.mile <= b);
+  /* 最近站点若是多层换乘枢纽，把层位一起写出来（单线视图看不到其他层，
+     必须文字补足，否则用户会以为该深度独享整层） */
+  let sNear = null, sd = 1e18;
+  for (const s of L.stations) {
+    const d = Math.abs(s.mile - c.mile);
+    if (d < sd) { sd = d; sNear = s; }
+  }
+  const layTxt = (sNear && (sNear.layerSpan | 0) >= 2 && sd < 380)
+    ? `<br><span style="color:var(--t3)">${sNear.name} · ${sNear.layerSpan} 线叠落，本线第 ` +
+      `<b style="color:#ff8b95">${(sNear.layerOrder | 0) + 1}/${sNear.layerSpan}</b> 层</span>`
+    : '';
+  el.innerHTML = `${fmtKM(c.mile)} km 处 · 地面 <b>${c.ground.toFixed(1)} m</b> · ` +
+    `轨面 <b>${c.rail.toFixed(1)} m</b> · 埋深 <b style="color:var(--warn)">${(c.ground - c.rail).toFixed(1)} m</b>` +
+    (inRv ? `<br><span style="color:#63d2e0;font-weight:650">越江段</span>` +
+      `（河床下覆土控制，轨面局部下压）` : '') + layTxt;
+}
+
+/* ---- 鼠标 / 触摸 ---- */
+function bindPointer() {
+  const el = document.getElementById('cv3d');
+  let down = false, pan = false, lx = 0, ly = 0, moved = 0;
+
+  el.addEventListener('pointerdown', e => {
+    down = true; moved = 0;
+    pan = (e.button === 2) || e.shiftKey;
+    lx = e.clientX; ly = e.clientY;
+    el.setPointerCapture(e.pointerId);
+    el.style.cursor = pan ? 'move' : 'grabbing';
+  });
+  el.addEventListener('pointerup', e => {
+    down = false;
+    el.style.cursor = 'grab';
+    try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+  });
+  el.addEventListener('pointercancel', () => { down = false; });
+  el.addEventListener('pointermove', e => {
+    if (!down) { hoverTest(e); return; }
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    lx = e.clientX; ly = e.clientY;
+    moved += Math.abs(dx) + Math.abs(dy);
+    if (pan) {
+      const k = (S.view === 'persp' ? S.cam.dist : orthoSize * 2) * 0.0011;
+      S.cam.tx -= dx * k * Math.cos(S.cam.th);
+      S.cam.tz += dx * k * Math.sin(S.cam.th);
+      S.cam.ty += dy * k;
+    } else {
+      S.cam.th -= dx * 0.0055;
+      S.cam.ph = clamp(S.cam.ph + dy * 0.005, -1.4, 1.45);
+    }
+    applyCam();
+  });
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('wheel', e => {
+    e.preventDefault();
+    const k = Math.exp(-e.deltaY * 0.0014);
+    if (S.view === 'persp') S.cam.dist = clamp(S.cam.dist * k, 1.5, 600);
+    else orthoSize = clamp(orthoSize * k, 1, 400);
+    applyCam();
+  }, { passive: false });
+
+  let pinch0 = 0;
+  el.addEventListener('touchstart', e => {
+    if (e.touches.length === 2) {
+      pinch0 = Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
+                          e.touches[0].clientY - e.touches[1].clientY);
+    }
+  }, { passive: true });
+  el.addEventListener('touchmove', e => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
+                           e.touches[0].clientY - e.touches[1].clientY);
+      if (pinch0 > 0) {
+        const k = pinch0 / d;
+        if (S.view === 'persp') S.cam.dist = clamp(S.cam.dist * k, 1.5, 600);
+        else orthoSize = clamp(orthoSize * k, 1, 400);
+        applyCam();
+      }
+      pinch0 = d;
+    }
+  }, { passive: false });
+  el.addEventListener('touchend', () => { pinch0 = 0; });
+  el.style.cursor = 'grab';
+}
+
+const _ray = {};
+function hoverTest(e) {
+  if (!HAS_THREE || !siteMeshes.length) return;
+  if (!_ray.caster) {
+    _ray.caster = new THREE.Raycaster();
+    _ray.m = new THREE.Vector2();
+    _ray.off = new THREE.Vector3();
+  }
+  const r = renderer.domElement.getBoundingClientRect();
+  _ray.m.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+  _ray.m.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+  _ray.caster.setFromCamera(_ray.m, activeCam);
+  const hits = _ray.caster.intersectObjects(siteMeshes, false);
+  if (hits.length) {
+    showTip(hits[0].object.userData.station, e.clientX - r.left, e.clientY - r.top);
+  } else {
+    hideTip();
+  }
+}
+
+function showTip(s, px, py) {
+  const el = document.getElementById('tip');
+  const L = cur();
+  // 叠加态没有单一线路主色：站点球的 userData 里没带 color，
+  // 就退回该站所属线路的主色（多线换乘取第一条），否则 L.color 会直接抛错
+  const col = L ? L.color
+    : ((ALL_LINES.find(l => l.stations.indexOf(s) >= 0) || {}).color || '#71C5E8');
+  const xpTxt = (s.xp && s.xp.length)
+    ? s.xp.map(x => x === '市域机场线' ? '机场线' : x + ' 号线').join(' · ')
+    : '';
+  const isB = s.burial < 0;
+  /* 换乘枢纽层位：本站在该枢纽 N 层叠落中位于第 k 层（自上而下） */
+  const layTxt = (s.layerSpan | 0) >= 2
+    ? `<div class="kv"><span>换乘层位</span>` +
+      `<b style="color:#ff8b95">第 ${(s.layerOrder | 0) + 1} / ${s.layerSpan} 层</b></div>`
+    : '';
+  /* 显示层夸大必须如实告知：
+     ① 3D 叠加态用「层梯」—— 层间距被放大到可辨识（7 m 真实层距在全景只有 4 px）；
+     ② 2D 单线视图的层梯徽标同样是**示意排布、非等比**（面板 582 px 容不下 7 m 的
+        等比层距，等比时 4 层只有 3 px，完全不可见）。
+     两种都是显示层处理，真实层间高差一律以「换乘层位」与 2D 剖面数值为准。 */
+  const ladderTxt = (s._layerN | 0) >= 2
+    ? `<div class="src" style="color:#c98a91">3D 中该枢纽按层梯显示：层间距经放大以便分辨，` +
+      `各层真实高程见 2D 剖面与层位数值</div>`
+    : ((s.layerSpan | 0) >= 2
+      ? `<div class="src" style="color:#c98a91">2D 层梯徽标为示意排布（非等比），` +
+        `真实层间高差见上方层位与剖面数值</div>`
+      : '');
+  el.innerHTML =
+    `<div class="nm"><i style="background:${col}"></i>${s.name}` +
+    (s.rv ? '<span style="color:#63d2e0;font-size:9.5px;font-weight:600">越江段</span>' : '') +
+    `</div>` +
+    `<div class="kv"><span>累计里程</span><b>${fmtKM(s.mile)} km</b></div>` +
+    `<div class="kv"><span>地面高程</span><b>${s.groundElev.toFixed(1)} m</b></div>` +
+    `<div class="kv"><span>轨面高程</span><b>${(s.groundElev - s.burial).toFixed(1)} m</b></div>` +
+    `<div class="kv"><span>${isB ? '高架净高' : '埋　　深'}</span>` +
+    `<b style="color:var(--warn)">${Math.abs(s.burial).toFixed(1)} m</b></div>` +
+    `<div class="kv"><span>敷设方式</span><b>${isB ? '高架' : '地下隧道'}</b></div>` +
+    layTxt +
+    (xpTxt ? `<div class="xp">换乘 ${xpTxt}</div>` : '') +
+    `<div class="src">${s.elevSrc === 'A' ? '实测锚点' : s.elevSrc === 'B' ? '结构推算' : '坡度插值'}` +
+    `${s.note ? ' · ' + s.note : ''}</div>` + ladderTxt;
+  el.classList.add('show');
+  // ⚠️ 提示框的 left/top 是相对 #pane3d .cw 的，而 getBoundingClientRect 是视口坐标，
+  //    两者不能直接比较（曾混用导致右下角溢出 81px）。统一换算到 .cw 局部坐标再判定。
+  const host = el.parentElement.getBoundingClientRect();
+  const w = cv3dBox().w, h = cv3dBox().h;
+  el.style.left = clamp(px + 14, 6, Math.max(6, w - 60)) + 'px';
+  el.style.top = clamp(py + 12, 6, Math.max(6, h - 40)) + 'px';
+  const rc = el.getBoundingClientRect();
+  const lx = rc.left - host.left, ly = rc.top - host.top;
+  if (lx + rc.width > w - 4 || ly + rc.height > h - 4 || lx < 4 || ly < 4) {
+    el.style.left = Math.max(6, w - rc.width - 6) + 'px';
+    el.style.top = Math.max(6, h - rc.height - 6) + 'px';
+  }
+}
+
+function cv3dBox() {
+  const b = document.getElementById('pane3d');
+  const cw = b.querySelector('.cw');
+  return { w: cw.clientWidth, h: cw.clientHeight };
+}
+
+function hideTip() { document.getElementById('tip').classList.remove('show'); }
+
+/* —— 夸张系数控件的语义同步 ——
+   铺满模式下 2D 的竖向定标来自画框（与 exag 无关），滑块只影响 3D。
+   不把这一点写进 UI，用户拖动滑块看不到 2D 变化，会认为控件坏了。 */
+function syncExagUI() {
+  const scope = document.getElementById('exagScope');
+  if (scope) scope.textContent = S.fill2d ? '深度夸张 3D' : '深度夸张 3D + 2D';
+}
+
+/* ---- UI ---- */
+function setView(v) {
+  S.view = v;
+  document.querySelectorAll('[data-view]').forEach(b => {
+    b.classList.toggle('on', b.dataset.view === v);
+  });
+  const L = cur();
+  const bb = viewBBox();
+  const diag = Math.hypot(bb.w, bb.h);
+
+  if (v === 'persp') {
+    S.cam.th = 0.78; S.cam.ph = 0.60;
+    S.cam.dist = diag * (isAll() ? 1.15 : 0.95);
+  } else if (v === 'side') {
+    // 侧视：沿线路主方向垂直看过去（全网态没有单一主轴，取全城东西向）
+    S.cam.th = (isAll() ? 0 : principalAngle(L)) + Math.PI / 2; S.cam.ph = 0.02;
+    orthoSize = diag * (isAll() ? 0.56 : 0.5);
+  } else {
+    S.cam.th = 0.0; S.cam.ph = 1.44;
+    orthoSize = diag * (isAll() ? 0.62 : 0.56);
+  }
+  applyCam();
+  setPxCalib();          // 相机已确定，用真实参数复核一次像素标度
+  updateCutInfo();
+}
+
+/* 线路主轴方位：取首末站连线角 */
+function principalAngle(L) {
+  if (!L || L.stations.length < 2) return 0;
+  const a = L.stations[0], b = L.stations[L.stations.length - 1];
+  const x = (b.lon - a.lon) * Math.cos(a.lat * Math.PI / 180);
+  const y = b.lat - a.lat;
+  return Math.atan2(x, y);   // 相对北
+}
+
+function bindUI() {
+  document.querySelectorAll('[data-view]').forEach(b => {
+    b.onclick = () => setView(b.dataset.view);
+  });
+  document.getElementById('btnReset').onclick = () => { fitCam(); applyCam(); };
+  document.getElementById('btnReset2').onclick = () => { fitCam(); applyCam(); };
+
+  document.querySelectorAll('[data-layer]').forEach(r => {
+    r.onclick = () => {
+      const k = r.dataset.layer;
+      S.layers[k] = !S.layers[k];
+      r.classList.toggle('on', S.layers[k]);
+      if (k === 'labels') { buildLabels3D(); return; }
+      buildScene();
+    };
+  });
+
+  const exag = document.getElementById('exag');
+  exag.oninput = () => {
+    S.exag = +exag.value;
+    document.getElementById('exagVal').textContent = '×' + S.exag;
+    buildScene();
+    buildLabels3D();
+    draw2D();
+  };
+  syncExagUI();
+
+  const cut = document.getElementById('cut');
+  cut.oninput = () => {
+    S.cut = +cut.value;
+    updateCursor();
+    updateCutInfo();
+    draw2D();
+  };
+
+  document.getElementById('btnNames').onclick = e => {
+    S.showNames2d = !S.showNames2d;
+    e.currentTarget.classList.toggle('on', S.showNames2d);
+    draw2D();
+  };
+
+  const bf = document.getElementById('btnFill');
+  if (bf) bf.onclick = e => {
+    S.fill2d = !S.fill2d;
+    e.currentTarget.classList.toggle('on', S.fill2d);
+    // 铺满模式下 exag 不影响 2D（由画框定标），实时反映到面板措辞，
+    // 否则滑块看着在动、2D 毫无变化 —— 那是 UI 骗人
+    syncExagUI();
+    draw2D();
+  };
+
+  const mt = document.getElementById('mtoggle');
+  const panel = document.getElementById('panel');
+  mt.onclick = () => {
+    const on = panel.classList.toggle('open');
+    mt.classList.toggle('on', on);
+    mt.textContent = on ? '×' : '☰';
+  };
+  panel.addEventListener('click', e => {
+    if (e.target === panel) { panel.classList.remove('open'); mt.classList.remove('on'); mt.textContent = '☰'; }
+  });
+
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', () => setTimeout(onResize, 150));
+}
+
+function onResize() {
+  if (renderer) {
+    const box = cv3dBox();
+    const w = Math.max(1, box.w), h = Math.max(1, box.h);
+    renderer.setSize(w, h, false);
+    camP.aspect = w / h;
+    camP.updateProjectionMatrix();
+    camO.aspect = w / h;
+    applyCam();
+  }
+  resize2D();
+}
+
+/* ---- 渲染循环 ---- */
+let last = 0, rafId = 0;
+function loop(t) {
+  rafId = requestAnimationFrame(loop);
+  if (!renderer) return;
+  if (t - last < 15) return;
+  last = t;
+  renderer.render(scene, activeCam);
+  layoutLabels();
+}
+
+/* ---- 启动 ---- */
+function boot() {
+  const ok = initThree();
+  if (!ok) {
+    document.getElementById('pane3d').innerHTML =
+      '<div style="position:absolute;inset:0;display:grid;place-items:center;' +
+      'font-size:12px;color:#8da5ba;padding:20px;text-align:center">' +
+      'Three.js 模块未加载，三维视图不可用。</div>';
+  }
+  buildLineSelect();
+  bindUI();
+  if (ok) bindPointer();
+  setLine('9');
+  onResize();
+  if (ok) requestAnimationFrame(loop);
+
+  // 数据来源说明
+  const m = DATA.meta;
+  document.getElementById('srcNote').innerHTML =
+    `线路几何 / 里程 / 换乘 / 敷设方式：<b>OpenStreetMap</b>（${m.stationCount} 站、${m.lineCount} 线，ODbL）。<br>` +
+    `地面高程：Open-Meteo 30 m DEM 九点环采样中位数去噪。<br>` +
+    `越江段：以黄浦江河道中心线的<b>法向侧别翻转</b>判定真实穿越点（排除沿江平行误判），` +
+    `按河床覆土 ≥1.0D 的工程惯例叠加下压，<b>非档案实测</b>。<br>` +
+    `轨面高程：A 公开工程资料锚点 / B 结构层数推算 / C 坡度插值，<b>非工程档案实测</b>。`;
+
+  setTimeout(() => document.getElementById('loading').classList.add('hide'), 200);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
+</script>
+<script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>
