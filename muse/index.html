@@ -1,0 +1,5234 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>缪斯 Muse · 一笔生灵</title>
+<style>
+/* ============================================================
+   缪斯 Muse — 艺术化实时数字人
+   单文件 · 零依赖 · Canvas 2D 程序化生成
+   ============================================================ */
+:root {
+  --bg-0: #0a0612;
+  --bg-1: #120a24;
+  --bg-2: #1a1036;
+  --ink-0: #f4ecf8;
+  --ink-1: #c9b8e0;
+  --ink-2: #8a78a8;
+  --accent: #c084fc;
+  --accent-glow: #a855f7;
+  --gold: #f0c060;
+  --rose: #f472b6;
+  --teal: #2dd4bf;
+  --border: rgba(192,132,252,0.18);
+  --panel: rgba(26,16,54,0.72);
+  --panel-hi: rgba(40,24,78,0.9);
+  --shadow: 0 8px 40px rgba(120,60,200,0.25);
+  --radius: 14px;
+  --font-display: 'Georgia', 'Songti SC', 'STSong', serif;
+  --font-body: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'SF Mono', 'Consolas', monospace;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+  width:100%; height:100%; overflow:hidden;
+  background:var(--bg-0);
+  color:var(--ink-0);
+  font-family:var(--font-body);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- 背景星云 ---------- */
+#nebula {
+  position:fixed; inset:0; z-index:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 30%, rgba(168,85,247,0.12), transparent 70%),
+    radial-gradient(ellipse 50% 60% at 80% 70%, rgba(44,212,191,0.08), transparent 70%),
+    radial-gradient(ellipse 80% 80% at 50% 100%, rgba(244,114,182,0.06), transparent 70%),
+    linear-gradient(180deg, var(--bg-0), var(--bg-1));
+}
+#stars {
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+}
+
+/* ---------- 主布局 ---------- */
+.app {
+  position:relative; z-index:1;
+  display:grid;
+  grid-template-columns: 340px 1fr 320px;
+  grid-template-rows: 56px 1fr;
+  grid-template-areas:
+    "topbar topbar topbar"
+    "left   main   right";
+  width:100%; height:100%;
+  gap:0;
+}
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  grid-area:topbar;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 24px;
+  background:rgba(10,6,18,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  z-index:10;
+}
+.brand {
+  display:flex; align-items:center; gap:12px;
+}
+.brand-mark {
+  width:32px; height:32px;
+  border-radius:50%;
+  background: conic-gradient(from 0deg, var(--accent), var(--rose), var(--teal), var(--accent));
+  box-shadow:0 0 20px rgba(192,132,252,0.5);
+  position:relative;
+}
+.brand-mark::after {
+  content:''; position:absolute; inset:6px;
+  border-radius:50%; background:var(--bg-0);
+}
+.brand-name {
+  font-family:var(--font-display);
+  font-size:20px; font-weight:600;
+  letter-spacing:0.04em;
+  background:linear-gradient(135deg, var(--ink-0), var(--accent));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.brand-sub {
+  font-size:12px; color:var(--ink-2);
+  letter-spacing:0.1em; text-transform:uppercase;
+}
+.topbar-status {
+  display:flex; align-items:center; gap:16px;
+  font-size:12px; color:var(--ink-2);
+}
+.status-dot {
+  width:8px; height:8px; border-radius:50%;
+  background:var(--teal);
+  box-shadow:0 0 8px var(--teal);
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* ---------- 侧栏通用 ---------- */
+.panel {
+  background:var(--panel);
+  backdrop-filter:blur(16px);
+  border-right:1px solid var(--border);
+  overflow-y:auto;
+  padding:20px;
+}
+.panel.right { border-right:none; border-left:1px solid var(--border); }
+.panel::-webkit-scrollbar { width:4px; }
+.panel::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+.panel-title {
+  font-family:var(--font-display);
+  font-size:13px; font-weight:600;
+  color:var(--accent);
+  letter-spacing:0.08em; text-transform:uppercase;
+  margin-bottom:16px;
+  padding-bottom:8px;
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:8px;
+}
+.panel-title::before {
+  content:''; width:3px; height:14px;
+  background:var(--accent); border-radius:2px;
+}
+
+/* ---------- 种子输入区 ---------- */
+.seed-section { margin-bottom:24px; }
+.seed-label {
+  font-size:12px; color:var(--ink-2);
+  letter-spacing:0.06em; margin-bottom:8px;
+}
+.seed-row { display:flex; gap:8px; }
+.seed-input {
+  flex:1;
+  background:var(--bg-1);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px 14px;
+  color:var(--ink-0);
+  font-family:var(--font-mono);
+  font-size:14px;
+  outline:none;
+  transition:border-color 0.2s;
+}
+.seed-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(192,132,252,0.15); }
+.btn {
+  border:none; border-radius:8px;
+  padding:10px 16px;
+  font-size:13px; font-weight:500;
+  cursor:pointer;
+  transition:all 0.2s;
+  font-family:var(--font-body);
+  display:inline-flex; align-items:center; gap:6px;
+}
+.btn-ghost {
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--ink-1);
+}
+.btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
+.btn-primary {
+  background:linear-gradient(135deg, var(--accent), var(--accent-glow));
+  color:#fff;
+  box-shadow:0 4px 16px rgba(168,85,247,0.3);
+}
+.btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(168,85,247,0.45); }
+.btn-sm { padding:6px 12px; font-size:12px; }
+
+/* ---------- 风格选择 ---------- */
+.style-grid {
+  display:grid; grid-template-columns:repeat(2,1fr);
+  gap:8px; margin-bottom:24px;
+}
+.style-card {
+  background:var(--bg-1);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px 10px;
+  cursor:pointer;
+  transition:all 0.25s;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.style-card::before {
+  content:''; position:absolute; inset:0;
+  opacity:0; transition:opacity 0.3s;
+}
+.style-card:hover { border-color:var(--accent); transform:translateY(-2px); }
+.style-card.active {
+  border-color:var(--accent);
+  box-shadow:0 0 0 1px var(--accent), 0 4px 20px rgba(192,132,252,0.2);
+}
+.style-card.active::before { opacity:1; }
+.style-icon {
+  width:36px; height:36px; margin:0 auto 6px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px;
+}
+.style-name {
+  font-size:12px; font-weight:600; color:var(--ink-1);
+  margin-bottom:2px;
+}
+.style-card.active .style-name { color:var(--accent); }
+.style-desc { font-size:12px; color:var(--ink-2); }
+
+/* ---------- 角色属性滑块 ---------- */
+.attr-group { margin-bottom:20px; }
+.attr-row {
+  display:flex; align-items:center; gap:10px;
+  margin-bottom:10px;
+}
+.attr-name {
+  font-size:12px; color:var(--ink-2);
+  width:48px; flex-shrink:0;
+}
+.attr-slider {
+  flex:1; -webkit-appearance:none; appearance:none;
+  height:3px; background:var(--bg-2); border-radius:2px;
+  outline:none;
+}
+.attr-slider::-webkit-slider-thumb {
+  -webkit-appearance:none; appearance:none;
+  width:14px; height:14px; border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 8px rgba(192,132,252,0.5);
+  cursor:pointer;
+}
+.attr-slider::-moz-range-thumb {
+  width:14px; height:14px; border-radius:50%;
+  background:var(--accent); border:none;
+  cursor:pointer;
+}
+.attr-val {
+  font-family:var(--font-mono);
+  font-size:12px; color:var(--ink-1);
+  width:28px; text-align:right;
+}
+
+/* ---------- 主舞台 ---------- */
+.main {
+  grid-area:main;
+  position:relative;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:24px;
+}
+.stage {
+  position:relative;
+  width:100%; max-width:560px;
+  aspect-ratio:3/4;
+  border-radius:var(--radius);
+  overflow:hidden;
+  box-shadow:var(--shadow), 0 0 60px rgba(168,85,247,0.15);
+  border:1px solid var(--border);
+  background:var(--bg-1);
+  /* 入场绽放动画 */
+  animation: bloom 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes bloom {
+  0%   { opacity:0; transform:scale(0.82) translateY(20px); filter:blur(12px); }
+  60%  { opacity:1; transform:scale(1.02) translateY(-2px); filter:blur(0); }
+  100% { opacity:1; transform:scale(1) translateY(0); filter:blur(0); }
+}
+#avatarCanvas {
+  width:100%; height:100%;
+  display:block;
+}
+/* 舞台粒子层（景深尘埃） */
+#stageParticles {
+  position:absolute; inset:0;
+  pointer-events:none;
+  z-index:1;
+}
+/* 呼吸光环 */
+.stage-aura {
+  position:absolute; inset:-20%;
+  pointer-events:none; z-index:0;
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 42%, rgba(168,85,247,0.22), transparent 60%);
+  animation: auraBreath 4.5s ease-in-out infinite;
+  mix-blend-mode:screen;
+}
+@keyframes auraBreath {
+  0%,100% { opacity:0.55; transform:scale(1); }
+  50%     { opacity:1;    transform:scale(1.06); }
+}
+.stage-overlay {
+  position:absolute; inset:0;
+  pointer-events:none;
+  display:flex; flex-direction:column;
+  justify-content:flex-end;
+  padding:16px;
+  z-index:2;
+}
+.stage-seed {
+  font-family:var(--font-mono);
+  font-size:12px;
+  color:rgba(255,255,255,0.4);
+  letter-spacing:0.05em;
+}
+.stage-style-badge {
+  position:absolute; top:12px; left:12px;
+  font-size:12px; letter-spacing:0.1em;
+  color:rgba(255,255,255,0.5);
+  background:rgba(0,0,0,0.3);
+  padding:4px 10px; border-radius:20px;
+  backdrop-filter:blur(8px);
+  z-index:3;
+}
+/* 情绪光效层（AI 情绪感知） */
+.stage-emotion {
+  position:absolute; inset:0;
+  pointer-events:none; z-index:0;
+  opacity:0; transition:opacity 1.2s ease;
+  mix-blend-mode:screen;
+}
+.stage-emotion.active { opacity:1; }
+
+/* ---------- 对话区 ---------- */
+.export-row {
+  display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;
+}
+.export-row .btn { flex:1; justify-content:center; min-width:88px; }
+
+/* ---------- 纯净模式 ---------- */
+body.clean-mode .app {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+  grid-template-areas: "main";
+}
+body.clean-mode .panel, body.clean-mode .topbar { display:none; }
+body.clean-mode .main { padding:12px; }
+body.clean-mode .stage {
+  max-width:min(94vw, calc((100vh - 230px) * 0.75));
+}
+.dialogue {
+  width:100%; max-width:560px;
+  margin-top:16px;
+  display:flex; flex-direction:column; gap:10px;
+}
+  .bubble-container {
+    min-height:48px;
+    max-height:220px;
+    overflow-y:auto;
+    display:flex; flex-direction:column; gap:8px;
+  }
+.bubble {
+  max-width:85%;
+  padding:12px 16px;
+  border-radius:16px;
+  font-size:14px; line-height:1.5;
+  animation:bubbleIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes bubbleIn {
+  from { opacity:0; transform:translateY(10px) scale(0.95); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+.bubble.ai {
+  align-self:flex-start;
+  background:var(--panel-hi);
+  border:1px solid var(--border);
+  color:var(--ink-0);
+  border-bottom-left-radius:4px;
+}
+.bubble.user {
+  align-self:flex-end;
+  background:linear-gradient(135deg, var(--accent), var(--accent-glow));
+  color:#fff;
+  border-bottom-right-radius:4px;
+}
+.bubble.typing {
+  display:flex; gap:4px; align-items:center;
+  padding:16px;
+}
+.bubble.typing span {
+  width:6px; height:6px; border-radius:50%;
+  background:var(--accent);
+  animation:typing 1.4s ease-in-out infinite;
+}
+.bubble.typing span:nth-child(2) { animation-delay:0.2s; }
+.bubble.typing span:nth-child(3) { animation-delay:0.4s; }
+@keyframes typing { 0%,100%{opacity:0.3;transform:translateY(0)} 50%{opacity:1;transform:translateY(-4px)} }
+/* 流式打字机光标 */
+.bubble.ai.streaming {
+  border-color:var(--accent);
+  box-shadow:0 0 16px rgba(192,132,252,0.25);
+}
+.type-cursor {
+  display:inline-block;
+  width:2px; height:1em;
+  background:var(--accent);
+  margin-left:2px;
+  vertical-align:text-bottom;
+  animation:cursorBlink 0.8s steps(1) infinite;
+}
+@keyframes cursorBlink { 0%,50%{opacity:1} 51%,100%{opacity:0} }
+
+.input-row {
+  display:flex; gap:8px;
+  background:var(--panel-hi);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:6px;
+}
+.input-row input {
+  flex:1; background:transparent; border:none;
+  padding:10px 14px;
+  color:var(--ink-0); font-size:14px;
+  outline:none;
+  font-family:var(--font-body);
+}
+.input-row input::placeholder { color:var(--ink-2); }
+.mic-btn {
+  width:42px; height:42px;
+  border-radius:10px; border:none;
+  background:var(--bg-2);
+  color:var(--ink-1);
+  cursor:pointer;
+  font-size:18px;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.2s;
+  flex-shrink:0;
+}
+.mic-btn:hover { background:var(--accent); color:#fff; }
+.mic-btn.recording {
+  background:var(--rose);
+  color:#fff;
+  animation:recPulse 1.5s ease-in-out infinite;
+}
+@keyframes recPulse { 0%,100%{box-shadow:0 0 0 0 rgba(244,114,182,0.5)} 50%{box-shadow:0 0 0 8px rgba(244,114,182,0)} }
+.send-btn {
+  border:none; border-radius:10px;
+  background:var(--accent);
+  color:#fff;
+  padding:0 16px;
+  cursor:pointer;
+  font-size:14px;
+  transition:all 0.2s;
+  flex-shrink:0;
+}
+.send-btn:hover { background:var(--accent-glow); }
+
+/* ---------- 右侧：角色资产 ---------- */
+.asset-card {
+  background:var(--bg-1);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:16px;
+  margin-bottom:12px;
+}
+.asset-label {
+  font-size:12px; color:var(--ink-2);
+  letter-spacing:0.08em; text-transform:uppercase;
+  margin-bottom:6px;
+}
+.asset-value {
+  font-family:var(--font-mono);
+  font-size:13px; color:var(--ink-0);
+  word-break:break-all;
+}
+.asset-actions { display:flex; gap:6px; margin-top:10px; }
+
+.history-list {
+  display:flex; flex-direction:column; gap:6px;
+  max-height:200px; overflow-y:auto;
+}
+.history-item {
+  display:flex; align-items:center; gap:8px;
+  padding:8px 10px;
+  background:var(--bg-1);
+  border:1px solid transparent;
+  border-radius:8px;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.history-item:hover { border-color:var(--border); }
+.history-item.current { border-color:var(--accent); }
+.history-thumb {
+  width:28px; height:28px; border-radius:6px;
+  flex-shrink:0;
+  border:1px solid var(--border);
+}
+.history-info { flex:1; min-width:0; }
+.history-seed {
+  font-family:var(--font-mono); font-size:12px;
+  color:var(--ink-1);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.history-style { font-size:12px; color:var(--ink-2); }
+
+/* ---------- 高级捏脸 ---------- */
+.adv-details { margin-bottom:12px; }
+.adv-details summary {
+  font-size:12px; color:var(--ink-2); letter-spacing:0.06em;
+  cursor:pointer; margin-bottom:10px; user-select:none;
+  list-style:none;
+}
+.adv-details summary::-webkit-details-marker { display:none; }
+.adv-details summary::before { content:'▸ '; }
+.adv-details[open] summary::before { content:'▾ '; }
+.adv-details summary:hover { color:var(--accent); }
+.adv-details[open] summary { color:var(--accent); }
+
+/* ---------- 使用说明弹层 ---------- */
+#helpOverlay {
+  position:fixed; inset:0; z-index:300;
+  background:rgba(6,4,14,0.72);
+  backdrop-filter:blur(6px);
+  display:none; align-items:center; justify-content:center;
+  padding:24px;
+}
+#helpOverlay.open { display:flex; }
+.help-card {
+  width:min(560px, 92vw); max-height:82vh; overflow-y:auto;
+  background:var(--panel-hi);
+  border:1px solid var(--border);
+  border-radius:16px;
+  box-shadow:var(--shadow);
+  padding:22px 24px 26px;
+}
+.help-head {
+  display:flex; align-items:center; justify-content:space-between;
+  font-family:var(--font-display); font-size:16px; color:var(--accent);
+  margin-bottom:14px;
+}
+.help-head button {
+  background:transparent; border:none; color:var(--ink-2);
+  font-size:16px; cursor:pointer; padding:4px 8px; border-radius:6px;
+}
+.help-head button:hover { background:var(--bg-2); color:var(--ink-0); }
+.help-body p { font-size:13px; line-height:1.85; color:var(--ink-1); margin-bottom:10px; }
+.help-body b { color:var(--ink-0); }
+.help-body code {
+  background:var(--bg-1); padding:1px 6px; border-radius:4px;
+  font-family:var(--font-mono); font-size:12px; color:var(--accent);
+}
+.help-tip {
+  margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);
+  color:var(--ink-2) !important; font-size:12px !important;
+}
+.help-diag {
+  display:flex; align-items:center; gap:10px; margin-top:12px;
+  font-size:12px; color:var(--ink-2);
+}
+.help-diag #diagResult { font-family:var(--font-mono); }
+
+/* ---------- 移动端抽屉 ---------- */
+#drawerBackdrop {
+  position:fixed; inset:0; z-index:40;
+  background:rgba(5,3,10,0.55);
+  opacity:0; pointer-events:none;
+  transition:opacity .3s ease;
+}
+#drawerBackdrop.visible { opacity:1; pointer-events:auto; }
+/* 桌面断点：抽屉不存在，遮罩必须彻底移除（否则全屏拦截点击） */
+@media (min-width: 901px) {
+  #drawerBackdrop { display:none !important; }
+}
+.mobile-toggle { display:none; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1100px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: 56px auto 1fr auto;
+    grid-template-areas:
+      "topbar"
+      "left"
+      "main"
+      "right";
+  }
+  .panel { max-height:240px; border-right:none; border-bottom:1px solid var(--border); }
+  .panel.right { border-left:none; border-top:1px solid var(--border); }
+}
+
+/* 手机：面板变侧滑抽屉，舞台独占 */
+@media (max-width: 900px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: 56px 1fr;
+    grid-template-areas: "topbar" "main";
+  }
+  .mobile-toggle { display:inline-flex; }
+  #statusText { display:none; }
+  .panel {
+    position:fixed; top:56px; bottom:0;
+    width:min(82vw, 320px); z-index:50;
+    max-height:none; border-bottom:none;
+    transition:transform .3s ease;
+    box-shadow:var(--shadow);
+  }
+  .panel.left { left:0; transform:translateX(-105%); }
+  .panel.right { right:0; left:auto; border-left:1px solid var(--border); transform:translateX(105%); }
+  .panel.left.open, .panel.right.open { transform:translateX(0); }
+  .main { padding:12px; }
+  .input-row input, .seed-input { font-size:16px; }
+}
+
+/* ---------- 加载动画 ---------- */
+.loader {
+  position:fixed; inset:0; z-index:100;
+  background:var(--bg-0);
+  display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:20px;
+  transition:opacity 0.6s, visibility 0.6s;
+}
+.loader.hidden { opacity:0; visibility:hidden; }
+.loader-ring {
+  width:48px; height:48px;
+  border:3px solid var(--border);
+  border-top-color:var(--accent);
+  border-radius:50%;
+  animation:spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+.loader-text {
+  font-family:var(--font-display);
+  font-size:14px; color:var(--ink-2);
+  letter-spacing:0.1em;
+}
+
+/* ---------- Toast ---------- */
+.toast {
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+  background:var(--panel-hi);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px 20px;
+  font-size:13px; color:var(--ink-0);
+  box-shadow:var(--shadow);
+  z-index:200;
+  animation:toastIn 0.3s ease-out;
+  backdrop-filter:blur(10px);
+}
+@keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(10px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+
+/* ---------- 视频导出进度条 ---------- */
+.export-progress {
+  position:fixed; bottom:60px; left:50%; transform:translateX(-50%);
+  background:var(--panel-hi);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px 20px;
+  font-size:12px; color:var(--ink-1);
+  z-index:200;
+  backdrop-filter:blur(10px);
+  display:flex; align-items:center; gap:10px;
+}
+.export-progress-bar {
+  width:120px; height:4px; background:var(--bg-2); border-radius:2px; overflow:hidden;
+}
+.export-progress-fill {
+  height:100%; background:var(--accent); border-radius:2px; transition:width 0.3s;
+}
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/muse/"><meta name="description" content="① 生成角色 在左侧输入任意种子（文字/数字都行），或点 ⟳ 随机。同一个种子永远长出同一张脸、同一个声线、同一个人格——这就是你的角色身份证。"><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"><meta property="og:title" content="缪斯 Muse · 一笔生灵"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/muse/"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="① 生成角色 在左侧输入任意种子（文字/数字都行），或点 ⟳ 随机。同一个种子永远长出同一张脸、同一个声线、同一个人格——这就是你的角色身份证。"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "缪斯 Muse · 一笔生灵", "description": "① 生成角色 在左侧输入任意种子（文字/数字都行），或点 ⟳ 随机。同一个种子永远长出同一张脸、同一个声线、同一个人格——这就是你的角色身份证。", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/muse/", "url": "https://恭喜发财888.cn:9006/web/muse/", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script>
+
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a">
+</head>
+<body>
+<h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0">缪斯 Muse · 一笔生灵</h1><main style="display:contents">
+
+<!-- 使用说明弹层 -->
+<div id="helpOverlay" role="dialog" aria-modal="true" aria-label="使用说明">
+  <div class="help-card">
+    <div class="help-head">
+      <span>缪斯 · 使用说明</span>
+      <button id="helpClose" aria-label="关闭说明">✕</button>
+    </div>
+    <div class="help-body">
+      <p><b>① 生成角色</b>　在左侧输入任意<code>种子</code>（文字/数字都行），或点 ⟳ 随机。<b>同一个种子永远长出同一张脸、同一个声线、同一个人格</b>——这就是你的角色身份证。</p>
+      <p><b>② 换风格</b>　九种：水墨 / 赛博 / 油画 / 动漫 / 像素 / 粘土 / 水彩 / 浮世绘 / 全息。全息是真 3D 点云渲染，可用鼠标左右转头。</p>
+      <p><b>③ 调五官</b>　展开「高级捏脸」拖滑块覆写脸型；「还原种子脸型」可复位。</p>
+      <p><b>④ 对话</b>　输入或点 🎙 说话。角色会流式打字回你，嘴型按元音变化，情绪会带动表情与舞台光效。离线时自动用本地回复。</p>
+      <p><b>⑤ 双人同台</b>　点「⇄ 双人同台」左右各登场一位；点「✦ AI 对谈」让两位互相聊天。</p>
+      <p><b>⑥ 带走作品</b>　⏺ 录 5 秒视频 / 📷 导出 PNG 快照 / 🔗 复制分享链接（对方打开即还原同一角色）。</p>
+      <p><b>⑦ 纯净模式</b>　隐藏所有面板，只留舞台，适合录屏与直播。按 Esc 退出。</p>
+      <p class="help-tip">小提示：鼠标在舞台上移动，角色会看着你；说话时它会点头或侧头回应。</p>
+      <div class="help-diag">
+        <button id="diagBtn" class="btn btn-ghost btn-sm">🔍 检测 AI 连接</button>
+        <span id="diagResult">未检测</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="nebula"></div>
+<canvas id="stars"></canvas>
+<div id="drawerBackdrop"></div>
+
+<div class="loader" id="loader">
+  <div class="loader-ring"></div>
+  <div class="loader-text">缪斯 · 唤醒中</div>
+</div>
+
+<div class="app">
+  <!-- 顶栏 -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div>
+        <div class="brand-name">缪斯 Muse</div>
+        <div class="brand-sub">一笔生灵 · Digital Muse</div>
+      </div>
+    </div>
+    <div class="topbar-status">
+      <button class="btn btn-ghost btn-sm" id="helpBtn" title="使用说明" aria-label="打开使用说明">? 帮助</button>
+      <button class="btn btn-ghost btn-sm mobile-toggle" id="leftDrawerBtn" title="打开捏脸面板">⚙ 捏脸</button>
+      <button class="btn btn-ghost btn-sm mobile-toggle" id="rightDrawerBtn" title="打开资产面板">💎 资产</button>
+      <div class="status-dot"></div>
+      <span id="statusText">就绪</span>
+    </div>
+  </div>
+
+  <!-- 左侧：创作面板 -->
+  <div class="panel left">
+    <div class="panel-title">创生工坊</div>
+
+    <div class="seed-section">
+      <div class="seed-label">种子 SEED · 决定角色身份</div>
+      <div class="seed-row">
+        <input type="text" class="seed-input" id="seedInput" placeholder="输入任意文字或数字" aria-label="角色种子，决定角色身份" />
+        <button class="btn btn-ghost btn-sm" id="randomSeedBtn" title="随机生成">⟳</button>
+      </div>
+    </div>
+
+    <div class="seed-section">
+      <div class="seed-label">艺术风格</div>
+      <div class="style-grid" id="styleGrid"></div>
+    </div>
+
+    <div class="attr-group">
+      <div class="seed-label">角色微调</div>
+      <div class="attr-row">
+        <span class="attr-name">年龄</span>
+        <input type="range" class="attr-slider" id="attrAge" min="0" max="100" value="50" />
+        <span class="attr-val" id="attrAgeVal">50</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-name">表情</span>
+        <input type="range" class="attr-slider" id="attrMood" min="0" max="100" value="50" />
+        <span class="attr-val" id="attrMoodVal">50</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-name">气质</span>
+        <input type="range" class="attr-slider" id="attrAura" min="0" max="100" value="50" />
+        <span class="attr-val" id="attrAuraVal">50</span>
+      </div>
+    </div>
+
+    <details class="adv-details">
+      <summary>高级捏脸 · 覆写种子脸型</summary>
+      <div class="attr-row">
+        <span class="attr-name">脸宽</span>
+        <input type="range" class="attr-slider" id="facefaceW" min="0" max="100" value="50" />
+        <span class="attr-val" id="facefaceWVal">—</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-name">脸长</span>
+        <input type="range" class="attr-slider" id="facefaceH" min="0" max="100" value="50" />
+        <span class="attr-val" id="facefaceHVal">—</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-name">眼距</span>
+        <input type="range" class="attr-slider" id="faceeyeDist" min="0" max="100" value="50" />
+        <span class="attr-val" id="faceeyeDistVal">—</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-name">眼宽</span>
+        <input type="range" class="attr-slider" id="faceeyeW" min="0" max="100" value="50" />
+        <span class="attr-val" id="faceeyeWVal">—</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-name">眼高</span>
+        <input type="range" class="attr-slider" id="faceeyeH" min="0" max="100" value="50" />
+        <span class="attr-val" id="faceeyeHVal">—</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-name">嘴宽</span>
+        <input type="range" class="attr-slider" id="facemouthW" min="0" max="100" value="50" />
+        <span class="attr-val" id="facemouthWVal">—</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-name">发长</span>
+        <input type="range" class="attr-slider" id="facehairLen" min="0" max="100" value="50" />
+        <span class="attr-val" id="facehairLenVal">—</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-name">发型</span>
+        <button class="btn btn-ghost btn-sm" id="hairStyleBtn" style="flex:1;justify-content:center;">发型 1/5</button>
+        <span class="attr-val"></span>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="resetFaceBtn" style="width:100%;justify-content:center;margin-top:4px;">
+        还原种子脸型
+      </button>
+    </details>
+
+    <button class="btn btn-primary" id="regenBtn" style="width:100%;justify-content:center;margin-bottom:8px;">
+      ✦ 重新创生
+    </button>
+    <button class="btn btn-ghost" id="exportBtn" style="width:100%;justify-content:center;">
+      导出角色资产
+    </button>
+  </div>
+
+  <!-- 中央：舞台 -->
+  <div class="main">
+    <div class="stage" id="stage">
+      <div class="stage-aura" id="stageAura"></div>
+      <div class="stage-emotion" id="stageEmotion"></div>
+      <canvas id="avatarCanvas" role="img" aria-label="程序化生成的艺术化数字人肖像，随对话实时变化表情与口型"></canvas>
+      <canvas id="stageParticles"></canvas>
+      <div class="stage-style-badge" id="styleBadge">INK · 水墨</div>
+      <div class="stage-overlay">
+        <div class="stage-seed" id="stageSeed">—</div>
+      </div>
+    </div>
+    <div class="dialogue">
+      <div class="bubble-container" id="bubbleContainer" role="log" aria-live="polite" aria-label="与缪斯的对话记录"></div>
+      <div class="input-row">
+        <input type="text" id="textInput" placeholder="对缪斯说话…" aria-label="输入对话内容" />
+        <button class="mic-btn" id="micBtn" title="语音输入">🎙</button>
+        <button class="send-btn" id="sendBtn">发送</button>
+      </div>
+      <div class="export-row">
+        <button class="btn btn-ghost btn-sm" id="recordBtn" title="录制 5 秒数字人视频">⏺ 录制视频</button>
+        <button class="btn btn-ghost btn-sm" id="snapBtn" title="导出 PNG 快照">📷 快照</button>
+        <button class="btn btn-ghost btn-sm" id="cardBtn" title="导出角色名片（含身份信息）">🪪 名片</button>
+        <button class="btn btn-ghost btn-sm" id="shareBtn" title="复制角色分享链接">🔗 分享链接</button>
+        <button class="btn btn-ghost btn-sm" id="cleanBtn" title="纯净模式（Esc 退出）">⛶ 纯净</button>
+        <button class="btn btn-ghost btn-sm" id="duoBtn" title="双人同台：两位缪斯登场">⇄ 双人同台</button>
+        <button class="btn btn-ghost btn-sm" id="duoChatBtn" title="让两位缪斯互相对谈">✦ AI 对谈</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右侧：角色资产 -->
+  <div class="panel right">
+    <div class="panel-title">角色资产</div>
+
+    <div class="asset-card">
+      <div class="asset-label">种子指纹</div>
+      <div class="asset-value" id="assetSeed">—</div>
+    </div>
+    <div class="asset-card">
+      <div class="asset-label">风格 · 属性</div>
+      <div class="asset-value" id="assetStyle">—</div>
+    </div>
+    <div class="asset-card">
+      <div class="asset-label">创生时间</div>
+      <div class="asset-value" id="assetTime">—</div>
+    </div>
+    <div class="asset-actions">
+      <button class="btn btn-ghost btn-sm" id="copySeedBtn" style="flex:1;justify-content:center;">复制种子</button>
+      <button class="btn btn-ghost btn-sm" id="saveBtn" style="flex:1;justify-content:center;">收藏角色</button>
+    </div>
+
+    <div class="panel-title" style="margin-top:24px;">收藏</div>
+    <div class="history-list" id="historyList">
+      <div style="font-size:12px;color:var(--ink-2);text-align:center;padding:20px;">尚无收藏角色</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   缪斯 Muse — 核心引擎
+   单文件 · Canvas 2D · 程序化艺术数字人
+   ============================================================ */
+'use strict';
+
+// ---------- 工具函数 ----------
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const hashStr = (s) => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0);
+};
+const hashToFloat = (h, salt) => {
+  // 关键：字符串盐必须先经 FNV 转成整数，否则 Math.imul 会把它变成 0，
+  // 导致所有 salt 产出同一标量（五官参数完全相关）。
+  const s = typeof salt === 'number' ? (salt | 0) : hashStr(String(salt == null ? '' : salt));
+  let x = Math.imul(h ^ s, 2654435761);
+  x ^= x >>> 13;
+  x = Math.imul(x, 0x5bd1e995);
+  x ^= x >>> 15;
+  return (x >>> 0) / 4294967296;
+};
+const randRange = (h, salt, a, b) => a + hashToFloat(h, salt) * (b - a);
+
+// ---------- 种子系统 ----------
+let currentSeed = '';
+let seedHash = 0;
+
+function setSeed(s) {
+  currentSeed = String(s || '');
+  seedHash = currentSeed ? hashStr(currentSeed) : (Math.random() * 4294967295) >>> 0;
+  if (!currentSeed) currentSeed = 'auto-' + seedHash.toString(36);
+}
+
+// ---------- 风格定义 ----------
+const STYLES = [
+  { id:'ink',    name:'水墨',   desc:'Ink Wash',   icon:'🖌', bg:'#e8e0d4', fg:'#1a1a2e', accent:'#8b6914', palette:['#1a1a2e','#3a3a5e','#5a5a8e','#8b6914','#c9a96e'] },
+  { id:'cyber',  name:'赛博',   desc:'Cyberpunk',  icon:'⚡', bg:'#0a0a1a', fg:'#00f0ff', accent:'#ff00aa', palette:['#00f0ff','#ff00aa','#7b2fff','#0fa','#f0f'] },
+  { id:'oil',    name:'油画',   desc:'Oil Paint',  icon:'🎨', bg:'#2a1a0e', fg:'#d4a858', accent:'#c45a3a', palette:['#c45a3a','#d4a858','#8b3a3a','#e8c478','#5a2a1a'] },
+  { id:'anime',  name:'动漫',   desc:'Anime Cel',  icon:'✦', bg:'#f0e8f8', fg:'#6b3a8e', accent:'#ff6b9d', palette:['#6b3a8e','#ff6b9d','#4a90d9','#ffb347','#e85d75'] },
+  { id:'pixel',  name:'像素',   desc:'Pixel Art',  icon:'▚', bg:'#1a1a2e', fg:'#0f0', accent:'#ff0', palette:['#0f0','#ff0','#0ff','#f0f','#f80'] },
+  { id:'clay',   name:'粘土',   desc:'Claymation', icon:'🫴', bg:'#f5e6d3', fg:'#8b5a2b', accent:'#d4783a', palette:['#d4783a','#8b5a2b','#c9a87c','#e8c4a0','#a0522d'] },
+  { id:'water',  name:'水彩',   desc:'Watercolor', icon:'💧', bg:'#f0f4f8', fg:'#3a6b8e', accent:'#5a9ecf', palette:['#3a6b8e','#5a9ecf','#7ab8d8','#a0d4e8','#c8e8f0'] },
+  { id:'ukiyo',  name:'浮世绘', desc:'Ukiyo-e',    icon:'🌊', bg:'#e8d8c8', fg:'#1a3a5e', accent:'#c8483a', palette:['#1a3a5e','#c8483a','#2a6b8e','#d4a858','#8b3a3a'] },
+  { id:'holo',   name:'全息',   desc:'Hologram',   icon:'◇', bg:'#04060f', fg:'#7df9ff', accent:'#b96cff', palette:['#7df9ff','#b96cff','#3de0c8','#ff7ad9','#1a3a6e'] },
+];
+
+let currentStyle = STYLES[0];
+
+// ---------- 属性 ----------
+let attrs = { age: 0.5, mood: 0.5, aura: 0.5 };
+
+// ---------- 高级捏脸：形状参数覆写 ----------
+// null = 纯种子派生；对象 = 用户手动捏脸覆写（跨风格保留，随资产导出/分享）
+let faceOverrides = null;
+const FACE_PARAMS = {
+  faceW:   { min: 0.60, max: 1.00, name: '脸宽' },
+  faceH:   { min: 0.80, max: 1.15, name: '脸长' },
+  eyeDist: { min: 0.14, max: 0.30, name: '眼距' },
+  eyeW:    { min: 0.06, max: 0.16, name: '眼宽' },
+  eyeH:    { min: 0.03, max: 0.12, name: '眼高' },
+  mouthW:  { min: 0.10, max: 0.26, name: '嘴宽' },
+  hairLen: { min: 0.20, max: 0.70, name: '发长' },
+};
+
+// ---------- Canvas 设置 ----------
+const canvas = document.getElementById('avatarCanvas');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = rect.width;
+  H = rect.height;
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+// ---------- 星空背景 ----------
+const starsCanvas = document.getElementById('stars');
+const starsCtx = starsCanvas.getContext('2d');
+let stars = [];
+
+function initStars() {
+  starsCanvas.width = window.innerWidth;
+  starsCanvas.height = window.innerHeight;
+  stars = [];
+  const count = Math.floor((starsCanvas.width * starsCanvas.height) / 8000);
+  for (let i = 0; i < count; i++) {
+    stars.push({
+      x: Math.random() * starsCanvas.width,
+      y: Math.random() * starsCanvas.height,
+      r: Math.random() * 1.5 + 0.3,
+      a: Math.random() * 0.6 + 0.2,
+      phase: Math.random() * TAU,
+      speed: Math.random() * 0.02 + 0.005,
+    });
+  }
+}
+
+function drawStars(t) {
+  starsCtx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+  for (const s of stars) {
+    const twinkle = 0.5 + 0.5 * Math.sin(t * s.speed * 1000 + s.phase);
+    starsCtx.globalAlpha = s.a * twinkle;
+    starsCtx.fillStyle = '#fff';
+    starsCtx.beginPath();
+    starsCtx.arc(s.x, s.y, s.r, 0, TAU);
+    starsCtx.fill();
+  }
+  starsCtx.globalAlpha = 1;
+}
+
+// ============================================================
+//  角色渲染引擎 — 程序化艺术面孔
+// ============================================================
+
+// 从种子派生所有角色参数
+function deriveCharacter(seed, style, attrs) {
+  // 形参优先（支持批量派生/对照渲染）；空值时回落到 currentSeed
+  const useSeed = String(seed || '') || currentSeed;
+  const h = hashStr(useSeed);
+  const c = {
+    seed: useSeed,
+    style: style.id,
+    // 脸型
+    faceW: randRange(h, 'faceW', 0.72, 0.92),
+    faceH: randRange(h, 'faceH', 0.85, 1.08),
+    chinW: randRange(h, 'chinW', 0.55, 0.72),
+    jawH: randRange(h, 'jawH', 0.35, 0.5),
+    // 五官
+    eyeW: randRange(h, 'eyeW', 0.08, 0.14),
+    eyeH: randRange(h, 'eyeH', 0.05, 0.1),
+    eyeDist: randRange(h, 'eyeDist', 0.18, 0.26),
+    eyeY: randRange(h, 'eyeY', 0.38, 0.46),
+    browThick: randRange(h, 'browT', 0.015, 0.035),
+    browArc: randRange(h, 'browA', 0.3, 0.7),
+    noseW: randRange(h, 'noseW', 0.04, 0.07),
+    noseH: randRange(h, 'noseH', 0.06, 0.1),
+    mouthW: randRange(h, 'mouthW', 0.12, 0.22),
+    mouthY: randRange(h, 'mouthY', 0.62, 0.7),
+    mouthThick: randRange(h, 'mouthT', 0.02, 0.04),
+    // 耳朵
+    earW: randRange(h, 'earW', 0.06, 0.1),
+    earH: randRange(h, 'earH', 0.1, 0.16),
+    // 头发
+    hairStyle: Math.floor(randRange(h, 'hairS', 0, 5)),
+    hairColor: style.id === 'ink' ? '#2a2a3e' :
+               style.id === 'cyber' ? '#0ff' :
+               style.id === 'oil' ? '#8b3a3a' :
+               style.id === 'anime' ? '#6b3a8e' :
+               style.id === 'pixel' ? '#0f0' :
+               style.id === 'water' ? '#4a7fa8' :
+               style.id === 'ukiyo' ? '#1a2a4a' :
+               style.id === 'holo' ? '#7df9ff' : '#8b5a2b',
+    hairLen: randRange(h, 'hairL', 0.3, 0.6),
+    // 肤色
+    skinColor: style.id === 'ink' ? '#f0e8e0' :
+               style.id === 'cyber' ? '#1a1a3e' :
+               style.id === 'oil' ? '#c9a87c' :
+               style.id === 'anime' ? '#fff0f5' :
+               style.id === 'pixel' ? '#f5deb3' :
+               style.id === 'water' ? '#f4f8fb' :
+               style.id === 'ukiyo' ? '#f2e2d0' :
+               style.id === 'holo' ? '#0a1a2a' : '#f5e6d3',
+    // v2.1 半身与头部比例
+    headScale: randRange(h, 'headS', 0.92, 1.08),
+    neckW: randRange(h, 'neckW', 0.16, 0.24),
+    neckH: randRange(h, 'neckH', 0.12, 0.2),
+    shoulderW: randRange(h, 'shW', 0.98, 1.22),
+    // 眼部细节
+    irisColor: null, // 由下方按风格赋值
+    irisR: randRange(h, 'irisR', 0.55, 0.78),
+    // 装饰
+    hasGlasses: hashToFloat(h, 'glasses') > 0.7,
+    hasEarrings: hashToFloat(h, 'earrings') > 0.6,
+    accessory: Math.floor(randRange(h, 'acc', 0, 4)),
+    // 属性影响
+    age: attrs.age,
+    mood: attrs.mood,
+    aura: attrs.aura,
+    // 动画状态
+    blinkPhase: randRange(h, 'blink', 0, TAU),
+    breathPhase: randRange(h, 'breath', 0, TAU),
+    headTilt: 0,
+    mouthOpen: 0,
+    targetMouthOpen: 0,
+    // v2.1 真实感：口型 viseme / 注视 / 半身 / 微表情
+    viseme: 0,            // 当前元音口型索引 0=a 1=i 2=u 3=o 4=e
+    visemePhase: randRange(h, 'viseme', 0, TAU),
+    visemeBlend: 0,       // 0~1 元音切换平滑
+    gazeX: 0, gazeY: 0,   // 瞳孔偏移（-1~1）
+    gazeTargetX: 0, gazeTargetY: 0,
+    browTwitch: 0,        // 眉毛抽动
+    browTwitchTimer: randRange(h, 'browT2', 3, 9),
+    bodyBreath: 0,        // 半身呼吸
+    bodySway: 0,          // 身体摇摆
+    neckLean: 0,          // 颈部倾斜
+    state: 'idle',        // idle | listening | thinking | speaking
+    stateTime: 0,
+    gestureBlend: 0,      // 手势过渡 0~1
+    gesturePhase: randRange(h, 'gest', 0, TAU),
+    // 派生值
+    palette: style.palette,
+    fg: style.fg,
+    accent: style.accent,
+    bg: style.bg,
+  };
+  // 虹膜颜色按风格 + 种子派生
+  const irisPool = {
+    ink: ['#3a3a5e', '#5a3a2e', '#2a4a3e'],
+    cyber: ['#00f0ff', '#ff00aa', '#7b2fff'],
+    oil: ['#5a3a1a', '#8b5a2b', '#2a4a5e'],
+    anime: ['#6b3a8e', '#ff6b9d', '#4a90d9'],
+    pixel: ['#0f0', '#ff0', '#0ff'],
+    clay: ['#6b4a2b', '#8b5a3a', '#4a6b5a'],
+    water: ['#3a6b8e', '#5a8e7a', '#7a6b9e'],
+    ukiyo: ['#1a3a5e', '#5a2a2a', '#2a4a3e'],
+    holo: ['#7df9ff', '#b96cff', '#3de0c8'],
+  };
+  const pool = irisPool[c.style] || irisPool.ink;
+  c.irisColor = pool[Math.floor(hashToFloat(h, 'irisC') * pool.length) % pool.length];
+  return c;
+}
+
+// ---------- 表情系统 v2.1（真实感增强） ----------
+function getExpression(c, t) {
+  const mood = c.mood;
+  const breath = Math.sin(t * 1.2 + c.breathPhase) * 0.003;
+  const tilt = Math.sin(t * 0.6 + c.breathPhase) * 0.02 + c.headTilt;
+
+  // 双相眨眼：主眨眼 + 偶发双眨，比正弦阈值更自然
+  const blinkCycle = t * 0.85 + c.blinkPhase;
+  const blinkMain = blinkCycle % 4.2;
+  let blink = 0;
+  if (blinkMain < 0.14) blink = Math.sin(blinkMain / 0.14 * Math.PI);       // 主眨
+  const doubleBlinkAt = 2.6;
+  if (blinkMain > doubleBlinkAt && blinkMain < doubleBlinkAt + 0.1) {
+    blink = Math.max(blink, Math.sin((blinkMain - doubleBlinkAt) / 0.1 * Math.PI)); // 二次眨
+  }
+
+  // 状态机：不同状态影响呼吸幅度与眼部活跃度
+  const st = c.state || 'idle';
+  const stateAmp = st === 'speaking' ? 1.5 : st === 'thinking' ? 0.7 : st === 'listening' ? 1.1 : 1;
+  const breathScaled = breath * stateAmp;
+
+  // 人格影响：高亲和力的角色基准微笑更高（"天生好脾气"）
+  const personaWarmth = (typeof persona !== 'undefined' && persona && Number.isFinite(persona.warmth))
+    ? persona.warmth : 0.5;
+  const warmthBias = (personaWarmth - 0.5) * 0.18;
+
+  // 表情映射
+  let browLift = 0, smile = warmthBias, eyeOpen = 1;
+  if (mood < 0.3) {
+    browLift = -0.3; smile = -0.2; eyeOpen = 0.85;
+  } else if (mood < 0.5) {
+    browLift = 0; smile = 0.05; eyeOpen = 1;
+  } else if (mood < 0.7) {
+    browLift = 0.2; smile = 0.3; eyeOpen = 0.95;
+  } else {
+    browLift = 0.4; smile = 0.6; eyeOpen = 0.9;
+  }
+  // thinking 状态：眼睛微眯 + 眉头上扬（思考感）
+  if (st === 'thinking') { eyeOpen *= 0.82; browLift += 0.25; smile *= 0.6; }
+  // listening：眼略睁 + 头微前倾
+  if (st === 'listening') { eyeOpen = Math.min(1.08, eyeOpen * 1.06); }
+
+  // 年龄影响
+  eyeOpen *= (1 - c.age * 0.1);
+
+  // 微表情：眉毛偶发抽动
+  if (c.browTwitchTimer !== undefined) {
+    c.browTwitchTimer -= 0.016;
+    if (c.browTwitchTimer <= 0) { c.browTwitch = 0.6; c.browTwitchTimer = 4 + (seedHash % 7); }
+    c.browTwitch = Math.max(0, (c.browTwitch || 0) - 0.008);
+    browLift += c.browTwitch * 0.35;
+  }
+
+  // viseme 口型：由 viseme 索引决定嘴部形状
+  const vis = c.viseme || 0;
+  const visShapes = [
+    { w: 1.00, h: 0.55 }, // a
+    { w: 1.15, h: 0.22 }, // i
+    { w: 0.62, h: 0.48 }, // u
+    { w: 0.78, h: 0.75 }, // o
+    { w: 1.05, h: 0.35 }, // e
+  ];
+  const vs = visShapes[vis % 5];
+
+  return {
+    blink,
+    breath: breathScaled,
+    tilt,
+    browLift,
+    smile,
+    eyeOpen: eyeOpen * (1 - blink * 0.92),
+    mouthOpen: c.mouthOpen,
+    browArc: c.browArc || 0.5,
+    visemeW: vs.w,
+    visemeH: vs.h,
+    gazeX: c.gazeX || 0,
+    gazeY: c.gazeY || 0,
+    state: st,
+  };
+}
+
+// ============================================================
+//  风格渲染器
+// ============================================================
+
+// ---------- 3D 化渲染状态 ----------
+let mouse3D = { x: 0, y: 0 };
+let head3D = { yaw: 0, pitch: 0, roll: 0 };
+let head3DTarget = { yaw: 0, pitch: 0, roll: 0 };
+// 情绪姿态：独立累加量，不被每帧的鼠标/呼吸覆写
+let emotionPose = { yaw: 0, pitch: 0 };
+let emotionLight = { r: 168, g: 85, b: 247, a: 0 };
+let lastEmotionA = -1;   // 情绪光效 DOM 写入去抖基准
+let emotionLightTarget = { r: 168, g: 85, b: 247, a: 0 };
+let particles = [];
+let stageEmotionEl = null;
+let particlesCanvas = null;
+let particlesCtx = null;
+let pW = 0, pH = 0;
+
+// 3D 化渲染器：在 3D 头姿下绘制，通过透视缩放 + 光照着色实现伪 3D
+// all 8 styles share this: compute 3D pose, apply perspective scale, light shading
+function renderCharacter3D(c, t) {
+  ctx.clearRect(0, 0, W, H);
+  drawBackground(c, t);
+  const expr = getExpression(c, t);
+  const cx = W / 2;
+  const cy = H * 0.42 + expr.breath * H;
+  const baseScale = Math.min(W, H) * 0.004;
+
+  // 3D 头姿计算
+  const mouseYaw = mouse3D.x * 0.42;   // ±24°：看得出"转头"
+  const mousePitch = -mouse3D.y * 0.16;
+  head3DTarget.yaw = mouseYaw + expr.tilt + c.headTilt + emotionPose.yaw;
+  head3DTarget.pitch = mousePitch + expr.breath * 0.25 + emotionPose.pitch;
+  head3DTarget.roll = c.headTilt * 0.5;
+  head3D.yaw = lerp(head3D.yaw, head3DTarget.yaw, 0.08);
+  head3D.pitch = lerp(head3D.pitch, head3DTarget.pitch, 0.08);
+  head3D.roll = lerp(head3D.roll, head3DTarget.roll, 0.08);
+
+  // emotion 光效
+  emotionLight.r = lerp(emotionLight.r, emotionLightTarget.r, 0.05);
+  emotionLight.g = lerp(emotionLight.g, emotionLightTarget.g, 0.05);
+  emotionLight.b = lerp(emotionLight.b, emotionLightTarget.b, 0.05);
+  emotionLight.a = lerp(emotionLight.a, emotionLightTarget.a, 0.05);
+  // 去抖：仅在透明度有实质变化时写 DOM（避免每帧触发样式重算）
+  if (stageEmotionEl && Math.abs(emotionLight.a - lastEmotionA) > 0.003) {
+    lastEmotionA = emotionLight.a;
+    stageEmotionEl.style.background = `radial-gradient(circle at 50% 42%, rgba(${Math.round(emotionLight.r)},${Math.round(emotionLight.g)},${Math.round(emotionLight.b)},${emotionLight.a.toFixed(3)}), transparent 65%)`;
+    stageEmotionEl.classList.toggle('active', emotionLight.a > 0.02);
+  }
+
+  // 3D 透视：头随 yaw/pitch 旋转，scale 随 pitch 微变（近大远小）
+  const perspScale = 1 - head3D.pitch * 0.15;
+  const auraK = 1 + ((c.aura === undefined ? 0.5 : c.aura) - 0.5) * 0.12;
+  const scale = baseScale * perspScale * (c.headScale || 1) * auraK;
+
+  ctx.save();
+  // 半身：肩部随呼吸/摇摆轻微位移（让角色有"身体在场"感）
+  const bodyOffsetY = (c.bodyBreath || 0) * 1.6;
+  const bodyOffsetX = (c.bodySway || 0) * 2.2;
+  ctx.translate(cx + bodyOffsetX, cy + bodyOffsetY);
+  // 3D 旋转：用 2D 模拟 3D —— yaw 用水平压缩 + 偏移，pitch + roll 用 rotate
+  // yaw 效果：脸左右转 → 五官水平偏移 + 轻微水平压缩
+  const yawCompress = Math.cos(head3D.yaw); // 1=正脸, 0=侧脸
+  const yawShift = Math.sin(head3D.yaw) * 0.15;
+  ctx.rotate(head3D.roll + (c.neckLean || 0));
+  ctx.scale(scale * Math.max(0.6, yawCompress), scale);
+  // yaw 偏移：五官整体水平移动
+  ctx.translate(yawShift * 100, 0);
+
+  // 光照：根据 yaw/pitch 计算明暗
+  // yaw 越大，一侧脸越暗
+  // 定义域落在 (0.5, 1.0]：低于 0.98 才真正触发 applyFaceLight 明暗叠加
+  const lightFactor = clamp(
+    0.62 + Math.cos(head3D.yaw) * 0.34 + Math.cos(head3D.pitch) * 0.04,
+    0.52, 1.0
+  );
+
+  // v2.1 通用半身（HOLO 自带，其余风格共享）
+  if (c.style !== 'holo') {
+    drawBust(c, expr, lightFactor);
+    drawGestures(c, expr, lightFactor);   // v3.0 手势
+  }
+
+  // 按风格渲染（传入 3D 参数）
+  switch (c.style) {
+    case 'ink':    renderInk(c, expr, lightFactor); break;
+    case 'cyber':  renderCyber(c, expr, lightFactor); break;
+    case 'oil':    renderOil(c, expr, lightFactor); break;
+    case 'anime':  renderAnime(c, expr, lightFactor); break;
+    case 'pixel':  renderPixel(c, expr, lightFactor); break;
+    case 'clay':   renderClay(c, expr, lightFactor); break;
+    case 'water':  renderWater(c, expr, lightFactor); break;
+    case 'ukiyo':  renderUkiyo(c, expr, lightFactor); break;
+    case 'holo':   renderHolo(c, expr, lightFactor); break;
+  }
+
+  // 前发叠加（HOLO 点云已含头发壳，跳过）
+  if (c.style !== 'holo') drawFringe(c);
+  // 面部细节层：睫毛/虹膜高光/柔光/唇高光
+  drawFaceDetails(c, expr);
+
+  ctx.restore();
+  drawStyleOverlay(c, t);
+}
+
+// 兼容旧调用名
+function renderCharacter(c, t) { renderCharacter3D(c, t); }
+
+// ---------- 通用背景 ----------
+function drawBackground(c, t) {
+  const grad = ctx.createRadialGradient(W/2, H*0.4, 0, W/2, H*0.4, W*0.7);
+  grad.addColorStop(0, c.bg);
+  grad.addColorStop(1, shadeColor(c.bg, -0.4));
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // 风格特定背景元素
+  if (c.style === 'ink') {
+    drawInkBackground(c, t);
+  } else if (c.style === 'cyber') {
+    drawCyberBackground(c, t);
+  } else if (c.style === 'pixel') {
+    drawPixelBackground(c, t);
+  } else if (c.style === 'water') {
+    drawWaterBackground(c, t);
+  } else if (c.style === 'ukiyo') {
+    drawUkiyoBackground(c, t);
+  } else if (c.style === 'holo') {
+    drawHoloBackground(c, t);
+  }
+}
+
+function shadeColor(hex, percent) {
+  let r, g, b;
+  if (hex.startsWith('#')) {
+    r = parseInt(hex.slice(1,3), 16);
+    g = parseInt(hex.slice(3,5), 16);
+    b = parseInt(hex.slice(5,7), 16);
+  } else {
+    return hex;
+  }
+  r = clamp(Math.round(r + r * percent), 0, 255);
+  g = clamp(Math.round(g + g * percent), 0, 255);
+  b = clamp(Math.round(b + b * percent), 0, 255);
+  return `rgb(${r},${g},${b})`;
+}
+
+// ---------- 水墨风格 ----------
+function drawInkBackground(c, t) {
+  // 远山剪影
+  ctx.fillStyle = 'rgba(26,26,46,0.08)';
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.7);
+  for (let x = 0; x <= W; x += 20) {
+    ctx.lineTo(x, H * 0.7 + Math.sin(x * 0.01 + t * 0.3) * 15);
+  }
+  ctx.lineTo(W, H);
+  ctx.lineTo(0, H);
+  ctx.fill();
+
+  // 墨点
+  for (let i = 0; i < 5; i++) {
+    const mx = W * (0.2 + i * 0.15) + Math.sin(t * 0.2 + i) * 10;
+    const my = H * (0.15 + i * 0.1);
+    ctx.fillStyle = `rgba(26,26,46,${0.03 + i * 0.01})`;
+    ctx.beginPath();
+    ctx.arc(mx, my, 30 + i * 8, 0, TAU);
+    ctx.fill();
+  }
+}
+
+function renderInk(c, expr, lightFactor) {
+  const P = c.palette;
+  const skin = c.skinColor;
+
+  // 头发（水墨笔触）
+  ctx.fillStyle = c.hairColor;
+  ctx.globalAlpha = 0.85;
+  drawHairShape(c, 'ink');
+  ctx.globalAlpha = 1;
+
+  // 脸（留白 + 墨线）
+  ctx.fillStyle = skin;
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  drawFacePath(c);
+  ctx.fill();
+  applyFaceLight(lightFactor);
+  ctx.stroke();
+
+  // 耳朵
+  ctx.fillStyle = skin;
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 2;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(side * c.faceW * 100 * 0.52, c.eyeY * 100 - 4, c.earW * 100, c.earH * 100, 0, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // 眉
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 3 + c.browThick * 100;
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = c.eyeY * 100;
+    ctx.beginPath();
+    ctx.moveTo(ex - c.eyeW * 100, ey - 15 + expr.browLift * 8);
+    ctx.quadraticCurveTo(ex, ey - 20 - expr.browLift * 10, ex + c.eyeW * 100, ey - 15 + expr.browLift * 8);
+    ctx.stroke();
+  }
+
+  // 眼（水墨写意）
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = c.eyeY * 100;
+    const eo = expr.eyeOpen;
+    const gx = (expr.gazeX || 0) * c.eyeW * 34;
+    const gy = (expr.gazeY || 0) * c.eyeH * 40;
+    ctx.fillStyle = P[0];
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, c.eyeW * 100, c.eyeH * 100 * eo, 0, 0, TAU);
+    ctx.fill();
+    // 瞳
+    if (eo > 0.3) {
+      ctx.fillStyle = P[2];
+      ctx.beginPath();
+      ctx.ellipse(ex + gx, ey + gy, c.eyeW * 100 * 0.5, c.eyeH * 100 * eo * 0.6, 0, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  // 鼻
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, c.eyeY * 100 + 15);
+  ctx.lineTo(-c.noseW * 50, c.mouthY * 100 - 10);
+  ctx.lineTo(c.noseW * 50, c.mouthY * 100 - 10);
+  ctx.stroke();
+
+  // 嘴
+  ctx.strokeStyle = P[3];
+  ctx.lineWidth = 2.3;
+  ctx.beginPath();
+  const mw = c.mouthW * 100 * (expr.visemeW || 1);
+  const my = c.mouthY * 100;
+  const mo = expr.mouthOpen * 15 * (expr.visemeH || 1);
+  const sm = expr.smile * 15;
+  ctx.moveTo(-mw / 2, my + sm);
+  ctx.quadraticCurveTo(0, my + sm + 2.2 + mo * 2, mw / 2, my + sm);
+  ctx.stroke();
+
+  // 装饰
+  drawAccessory(c, expr, P);
+}
+
+// ---------- 赛博风格 ----------
+function drawCyberBackground(c, t) {
+  // 网格
+  ctx.strokeStyle = 'rgba(0,240,255,0.06)';
+  ctx.lineWidth = 1;
+  const gs = 40;
+  for (let x = 0; x < W; x += gs) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += gs) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  // 扫描线
+  ctx.fillStyle = 'rgba(0,240,255,0.03)';
+  const sy = (t * 50) % H;
+  ctx.fillRect(0, sy, W, 2);
+}
+
+function renderCyber(c, expr, lightFactor) {
+  const P = c.palette;
+
+  // 发光头发：低透明度填充 + 霓虹描边（避免整块实心罩）
+  ctx.shadowColor = c.hairColor;
+  ctx.shadowBlur = 10;
+  ctx.fillStyle = c.hairColor;
+  ctx.globalAlpha = 0.22;
+  drawHairShape(c, 'cyber');
+  ctx.globalAlpha = 0.95;
+  ctx.strokeStyle = c.hairColor;
+  ctx.lineWidth = 2;
+  drawHairShape(c, 'cyber');   // 同一路径再描边
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+
+  // 脸（半透明发光）
+  ctx.fillStyle = c.skinColor;
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  drawFacePath(c);
+  ctx.fill();
+  applyFaceLight(lightFactor);
+  ctx.stroke();
+
+  // 电路纹路
+  ctx.strokeStyle = P[2];
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.4;
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    const fy = -30 + i * 25;
+    ctx.moveTo(-60, fy);
+    ctx.lineTo(-20, fy);
+    ctx.lineTo(-10, fy + 10);
+    ctx.lineTo(20, fy + 10);
+    ctx.lineTo(30, fy);
+    ctx.lineTo(60, fy);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // 耳朵
+  for (const side of [-1, 1]) {
+    ctx.fillStyle = c.skinColor;
+    ctx.strokeStyle = P[0];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(side * c.faceW * 100 * 0.52, c.eyeY * 100 - 4, c.earW * 100, c.earH * 100, 0, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // 眉（发光）
+  ctx.shadowColor = P[0];
+  ctx.shadowBlur = 8;
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 3;
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = c.eyeY * 100;
+    ctx.beginPath();
+    ctx.moveTo(ex - c.eyeW * 100, ey - 12 + expr.browLift * 6);
+    ctx.lineTo(ex + c.eyeW * 100, ey - 12 + expr.browLift * 6);
+    ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+
+  // 眼（全发光）
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = c.eyeY * 100;
+    const eo = expr.eyeOpen;
+    const gx = (expr.gazeX || 0) * c.eyeW * 34;
+    const gy = (expr.gazeY || 0) * c.eyeH * 40;
+    ctx.fillStyle = P[0];
+    ctx.shadowColor = P[0];
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.ellipse(ex + gx * 0.5, ey + gy * 0.5, c.eyeW * 100, c.eyeH * 100 * eo, 0, 0, TAU);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    // HUD 环
+    ctx.strokeStyle = P[1];
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, c.eyeW * 100 * 1.3, c.eyeH * 100 * eo * 1.3, 0, 0, TAU);
+    ctx.stroke();
+  }
+
+  // 鼻（线框）
+  ctx.strokeStyle = P[2];
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, c.eyeY * 100 + 12);
+  ctx.lineTo(0, c.mouthY * 100 - 8);
+  ctx.stroke();
+
+  // 嘴（发光）
+  ctx.strokeStyle = P[1];
+  ctx.shadowColor = P[1];
+  ctx.shadowBlur = 10;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  const mw = c.mouthW * 100 * (expr.visemeW || 1);
+  const my = c.mouthY * 100;
+  const mo = expr.mouthOpen * 12 * (expr.visemeH || 1);
+  const sm = expr.smile * 12;
+  ctx.moveTo(-mw / 2, my + sm);
+  ctx.quadraticCurveTo(0, my + sm + 2.2 + mo * 2, mw / 2, my + sm);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  drawAccessory(c, expr, P);
+}
+
+// ---------- 油画风格 ----------
+function renderOil(c, expr, lightFactor) {
+  const P = c.palette;
+
+  // 厚涂头发
+  ctx.fillStyle = c.hairColor;
+  drawHairShape(c, 'oil');
+  // 笔触纹理
+  ctx.globalAlpha = 0.3;
+  for (let i = 0; i < 20; i++) {
+    const a = (i / 20) * TAU;
+    const r = 30 + hashToFloat(seedHash, 'oilh' + i) * 40;
+    ctx.fillStyle = P[hashToFloat(seedHash, 'oilhc' + i) > 0.5 ? 1 : 3];
+    ctx.beginPath();
+    ctx.ellipse(Math.cos(a) * r * 0.5, Math.sin(a) * r - 20, 8, 4, a, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // 脸（厚涂）
+  ctx.fillStyle = c.skinColor;
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  drawFacePath(c);
+  ctx.fill();
+  applyFaceLight(lightFactor);
+  ctx.stroke();
+
+  // 光影
+  const grad = ctx.createRadialGradient(-20, -30, 10, 0, 0, 120);
+  grad.addColorStop(0, 'rgba(255,255,255,0.15)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  drawFacePath(c);
+  ctx.fill();
+  // 注：此处不再叠加 applyFaceLight —— 脸部基础层已做一次，二次叠加会双重压暗
+
+  // 耳朵
+  for (const side of [-1, 1]) {
+    ctx.fillStyle = shadeColor(c.skinColor, -0.1);
+    ctx.strokeStyle = P[0];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(side * c.faceW * 100 * 0.52, c.eyeY * 100 - 4, c.earW * 100, c.earH * 100, 0, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // 眉（粗犷）
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 5 + c.browThick * 100;
+  ctx.lineCap = 'round';
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = c.eyeY * 100;
+    ctx.beginPath();
+    ctx.moveTo(ex - c.eyeW * 100, ey - 14 + expr.browLift * 6);
+    ctx.quadraticCurveTo(ex, ey - 18 - expr.browLift * 8, ex + c.eyeW * 100, ey - 14 + expr.browLift * 6);
+    ctx.stroke();
+  }
+
+  // 眼（深邃）
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = c.eyeY * 100;
+    const eo = expr.eyeOpen;
+    const gx = (expr.gazeX || 0) * c.eyeW * 34;
+    const gy = (expr.gazeY || 0) * c.eyeH * 40;
+    // 眼影
+    ctx.fillStyle = shadeColor(c.skinColor, -0.15);
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, c.eyeW * 100 * 1.2, c.eyeH * 100 * eo * 1.2, 0, 0, TAU);
+    ctx.fill();
+    // 瞳
+    ctx.fillStyle = P[2];
+    ctx.beginPath();
+    ctx.ellipse(ex + gx, ey + gy, c.eyeW * 100 * 0.6, c.eyeH * 100 * eo * 0.7, 0, 0, TAU);
+    ctx.fill();
+    // 高光
+    if (eo > 0.5) {
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      ctx.beginPath();
+      ctx.arc(ex + gx - 3, ey + gy - 3, 3, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  // 鼻（立体）
+  ctx.fillStyle = shadeColor(c.skinColor, -0.1);
+  ctx.beginPath();
+  ctx.moveTo(0, c.eyeY * 100 + 10);
+  ctx.lineTo(-c.noseW * 60, c.mouthY * 100 - 12);
+  ctx.quadraticCurveTo(0, c.mouthY * 100 - 5, c.noseW * 60, c.mouthY * 100 - 12);
+  ctx.fill();
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // 嘴（丰满）
+  ctx.fillStyle = P[0];
+  ctx.beginPath();
+  const mw = c.mouthW * 100 * (expr.visemeW || 1);
+  const my = c.mouthY * 100;
+  const mo = expr.mouthOpen * 10 * (expr.visemeH || 1);
+  const sm = expr.smile * 12;
+  ctx.moveTo(-mw / 2, my + sm);
+  ctx.quadraticCurveTo(0, my + sm + 2.2 + mo * 2, mw / 2, my + sm);
+  ctx.quadraticCurveTo(0, my + sm + mo * 2 + 5, -mw / 2, my + sm);
+  ctx.fill();
+
+  drawAccessory(c, expr, P);
+}
+
+// ---------- 动漫风格 ----------
+function renderAnime(c, expr, lightFactor) {
+  const P = c.palette;
+
+  // 头发（高光）
+  ctx.fillStyle = c.hairColor;
+  drawHairShape(c, 'anime');
+  // 高光
+  ctx.fillStyle = shadeColor(c.hairColor, 0.3);
+  ctx.globalAlpha = 0.6;
+  ctx.beginPath();
+  ctx.ellipse(-30, -50, 25, 12, -0.3, 0, TAU);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  // 脸
+  ctx.fillStyle = c.skinColor;
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  drawFacePath(c);
+  ctx.fill();
+  applyFaceLight(lightFactor);
+  ctx.stroke();
+
+  // 耳朵
+  for (const side of [-1, 1]) {
+    ctx.fillStyle = c.skinColor;
+    ctx.strokeStyle = P[0];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(side * c.faceW * 100 * 0.52, c.eyeY * 100 - 4, c.earW * 100, c.earH * 100, 0, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // 眉
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = c.eyeY * 100;
+    ctx.beginPath();
+    ctx.moveTo(ex - c.eyeW * 100, ey - 12 + expr.browLift * 5);
+    ctx.lineTo(ex + c.eyeW * 100, ey - 12 + expr.browLift * 5);
+    ctx.stroke();
+  }
+
+  // 眼（大眼动漫）
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = c.eyeY * 100;
+    const eo = expr.eyeOpen;
+    const gx = (expr.gazeX || 0) * c.eyeW * 34;
+    const gy = (expr.gazeY || 0) * c.eyeH * 40;
+    // 眼白
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, c.eyeW * 100, c.eyeH * 100 * eo, 0, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = P[0];
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // 瞳
+    if (eo > 0.2) {
+      ctx.fillStyle = P[1];
+      ctx.beginPath();
+      ctx.ellipse(ex + gx, ey + gy + 2, c.eyeW * 100 * 0.7, c.eyeH * 100 * eo * 0.8, 0, 0, TAU);
+      ctx.fill();
+      // 高光
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(ex + gx - 4, ey + gy - 4, c.eyeW * 100 * 0.25, 0, TAU);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(ex + gx + 3, ey + gy + 3, c.eyeW * 100 * 0.12, 0, TAU);
+      ctx.fill();
+    }
+    // 睫毛
+    ctx.strokeStyle = P[0];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(ex - c.eyeW * 100, ey - c.eyeH * 100 * eo);
+    ctx.lineTo(ex - c.eyeW * 100 * 1.2, ey - c.eyeH * 100 * eo - 5);
+    ctx.moveTo(ex + c.eyeW * 100, ey - c.eyeH * 100 * eo);
+    ctx.lineTo(ex + c.eyeW * 100 * 1.2, ey - c.eyeH * 100 * eo - 5);
+    ctx.stroke();
+  }
+
+  // 鼻（小点）
+  ctx.fillStyle = P[0];
+  ctx.beginPath();
+  ctx.arc(0, c.mouthY * 100 - 15, 2, 0, TAU);
+  ctx.fill();
+
+  // 嘴
+  ctx.fillStyle = P[1];
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  const mw = c.mouthW * 100 * (expr.visemeW || 1);
+  const my = c.mouthY * 100;
+  const mo = expr.mouthOpen * 12 * (expr.visemeH || 1);
+  const sm = expr.smile * 10;
+  if (mo > 2) {
+    ctx.ellipse(0, my + sm, mw / 2, mo, 0, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    ctx.moveTo(-mw / 2, my + sm);
+    ctx.quadraticCurveTo(0, my + sm + 3, mw / 2, my + sm);
+    ctx.stroke();
+  }
+
+  // 腮红
+  if (expr.smile > 0.2) {
+    ctx.fillStyle = `rgba(255,150,150,${expr.smile * 0.3})`;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(side * 40, c.mouthY * 100 - 10, 12, 8, 0, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  drawAccessory(c, expr, P);
+}
+
+// ---------- 像素风格 ----------
+// 像素网格缓存：离屏 canvas 预渲染一次，避免每帧 ~6250 次 fillRect
+let _pixelTile = null;
+function getPixelTile() {
+  if (_pixelTile) return _pixelTile;
+  const ps = 8, size = 16;
+  const cv = document.createElement('canvas');
+  cv.width = size; cv.height = size;
+  const cx = cv.getContext('2d');
+  cx.fillStyle = 'rgba(255,255,255,0.02)';
+  cx.fillRect(0, 0, ps, ps);
+  cx.fillRect(ps, ps, ps, ps);
+  _pixelTile = cv;
+  return _pixelTile;
+}
+function drawPixelBackground(c, t) {
+  // 用 createPattern 平铺预渲染瓦片（1 次 fillRect 替代数千次）
+  const tile = getPixelTile();
+  if (ctx.createPattern) {
+    const pat = ctx.createPattern(tile, 'repeat');
+    if (pat) {
+      ctx.fillStyle = pat;
+      ctx.fillRect(0, 0, W, H);
+      return;
+    }
+  }
+  // 兜底：不支持 pattern 时退回循环
+  ctx.fillStyle = 'rgba(255,255,255,0.02)';
+  const ps = 8;
+  for (let y = 0; y < H; y += ps) {
+    for (let x = y % 16; x < W; x += 16) ctx.fillRect(x, y, ps, ps);
+  }
+}
+
+function renderPixel(c, expr, lightFactor) {
+  const P = c.palette;
+  const ps = 6; // 像素大小
+
+  // 用像素网格绘制
+  const px = (x, y, w, h, color) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x / ps) * ps, Math.round(y / ps) * ps,
+                 Math.ceil(w / ps) * ps, Math.ceil(h / ps) * ps);
+  };
+
+  // 头发
+  ctx.fillStyle = c.hairColor;
+  drawHairShape(c, 'pixel');
+
+  // 脸
+  ctx.fillStyle = c.skinColor;
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = ps;
+  ctx.beginPath();
+  drawFacePath(c);
+  ctx.fill();
+  applyFaceLight(lightFactor);
+  // 像素化描边
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = ps;
+  ctx.stroke();
+
+  // 耳朵
+  for (const side of [-1, 1]) {
+    px(side * c.faceW * 100 * 0.52 - ps, 20 - ps, c.earW * 100, c.earH * 100, c.skinColor);
+    px(side * c.faceW * 100 * 0.52 - ps, 20 - ps, c.earW * 100, c.earH * 100, P[0]);
+  }
+
+  // 眉
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = c.eyeY * 100;
+    px(ex - c.eyeW * 100, ey - 12 + expr.browLift * 6, c.eyeW * 200, ps, P[0]);
+  }
+
+  // 眼
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = c.eyeY * 100;
+    const eo = expr.eyeOpen;
+    const gx = (expr.gazeX || 0) * c.eyeW * 34;
+    const gy = (expr.gazeY || 0) * c.eyeH * 40;
+    px(ex - c.eyeW * 100, ey - c.eyeH * 100 * eo, c.eyeW * 200, c.eyeH * 200 * eo, P[0]);
+    if (eo > 0.3) {
+      px(ex - c.eyeW * 50, ey - c.eyeH * 50 * eo, c.eyeW * 100, c.eyeH * 100 * eo, P[2]);
+    }
+  }
+
+  // 鼻
+  px(-c.noseW * 50, c.mouthY * 100 - 20, c.noseW * 100, ps, P[0]);
+
+  // 嘴
+  const mw = c.mouthW * 100 * (expr.visemeW || 1);
+  const my = c.mouthY * 100;
+  const mo = expr.mouthOpen * 12 * (expr.visemeH || 1);
+  const sm = expr.smile * 10;
+  px(-mw / 2, my + sm, mw, ps, P[3]);
+  if (mo > 2) {
+    px(-mw / 3, my + sm + ps, mw / 1.5, mo, P[1]);
+  }
+
+  drawAccessory(c, expr, P);
+}
+
+// ---------- 粘土风格 ----------
+function renderClay(c, expr, lightFactor) {
+  const P = c.palette;
+
+  // 头发（圆润块状）
+  ctx.fillStyle = c.hairColor;
+  ctx.globalAlpha = 0.9;
+  drawHairShape(c, 'clay');
+  ctx.globalAlpha = 1;
+
+  // 脸（圆润）
+  ctx.fillStyle = c.skinColor;
+  ctx.strokeStyle = shadeColor(c.skinColor, -0.2);
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  drawFacePath(c);
+  ctx.fill();
+  applyFaceLight(lightFactor);
+  ctx.stroke();
+
+  // 高光
+  ctx.fillStyle = 'rgba(255,255,255,0.2)';
+  ctx.beginPath();
+  ctx.ellipse(-25, -35, 30, 20, -0.3, 0, TAU);
+  ctx.fill();
+
+  // 耳朵
+  for (const side of [-1, 1]) {
+    ctx.fillStyle = shadeColor(c.skinColor, -0.05);
+    ctx.strokeStyle = shadeColor(c.skinColor, -0.2);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(side * c.faceW * 100 * 0.52, c.eyeY * 100 - 4, c.earW * 100, c.earH * 100, 0, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // 眉（柔和）
+  ctx.strokeStyle = shadeColor(c.skinColor, -0.3);
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = c.eyeY * 100;
+    ctx.beginPath();
+    ctx.moveTo(ex - c.eyeW * 100, ey - 12 + expr.browLift * 5);
+    ctx.quadraticCurveTo(ex, ey - 16 - expr.browLift * 6, ex + c.eyeW * 100, ey - 12 + expr.browLift * 5);
+    ctx.stroke();
+  }
+
+  // 眼（圆润）
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = c.eyeY * 100;
+    const eo = expr.eyeOpen;
+    const gx = (expr.gazeX || 0) * c.eyeW * 34;
+    const gy = (expr.gazeY || 0) * c.eyeH * 40;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, c.eyeW * 100, c.eyeH * 100 * eo, 0, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = shadeColor(c.skinColor, -0.3);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    if (eo > 0.3) {
+      ctx.fillStyle = P[2];
+      ctx.beginPath();
+      ctx.arc(ex + gx, ey + gy + 2, c.eyeH * 100 * eo * 0.5, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(ex + gx - 3, ey + gy - 3, 3, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  // 鼻（小圆）
+  ctx.fillStyle = shadeColor(c.skinColor, -0.1);
+  ctx.beginPath();
+  ctx.arc(0, c.mouthY * 100 - 15, 5, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = shadeColor(c.skinColor, -0.2);
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // 嘴（圆润）
+  ctx.fillStyle = P[0];
+  ctx.strokeStyle = shadeColor(P[0], -0.2);
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  const mw = c.mouthW * 100 * (expr.visemeW || 1);
+  const my = c.mouthY * 100;
+  const mo = expr.mouthOpen * 12 * (expr.visemeH || 1);
+  const sm = expr.smile * 10;
+  if (mo > 2) {
+    ctx.ellipse(0, my + sm, mw / 2, mo, 0, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    ctx.arc(0, my + sm, mw / 4, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // 腮红
+  ctx.fillStyle = 'rgba(255,150,150,0.25)';
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(side * 35, c.mouthY * 100 - 5, 14, 10, 0, 0, TAU);
+    ctx.fill();
+  }
+
+  drawAccessory(c, expr, P);
+}
+
+// ---------- 通用：半身（颈 + 肩 + 胸腔，延伸到画面底部） ----------
+function drawBust(c, expr, lightFactor) {
+  const P = c.palette;
+  const a = faceAnchors(c);
+  const chinY = a.chinY;
+  const nw = (c.neckW || 0.2) * 100 * 0.42;          // 颈半宽
+  const neckBottom = chinY + (c.neckH || 0.16) * 100 * 0.85;
+  const shW = a.fw * 1.22;                            // 肩半宽（比脸宽 1.22 倍）
+  const bodyBottom = 220;                             // 延伸出画面
+  const rise = (c.bodyBreath || 0) * 2.4;
+  const skin = c.skinColor || '#e0d0c0';
+  const shadow = shadeColor(skin, -0.34);             // 身体在暗部，不与脸竞争
+
+  ctx.save();
+
+  // 颈：略微内收的梯形，边缘带阴影
+  ctx.fillStyle = shadeColor(skin, -0.20);
+  ctx.beginPath();
+  ctx.moveTo(-nw * 0.86, chinY - 8);
+  ctx.quadraticCurveTo(-nw * 0.98, neckBottom - 2, -nw * 1.06, neckBottom);
+  ctx.lineTo(nw * 1.06, neckBottom);
+  ctx.quadraticCurveTo(nw * 0.98, neckBottom - 2, nw * 0.86, chinY - 8);
+  ctx.closePath();
+  ctx.fill();
+
+  // 肩与胸：从颈根向外下方展开，铺满画面底部
+  ctx.fillStyle = shadow;
+  ctx.beginPath();
+  ctx.moveTo(-nw * 1.06, neckBottom);
+  ctx.quadraticCurveTo(-nw * 1.9, neckBottom + 9 - rise, -shW * 0.52, neckBottom + 24 - rise);
+  ctx.quadraticCurveTo(-shW * 1.02, neckBottom + 42 - rise, -shW * 1.06, bodyBottom);
+  ctx.lineTo(shW * 1.06, bodyBottom);
+  ctx.quadraticCurveTo(shW * 1.02, neckBottom + 42 - rise, shW * 0.52, neckBottom + 24 - rise);
+  ctx.quadraticCurveTo(nw * 1.9, neckBottom + 9 - rise, nw * 1.06, neckBottom);
+  ctx.closePath();
+  ctx.fill();
+  // 肩线轮廓
+  ctx.strokeStyle = P[0];
+  ctx.globalAlpha = 0.45;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // 衣领（暗示穿着）
+  ctx.strokeStyle = P[1] || P[0];
+  ctx.globalAlpha = 0.5;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-nw * 1.7, neckBottom + 5);
+  ctx.quadraticCurveTo(0, neckBottom + 21, nw * 1.7, neckBottom + 5);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+}
+
+// ---------- 通用：手势（仅在思考时抬一只手抵颏，其余状态不出手） ----------
+// 设计取舍：悬空手掌在半身像里极易显得突兀，故只保留信息量最高的一种手势。
+function drawGestures(c, expr, lightFactor) {
+  const state = (expr && expr.state) || c.state || 'idle';
+  const a = faceAnchors(c);
+  const chinY = a.chinY;
+  const nw = (c.neckW || 0.2) * 100 * 0.42;
+  const skin = c.skinColor || '#e0d0c0';
+
+  // 只有 thinking 才出现手；用平滑权重淡入淡出
+  const targetW = state === 'thinking' ? 1 : 0;
+  if (c._handW === undefined) c._handW = 0;
+  c._handW = lerp(c._handW, targetW, 0.09);
+  const w = c._handW;
+  if (w < 0.02) return;
+
+  const t = animTime + (c.gesturePhase || 0);
+  const breathe = Math.sin(t * 1.6) * 1.2;
+
+  ctx.save();
+  ctx.globalAlpha = w;
+  // 手贴在观者左侧面颊/下巴交界处
+  const hx = -nw * 2.5;
+  const hy = chinY - 6 + breathe;
+  // 前臂：从胸部向上收，短而宽
+  ctx.strokeStyle = shadeColor(skin, -0.18);
+  ctx.lineWidth = 13;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(hx - 3, chinY + 44);
+  ctx.quadraticCurveTo(hx - 5, chinY + 20, hx, hy + 10);
+  ctx.stroke();
+  // 托腮的手掌
+  ctx.fillStyle = shadeColor(skin, -0.10);
+  ctx.strokeStyle = c.palette[0];
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(hx, hy, 8.5, 10.5, -0.3, 0, TAU);
+  ctx.fill();
+  ctx.stroke();
+  // 指节暗示
+  ctx.strokeStyle = shadeColor(skin, -0.34);
+  ctx.lineWidth = 1.1;
+  ctx.globalAlpha = w * 0.6;
+  ctx.beginPath();
+  ctx.moveTo(hx - 3.5, hy - 3); ctx.quadraticCurveTo(hx, hy - 6, hx + 3.5, hy - 3);
+  ctx.moveTo(hx - 3, hy + 2); ctx.quadraticCurveTo(hx, hy - 0.5, hx + 3, hy + 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// ---------- 通用：头发形状 ----------
+function drawHairShape(c, style) {
+  const fw = c.faceW * 100;
+  const fh = c.faceH * 100;
+  const len = c.hairLen * 100;
+
+  // 双马尾：先在头后画两条对称马尾（避免路径内 moveTo 产生畸形块）
+  if (c.hairStyle === 2) {
+    ctx.save();
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(side * fw * 0.58, fh * 0.12, fw * 0.12, fh * 0.26, side * 0.28, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  ctx.beginPath();
+  // 顶部
+  ctx.moveTo(-fw * 0.55, -fh * 0.1);
+  ctx.quadraticCurveTo(-fw * 0.6, -fh * 0.5, 0, -fh * 0.55);
+  ctx.quadraticCurveTo(fw * 0.6, -fh * 0.5, fw * 0.55, -fh * 0.1);
+
+  // 右侧
+  if (c.hairStyle === 0) {
+    // 短发
+    ctx.lineTo(fw * 0.5, fh * 0.2);
+  } else if (c.hairStyle === 1) {
+    // 长发
+    ctx.quadraticCurveTo(fw * 0.65, fh * 0.3, fw * 0.55, fh * 0.4 + len);
+    ctx.quadraticCurveTo(fw * 0.5, fh * 0.45 + len, fw * 0.4, fh * 0.4 + len);
+    ctx.lineTo(fw * 0.35, fh * 0.2);
+  } else if (c.hairStyle === 2) {
+    // 双马尾（本体按短发处理，马尾已单独绘制）
+    ctx.lineTo(fw * 0.5, fh * 0.2);
+  } else if (c.hairStyle === 3) {
+    // 束发
+    ctx.quadraticCurveTo(fw * 0.55, fh * 0.15, fw * 0.4, fh * 0.2);
+    ctx.moveTo(0, -fh * 0.55);
+    ctx.quadraticCurveTo(5, -fh * 0.6, 0, -fh * 0.65);
+  } else {
+    // 披发
+    ctx.quadraticCurveTo(fw * 0.6, fh * 0.25, fw * 0.5, fh * 0.35 + len);
+    ctx.lineTo(-fw * 0.5, fh * 0.35 + len);
+    ctx.quadraticCurveTo(-fw * 0.6, fh * 0.25, -fw * 0.55, -fh * 0.1);
+  }
+
+  // 左侧
+  if (c.hairStyle !== 2 && c.hairStyle !== 3) {
+    ctx.lineTo(-fw * 0.5, fh * 0.2);
+    if (c.hairStyle === 1 || c.hairStyle === 4) {
+      ctx.quadraticCurveTo(-fw * 0.65, fh * 0.3, -fw * 0.55, fh * 0.4 + len);
+      ctx.quadraticCurveTo(-fw * 0.5, fh * 0.45 + len, -fw * 0.4, fh * 0.4 + len);
+    }
+    ctx.lineTo(-fw * 0.55, -fh * 0.1);
+  }
+
+  ctx.closePath();
+  ctx.fill();
+}
+
+// ---------- 通用：脸型路径 ----------
+// 面部解剖锚点：所有五官都落在脸轮廓内
+// 顶=额头 / eyeY=眼线 / mouthY=唇线 / chinY=下巴（唇下 20 单位）
+function faceAnchors(c) {
+  const fw = c.faceW * 100;
+  const cw = c.chinW * 100;
+  const eyeY = c.eyeY * 100;
+  const mouthY = c.mouthY * 100;
+  const topY = -c.faceH * 100 * 0.30;
+  const chinY = mouthY + 20;
+  return {
+    fw, cw, eyeY, mouthY, topY, chinY,
+    cheekY: (eyeY + mouthY) / 2 + 4,   // 颧骨
+    jawY: mouthY + 8,                  // 下颌角
+    halfH: (chinY - topY) / 2,
+  };
+}
+
+function drawFacePath(c) {
+  const a = faceAnchors(c);
+  const { fw, cw, topY, chinY, cheekY, jawY } = a;
+
+  ctx.beginPath();
+  // 左额角
+  ctx.moveTo(-fw * 0.46, topY + 4);
+  // 左颧 → 左下颌角
+  ctx.quadraticCurveTo(-fw * 0.52, cheekY, -fw * 0.40, jawY);
+  // 左下颌 → 下巴左
+  ctx.quadraticCurveTo(-cw * 0.50, chinY - 3, -cw * 0.28, chinY);
+  // 下巴
+  ctx.quadraticCurveTo(0, chinY + 7, cw * 0.28, chinY);
+  // 下巴右 → 右下颌角
+  ctx.quadraticCurveTo(cw * 0.50, chinY - 3, fw * 0.40, jawY);
+  // 右颧 → 右额角
+  ctx.quadraticCurveTo(fw * 0.52, cheekY, fw * 0.46, topY + 4);
+  // 额头
+  ctx.quadraticCurveTo(fw * 0.30, topY - 5, 0, topY - 5);
+  ctx.quadraticCurveTo(-fw * 0.30, topY - 5, -fw * 0.46, topY + 4);
+  ctx.closePath();
+}
+
+// 3D 光照叠加：在脸部绘制后根据 lightFactor 叠加明暗
+function applyFaceLight(lightFactor) {
+  const k = clamp(1 - (lightFactor === undefined ? 1 : lightFactor), 0, 1);
+  if (k < 0.02) return;   // 正面光源：无需叠加
+  ctx.save();
+  ctx.globalAlpha = k * 0.42;
+  ctx.fillStyle = 'rgba(0,0,0,0.75)';
+  ctx.fillRect(-68, -56, 136, 186);
+  ctx.restore();
+}
+
+// ---------- 通用：刘海（画在脸之上，消除过大额头） ----------
+// 头发主体在脸之下，因此露出的是被脸覆盖后的上半部；
+// 这里在脸部之后补一层前发，覆盖到眉线上方，形成自然发际线。
+function drawFringe(c) {
+  const a = faceAnchors(c);
+  const fw = a.fw;
+  const browY = a.eyeY - 19;
+  const topY = a.topY;
+
+  ctx.save();
+  ctx.fillStyle = c.hairColor;
+  ctx.globalAlpha = c.style === 'holo' ? 0.35 : c.style === 'cyber' ? 0.28 : 0.96;
+  ctx.beginPath();
+  // 发际线：中央略高、两侧下垂，形成自然刘海弧
+  ctx.moveTo(-fw * 0.48, browY + 4);
+  ctx.quadraticCurveTo(-fw * 0.40, browY - 8, -fw * 0.24, browY - 6);
+  ctx.quadraticCurveTo(-fw * 0.10, browY - 12, 0, browY - 8);
+  ctx.quadraticCurveTo(fw * 0.10, browY - 12, fw * 0.24, browY - 6);
+  ctx.quadraticCurveTo(fw * 0.40, browY - 8, fw * 0.48, browY + 4);
+  // 上缘：沿头顶轮廓收窄（不再是方形）
+  ctx.quadraticCurveTo(fw * 0.50, topY - 2, fw * 0.34, topY - 9);
+  ctx.quadraticCurveTo(0, topY - 14, -fw * 0.34, topY - 9);
+  ctx.quadraticCurveTo(-fw * 0.50, topY - 2, -fw * 0.48, browY + 4);
+  ctx.closePath();
+  ctx.fill();
+  if (c.style === 'cyber') {
+    ctx.globalAlpha = 0.9;
+    ctx.strokeStyle = c.hairColor;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+// ---------- 通用：面部细节层（睫毛 / 虹膜高光 / 面部柔光 / 唇高光） ----------
+// 在风格渲染之后叠加，统一提升"手绘细节感"，不改变基础结构
+function drawFaceDetails(c, expr) {
+  if (c.style === 'holo') return;   // 点云风格不需要
+  const a = faceAnchors(c);
+  const P = c.palette;
+  const eo = expr.eyeOpen;
+
+  ctx.save();
+
+  // 1) 面部柔光：颧骨高光 + 下颌阴影（体积感）
+  const gx = ctx.createRadialGradient(-a.fw * 0.22, a.eyeY + 6, 2, -a.fw * 0.22, a.eyeY + 6, a.fw * 0.5);
+  gx.addColorStop(0, 'rgba(255,255,255,0.16)');
+  gx.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = gx;
+  ctx.beginPath();
+  ctx.ellipse(-a.fw * 0.22, a.eyeY + 6, a.fw * 0.34, a.fw * 0.26, 0, 0, TAU);
+  ctx.fill();
+
+  // 2) 上眼睑褶皱（让眼睛有厚度）
+  if (eo > 0.25) {
+    const eyeH = c.eyeH * 100 * eo;
+    ctx.strokeStyle = shadeColor(c.skinColor || '#e0d0c0', -0.34);
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = 'round';
+    for (const side of [-1, 1]) {
+      const ex = side * c.eyeDist * 100;
+      const ey = c.eyeY * 100;
+      ctx.beginPath();
+      ctx.moveTo(ex - c.eyeW * 100 * 0.92, ey - eyeH * 0.72);
+      ctx.quadraticCurveTo(ex, ey - eyeH * 1.32, ex + c.eyeW * 100 * 0.92, ey - eyeH * 0.72);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // 3) 虹膜细节：外环 + 瞳孔核心 + 下缘反光（"有神"的关键）
+  if (eo > 0.3) {
+    const irisC = c.irisColor || P[1];
+    for (const side of [-1, 1]) {
+      const ex = side * c.eyeDist * 100 + (expr.gazeX || 0) * c.eyeW * 34;
+      const ey = c.eyeY * 100 + (expr.gazeY || 0) * c.eyeH * 40;
+      const rx = c.eyeW * 100 * c.irisR * 0.52;
+      const ry = c.eyeH * 100 * eo * c.irisR * 0.7;
+      // 外环
+      ctx.strokeStyle = shadeColor(irisC, -0.25);
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, rx, ry, 0, 0, TAU);
+      ctx.stroke();
+      // 瞳孔核心
+      ctx.fillStyle = 'rgba(12,10,18,0.78)';
+      ctx.globalAlpha = 0.8;
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, rx * 0.42, ry * 0.46, 0, 0, TAU);
+      ctx.fill();
+      // 主高光（左上）
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      ctx.ellipse(ex - rx * 0.34, ey - ry * 0.38, Math.max(1.2, rx * 0.26), Math.max(1, ry * 0.24), -0.4, 0, TAU);
+      ctx.fill();
+      // 下缘反光（环境光补光，最提神）
+      ctx.fillStyle = 'rgba(255,255,255,0.32)';
+      ctx.globalAlpha = 0.6;
+      ctx.beginPath();
+      ctx.ellipse(ex + rx * 0.18, ey + ry * 0.55, Math.max(1, rx * 0.3), Math.max(0.8, ry * 0.18), 0.2, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // 4) 唇高光 + 唇缝（立体唇）
+  const mw = c.mouthW * 100 * (expr.visemeW || 1);
+  const my = c.mouthY * 100 + expr.smile * 12;
+  ctx.globalAlpha = 0.4;
+  ctx.strokeStyle = shadeColor(c.skinColor || '#e0d0c0', -0.45);
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(-mw * 0.42, my);
+  ctx.quadraticCurveTo(0, my + 2.4 + expr.mouthOpen * 10, mw * 0.42, my);
+  ctx.stroke();
+  if (expr.mouthOpen < 0.18) {
+    // 闭口时下唇一点高光
+    ctx.fillStyle = 'rgba(255,255,255,0.34)';
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath();
+    ctx.ellipse(0, my + 4.2, mw * 0.16, 1.8, 0, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // 5) 睫毛（上睑外缘，一两笔即可破"塑料感"）
+  if (eo > 0.35 && c.style !== 'pixel') {
+    ctx.strokeStyle = shadeColor(c.hairColor || '#222', -0.1);
+    ctx.globalAlpha = 0.7;
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = 'round';
+    for (const side of [-1, 1]) {
+      const ex = side * c.eyeDist * 100;
+      const ey = c.eyeY * 100;
+      const w = c.eyeW * 100;
+      const h = c.eyeH * 100 * eo;
+      const outerX = ex + side * w * 0.88;
+      for (let k = 0; k < 3; k++) {
+        const t = k / 2;
+        ctx.beginPath();
+        ctx.moveTo(outerX - side * w * 0.28 * t, ey - h * (0.62 + 0.16 * t));
+        ctx.lineTo(outerX - side * w * 0.10 * t + side * 2.2, ey - h * (0.96 + 0.5 * t));
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.restore();
+}
+
+// ---------- 通用：装饰 ----------
+function drawAccessory(c, expr, P) {
+  const fhOff = fh_offset(c); // 缓存，避免重复计算
+  // 眼镜
+  if (c.hasGlasses) {
+    ctx.strokeStyle = P[0];
+    ctx.lineWidth = 2;
+    ctx.fillStyle = 'rgba(200,220,255,0.1)';
+    for (const side of [-1, 1]) {
+      const ex = side * c.eyeDist * 100;
+      const ey = c.eyeY * 100;
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, c.eyeW * 100 * 1.4, c.eyeH * 100 * 1.4, 0, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+    }
+    // 桥
+    ctx.beginPath();
+    ctx.moveTo(-c.eyeDist * 100 + c.eyeW * 100 * 1.4, c.eyeY * 100);
+    ctx.lineTo(c.eyeDist * 100 - c.eyeW * 100 * 1.4, c.eyeY * 100);
+    ctx.stroke();
+  }
+
+  // 耳环
+  if (c.hasEarrings) {
+    ctx.fillStyle = P[3];
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.arc(side * c.faceW * 100 * 0.52, 20 + c.earH * 100 * 0.6, 3, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  // 头饰（贴合头顶发际线，避免悬浮）
+  const accY = faceAnchors(c).topY + 2;
+  if (c.accessory === 1) {
+    // 蝴蝶结：缩小并压在头顶
+    ctx.fillStyle = P[3];
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(side * 11, accY, 7.5, 5.5, side * 0.45, 0, TAU);
+      ctx.fill();
+    }
+    ctx.fillStyle = P[1];
+    ctx.beginPath();
+    ctx.arc(0, accY, 2.8, 0, TAU);
+    ctx.fill();
+  } else if (c.accessory === 2) {
+    // 星星：贴在发际线上
+    ctx.fillStyle = P[3];
+    drawStar(0, accY - 3, 5, 5.5, 2.6);
+  }
+}
+
+function fh_offset(c) { return c.faceH * 100 * 0.5; }
+
+function drawStar(cx, cy, spikes, outerR, innerR) {
+  ctx.beginPath();
+  for (let i = 0; i < spikes * 2; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const a = (i / (spikes * 2)) * TAU - Math.PI / 2;
+    if (i === 0) ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    else ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+// ---------- 水彩风格 ----------
+function drawWaterBackground(c, t) {
+  // 湿画法色块
+  ctx.globalAlpha = 0.15;
+  for (let i = 0; i < 6; i++) {
+    ctx.fillStyle = c.palette[i % c.palette.length];
+    const x = hashToFloat(seedHash, 'wc'+i) * W;
+    const y = hashToFloat(seedHash, 'wc2'+i) * H;
+    const r = 40 + hashToFloat(seedHash, 'wc3'+i) * 60;
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, c.palette[i % c.palette.length]);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function renderWater(c, expr, lightFactor) {
+  const P = c.palette;
+  // 水彩头发：多层半透明叠加
+  ctx.globalAlpha = 0.7;
+  ctx.fillStyle = c.hairColor;
+  drawHairShape(c, 'water');
+  // 第二层晕染
+  ctx.globalAlpha = 0.3;
+  ctx.fillStyle = shadeColor(c.hairColor, 0.2);
+  drawHairShape(c, 'water');
+  ctx.globalAlpha = 1;
+
+  // 脸：水彩湿边
+  ctx.fillStyle = c.skinColor;
+  ctx.globalAlpha = 0.85;
+  ctx.beginPath();
+  drawFacePath(c);
+  ctx.fill();
+  applyFaceLight(lightFactor);
+  // 边缘晕染
+  ctx.globalAlpha = 0.2;
+  ctx.strokeStyle = c.fg;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // 耳朵
+  for (const side of [-1, 1]) {
+    ctx.fillStyle = c.skinColor;
+    ctx.globalAlpha = 0.8;
+    ctx.beginPath();
+    ctx.ellipse(side * c.faceW * 100 * 0.52, c.eyeY * 100 - 4, c.earW * 100, c.earH * 100, 0, 0, TAU);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // 眉：柔和水彩笔触
+  ctx.strokeStyle = P[0];
+  ctx.globalAlpha = 0.7;
+  ctx.lineWidth = 4 + c.browThick * 100;
+  ctx.lineCap = 'round';
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = c.eyeY * 100;
+    ctx.beginPath();
+    ctx.moveTo(ex - c.eyeW * 100, ey - 12 + expr.browLift * 6);
+    ctx.quadraticCurveTo(ex, ey - 16 - expr.browLift * 8, ex + c.eyeW * 100, ey - 12 + expr.browLift * 6);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // 眼：水彩晕染
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = c.eyeY * 100;
+    const eo = expr.eyeOpen;
+    const gx = (expr.gazeX || 0) * c.eyeW * 34;
+    const gy = (expr.gazeY || 0) * c.eyeH * 40;
+    // 眼影晕
+    ctx.globalAlpha = 0.3;
+    ctx.fillStyle = P[1];
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, c.eyeW * 100 * 1.3, c.eyeH * 100 * eo * 1.3, 0, 0, TAU);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    // 瞳
+    if (eo > 0.3) {
+      ctx.fillStyle = P[2];
+      ctx.globalAlpha = 0.8;
+      ctx.beginPath();
+      ctx.ellipse(ex + gx, ey + gy, c.eyeW * 100 * 0.6, c.eyeH * 100 * eo * 0.7, 0, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // 鼻：淡彩
+  ctx.strokeStyle = P[0];
+  ctx.globalAlpha = 0.4;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, c.eyeY * 100 + 12);
+  ctx.lineTo(0, c.mouthY * 100 - 10);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // 嘴：水彩唇
+  ctx.fillStyle = P[3];
+  ctx.globalAlpha = 0.7;
+  ctx.beginPath();
+  const mw = c.mouthW * 100 * (expr.visemeW || 1);
+  const my = c.mouthY * 100;
+  const mo = expr.mouthOpen * 12 * (expr.visemeH || 1);
+  const sm = expr.smile * 12;
+  if (mo > 2) {
+    ctx.ellipse(0, my + sm, mw / 2, mo, 0, 0, TAU);
+    ctx.fill();
+  } else {
+    ctx.moveTo(-mw / 2, my + sm);
+    ctx.quadraticCurveTo(0, my + sm + 4, mw / 2, my + sm);
+    ctx.quadraticCurveTo(0, my + sm + 8, -mw / 2, my + sm);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // 腮红
+  if (expr.smile > 0.2) {
+    ctx.fillStyle = P[3];
+    ctx.globalAlpha = expr.smile * 0.2;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(side * 40, c.mouthY * 100 - 8, 14, 10, 0, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  drawAccessory(c, expr, P);
+}
+
+// ---------- 浮世绘风格 ----------
+function drawUkiyoBackground(c, t) {
+  // 浪纹
+  ctx.globalAlpha = 0.2;
+  ctx.strokeStyle = c.fg;
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 5; i++) {
+    const wy = H * (0.2 + i * 0.15);
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 20) {
+      ctx.lineTo(x, wy + Math.sin(x * 0.015 + t * 0.5 + i) * 12);
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function renderUkiyo(c, expr, lightFactor) {
+  const P = c.palette;
+  // 浮世绘头发：平面色块 + 轮廓线
+  ctx.fillStyle = c.hairColor;
+  drawHairShape(c, 'ukiyo');
+  // 粗轮廓线
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // 脸：平面填色 + 粗线轮廓
+  ctx.fillStyle = c.skinColor;
+  ctx.beginPath();
+  drawFacePath(c);
+  ctx.fill();
+  applyFaceLight(lightFactor);
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // 耳朵
+  for (const side of [-1, 1]) {
+    ctx.fillStyle = c.skinColor;
+    ctx.strokeStyle = P[0];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(side * c.faceW * 100 * 0.52, c.eyeY * 100 - 4, c.earW * 100, c.earH * 100, 0, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // 眉：粗直线
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'butt';
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = c.eyeY * 100;
+    ctx.beginPath();
+    ctx.moveTo(ex - c.eyeW * 100, ey - 12 + expr.browLift * 5);
+    ctx.lineTo(ex + c.eyeW * 100, ey - 12 + expr.browLift * 5);
+    ctx.stroke();
+  }
+
+  // 眼：平面 + 粗轮廓
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = c.eyeY * 100;
+    const eo = expr.eyeOpen;
+    const gx = (expr.gazeX || 0) * c.eyeW * 34;
+    const gy = (expr.gazeY || 0) * c.eyeH * 40;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, c.eyeW * 100, c.eyeH * 100 * eo, 0, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = P[0];
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    if (eo > 0.3) {
+      ctx.fillStyle = P[2];
+      ctx.beginPath();
+      ctx.ellipse(ex + gx, ey + gy, c.eyeW * 100 * 0.55, c.eyeH * 100 * eo * 0.65, 0, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  // 鼻：单线
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(0, c.eyeY * 100 + 12);
+  ctx.lineTo(0, c.mouthY * 100 - 12);
+  ctx.stroke();
+
+  // 嘴：平面 + 轮廓
+  ctx.fillStyle = P[3];
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  const mw = c.mouthW * 100 * (expr.visemeW || 1);
+  const my = c.mouthY * 100;
+  const mo = expr.mouthOpen * 12 * (expr.visemeH || 1);
+  const sm = expr.smile * 12;
+  if (mo > 2) {
+    ctx.ellipse(0, my + sm, mw / 2, mo, 0, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    ctx.moveTo(-mw / 2, my + sm);
+    ctx.lineTo(mw / 2, my + sm);
+    ctx.stroke();
+  }
+
+  drawAccessory(c, expr, P);
+}
+
+// HOLO 静态网格缓存（skin/socket/nose/hair 不随表情变化，仅随形状参数重建）
+let _holoStatic = { key: '', pts: [] };
+
+// ============================================================
+//  HOLO 全息风格 — 真 3D 解剖点云管线
+//  与其它风格根本不同：不是 2D 描边，而是
+//  ① 在 3D 空间构建头部解剖点云（网格 + 法线）
+//  ② 逐点做 yaw/pitch 旋转 → 透视投影 → 深度排序
+//  ③ 法线光照着色 + 边缘光（Fresnel）+ 全息扫描线 + 色散
+// ============================================================
+function holoBuildHeadMesh(c, expr) {
+  // ---- 静态部分：缓存命中则零开销（skin/socket/nose/hair） ----
+  const staticPts = holoStaticMesh(c);
+  const pts = staticPts.slice();  // 复制一份，动态点 append 上去
+
+  const fw = c.faceW * 62;
+  const fh = c.faceH * 82;
+
+  // 唇形（viseme 驱动）
+  const my = (c.mouthY - 0.5) * 150;
+  const lipW = c.mouthW * 62 * (expr.visemeW || 1);
+  const lipH = (2.2 + expr.mouthOpen * 9) * (expr.visemeH || 1);
+  for (let i = 0; i <= 16; i++) {
+    const u = i / 16;
+    const px = (u - 0.5) * 2 * lipW;
+    const curve = Math.sin(u * Math.PI) * lipH;
+    for (const [off, rr] of [[-1, 1.1], [0, 1.5], [1, 1.1]]) {
+      const py = my + off * curve * 0.55;
+      const szSurf = Math.sqrt(Math.max(0, 1 - (px / (fw * 1.1)) ** 2)) * fw * 0.86;
+      pts.push({
+        x: px, y: py, z: szSurf + 5,
+        nx: px / (fw || 1), ny: 0.2 * off, nz: 0.95,
+        r: rr, kind: 'lip',
+      });
+    }
+  }
+
+  // 眉
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = (c.eyeY - 0.5) * 150 - 20 - expr.browLift * 9;
+    for (let i = 0; i <= 10; i++) {
+      const u = i / 10;
+      const px = ex + (u - 0.5) * 2 * c.eyeW * 72;
+      const py = ey - Math.sin(u * Math.PI) * expr.browArc * 12;
+      const szSurf = Math.sqrt(Math.max(0, 1 - (px / (fw * 1.1)) ** 2)) * fw * 0.86;
+      pts.push({
+        x: px, y: py, z: szSurf + 3,
+        nx: px / (fw || 1), ny: -0.3, nz: 0.9,
+        r: 1.0, kind: 'brow',
+      });
+    }
+  }
+
+  // ---- 3. 眼球（球面点，可注视） ----
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = (c.eyeY - 0.5) * 150;
+    const erx = c.eyeW * 66;
+    const ery = c.eyeH * 78 * expr.eyeOpen;
+    if (ery < 0.6) continue;
+    const szSurf = Math.sqrt(Math.max(0, 1 - (ex / (fw * 1.1)) ** 2)) * fw * 0.86;
+    // 眼球球心在表面后方
+    const ez = szSurf - 4;
+    for (let iv = 0; iv < 8; iv++) {
+      for (let iu = 0; iu < 10; iu++) {
+        const a = (iu / 10) * TAU;
+        const b = (iv / 8) * Math.PI;
+        const px = ex + Math.cos(a) * Math.sin(b) * erx;
+        const py = ey + Math.sin(a) * Math.sin(b) * ery;
+        const pz = ez + Math.cos(b) * erx * 0.8;
+        const nx = Math.cos(a) * Math.sin(b);
+        const ny = Math.sin(a) * Math.sin(b);
+        const nz = Math.cos(b);
+        // 虹膜区域判定（前沿 + 注视偏移）
+        const gx = expr.gazeX * erx * 0.42;
+        const gy = expr.gazeY * ery * 0.42;
+        const isIris = nz > 0.72 && Math.abs(nx - gx / (erx || 1)) < 0.62 && Math.abs(ny - gy / (ery || 1)) < 0.72;
+        pts.push({
+          x: px, y: py, z: pz, nx, ny, nz,
+          r: isIris ? 1.35 : 0.9,
+          kind: isIris ? 'iris' : 'eyeball',
+        });
+      }
+    }
+  }
+
+  return pts;
+}
+
+// 静态网格：skin 椭球 + 眼窝 + 鼻梁 + 头发罩（仅随形状参数重建）
+function holoStaticMesh(c) {
+  const key = [c.seed, c.style, c.faceW, c.faceH, c.chinW, c.eyeDist, c.eyeW,
+               c.eyeY, c.noseW, c.noseH, c.hairLen]
+    .map(v => typeof v === 'number' ? Math.round(v * 1000) : v).join('|');
+  if (_holoStatic.key === key) return _holoStatic.pts;
+  const pts = [];
+  const fw = c.faceW * 62;
+  const fh = c.faceH * 82;
+
+  // ---- 1. 头部椭球面（网格点） ----
+  const NU = 26, NV = 20;
+  for (let iv = 0; iv <= NV; iv++) {
+    const v = iv / NV;              // 0 头顶 → 1 下巴
+    const theta = v * Math.PI;      // 0..PI
+    // 半径随纬度变化：额头宽、下颌收窄
+    const shrink = v < 0.62
+      ? 1
+      : 1 - Math.pow((v - 0.62) / 0.38, 1.35) * (1 - 0.42);
+    for (let iu = 0; iu <= NU; iu++) {
+      const u = iu / NU;            // 0 左 → 1 右
+      const phi = (u - 0.5) * Math.PI * 1.02;
+      // 椭球参数化（z 为深度）
+      const sx = Math.sin(phi) * Math.sin(theta) * fw * shrink;
+      const sy = -Math.cos(theta) * fh;
+      const sz = Math.cos(phi) * Math.sin(theta) * (fw * 0.92) * shrink;
+      // 法线（椭球近似）
+      const nx = Math.sin(phi) * Math.sin(theta);
+      const ny = -Math.cos(theta);
+      const nz = Math.cos(phi) * Math.sin(theta);
+      pts.push({ x: sx, y: sy, z: sz, nx, ny, nz, r: 1.55, kind: 'skin' });
+    }
+  }
+
+  // ---- 2. 面部结构特征点（更高密度） ----
+  // 眼窝：环形凹陷
+  for (const side of [-1, 1]) {
+    const ex = side * c.eyeDist * 100;
+    const ey = (c.eyeY - 0.5) * 150;
+    for (let ring = 0; ring < 3; ring++) {
+      const rr = (c.eyeW * 62) * (1 + ring * 0.55);
+      const segs = 10 + ring * 4;
+      for (let s = 0; s < segs; s++) {
+        const a = (s / segs) * TAU;
+        const px = ex + Math.cos(a) * rr;
+        const py = ey + Math.sin(a) * rr * 0.62;
+        // 眼窝凹陷：z 后退
+        const dip = ring === 0 ? -9 : ring === 1 ? -4 : 0;
+        // 表面 z（椭球近似）
+        const szSurf = Math.sqrt(Math.max(0, 1 - (px / (fw * 1.1)) ** 2)) * fw * 0.86;
+        pts.push({
+          x: px, y: py, z: szSurf + dip,
+          nx: px / (fw || 1), ny: py / (fh || 1), nz: 0.85,
+          r: ring === 0 ? 1.5 : 0.9, kind: 'socket',
+        });
+      }
+    }
+  }
+
+  // 鼻梁
+  const nTop = (c.eyeY - 0.5) * 150;
+  const nBot = (c.mouthY - 0.5) * 150 - 8;
+  for (let i = 0; i <= 9; i++) {
+    const v = i / 9;
+    const py = nTop + (nBot - nTop) * v;
+    const halfW = (c.noseW * 46) * (0.45 + v * 0.9);
+    for (const side of [-1, 1]) {
+      const px = side * halfW;
+      const szSurf = Math.sqrt(Math.max(0, 1 - (px / (fw * 1.1)) ** 2)) * fw * 0.86;
+      pts.push({
+        x: px, y: py, z: szSurf + 7 * (1 - Math.abs(v - 0.82) * 2.2),
+        nx: px / (fw || 1), ny: 0, nz: 0.95,
+        r: 1.2, kind: 'nose',
+      });
+    }
+  }
+
+  // ---- 4. 头发外壳（半透明罩） ----
+  const hn = 14;
+  for (let iv = 0; iv <= hn; iv++) {
+    const v = iv / hn;
+    const theta = v * Math.PI * 0.62;  // 只覆盖上半
+    for (let iu = 0; iu <= 30; iu++) {
+      const u = iu / 30;
+      const phi = (u - 0.5) * Math.PI * 1.08;
+      const hw = fw * 1.16, hh = fh * 1.1;
+      const sx = Math.sin(phi) * Math.sin(theta) * hw;
+      const sy = -Math.cos(theta) * hh;
+      const sz = Math.cos(phi) * Math.sin(theta) * (hw * 0.95);
+      pts.push({
+        x: sx, y: sy, z: sz,
+        nx: Math.sin(phi) * Math.sin(theta), ny: -Math.cos(theta), nz: Math.cos(phi) * Math.sin(theta),
+        r: 0.75, kind: 'hair',
+      });
+    }
+  }
+
+  _holoStatic = { key, pts };
+  return pts;
+}
+
+function renderHolo(c, expr, lightFactor) {
+  const t = animTime; // 扫描线等时间驱动（修复：原缺 t 参数）
+  const P = c.palette;
+  const yaw = head3D.yaw, pitch = head3D.pitch;
+
+  // ---- 半身：全息底座轮廓（颈 + 肩 + 胸腔呼吸） ----
+  const neckTop = (c.mouthY - 0.5) * 150 + 34;
+  const nw = c.neckW * 100 * 0.5;
+  const nh = c.neckH * 100;
+  ctx.save();
+  ctx.globalAlpha = 0.5;
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 6; i++) {
+    const u = i / 6;
+    const yy = neckTop + nh * u;
+    const ww = nw * (1 + u * 0.22);
+    ctx.beginPath();
+    ctx.moveTo(-ww, yy);
+    ctx.quadraticCurveTo(0, yy + 3, ww, yy);
+    ctx.stroke();
+  }
+  // 肩线
+  const shY = neckTop + nh;
+  const shW = c.shoulderW * 100;
+  ctx.beginPath();
+  ctx.moveTo(-nw * 1.1, shY);
+  ctx.quadraticCurveTo(-shW * 0.55, shY + 6, -shW * 0.85, shY + 26 + (c.bodyBreath || 0) * 8);
+  ctx.moveTo(nw * 1.1, shY);
+  ctx.quadraticCurveTo(shW * 0.55, shY + 6, shW * 0.85, shY + 26 + (c.bodyBreath || 0) * 8);
+  ctx.stroke();
+  // 胸腔全息扫描环
+  for (let k = 0; k < 2; k++) {
+    ctx.globalAlpha = 0.28 - k * 0.1;
+    ctx.beginPath();
+    ctx.ellipse(0, shY + 16 + k * 9, shW * 0.5, 5 + k * 2, 0, 0, TAU);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // ---- 构建 3D 点云 ----
+  const pts = holoBuildHeadMesh(c, expr);
+
+  // ---- 3D 旋转 + 透视投影 ----
+  const cx = 0, cy = 0;
+  const focal = 340;
+  const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+  const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+  const projected = [];
+  for (const p of pts) {
+    // 绕 Y 轴（yaw）
+    const x1 = p.x * cosY + p.z * sinY;
+    const z1 = -p.x * sinY + p.z * cosY;
+    // 绕 X 轴（pitch）
+    const y1 = p.y * cosP - z1 * sinP;
+    const z2 = p.y * sinP + z1 * cosP;
+    // 透视
+    const persp = focal / Math.max(40, focal + z2);
+    // 法线同步旋转
+    const nx1 = p.nx * cosY + p.nz * sinY;
+    const nz1 = -p.nx * sinY + p.nz * cosY;
+    const ny1 = p.ny * cosP - nz1 * sinP;
+    const nz2 = p.ny * sinP + nz1 * cosP;
+    projected.push({
+      sx: cx + x1 * persp,
+      sy: cy + y1 * persp,
+      sz: z2,
+      nx: nx1, ny: ny1, nz: nz2,
+      r: p.r * persp,
+      kind: p.kind,
+    });
+  }
+
+  // ---- 深度排序（远→近，画家算法） ----
+  projected.sort((a, b) => a.sz - b.sz);
+
+  // ---- 性能自适应：小屏/低 DPR 时抽稀点云（保持观感，降低绘制量） ----
+  const step = W < 380 ? 2 : 1;
+  const drawList = step > 1 ? projected.filter((_, i) => i % step === 0) : projected;
+
+  // ---- 光照方向（跟随鼠标，制造动态高光） ----
+  const lx = 0.35 + mouse3D.x * 0.5;
+  const ly = -0.45 + mouse3D.y * 0.4;
+  const lz = 0.82;
+  const ll = Math.sqrt(lx * lx + ly * ly + lz * lz) || 1;
+  const L = { x: lx / ll, y: ly / ll, z: lz / ll };
+
+  // ---- 绘制点云（kind × 亮度档合批：上千次 fill → ~24 次） ----
+  const batches = {};
+  for (const p of drawList) {
+    // 背面剔除：皮肤/头发的远侧点被正面遮挡，直接跳过（零视觉损失）
+    if ((p.kind === 'skin' || p.kind === 'hair') && p.nz < 0.02) continue;
+    const lam = clamp(p.nx * L.x + p.ny * L.y + p.nz * L.z, 0, 1);
+    const band = lam > 0.62 ? 2 : lam > 0.3 ? 1 : 0;
+    const k = p.kind + '|' + band;
+    (batches[k] = batches[k] || []).push(p);
+  }
+
+  for (const key in batches) {
+    const sep = key.lastIndexOf('|');
+    const kind = key.slice(0, sep);
+    const band = +key.slice(sep + 1);
+    let color, alpha;
+    if (kind === 'iris')        { color = c.irisColor || P[0]; alpha = 0.72 + band * 0.12; }
+    else if (kind === 'eyeball'){ color = '#e8fbff';           alpha = 0.22 + band * 0.25; }
+    else if (kind === 'lip')    { color = P[3];                alpha = 0.5 + band * 0.18; }
+    else if (kind === 'socket') { color = P[0];                alpha = 0.14 + band * 0.12; }
+    else if (kind === 'brow')   { color = P[1];                alpha = 0.4 + band * 0.18; }
+    else if (kind === 'nose')   { color = P[2];                alpha = 0.45 + band * 0.2; }
+    else if (kind === 'hair')   { color = c.hairColor;         alpha = 0.12 + band * 0.1; }
+    else /* skin */             { color = band === 2 ? P[0] : P[2]; alpha = 0.2 + band * 0.2; }
+
+    ctx.globalAlpha = clamp(alpha, 0.05, 1);
+    ctx.fillStyle = color;
+    // shadowBlur 只保留虹膜（合批后上千次阴影合成不再发生）
+    ctx.shadowBlur = kind === 'iris' ? 9 : 0;
+    if (kind === 'iris') ctx.shadowColor = color;
+    ctx.beginPath();
+    for (const p of batches[key]) {
+      const r = Math.max(0.5, p.r);
+      ctx.moveTo(p.sx + r, p.sy);
+      ctx.arc(p.sx, p.sy, r, 0, TAU);
+    }
+    ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+  ctx.globalAlpha = 1;
+
+  // ---- 全息扫描线（自下而上） over head area ----
+  const scanY = -90 + ((t * 62) % 190);
+  ctx.globalAlpha = 0.22;
+  ctx.strokeStyle = P[0];
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(-72, scanY);
+  ctx.lineTo(72, scanY);
+  ctx.stroke();
+  ctx.globalAlpha = 0.07;
+  ctx.fillStyle = P[0];
+  ctx.fillRect(-72, scanY - 26, 144, 26);
+  ctx.globalAlpha = 1;
+
+  // ---- 色散：三通道错位边缘（增强全息感） ----
+  ctx.globalCompositeOperation = 'screen';
+  const disp = 1.6;
+  ctx.globalAlpha = 0.1;
+  ctx.fillStyle = '#ff2a6d';
+  ctx.beginPath(); ctx.arc(-disp, 0, 68, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#05d9e8';
+  ctx.beginPath(); ctx.arc(disp, 0, 68, 0, TAU); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+
+  // ---- 底部投影基座（全息投射盘） ----
+  const baseY = (c.mouthY - 0.5) * 150 + nh + 46;
+  ctx.globalAlpha = 0.4;
+  const bloom = ctx.createRadialGradient(0, baseY, 2, 0, baseY, 62);
+  bloom.addColorStop(0, P[0]);
+  bloom.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = bloom;
+  ctx.beginPath();
+  ctx.ellipse(0, baseY, 62, 11, 0, 0, TAU);
+  ctx.fill();
+  ctx.globalAlpha = 0.5;
+  ctx.strokeStyle = P[1];
+  ctx.lineWidth = 1;
+  for (let k = 0; k < 3; k++) {
+    ctx.beginPath();
+    ctx.ellipse(0, baseY, 30 + k * 14, 5 + k * 2.4, 0, 0, TAU);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ---------- 全息背景 ----------
+function drawHoloBackground(c, t) {
+  // 远端透视地面网格（制造深空纵深感）
+  ctx.save();
+  ctx.strokeStyle = 'rgba(125,249,255,0.10)';
+  ctx.lineWidth = 1;
+  const horizon = H * 0.62;
+  // 纵向汇聚线
+  for (let i = -8; i <= 8; i++) {
+    ctx.beginPath();
+    ctx.moveTo(W / 2 + i * (W * 0.09), H);
+    ctx.lineTo(W / 2 + i * 5, horizon);
+    ctx.stroke();
+  }
+  // 横向网格（近大远小）
+  for (let k = 0; k < 9; k++) {
+    const p = k / 9;
+    const y = horizon + Math.pow(p, 2.3) * (H - horizon);
+    ctx.globalAlpha = 0.10 * (1 - p * 0.55);
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+
+  // 视平线光带
+  const g = ctx.createLinearGradient(0, horizon - 12, 0, horizon + 12);
+  g.addColorStop(0, 'rgba(125,249,255,0)');
+  g.addColorStop(0.5, 'rgba(125,249,255,0.16)');
+  g.addColorStop(1, 'rgba(125,249,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, horizon - 12, W, 24);
+}
+
+// ---------- 风格叠加 ----------
+function drawStyleOverlay(c, t) {
+  if (c.style === 'ink') {
+    // 纸张纹理
+    ctx.globalAlpha = 0.03;
+    ctx.fillStyle = '#000';
+    for (let i = 0; i < 30; i++) {
+      const x = hashToFloat(seedHash, 'p' + i) * W;
+      const y = hashToFloat(seedHash, 'p2' + i) * H;
+      ctx.fillRect(x, y, 2, 2);
+    }
+    ctx.globalAlpha = 1;
+    // 印章
+    ctx.fillStyle = 'rgba(180,60,60,0.6)';
+    ctx.fillRect(W - 50, H - 50, 35, 35);
+    ctx.fillStyle = '#fff';
+    ctx.font = '14px serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('缪', W - 32, H - 28);
+  } else if (c.style === 'cyber') {
+    // 故障线
+    ctx.globalAlpha = 0.1;
+    for (let i = 0; i < 3; i++) {
+      const y = (t * 100 + i * 100) % H;
+      ctx.fillStyle = i === 0 ? '#f0f' : i === 1 ? '#0ff' : '#ff0';
+      ctx.fillRect(0, y, W, 1);
+    }
+    ctx.globalAlpha = 1;
+  } else if (c.style === 'oil') {
+    // 画框
+    ctx.strokeStyle = c.palette[0];
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4, 4, W - 8, H - 8);
+  } else if (c.style === 'anime') {
+    // 柔光
+    const grad = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, W * 0.6);
+    grad.addColorStop(0, 'rgba(255,255,255,0.1)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+  } else if (c.style === 'pixel') {
+    // 扫描线
+    ctx.globalAlpha = 0.05;
+    ctx.fillStyle = '#000';
+    for (let y = 0; y < H; y += 2) {
+      ctx.fillRect(0, y, W, 1);
+    }
+    ctx.globalAlpha = 1;
+  } else if (c.style === 'water') {
+    // 水彩晕染边缘
+    ctx.globalAlpha = 0.08;
+    ctx.strokeStyle = c.fg;
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 8; i++) {
+      const x = hashToFloat(seedHash, 'wb'+i) * W;
+      const y = hashToFloat(seedHash, 'wb2'+i) * H;
+      ctx.beginPath();
+      ctx.arc(x, y, 20 + i * 10, 0, TAU);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  } else if (c.style === 'ukiyo') {
+    // 浮世绘云纹
+    ctx.globalAlpha = 0.12;
+    ctx.fillStyle = c.fg;
+    for (let i = 0; i < 4; i++) {
+      const cy = H * (0.15 + i * 0.2);
+      ctx.beginPath();
+      ctx.moveTo(0, cy);
+      for (let x = 0; x <= W; x += 30) {
+        ctx.quadraticCurveTo(x + 15, cy - 8 + Math.sin(x * 0.02 + i) * 5, x + 30, cy);
+      }
+      ctx.lineTo(W, cy + 15);
+      ctx.lineTo(0, cy + 15);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  } else if (c.style === 'holo') {
+    // 全屏水平扫描 + 偶发故障条
+    ctx.globalAlpha = 0.05;
+    ctx.fillStyle = c.palette[0];
+    for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
+    ctx.globalAlpha = 0.12;
+    const gl = (t * 40) % H;
+    for (let i = 0; i < 2; i++) {
+      const y = (gl + i * 137) % H;
+      ctx.fillStyle = i === 0 ? '#ff2a6d' : '#05d9e8';
+      ctx.fillRect(0, y, W, 1.5);
+    }
+    ctx.globalAlpha = 1;
+    // 四角 HUD 括号
+    ctx.strokeStyle = c.palette[0];
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 1.5;
+    const m = 14, s = 18;
+    [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]].forEach(([x, y, dx, dy]) => {
+      ctx.beginPath();
+      ctx.moveTo(x + dx * s, y);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x, y + dy * s);
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ============================================================
+//  动画循环
+// ============================================================
+let character = null;
+let animTime = 0;
+let lastFrame = 0;
+let __musePaused = false;   // 测试钩子：暂停动画循环，保证冻结帧不被覆盖
+
+// ============ W1 双人同台 ============
+let duoMode = false;
+let duoPartner = null;      // 第二角色（独立种子派生）
+let duoBusy = false;        // AI 对谈进行中
+
+// 视口复用：临时改写全局 W/H + translate/clip，让 9 个渲染器无需改造即可半屏绘制
+function renderWithViewport(ch, x, y, vw, vh) {
+  if (!ch) return;
+  const savedW = W, savedH = H;
+  W = vw; H = vh;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, vw, vh);
+  ctx.clip();
+  ctx.translate(x, y);
+  renderCharacter3D(ch, animTime);
+  ctx.restore();
+  W = savedW; H = savedH;
+}
+
+function makePartner(fromSeed, style) {
+  // 伙伴种子由当前种子派生，保证可复现但不相同
+  const pSeed = fromSeed + '·伴';
+  const h = hashStr(pSeed);
+  const st = style || STYLES[Math.floor(hashToFloat(h, 'pStyle') * STYLES.length) % STYLES.length];
+  const pAttrs = {
+    age: hashToFloat(h, 'pAge'),
+    mood: clamp(hashToFloat(h, 'pMood') + 0.15, 0, 1),
+    aura: hashToFloat(h, 'pAura'),
+  };
+  const ch = deriveCharacter(pSeed, st, pAttrs);
+  ch.state = 'idle';
+  ch.stateTime = 0;
+  ch.gesturePhase = hashToFloat(h, 'pGest') * TAU;
+  return ch;
+}
+
+function toggleDuo() {
+  duoMode = !duoMode;
+  if (duoMode) {
+    if (!duoPartner) duoPartner = makePartner(currentSeed, null);
+    showToast('双人同台：两位缪斯已就位');
+  } else {
+    showToast('已退出双人同台');
+  }
+  const btn = document.getElementById('duoBtn');
+  if (btn) btn.textContent = duoMode ? '⇄ 退出同台' : '⇄ 双人同台';
+  requestAnimationFrame(() => resizeCanvas());
+}
+
+// ---------- 粒子系统（景深尘埃） ----------
+function initParticles() {
+  particles = [];
+  const count = 45;
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * pW,
+      y: Math.random() * pH,
+      r: Math.random() * 2 + 0.5,
+      a: Math.random() * 0.4 + 0.1,
+      vx: (Math.random() - 0.5) * 0.15,
+      vy: (Math.random() - 0.5) * 0.1 - 0.05,
+      phase: Math.random() * TAU,
+      speed: Math.random() * 0.02 + 0.005,
+    });
+  }
+}
+
+function drawParticles(t) {
+  if (!particlesCtx) return;
+  particlesCtx.clearRect(0, 0, pW, pH);
+  for (const p of particles) {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.x < 0) p.x = pW;
+    if (p.x > pW) p.x = 0;
+    if (p.y < 0) p.y = pH;
+    if (p.y > pH) p.y = 0;
+    const twinkle = 0.5 + 0.5 * Math.sin(t * p.speed * 1000 + p.phase);
+    particlesCtx.globalAlpha = p.a * twinkle;
+    particlesCtx.fillStyle = '#c084fc';
+    particlesCtx.beginPath();
+    particlesCtx.arc(p.x, p.y, p.r, 0, TAU);
+    particlesCtx.fill();
+  }
+  particlesCtx.globalAlpha = 1;
+}
+
+function animate(ts) {
+  if (!lastFrame) lastFrame = ts;
+  const dt = (ts - lastFrame) / 1000;
+  lastFrame = ts;
+  if (__musePaused) { requestAnimationFrame(animate); return; }  // 冻结：不推进、不重绘
+  animTime += dt;
+
+  if (character && duoMode && duoPartner) {
+    // 双人同台：左右半屏各自渲染（状态推进对两人都做）
+    for (const ch of [character, duoPartner]) {
+      ch.mouthOpen = lerp(ch.mouthOpen, ch.targetMouthOpen, 0.15);
+      ch.visemeBlend = lerp(ch.visemeBlend || 0, ch.targetMouthOpen > 0.05 ? 1 : 0, 0.12);
+      ch.gazeX = lerp(ch.gazeX || 0, clamp(mouse3D.x, -1, 1), 0.14);
+      ch.gazeY = lerp(ch.gazeY || 0, clamp(mouse3D.y, -1, 1), 0.14);
+      ch.bodyBreath = Math.sin(animTime * 1.15 + (ch.breathPhase || 0)) * 0.5 + 0.5;
+      ch.bodySway = Math.sin(animTime * 0.42 + (ch.breathPhase || 0) * 1.7) * 0.6;
+      ch.stateTime = (ch.stateTime || 0) + dt;
+      if (ch.state === 'speaking' && !isSpeaking && ch.stateTime > 1.6) { ch.state = 'idle'; ch.stateTime = 0; }
+    }
+    ctx.clearRect(0, 0, W, H);
+    const halfW = Math.floor(W / 2);
+    renderWithViewport(character, 0, 0, halfW, H);
+    renderWithViewport(duoPartner, halfW, 0, W - halfW, H);
+    // 中缝分隔线 + 双方标签
+    ctx.save();
+    ctx.strokeStyle = 'rgba(192,132,252,0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(halfW, 12); ctx.lineTo(halfW, H - 12); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.font = '11px monospace';
+    ctx.textAlign = 'left'; ctx.fillText('A', 14, 26);
+    ctx.textAlign = 'right'; ctx.fillText('B', W - 14, 26);
+    ctx.restore();
+  } else if (character) {
+    // 嘴型 / 元音混合平滑
+    character.mouthOpen = lerp(character.mouthOpen, character.targetMouthOpen, 0.15);
+    character.visemeBlend = lerp(character.visemeBlend || 0, character.targetMouthOpen > 0.05 ? 1 : 0, 0.12);
+
+    // 注视平滑追踪（瞳孔追鼠标，带阻尼与微抖）
+    const gazeTX = clamp(mouse3D.x * 1.15 + Math.sin(animTime * 0.7) * 0.06, -1, 1);
+    const gazeTY = clamp(mouse3D.y * 1.05 + Math.cos(animTime * 0.53) * 0.05, -1, 1);
+    // thinking 状态：视线游移（不看人）
+    if (character.state === 'thinking') {
+      character.gazeX = lerp(character.gazeX, Math.sin(animTime * 1.6) * 0.55 - 0.3, 0.06);
+      character.gazeY = lerp(character.gazeY, -0.45 + Math.cos(animTime * 1.2) * 0.2, 0.06);
+    } else {
+      character.gazeX = lerp(character.gazeX, gazeTX, 0.14);
+      character.gazeY = lerp(character.gazeY, gazeTY, 0.14);
+    }
+
+    // 半身呼吸 + 状态驱动律动
+    const bBreath = Math.sin(animTime * 1.15 + character.breathPhase) * 0.5 + 0.5;
+    character.bodyBreath = bBreath;
+    character.bodySway = Math.sin(animTime * 0.42 + character.breathPhase * 1.7) * 0.6;
+    // 状态机时间推进
+    character.stateTime = (character.stateTime || 0) + dt;
+    // speaking 时身体有轻微律动（说话节拍感）
+    if (character.state === 'speaking' && character.mouthOpen > 0.3) {
+      character.bodyBreath = Math.min(1, bBreath + 0.25);
+    }
+    // 状态自动回落：speaking 静默 1.6s 后回 idle
+    if (character.state === 'speaking' && !isSpeaking && character.stateTime > 1.6) {
+      character.state = 'idle'; character.stateTime = 0;
+    }
+    // 偶尔自发眨眼加重 / 轻摆头（idle 生命感）
+    if (character.state === 'idle') {
+      character.neckLean = Math.sin(animTime * 0.31) * 0.04;
+    } else {
+      character.neckLean = lerp(character.neckLean || 0, 0, 0.05);
+    }
+
+    renderCharacter(character, animTime);
+  }
+
+  drawStars(animTime);
+  drawParticles(animTime);
+  requestAnimationFrame(animate);
+}
+
+// ============================================================
+//  口型同步 v2.1 — 程序化 viseme（元音口型）驱动
+//  vs 之前：正弦随机波动 → 现在：5 个元音口型按韵律序列切换
+//  口型库：a(大张) i(扁宽) u(收圆) o(圆突) e(中扁)
+// ============================================================
+let isSpeaking = false;
+let speakTimer = null;
+let visemeSeq = [0, 1, 4, 0, 3, 2, 4]; // 默认韵律序列
+let visemeIdx = 0;
+let speakingTarget = null;  // v3.1：口型驱动目标角色（默认主角色）
+
+function startMouthAnimation(text, targetCh, opts) {
+  isSpeaking = true;
+  speakingTarget = targetCh || character;
+  if (!speakingTarget) return;
+  // 依据文本生成韵律序列：不同字符/标点映射不同元音倾向
+  const seq = [];
+  const src = String(text || '');
+  for (let i = 0; i < Math.min(src.length, 60); i++) {
+    const code = src.charCodeAt(i);
+    // 用字符码派生元音，标点处停顿（viseme 0 且闭口）
+    if ('，。！？、；：,.!?;:'.indexOf(src[i]) >= 0) { seq.push(-1); continue; }
+    seq.push(code % 5);
+  }
+  visemeSeq = seq.length ? seq : [0, 1, 4, 0, 3];
+  visemeIdx = 0;
+
+  clearInterval(speakTimer);
+  // manual 模式：由 TTS onboundary 精确驱动，不启动轮播
+  if (opts && opts.manual) {
+    speakingTarget.targetMouthOpen = 0.3;
+    return;
+  }
+  speakTimer = setInterval(() => {
+    const ch = speakingTarget;
+    if (!ch || !isSpeaking) return;
+    const v = visemeSeq[visemeIdx % visemeSeq.length];
+    visemeIdx++;
+    if (v < 0) {
+      // 标点停顿：闭口
+      ch.targetMouthOpen = 0.02;
+      ch.visemeBlend = 0;
+    } else {
+      ch.viseme = v;
+      ch.targetMouthOpen = 0.35 + (v % 3) * 0.18;
+      ch.visemeBlend = 1;
+    }
+  }, 110);
+}
+
+function stopMouthAnimation() {
+  isSpeaking = false;
+  const ch = speakingTarget || character;
+  if (ch) { ch.targetMouthOpen = 0; ch.visemeBlend = 0; }
+  speakingTarget = null;
+  clearInterval(speakTimer);
+}
+
+// ============================================================
+//  语音引擎（Web Speech API）
+// ============================================================
+let recognition = null;
+let isRecording = false;
+let speechSynthesisSupported = 'speechSynthesis' in window;
+
+function initSpeechRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const r = new SR();
+  r.lang = 'zh-CN';
+  r.continuous = false;
+  r.interimResults = false;
+  r.onresult = (e) => {
+    const text = e.results[0][0].transcript;
+    document.getElementById('textInput').value = text;
+    sendMessage(text);
+  };
+  r.onstart = () => {
+    // 状态机：聆听中（眼睛略睁、头微前倾）
+    if (character) { character.state = 'listening'; character.stateTime = 0; }
+  };
+  r.onerror = () => {
+    if (character) { character.state = 'idle'; character.stateTime = 0; }
+    showToast('语音识别失败，请直接输入文字');
+  };
+  r.onend = () => {
+    isRecording = false;
+    document.getElementById('micBtn').classList.remove('recording');
+    if (character && character.state === 'listening') { character.state = 'idle'; character.stateTime = 0; }
+  };
+  return r;
+}
+
+// 双人对谈：A 先说，B 回应，共 2 轮
+async function startDuoChat(topic) {
+  if (!duoMode || !duoPartner || duoBusy) return;
+  duoBusy = true;
+  const seedTopic = topic || '聊聊此刻的星云';
+  const turns = [
+    { who: character,  label: 'A', other: duoPartner, hear: seedTopic },
+    { who: duoPartner, label: 'B', other: character,  hear: null },
+  ];
+  try {
+    let lastLine = seedTopic;
+    for (const t of turns) {
+      const ch = t.who;
+      ch.state = 'thinking'; ch.stateTime = 0;
+      const sys = { role: 'system', content: getSystemPrompt(ch) + ' 你正在与另一位缪斯对话，请回应对方。' };
+      const userLine = { role: 'user', content: t.label === 'A'
+        ? `另一位缪斯对你说：${lastLine}。请回一句（≤40字）。`
+        : `另一位缪斯对我说：「${lastLine}」。请接话（≤40字）。` };
+      let reply = '';
+      try {
+        reply = await callGateway([sys, userLine], { temperature: 0.9, maxTokens: 90 });
+      } catch (e) {
+        reply = generateFallbackReply(lastLine);
+      }
+      lastLine = reply;
+      ch.state = 'speaking'; ch.stateTime = 0;
+      addBubble(`${t.label}：${reply}`, 'ai');
+      speakText(reply, ch);   // 谁在说话就驱动谁的口型
+      await new Promise(r => setTimeout(r, Math.min(2600, 700 + reply.length * 90)));
+    }
+  } finally {
+    duoBusy = false;
+    if (character) { character.state = 'idle'; character.stateTime = 0; }
+    if (duoPartner) { duoPartner.state = 'idle'; duoPartner.stateTime = 0; }
+  }
+}
+
+// 种子派生声线：同一种子永远同一个声音（音高/语速/音色倾向）
+// 语音清单缓存（getVoices 异步填充）
+let _voiceList = [];
+function refreshVoiceList() {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    const all = speechSynthesis.getVoices() || [];
+    // 优先中文语音；若系统无中文，则退回全部
+    const zh = all.filter(v => /^zh/i.test(v.lang) || /Chinese|中文|普通话|國語/i.test(v.name));
+    _voiceList = zh.length ? zh : all;
+  } catch (e) { _voiceList = []; }
+}
+if ('speechSynthesis' in window) {
+  refreshVoiceList();
+  try { speechSynthesis.onvoiceschanged = refreshVoiceList; } catch (e) {}
+}
+
+function deriveVoice(c) {
+  if (!c) return { pitch: 1.1, rate: 1.0, style: '中性', voiceName: '' };
+  const h = hashStr(c.seed || '');
+  const pitch = 0.72 + hashToFloat(h, 'vPitch') * 0.85;   // 0.72 ~ 1.57
+  const rate  = 0.86 + hashToFloat(h, 'vRate') * 0.36;    // 0.86 ~ 1.22
+  const timbre = hashToFloat(h, 'vTimbre');
+  const styleName = pitch < 0.95 ? '低沉' : pitch > 1.35 ? '清亮' : '温润';
+  const ageAdj = (0.5 - (c.age === undefined ? 0.5 : c.age)) * 0.18;
+
+  // 音色锁定：同一 seed 在可用语音集合中永远命中同一个 voice
+  let voiceName = '';
+  let voiceObj = null;
+  if (_voiceList.length) {
+    if (!_voiceList.length) refreshVoiceList();
+    const idx = Math.floor(hashToFloat(h, 'vVoice') * _voiceList.length) % _voiceList.length;
+    voiceObj = _voiceList[idx];
+    if (voiceObj) {
+      voiceName = voiceObj.name || '';
+      // 语音自带 lang 时以它为准（如 zh-TW / zh-HK）
+      if (voiceObj.lang) c._voiceLang = voiceObj.lang;
+    }
+  }
+  return {
+    pitch: clamp(pitch + ageAdj, 0.6, 1.8),
+    rate: clamp(rate, 0.7, 1.4),
+    style: styleName,
+    timbre: timbre > 0.66 ? '明亮' : timbre < 0.33 ? '醇厚' : '平衡',
+    voiceName: voiceName,
+    voice: voiceObj,
+  };
+}
+
+function speakText(text, targetCh) {
+  const speaker = targetCh || character;
+  const voice = deriveVoice(speaker);
+
+  // 无 TTS：定时器兜底驱动口型
+  if (!speechSynthesisSupported) {
+    startMouthAnimation(text, speaker);
+    const duration = Math.min(text.length * 90, 6000);
+    setTimeout(() => stopMouthAnimation(), duration);
+    return;
+  }
+
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = (speaker && speaker._voiceLang) || 'zh-CN';
+  u.rate = voice.rate;
+  u.pitch = voice.pitch;
+  if (voice.voice) u.voice = voice.voice;   // P2：真正绑定音色
+
+  // P1：有 TTS 时不启用定时器轮播，改由词边界事件驱动口型，做到"说到哪、嘴动到哪"
+  startMouthAnimation(text, speaker, { manual: true });
+
+  let seqIdx = 0;
+  u.onstart = () => { seqIdx = 0; };
+  u.onboundary = (e) => {
+    // 词/字边界：推进一个 viseme，让口型和发音节奏对齐
+    const ch = (e && e.name) ? '' : '';
+    const code = (text.charCodeAt(Math.min(seqIdx, text.length - 1)) || 0);
+    seqIdx++;
+    if (speaker) {
+      speaker.viseme = code % 5;
+      speaker.targetMouthOpen = 0.35 + (code % 3) * 0.18;
+      speaker.visemeBlend = 1;
+    }
+  };
+  u.onend = () => { stopMouthAnimation(); };
+  u.onerror = () => { stopMouthAnimation(); };
+  speechSynthesis.speak(u);
+}
+
+// ============================================================
+//  AI 网关对话
+// ============================================================
+const TOKEN_PLACEHOLDER = '__NGINX_INJECTED__';
+const TIMEOUT_MS = 25000;      // 整体上限
+const FIRST_TOKEN_MS = 7000;   // 首字节/首增量上限：超时立即降级，避免用户干等
+let gatewayUrl = null;
+let token = '';
+let fails = 0;
+
+function enableGateway() {
+  if (typeof location === 'undefined') return;
+  if (location.protocol === 'file:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+    gatewayUrl = 'http://localhost:8000/ai/v1/chat/completions';
+  } else {
+    gatewayUrl = location.origin + '/ai/v1/chat/completions';
+  }
+  token = TOKEN_PLACEHOLDER;
+}
+
+function extractContent(raw) {
+  if (!raw) return null;
+  try {
+    const j = JSON.parse(raw);
+    if (j && j.choices && j.choices[0]) {
+      const m = j.choices[0].message;
+      if (typeof m.content === 'string' && m.content.trim()) return m.content;
+      if (typeof m.reasoning === 'string' && m.reasoning.trim()) return m.reasoning;
+    }
+  } catch (e) {}
+  const clipped = raw.replace(/data:\s*\[DONE\][\s\S]*$/i, '').trim();
+  try {
+    const j2 = JSON.parse(clipped);
+    if (j2 && j2.choices && j2.choices[0]) {
+      const m = j2.choices[0].message;
+      if (typeof m.content === 'string' && m.content.trim()) return m.content;
+    }
+  } catch (e) {}
+  const lines = raw.split(/\r?\n/);
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i].trim();
+    if (!line || line.indexOf('data:') !== 0) continue;
+    const payload = line.slice(5).trim();
+    if (payload === '[DONE]') continue;
+    try {
+      const j3 = JSON.parse(payload);
+      if (j3.choices && j3.choices[0]) {
+        const m = j3.choices[0].message;
+        if (typeof m.content === 'string' && m.content.trim()) return m.content;
+      }
+    } catch (e) {}
+  }
+  if (raw.indexOf('{') === 0) {
+    const close = raw.lastIndexOf('}');
+    if (close > 0) {
+      try {
+        const j4 = JSON.parse(raw.slice(0, close + 1));
+        if (j4.choices && j4.choices[0]) {
+          const m = j4.choices[0].message;
+          if (typeof m.content === 'string' && m.content.trim()) return m.content;
+        }
+      } catch (e) {}
+    }
+  }
+  return null;
+}
+
+// SSE 增量解析：从流式响应的 choices[0].delta / message 中提取内容片段
+function extractDelta(obj) {
+  const ch = obj && obj.choices && obj.choices[0];
+  if (!ch) return '';
+  const d = ch.delta || ch.message || {};
+  return typeof d.content === 'string' ? d.content : '';
+}
+
+// 流式网关调用：onChunk(delta) 逐段回调，返回完整文本；非 SSE 响应自动兜底
+async function callGateway(messages, opts, onChunk) {
+  if (!gatewayUrl) enableGateway();
+  const payload = JSON.stringify({
+    model: opts?.model || 'qwen',
+    messages: messages,
+    temperature: opts?.temperature ?? 0.85,
+    max_tokens: opts?.maxTokens ?? 200,
+    stream: true
+  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  // 首增量看门狗：网关可达但上游无响应时（如 504 前的长挂起）快速失败
+  let gotFirst = false;
+  const firstTimer = setTimeout(() => {
+    if (!gotFirst) { try { controller.abort(); } catch (e) {} }
+  }, FIRST_TOKEN_MS);
+  const clearAllTimers = () => { clearTimeout(timer); clearTimeout(firstTimer); };
+  try {
+    const resp = await fetch(gatewayUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: payload,
+      signal: controller.signal
+    });
+    // 注意：不在此处 clearTimeout —— 让 25s 覆盖整个流式读取，避免网关半途挂起永久锁死输入
+    if (!resp.ok) { clearAllTimers(); throw new Error('HTTP ' + resp.status); }
+
+    // 无 body 读取能力时退回整段解析
+    if (!resp.body || !resp.body.getReader) {
+      const text = await resp.text();
+      const content = extractContent(text);
+      if (content) { clearAllTimers(); if (onChunk) onChunk(content); fails = 0; updateGatewayStatus(true); return content; }
+      throw new Error('No content');
+    }
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let full = '', buffer = '', rawAll = '', sawSSE = false;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value, { stream: true });
+      rawAll += chunk;
+      buffer += chunk;
+      const lines = buffer.split(/\r?\n/);
+      buffer = lines.pop() || '';
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t || t.indexOf('data:') !== 0) continue;
+        const p = t.slice(5).trim();
+        if (p === '[DONE]') continue;
+        sawSSE = true;
+        try {
+          const piece = extractDelta(JSON.parse(p));
+          if (piece) {
+            if (!gotFirst) { gotFirst = true; clearTimeout(firstTimer); }
+            full += piece; if (onChunk) onChunk(piece);
+          }
+        } catch (e) {}
+      }
+    }
+    clearAllTimers();
+    if (sawSSE && full) { fails = 0; updateGatewayStatus(true); return full; }
+    // 非 SSE 响应（网关忽略 stream:true）：整段解析兜底
+    const text = rawAll + decoder.decode();
+    const content = extractContent(text);
+    if (content) { if (onChunk) onChunk(content); fails = 0; updateGatewayStatus(true); return content; }
+    if (full) { fails = 0; updateGatewayStatus(true); return full; }
+    throw new Error('No content');
+  } catch (e) {
+    clearAllTimers();
+    fails++;
+    // 任何失败（网络/5xx/超时）都立即反映到状态栏，让用户知道已切离线
+    updateGatewayStatus(false);
+    throw e;
+  }
+}
+
+// 网关状态指示：让用户知道当前是"AI 在线"还是"离线模式"
+function updateGatewayStatus(ok) {
+  const el = document.getElementById('statusText');
+  const dot = document.querySelector('.status-dot');
+  if (el) el.textContent = ok ? 'AI 在线' : '离线模式 · 本地回复';
+  if (dot) dot.style.background = ok ? 'var(--teal)' : 'var(--rose)';
+}
+
+// ---------- 对话系统 ----------
+let conversationHistory = [];
+let offlineNotified = false;
+
+// ============ W3 人格记忆 ============
+// 三轴人格：warmth(亲和) / curiosity(好奇) / formality(正式)，初值由种子派生
+// 每次对话会微幅漂移，形成"这个角色和你相处后变得更像它自己"的累积感
+let persona = { warmth: 0.5, curiosity: 0.5, formality: 0.5, memories: [], facts: [] };
+
+function derivePersonaBase(c) {
+  const h = hashStr((c && c.seed) || '');
+  return {
+    warmth: hashToFloat(h, 'pWarm'),
+    curiosity: hashToFloat(h, 'pCur'),
+    formality: hashToFloat(h, 'pForm'),
+    memories: [],
+    facts: [],
+  };
+}
+
+function personaKey(seed) { return 'muse_persona_' + seed; }
+
+function loadPersona(seed) {
+  const base = { ...derivePersonaBase({ seed }), memories: [] };
+  try {
+    const raw = localStorage.getItem(personaKey(seed));
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === 'object') {
+        persona = {
+          warmth: Number.isFinite(p.warmth) ? clamp(p.warmth, 0, 1) : base.warmth,
+          curiosity: Number.isFinite(p.curiosity) ? clamp(p.curiosity, 0, 1) : base.curiosity,
+          formality: Number.isFinite(p.formality) ? clamp(p.formality, 0, 1) : base.formality,
+          memories: Array.isArray(p.memories) ? p.memories.filter(x => typeof x === 'string').slice(-8) : [],
+          facts: Array.isArray(p.facts) ? p.facts.filter(x => typeof x === 'string').slice(-6) : [],
+        };
+        return;
+      }
+    }
+  } catch (e) {}
+  persona = base;
+}
+
+function savePersona(seed) {
+  try { localStorage.setItem(personaKey(seed), JSON.stringify(persona)); } catch (e) {}
+}
+
+// 从用户话语中抽取"长期事实"（姓名/身份/偏好/所在地等），用于跨轮记忆
+function extractFacts(text) {
+  const out = [];
+  const pats = [
+    /我(?:的名字)?叫([一-龥A-Za-z0-9]{1,12})/,
+    /我是(?:一名|一个|个)?([一-龥A-Za-z0-9]{2,16})/,
+    /我(?:很)?喜欢([一-龥A-Za-z0-9，、 ]{1,18})/,
+    /我(?:在|住在)([一-龥A-Za-z0-9]{2,14})/,
+    /我(?:正在)?做([一-龥A-Za-z0-9]{2,16})/,
+  ];
+  const labels = ['名字', '身份', '喜欢', '所在', '在做'];
+  for (let i = 0; i < pats.length; i++) {
+    const m = String(text || '').match(pats[i]);
+    if (m && m[1]) out.push(labels[i] + '：' + m[1].trim());
+  }
+  return out;
+}
+
+// 对话后人格微幅漂移 + 记忆累积
+function evolvePersona(userText, replyText) {
+  const score = analyzeEmotionDelta(replyText);
+  // 用户表达越正向，warmth 越高；越偏提问，curiosity 越高
+  const isQuestion = /[?？吗呢吧]|为什么|怎么|如何/.test(userText);
+  persona.warmth = clamp(persona.warmth + score * 0.03 + 0.004, 0, 1);
+  persona.curiosity = clamp(persona.curiosity + (isQuestion ? 0.03 : 0.006), 0, 1);
+  persona.formality = clamp(persona.formality - 0.004, 0, 1);
+  // 长期事实：去重后保留最近 6 条
+  for (const f of extractFacts(userText)) {
+    if (persona.facts.indexOf(f) < 0) {
+      persona.facts.push(f);
+      if (persona.facts.length > 6) persona.facts = persona.facts.slice(-6);
+    }
+  }
+
+  // 记忆片段：保留用户话语摘要（截断防膨胀）
+  const memo = String(userText || '').trim().slice(0, 40);
+  if (memo) {
+    persona.memories.push(memo);
+    if (persona.memories.length > 8) persona.memories = persona.memories.slice(-8);
+  }
+  if (currentSeed) savePersona(currentSeed);
+}
+
+// 音色名缩写：去掉平台前缀/后缀，只留可辨认部分
+function shortVoiceName(name) {
+  if (!name) return '';
+  let n = String(name).replace(/Microsoft|Google|Apple|Chrome|Android|System|Natural|Online|Desktop|\-|—/gi, ' ').trim();
+  n = n.replace(/\s+/g, ' ').slice(0, 14);
+  return n || String(name).slice(0, 10);
+}
+
+function personaDescriptor() {
+  const w = persona.warmth, cu = persona.curiosity, f = persona.formality;
+  const wTxt = w > 0.66 ? '温暖体贴' : w < 0.33 ? '克制疏离' : '温和有度';
+  const cTxt = cu > 0.66 ? '好奇心旺盛' : cu < 0.33 ? '沉静内敛' : '适度好奇';
+  const fTxt = f > 0.66 ? '言谈正式' : f < 0.33 ? '随性口语' : '半正式';
+  return `${wTxt}、${cTxt}、${fTxt}`;
+}
+let isWaiting = false;
+
+function getSystemPrompt(c) {
+  const styleName = STYLES.find(s => s.id === c.style)?.name || '通用';
+  const v = deriveVoice(c);
+  const personaTxt = personaDescriptor();
+  const factTxt = (persona.facts && persona.facts.length)
+    ? `
+你已知关于对方的事实：${persona.facts.join('；')}。请自然地体现这些记忆，不要生硬复述。`
+    : '';
+  const memTxt = persona.memories.length
+    ? `
+你记得对方说过：${persona.memories.slice(-4).map(m => '「' + m + '」').join('、')}。`
+    : '';
+  return `你是「缪斯」——一个由程序化生成的艺术化数字人。你的角色种子是 ${c.seed}，风格是${styleName}，声线${v.style}${v.timbre}。`
+    + `你的性格是${personaTxt}。你是一个有灵魂的对话伙伴，不是工具。`
+    + `你的回复应简短、有诗意、有个性，不超过80字。用中文回复。不要使用 markdown 格式。`
+    + factTxt + memTxt;
+}
+
+let duoTurn = 0;  // 双人模式下用户消息轮流路由给 A/B
+
+function pickDuoTarget() {
+  if (!duoMode) return character;
+  const target = duoTurn % 2 === 0 ? character : duoPartner;
+  duoTurn++;
+  return target;
+}
+
+async function sendMessage(text) {
+  if (!text.trim()) return;
+  if (isWaiting) return;
+  isWaiting = true;
+  // 双人模式：消息轮流交给 A/B；单人模式：主角色
+  const chatTarget = pickDuoTarget() || character;
+  // 状态机：思考中（视线游移 + 眼微眯）
+  if (chatTarget) { chatTarget.state = 'thinking'; chatTarget.stateTime = 0; }
+
+  addBubble(duoMode ? `你→${chatTarget === duoPartner ? 'B' : 'A'}：${text}` : text, 'user');
+  document.getElementById('textInput').value = '';
+
+  // 显示 typing
+  const typingBubble = addTypingBubble();
+
+  conversationHistory.push({ role: 'user', content: text });
+
+  const messages = [
+    { role: 'system', content: getSystemPrompt(chatTarget) },
+    ...conversationHistory.slice(-10)
+  ];
+
+  // 流式渲染 + 实时情绪感知：每个增量都分析情感，驱动光效和表情
+  let bubbleEl = null;
+  let shown = '';
+  let emotionAccum = 0;
+  let emotionChunkCount = 0;
+  try {
+    const reply = await callGateway(messages, { temperature: 0.8, maxTokens: 150 }, (piece) => {
+      if (!bubbleEl) { removeTypingBubble(typingBubble); bubbleEl = addBubble('', 'ai', true); }
+      shown += piece;
+      // 打字机渲染 + 光标
+      bubbleEl.innerHTML = escapeHtml(shown) + '<span class="type-cursor"></span>';
+      const box = document.getElementById('bubbleContainer');
+      box.scrollTop = box.scrollHeight;
+      // 实时情绪感知：每 3 个增量分析一次情感
+      emotionAccum += analyzeEmotionDelta(piece);
+      emotionChunkCount++;
+      if (emotionChunkCount >= 3) {
+        applyEmotionLive(emotionAccum / emotionChunkCount);
+        emotionAccum = 0;
+        emotionChunkCount = 0;
+      }
+    });
+    conversationHistory.push({ role: 'assistant', content: reply });
+  if (conversationHistory.length > 20) conversationHistory = conversationHistory.slice(-20);
+    removeTypingBubble(typingBubble);
+    if (bubbleEl) { bubbleEl.innerHTML = escapeHtml(reply); bubbleEl.classList.remove('streaming'); }
+    else addBubble(reply, 'ai');
+    applyEmotionFromText(reply);
+    evolvePersona(text, reply);
+    // 状态机：开始说话（路由到实际应答者）
+    if (chatTarget) { chatTarget.state = 'speaking'; chatTarget.stateTime = 0; }
+    speakText(reply, chatTarget);
+  } catch (e) {
+    removeTypingBubble(typingBubble);
+    if (!offlineNotified) {
+      offlineNotified = true;
+      showToast('AI 网关暂不可用，已切换本地回复');
+    }
+    const fallback = generateFallbackReply(text);
+    if (bubbleEl) bubbleEl.innerHTML = escapeHtml(fallback); else addBubble(fallback, 'ai');
+    applyEmotionFromText(fallback);
+    // thinking 必须复位，否则失败后眼神永久游移
+    if (chatTarget) { chatTarget.state = 'speaking'; chatTarget.stateTime = 0; }
+    speakText(fallback, chatTarget);
+  } finally {
+    isWaiting = false;
+  }
+}
+
+// 增量情感分析：对每个文本片段计算情感分（-1 ~ 1）
+function analyzeEmotionDelta(text) {
+  const posWords = ['开心','高兴','喜欢','爱','棒','美','好','哇','哈','亮','暖','笑','歌','光','星','梦','✨','🌸','妙','甜','喜','幸','安','温柔','明亮'];
+  const negWords = ['难过','伤心','讨厌','坏','暗','冷','哭','雨','夜深','痛','累','怕','叹息','悲','苦','孤','寂','怒','烦','愁','忧'];
+  let score = 0;
+  for (const w of posWords) if (text.indexOf(w) >= 0) score++;
+  for (const w of negWords) if (text.indexOf(w) >= 0) score--;
+  return score / Math.max(1, text.length / 5);
+}
+
+// 实时情绪驱动：情感分 → 表情 + 3D 头姿 + 舞台光效色温
+let moodDecayTimer = null;
+function applyEmotionLive(score) {
+  if (!character) return;
+  const baseMood = attrs.mood;
+  const newMood = clamp(baseMood + score * 0.25, 0, 1);
+  character.mood = newMood;
+  // 3D 头姿：正情绪点头（pitch 负），负情绪摇头（yaw）
+  if (score > 0.1) emotionPose.pitch = -0.09 + Math.sin(animTime * 3) * 0.03;
+  else if (score < -0.1) emotionPose.yaw = Math.sin(animTime * 2.5) * 0.12;
+  // 舞台光效：正情绪→暖金/玫瑰，负情绪→冷蓝/紫
+  if (score > 0.1) { emotionLightTarget.r = 240; emotionLightTarget.g = 192; emotionLightTarget.b = 96; }
+  else if (score < -0.1) { emotionLightTarget.r = 80; emotionLightTarget.g = 120; emotionLightTarget.b = 220; }
+  else { emotionLightTarget.r = 168; emotionLightTarget.g = 85; emotionLightTarget.b = 247; }
+  emotionLightTarget.a = clamp(Math.abs(score) * 0.6, 0, 0.5);
+  // 衰减回默认
+  clearInterval(moodDecayTimer);
+  let ticks = 30;
+  moodDecayTimer = setInterval(() => {
+    ticks--;
+    if (character) character.mood = lerp(character.mood, baseMood, 0.08);
+    emotionLightTarget.a = lerp(emotionLightTarget.a, 0, 0.06);
+    emotionPose.pitch = lerp(emotionPose.pitch, 0, 0.1);
+    emotionPose.yaw = lerp(emotionPose.yaw, 0, 0.1);
+    if (ticks <= 0) {
+      if (character) character.mood = baseMood;
+      emotionLightTarget.a = 0;
+      emotionLightTarget.r = 168; emotionLightTarget.g = 85; emotionLightTarget.b = 247;
+      emotionPose.yaw = 0; emotionPose.pitch = 0;
+      clearInterval(moodDecayTimer);
+    }
+  }, 150);
+}
+
+// 终态情绪驱动（回复完成后）
+function applyEmotionFromText(text) {
+  if (!character) return;
+  const score = analyzeEmotionDelta(text);
+  applyEmotionLive(score);
+}
+
+function generateFallbackReply(userText) {
+  // 本地兜底回复（网关不可用时）
+  const responses = [
+    `我听见了「${userText}」。在这片星云之下，你的话语有了形状。`,
+    `「${userText}」——种子记下了这句话。你还有什么想说的？`,
+    `嗯。${userText.length > 10 ? '长长的话，短短的回应。' : '短短的话，长长的余韵。'}`,
+    `此刻的缪斯，与你同频。${userText.slice(0, 20)}……`,
+    `生灵回应：${userText}。这就是此刻的全部。`,
+  ];
+  const idx = Math.floor(hashToFloat(seedHash, 'fb' + Math.floor(animTime * 10)) * responses.length) % responses.length;
+  return responses[idx];
+}
+
+// ---------- 气泡 UI ----------
+function addBubble(text, role, streaming) {
+  const container = document.getElementById('bubbleContainer');
+  const div = document.createElement('div');
+  div.className = 'bubble ' + role + (streaming ? ' streaming' : '');
+  div.textContent = text; // textContent 天然防 XSS
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+function addTypingBubble() {
+  const container = document.getElementById('bubbleContainer');
+  const div = document.createElement('div');
+  div.className = 'bubble ai typing';
+  div.innerHTML = '<span></span><span></span><span></span>';
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+function removeTypingBubble(bubble) {
+  if (bubble && bubble.parentNode) bubble.remove();
+}
+
+// ============================================================
+//  角色资产系统
+// ============================================================
+let savedCharacters = [];
+
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem('muse_saved');
+    const arr = raw ? JSON.parse(raw) : [];
+    // 严格校验：脏数据会让 renderHistory 抛错并中断 init（白屏）
+    savedCharacters = Array.isArray(arr)
+      ? arr.filter(it => it && typeof it.seed === 'string' && it.seed
+          && it.attrs && Number.isFinite(it.attrs.age)
+          && Number.isFinite(it.attrs.mood) && Number.isFinite(it.attrs.aura)
+          && typeof it.style === 'string')
+      : [];
+    if (!Array.isArray(savedCharacters)) savedCharacters = [];
+  } catch (e) { savedCharacters = []; }
+}
+
+function saveCharacter() {
+  if (!character) return;
+  const entry = {
+    seed: character.seed,
+    style: character.style,
+    attrs: { ...attrs },
+    ov: faceOverrides ? { ...faceOverrides } : null,
+    time: new Date().toISOString(),
+  };
+  // 去重
+  savedCharacters = savedCharacters.filter(c => c.seed !== character.seed);
+  savedCharacters.unshift(entry);
+  if (savedCharacters.length > 20) savedCharacters = savedCharacters.slice(0, 20);
+  try { localStorage.setItem('muse_saved', JSON.stringify(savedCharacters)); } catch (e) {}
+  renderHistory();
+  showToast('角色已收藏');
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (savedCharacters.length === 0) {
+    list.innerHTML = '<div style="font-size:12px;color:var(--ink-2);text-align:center;padding:20px;">尚无收藏角色</div>';
+    return;
+  }
+  list.innerHTML = '';
+  for (const item of savedCharacters) {
+    const div = document.createElement('div');
+    div.className = 'history-item' + (item.seed === currentSeed ? ' current' : '');
+    const style = STYLES.find(s => s.id === item.style) || STYLES[0];
+    const safeSeed = escapeHtml(item.seed);
+    div.innerHTML = `
+      <div class="history-thumb" style="background:${style.bg};border-color:${style.accent}"></div>
+      <div class="history-info">
+        <div class="history-seed">${safeSeed}</div>
+        <div class="history-style">${style.name} · ${new Date(item.time).toLocaleDateString('zh-CN')}</div>
+      </div>
+    `;
+    div.onclick = () => loadCharacter(item.seed, item.style, item.attrs, item.ov);
+    list.appendChild(div);
+  }
+}
+
+function loadCharacter(seed, styleId, attrVals, ov) {
+  setSeed(seed);
+  loadPersona(currentSeed);
+  const style = STYLES.find(s => s.id === styleId) || STYLES[0];
+  currentStyle = style;
+  attrs = { ...attrVals };
+  faceOverrides = ov ? { ...ov } : null;
+  // 重置对话历史，避免旧角色残留
+  conversationHistory = [];
+  document.getElementById('seedInput').value = currentSeed;
+  document.getElementById('attrAge').value = attrs.age * 100;
+  document.getElementById('attrMood').value = attrs.mood * 100;
+  document.getElementById('attrAura').value = attrs.aura * 100;
+  document.getElementById('attrAgeVal').textContent = Math.round(attrs.age * 100);
+  document.getElementById('attrMoodVal').textContent = Math.round(attrs.mood * 100);
+  document.getElementById('attrAuraVal').textContent = Math.round(attrs.aura * 100);
+  // 清空对话气泡
+  document.getElementById('bubbleContainer').innerHTML = '';
+  updateStyleUI();
+  regenerate();
+  syncAdvancedFaceUI();
+  renderHistory();
+  greetCharacter();
+  showToast('已载入角色');
+  closeDrawers();
+}
+
+// ============================================================
+//  视频导出（MediaRecorder）
+// ============================================================
+let mediaRecorder = null;
+let recordedChunks = [];
+let isRecordingVideo = false;
+let recStream = null;     // 复用句柄，停止时必须释放 track
+let recTimer = null;      // 自动停止定时器句柄，防跨录制串扰
+
+function startRecording() {
+  if (isRecordingVideo) return;
+  // 先做 API 存在性保护（isTypeSupported 若在 try 外会直接抛 ReferenceError）
+  if (typeof MediaRecorder === 'undefined' || typeof canvas.captureStream !== 'function') {
+    showToast('当前浏览器不支持视频录制');
+    return;
+  }
+  let stream;
+  try { stream = canvas.captureStream(30); }
+  catch (e) { showToast('当前浏览器不支持视频录制'); return; }
+  const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+    ? 'video/webm;codecs=vp9'
+    : 'video/webm';
+  try {
+    mediaRecorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 2500000 });
+  } catch (e) {
+    stream.getTracks().forEach(t => t.stop());
+    showToast('当前浏览器不支持视频录制');
+    return;
+  }
+  recStream = stream;
+  recordedChunks = [];
+  mediaRecorder.ondataavailable = (e) => {
+    if (e.data.size > 0) recordedChunks.push(e.data);
+  };
+  mediaRecorder.onstop = () => {
+    const blob = new Blob(recordedChunks, { type: 'video/webm' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `muse-${currentSeed}-${currentStyle.id}.webm`;
+    a.click();
+    URL.revokeObjectURL(url);
+    if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
+    showToast('视频已导出');
+  };
+  mediaRecorder.start();
+  isRecordingVideo = true;
+  const btn = document.getElementById('recordBtn');
+  btn.textContent = '⏹ 停止录制';
+  btn.classList.add('recording');
+  showToast('录制中… 5 秒后自动停止');
+  // 5 秒后自动停止（存句柄，避免上一次的定时器掐断新录制）
+  if (recTimer) clearTimeout(recTimer);
+  recTimer = setTimeout(() => { if (isRecordingVideo) stopRecording(); }, 5000);
+}
+
+function stopRecording() {
+  if (!isRecordingVideo || !mediaRecorder) return;
+  if (recTimer) { clearTimeout(recTimer); recTimer = null; }
+  mediaRecorder.stop();
+  isRecordingVideo = false;
+  const btn = document.getElementById('recordBtn');
+  btn.textContent = '⏺ 录制视频';
+  btn.classList.remove('recording');
+}
+
+// ============================================================
+//  种子链接分享（URL hash 加载）
+// ============================================================
+function buildShareLink() {
+  const base = location.origin + location.pathname;
+  const params = new URLSearchParams({
+    seed: currentSeed,
+    style: currentStyle.id,
+    age: Math.round(attrs.age * 100),
+    mood: Math.round(attrs.mood * 100),
+    aura: Math.round(attrs.aura * 100),
+  });
+  if (faceOverrides && Object.keys(faceOverrides).length) {
+    params.set('ov', JSON.stringify(faceOverrides));
+  }
+  return base + '#' + params.toString();
+}
+
+function copyShareLink() {
+  const link = buildShareLink();
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(link).then(() => showToast('分享链接已复制'));
+  } else {
+    showToast('链接: ' + link.slice(0, 60) + '...');
+  }
+}
+
+function loadFromHash() {
+  if (!location.hash || location.hash.length < 2) return false;
+  try {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const seed = params.get('seed');
+    const styleId = params.get('style');
+    // 钳制：URL 注入越界值会让 Canvas 收到负半径抛 IndexSizeError，冻结动画循环
+    const num = (k, d) => {
+      const v = parseInt(params.get(k), 10);
+      return Number.isFinite(v) ? clamp(v, 0, 100) : d;
+    };
+    const age = num('age', 50), mood = num('mood', 50), aura = num('aura', 50);
+    if (seed) {
+      setSeed(seed);
+      const style = STYLES.find(s => s.id === styleId) || STYLES[0];
+      currentStyle = style;
+      attrs = { age: age/100, mood: mood/100, aura: aura/100 };
+      // 解析捏脸覆写
+      faceOverrides = null;
+      const ovRaw = params.get('ov');
+      if (ovRaw) {
+        try {
+          const parsed = JSON.parse(ovRaw);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            // 白名单 + 区间钳制，杜绝注入负半径/巨大值
+            const clean = {};
+            for (const k in FACE_PARAMS) {
+              const v = Number(parsed[k]);
+              if (Number.isFinite(v)) clean[k] = clamp(v, FACE_PARAMS[k].min, FACE_PARAMS[k].max);
+            }
+            if (Number.isInteger(parsed.hairStyle)) clean.hairStyle = clamp(parsed.hairStyle, 0, 4);
+            faceOverrides = Object.keys(clean).length ? clean : null;
+          }
+        } catch (e) {}
+      }
+      document.getElementById('seedInput').value = currentSeed;
+      document.getElementById('attrAge').value = age;
+      document.getElementById('attrMood').value = mood;
+      document.getElementById('attrAura').value = aura;
+      document.getElementById('attrAgeVal').textContent = age;
+      document.getElementById('attrMoodVal').textContent = mood;
+      document.getElementById('attrAuraVal').textContent = aura;
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+// ============================================================
+//  UI 交互
+// ============================================================
+function updateStyleUI() {
+  document.querySelectorAll('.style-card').forEach(card => {
+    card.classList.toggle('active', card.dataset.style === currentStyle.id);
+  });
+  document.getElementById('styleBadge').textContent = currentStyle.name + ' · ' + currentStyle.desc;
+  document.getElementById('stageSeed').textContent = '种子: ' + currentSeed;
+  document.getElementById('assetSeed').textContent = currentSeed;
+  const ovCount = faceOverrides ? Object.keys(faceOverrides).length : 0;
+  const v = deriveVoice(character);
+  const voiceLabel = v.voiceName
+    ? v.style + '·' + shortVoiceName(v.voiceName)
+    : v.style + '/' + v.timbre;
+  document.getElementById('assetStyle').textContent = currentStyle.name
+    + ' · 年龄' + Math.round(attrs.age*100) + ' 情绪' + Math.round(attrs.mood*100) + ' 气质' + Math.round(attrs.aura*100)
+    + ' · 声线 ' + voiceLabel
+    + (ovCount ? ' · 已捏脸(' + ovCount + ')' : '');
+  document.getElementById('assetTime').textContent = new Date().toLocaleString('zh-CN');
+}
+
+function regenerate() {
+  character = deriveCharacter(currentSeed, currentStyle, attrs);
+  // 应用捏脸覆写（形状参数跨风格保留）
+  if (faceOverrides) {
+    for (const k in faceOverrides) {
+      if (k in character && faceOverrides[k] !== null && faceOverrides[k] !== undefined) {
+        character[k] = k === 'hairStyle' ? Math.round(faceOverrides[k]) : faceOverrides[k];
+      }
+    }
+  }
+  updateStyleUI();
+}
+
+function initStyleGrid() {
+  const grid = document.getElementById('styleGrid');
+  grid.innerHTML = '';
+  for (const s of STYLES) {
+    const card = document.createElement('div');
+    card.className = 'style-card' + (s.id === currentStyle.id ? ' active' : '');
+    card.dataset.style = s.id;
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', s.name + '风格');
+    card.innerHTML = `
+      <div class="style-icon" style="background:${s.bg};color:${s.accent};border:1px solid ${s.accent}">${s.icon}</div>
+      <div class="style-name">${s.name}</div>
+      <div class="style-desc">${s.desc}</div>
+    `;
+    card.onclick = () => {
+      currentStyle = s;
+      updateStyleUI();
+      regenerate();
+    };
+    card.onkeydown = (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
+    };
+    grid.appendChild(card);
+  }
+}
+
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const div = document.createElement('div');
+  div.className = 'toast';
+  div.textContent = msg;
+  document.body.appendChild(div);
+  setTimeout(() => div.remove(), 2500);
+}
+
+function exportCharacter() {
+  if (!character) return;
+  const data = {
+    app: 'Muse · 缪斯',
+    version: '1.3',
+    seed: character.seed,
+    style: character.style,
+    attrs: { ...attrs },
+    ov: faceOverrides ? { ...faceOverrides } : null,
+    exportedAt: new Date().toISOString(),
+  };
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `muse-${character.seed}-${character.style}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('角色资产已导出');
+}
+
+function copySeed() {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(currentSeed).then(() => showToast('种子已复制'));
+  } else {
+    showToast('种子: ' + currentSeed);
+  }
+}
+
+// ---------- PNG 快照 ----------
+function snapshotCharacter() {
+  if (!canvas) return;
+  try {
+    const url = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `muse-${currentSeed}-${currentStyle.id}.png`;
+    a.click();
+    showToast('快照已导出');
+  } catch (e) {
+    showToast('快照导出失败');
+  }
+}
+
+// ---------- 角色名片导出 ----------
+// 把当前画面 + 种子/风格/声线/人格摘要 合成一张 720×1000 的名片
+function exportCharacterCard() {
+  if (!character) return;
+  const CW = 720, CH = 1000;
+  const cv = document.createElement('canvas');
+  cv.width = CW; cv.height = CH;
+  const g = cv.getContext('2d');
+  const P = character.palette || ['#c084fc'];
+  const v = deriveVoice(character);
+
+  // 背景
+  const bg = g.createLinearGradient(0, 0, CW, CH);
+  bg.addColorStop(0, '#0b0714');
+  bg.addColorStop(0.55, '#141026');
+  bg.addColorStop(1, '#1b1330');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, CW, CH);
+
+  // 顶部色带（用角色调色板）
+  const band = g.createLinearGradient(0, 0, CW, 0);
+  band.addColorStop(0, P[0] || '#c084fc');
+  band.addColorStop(0.5, P[1] || '#b96cff');
+  band.addColorStop(1, P[0] || '#c084fc');
+  g.fillStyle = band;
+  g.fillRect(0, 0, CW, 5);
+
+  // 头像（把当前画布等比裁入）
+  const ax = 60, ay = 76, aw = CW - 120, ah = 520;
+  try {
+    g.save();
+    g.beginPath();
+    g.roundRect ? g.roundRect(ax, ay, aw, ah, 18) : g.rect(ax, ay, aw, ah);
+    g.clip();
+    const srcAspect = canvas.width / canvas.height;
+    const dstAspect = aw / ah;
+    let sw = canvas.width, sh = canvas.height, sx = 0, sy = 0;
+    if (srcAspect > dstAspect) { sw = canvas.height * dstAspect; sx = (canvas.width - sw) / 2; }
+    else { sh = canvas.width / dstAspect; sy = (canvas.height - sh) / 2; }
+    g.drawImage(canvas, sx, sy, sw, sh, ax, ay, aw, ah);
+    g.restore();
+  } catch (e) {}
+  g.strokeStyle = 'rgba(192,132,252,0.45)';
+  g.lineWidth = 2;
+  g.strokeRect(ax, ay, aw, ah);
+
+  // 标题
+  g.textAlign = 'left';
+  g.fillStyle = '#f4ecf8';
+  g.font = '600 30px Georgia, "Songti SC", serif';
+  g.fillText('缪斯 · 一笔生灵', 56, 656);
+  g.fillStyle = 'rgba(244,236,248,0.55)';
+  g.font = '400 15px -apple-system, "PingFang SC", sans-serif';
+  g.fillText('MUSE · DIGITAL CHARACTER CARD', 56, 682);
+
+  // 信息行
+  const rows = [
+    ['种子指纹', character.seed],
+    ['艺术风格', (STYLES.find(x => x.id === character.style) || {}).name || character.style],
+    ['声线', (v.style || '中性') + (v.voiceName ? ' · ' + shortVoiceName(v.voiceName) : ' · ' + (v.timbre || ''))],
+    ['人格', personaDescriptor()],
+    ['记忆', (persona.memories ? persona.memories.length : 0) + ' 句对话 · ' + (persona.facts ? persona.facts.length : 0) + ' 条事实'],
+  ];
+  let ry = 724;
+  for (const [k, val] of rows) {
+    g.fillStyle = 'rgba(192,132,252,0.85)';
+    g.font = '400 14px -apple-system, "PingFang SC", sans-serif';
+    g.fillText(k, 56, ry);
+    g.fillStyle = '#e0d6c8';
+    g.font = '500 17px -apple-system, "PingFang SC", sans-serif';
+    const shown = String(val || '—').slice(0, 34);
+    g.fillText(shown, 168, ry);
+    ry += 38;
+  }
+
+  // 分隔线 + 链接
+  g.strokeStyle = 'rgba(192,132,252,0.25)';
+  g.lineWidth = 1;
+  g.beginPath();
+  g.moveTo(56, 906); g.lineTo(CW - 56, 906); g.stroke();
+
+  g.fillStyle = 'rgba(224,214,200,0.75)';
+  g.font = '400 14px -apple-system, "PingFang SC", sans-serif';
+  g.fillText('输入同一种子，即可复原这张脸、这个声音、这段记忆', 56, 936);
+  g.fillStyle = 'rgba(125,249,255,0.7)';
+  g.font = '400 13px monospace';
+  const shareUrl = (location.origin + location.pathname).replace(/^https?:\/\//, '');
+  g.fillText(shareUrl + '  #' + character.seed, 56, 962);
+
+  // 落款
+  g.textAlign = 'right';
+  g.fillStyle = 'rgba(192,132,252,0.65)';
+  g.font = '400 12px Georgia, serif';
+  g.fillText('MUSE v3.2', CW - 56, 962);
+  g.textAlign = 'left';
+
+  // 下载
+  try {
+    const url = cv.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'muse-card-' + character.seed + '.png';
+    a.click();
+    showToast('角色名片已导出');
+  } catch (e) { showToast('名片导出失败'); }
+}
+
+// ---------- 纯净模式 ----------
+function toggleCleanMode() {
+  const on = document.body.classList.toggle('clean-mode');
+  document.getElementById('cleanBtn').textContent = on ? '⛶ 退出纯净' : '⛶ 纯净';
+  // 布局变化后重设画布尺寸
+  requestAnimationFrame(() => { resizeCanvas(); });
+  showToast(on ? '纯净模式：按 Esc 退出' : '已退出纯净模式');
+}
+
+// ---------- 高级捏脸：UI 同步与绑定 ----------
+function syncAdvancedFaceUI() {
+  if (!character) return;
+  for (const key in FACE_PARAMS) {
+    const cfg = FACE_PARAMS[key];
+    const slider = document.getElementById('face' + key);
+    const val = document.getElementById('face' + key + 'Val');
+    if (!slider) continue;
+    const v = (faceOverrides && faceOverrides[key] !== undefined) ? faceOverrides[key] : character[key];
+    slider.value = Math.round((v - cfg.min) / (cfg.max - cfg.min) * 100);
+    if (val) val.textContent = Number(v).toFixed(2);
+  }
+  const hairBtn = document.getElementById('hairStyleBtn');
+  if (hairBtn) {
+    const hs = (faceOverrides && faceOverrides.hairStyle !== undefined)
+      ? Math.round(faceOverrides.hairStyle) : character.hairStyle;
+    hairBtn.textContent = '发型 ' + (hs + 1) + '/5';
+  }
+}
+
+function bindAdvancedFaceUI() {
+  for (const key in FACE_PARAMS) {
+    const cfg = FACE_PARAMS[key];
+    const slider = document.getElementById('face' + key);
+    if (slider) slider.setAttribute('aria-label', cfg.name + '（' + cfg.min + '–' + cfg.max + '）');
+    const val = document.getElementById('face' + key + 'Val');
+    if (!slider) continue;
+    slider.oninput = () => {
+      const pos = parseInt(slider.value) || 0;
+      const v = cfg.min + (cfg.max - cfg.min) * pos / 100;
+      if (val) val.textContent = v.toFixed(2);
+      faceOverrides = faceOverrides || {};
+      faceOverrides[key] = v;
+      if (character) character[key] = v;
+    };
+  }
+  const hairBtn = document.getElementById('hairStyleBtn');
+  if (hairBtn) hairBtn.onclick = () => {
+    const cur = (faceOverrides && faceOverrides.hairStyle !== undefined)
+      ? Math.round(faceOverrides.hairStyle) : (character ? character.hairStyle : 0);
+    const next = (cur + 1) % 5;
+    faceOverrides = faceOverrides || {};
+    faceOverrides.hairStyle = next;
+    if (character) character.hairStyle = next;
+    hairBtn.textContent = '发型 ' + (next + 1) + '/5';
+  };
+  const resetBtn = document.getElementById('resetFaceBtn');
+  if (resetBtn) resetBtn.onclick = () => {
+    faceOverrides = null;
+    regenerate();
+    syncAdvancedFaceUI();
+    showToast('已还原种子脸型');
+  };
+}
+
+// ---------- 角色开场白（确定性问候，随种子） ----------
+const GREETINGS = [
+  '我醒了。这片星云里，多了一个你造的生灵。',
+  '种子落定，我便是这个样子了。想聊聊吗？',
+  '你给了我形状，剩下的故事我们一起写。',
+  '初次见面。记住这个种子，我就永远是这张脸。',
+];
+function greetCharacter() {
+  const g = GREETINGS[Math.floor(hashToFloat(seedHash, 'greet') * GREETINGS.length) % GREETINGS.length];
+  addBubble(g, 'ai');
+}
+
+// ---------- 移动端抽屉 ----------
+function toggleDrawer(side) {
+  const p = document.querySelector('.panel.' + side);
+  const other = document.querySelector('.panel.' + (side === 'left' ? 'right' : 'left'));
+  if (!p) return;
+  if (other) other.classList.remove('open');
+  p.classList.toggle('open');
+  const open = p.classList.contains('open');
+  const bd = document.getElementById('drawerBackdrop');
+  if (bd) bd.classList.toggle('visible', open);
+}
+
+function closeDrawers() {
+  document.querySelectorAll('.panel.left.open, .panel.right.open').forEach(el => el.classList.remove('open'));
+  const bd = document.getElementById('drawerBackdrop');
+  if (bd) bd.classList.remove('visible');
+}
+
+// ============================================================
+//  初始化
+// ============================================================
+function init() {
+  // 初始化 UI
+  initStyleGrid();
+  loadSaved();
+  renderHistory();
+
+  // Canvas
+  resizeCanvas();
+  initStars();
+
+  // 3D 舞台初始化：粒子 canvas + emotion 光效 + 鼠标追踪
+  particlesCanvas = document.getElementById('stageParticles');
+  if (particlesCanvas) {
+    particlesCtx = particlesCanvas.getContext('2d');
+    pW = particlesCanvas.getBoundingClientRect().width;
+    pH = particlesCanvas.getBoundingClientRect().height;
+    particlesCanvas.width = pW * DPR;
+    particlesCanvas.height = pH * DPR;
+    particlesCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    initParticles();
+  }
+  stageEmotionEl = document.getElementById('stageEmotion');
+  // 鼠标/触摸追踪：节流到 rAF，避免高刷鼠标每秒数百次强制布局读取
+  let _mx = 0, _my = 0, _mRaf = 0;
+  const flushPointer = () => {
+    _mRaf = 0;
+    const stage = document.getElementById('stage');
+    if (!stage) return;
+    const r = stage.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    mouse3D.x = clamp(((_mx - r.left) / r.width) * 2 - 1, -1, 1);
+    mouse3D.y = clamp(((_my - r.top) / r.height) * 2 - 1, -1, 1);
+  };
+  document.addEventListener('mousemove', (e) => {
+    _mx = e.clientX; _my = e.clientY;
+    if (!_mRaf) _mRaf = requestAnimationFrame(flushPointer);
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!e.touches[0]) return;
+    _mx = e.touches[0].clientX; _my = e.touches[0].clientY;
+    if (!_mRaf) _mRaf = requestAnimationFrame(flushPointer);
+  }, { passive: true });
+
+  // 事件绑定
+  document.getElementById('randomSeedBtn').onclick = () => {
+    const s = Math.random().toString(36).slice(2, 10);
+    document.getElementById('seedInput').value = s;
+    setSeed(s);
+    faceOverrides = null;
+    regenerate();
+    syncAdvancedFaceUI();
+  };
+
+  document.getElementById('seedInput').onchange = (e) => {
+    setSeed(e.target.value || '');
+    faceOverrides = null;
+    regenerate();
+    syncAdvancedFaceUI();
+  };
+
+  document.getElementById('regenBtn').onclick = () => {
+    const s = document.getElementById('seedInput').value || '';
+    setSeed(s);
+    faceOverrides = null;
+    regenerate();
+    syncAdvancedFaceUI();
+  };
+
+  // 属性滑块
+  ['Age', 'Mood', 'Aura'].forEach(name => {
+    document.getElementById('attr' + name).setAttribute('aria-label',
+      { Age: '年龄', Mood: '表情情绪', Aura: '气质' }[name]);
+    const slider = document.getElementById('attr' + name);
+    const val = document.getElementById('attr' + name + 'Val');
+    slider.oninput = () => {
+      const v = parseInt(slider.value);
+      val.textContent = v;
+      attrs[name.toLowerCase()] = v / 100;
+      if (character) {
+        character[name.toLowerCase()] = v / 100;
+      }
+      updateStyleUI();
+    };
+  });
+
+  // 对话
+  document.getElementById('sendBtn').onclick = () => {
+    const text = document.getElementById('textInput').value;
+    sendMessage(text);
+  };
+  document.getElementById('textInput').onkeydown = (e) => {
+    // isComposing / keyCode 229：中文拼音候选未上屏时按 Enter 不应发送
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+      sendMessage(e.target.value);
+    }
+  };
+
+  // 语音
+  recognition = initSpeechRecognition();
+  document.getElementById('micBtn').onclick = () => {
+    if (!recognition) {
+      showToast('当前浏览器不支持语音识别');
+      return;
+    }
+    if (isRecording) {
+      recognition.stop();
+    } else {
+      isRecording = true;
+      document.getElementById('micBtn').classList.add('recording');
+      recognition.start();
+    }
+  };
+
+  // 资产
+  document.getElementById('exportBtn').onclick = exportCharacter;
+  document.getElementById('copySeedBtn').onclick = copySeed;
+  document.getElementById('saveBtn').onclick = saveCharacter;
+
+  // 视频录制 + 快照 + 分享链接 + 纯净模式
+  document.getElementById('recordBtn').onclick = () => {
+    if (isRecordingVideo) stopRecording(); else startRecording();
+  };
+  document.getElementById('snapBtn').onclick = snapshotCharacter;
+  document.getElementById('cardBtn').onclick = exportCharacterCard;
+  document.getElementById('shareBtn').onclick = copyShareLink;
+  document.getElementById('cleanBtn').onclick = toggleCleanMode;
+  // 帮助弹层
+  const helpOverlay = document.getElementById('helpOverlay');
+  const helpCloseBtn = document.getElementById('helpClose');
+  let helpReturnFocus = null;
+  const openHelp = () => {
+    helpReturnFocus = document.activeElement;
+    helpOverlay.classList.add('open');
+    // 焦点移入弹层，读屏可立即朗读
+    setTimeout(() => { try { helpCloseBtn.focus(); } catch (e) {} }, 30);
+  };
+  const closeHelp = () => {
+    helpOverlay.classList.remove('open');
+    if (helpReturnFocus && helpReturnFocus.focus) { try { helpReturnFocus.focus(); } catch (e) {} }
+    helpReturnFocus = null;
+  };
+  // 连接诊断：直接探测同源网关，给出结论与建议
+  const diagBtn = document.getElementById('diagBtn');
+  if (diagBtn) diagBtn.onclick = async () => {
+    const out = document.getElementById('diagResult');
+    if (out) out.textContent = '检测中…';
+    const start = Date.now();
+    try {
+      const r = await fetch(location.origin + '/ai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + TOKEN_PLACEHOLDER },
+        body: JSON.stringify({ model: 'qwen', messages: [{ role: 'user', content: 'ping' }], max_tokens: 4, stream: false }),
+      });
+      const ms = Date.now() - start;
+      if (r.ok) {
+        if (out) out.textContent = '✅ 网关在线（' + ms + 'ms）';
+      } else {
+        if (out) out.textContent = '⚠ 网关返回 HTTP ' + r.status + '，已启用离线回复';
+      }
+    } catch (e) {
+      if (out) out.textContent = '⚠ 网关不可达，已启用离线回复';
+    }
+  };
+
+  document.getElementById('helpBtn').onclick = openHelp;
+  helpCloseBtn.onclick = closeHelp;
+  helpOverlay.onclick = (e) => { if (e.target === helpOverlay) closeHelp(); };
+  // Tab 焦点陷阱 + Esc 关闭
+  helpOverlay.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); closeHelp(); return; }
+    if (e.key !== 'Tab') return;
+    const focusables = helpOverlay.querySelectorAll('button, [href], input, [tabindex]:not([tabindex="-1"])');
+    if (!focusables.length) return;
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  document.getElementById('duoBtn').onclick = toggleDuo;
+  document.getElementById('duoChatBtn').onclick = () => {
+    if (!duoMode) { toggleDuo(); setTimeout(() => startDuoChat(), 600); return; }
+    startDuoChat();
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.body.classList.contains('clean-mode')) toggleCleanMode();
+    if (e.key === 'Escape') closeDrawers();
+  });
+
+  // 高级捏脸 + 移动端抽屉
+  bindAdvancedFaceUI();
+  document.getElementById('leftDrawerBtn').onclick = () => toggleDrawer('left');
+  document.getElementById('rightDrawerBtn').onclick = () => toggleDrawer('right');
+  const bdEl = document.getElementById('drawerBackdrop');
+  if (bdEl) bdEl.onclick = closeDrawers;
+
+  // 网关
+  enableGateway();
+
+  // 人格：首次进入也按种子初始化
+  loadPersona(currentSeed);
+
+  // 从 URL hash 加载角色（分享链接）
+  if (!loadFromHash()) {
+    // 无 hash：随机初始角色
+    setSeed('');
+    faceOverrides = null;
+    regenerate();
+  } else {
+    regenerate();
+    syncAdvancedFaceUI();
+  }
+  greetCharacter();
+
+  // 启动动画
+  requestAnimationFrame(animate);
+
+  // 隐藏加载
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 600);
+
+  // 窗口大小：防抖，避免拖拽窗口时连续重建星空
+  let _rzTimer = 0;
+  const fullResize = () => {
+    resizeCanvas();
+    initStars();
+    if (particlesCanvas) {
+      pW = particlesCanvas.getBoundingClientRect().width;
+      pH = particlesCanvas.getBoundingClientRect().height;
+      particlesCanvas.width = pW * DPR;
+      particlesCanvas.height = pH * DPR;
+      particlesCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      initParticles();
+    }
+  };
+  window.onresize = () => {
+    clearTimeout(_rzTimer);
+    _rzTimer = setTimeout(fullResize, 120);
+    // 拉宽到桌面尺寸时，关闭残留的移动端抽屉与遮罩
+    if (window.innerWidth > 900) closeDrawers();
+  };
+  // 舞台自身尺寸变化（纯净模式/移动端地址栏）也要重设画布
+  if (typeof ResizeObserver !== 'undefined') {
+    const stageEl = document.getElementById('stage');
+    if (stageEl) {
+      let _roTimer = 0;
+      new ResizeObserver(() => {
+        clearTimeout(_roTimer);
+        _roTimer = setTimeout(() => resizeCanvas(), 80);
+      }).observe(stageEl);
+    }
+  }
+}
+
+// 启动
+init();
+
+// ============================================================
+//  自动化测试钩子（仅暴露给测试脚本，不改变正常运行行为）
+//  用途：视觉回归——冻结到固定时间点渲染，得到稳定可比的画布指纹
+// ============================================================
+if (typeof window !== 'undefined') {
+  window.__museTest = {
+    version: 'v3.2',
+    // 冻结渲染：指定时间点 + 种子 + 风格，渲染一帧
+    freeze: function (t, seed, styleId) {
+      __musePaused = true;   // 先暂停循环，避免渲染结果被下一帧覆盖
+      resizeCanvas();        // 规范画布尺寸，跨会话保持一致
+      if (seed) setSeed(seed);
+      if (styleId) {
+        const st = STYLES.find(s => s.id === styleId);
+        if (st) currentStyle = st;
+      }
+      faceOverrides = null;
+      regenerate();
+      animTime = (typeof t === 'number') ? t : 1.5;
+      // 固定表情/姿态输入，消除随机性
+      if (character) {
+        character.gazeX = 0.2; character.gazeY = -0.1;
+        character.mouthOpen = 0; character.targetMouthOpen = 0;
+        character.viseme = 0; character.bodyBreath = 0.5; character.bodySway = 0;
+        character.state = 'idle'; character.headTilt = 0;
+      }
+      head3D.yaw = 0; head3D.pitch = 0; head3D.roll = 0;
+      emotionPose.yaw = 0; emotionPose.pitch = 0;
+      emotionLight.a = 0;
+      mouse3D.x = 0; mouse3D.y = 0;
+      renderCharacter(character, animTime);
+      return true;
+    },
+    // 画布指纹：降采样到 40×50，量化到 16 级后做 FNV-1a
+    hashCanvas: function () {
+      const c = document.getElementById('avatarCanvas');
+      const g = c.getContext('2d');
+      const GW = 40, GH = 50;
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      let h = 2166136261;
+      for (let gy = 0; gy < GH; gy++) {
+        for (let gx = 0; gx < GW; gx++) {
+          const px = Math.floor((gx + 0.5) / GW * c.width);
+          const py = Math.floor((gy + 0.5) / GH * c.height);
+          const i = (py * c.width + px) * 4;
+          // 量化到 16 级，容忍抗锯齿微小差异
+          h ^= (d[i] >> 4); h = Math.imul(h, 16777619);
+          h ^= (d[i + 1] >> 4); h = Math.imul(h, 16777619);
+          h ^= (d[i + 2] >> 4); h = Math.imul(h, 16777619);
+          h ^= (d[i + 3] >> 6); h = Math.imul(h, 16777619);
+        }
+      }
+      return (h >>> 0).toString(16);
+    },
+    resume: function () { __musePaused = false; },
+    // 粗粒度签名：8×10 网格的平均色（抗 AA/字体渲染差异）
+    signature: function () {
+      const c = document.getElementById('avatarCanvas');
+      const g = c.getContext('2d');
+      const GW = 8, GH = 10;
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      const sig = [];
+      const cellW = c.width / GW, cellH = c.height / GH;
+      for (let gy = 0; gy < GH; gy++) {
+        for (let gx = 0; gx < GW; gx++) {
+          let r = 0, gg = 0, b = 0, n = 0;
+          const x0 = Math.floor(gx * cellW), y0 = Math.floor(gy * cellH);
+          const x1 = Math.floor((gx + 1) * cellW), y1 = Math.floor((gy + 1) * cellH);
+          const stepX = Math.max(1, Math.floor((x1 - x0) / 6));
+          const stepY = Math.max(1, Math.floor((y1 - y0) / 6));
+          for (let y = y0; y < y1; y += stepY) {
+            for (let x = x0; x < x1; x += stepX) {
+              const i = (y * c.width + x) * 4;
+              r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++;
+            }
+          }
+          sig.push(n ? [Math.round(r / n), Math.round(gg / n), Math.round(b / n)] : [0, 0, 0]);
+        }
+      }
+      return sig;
+    },
+    state: function () {
+      return { seed: currentSeed, style: currentStyle ? currentStyle.id : null };
+    },
+  };
+}
+</script>
+</main><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

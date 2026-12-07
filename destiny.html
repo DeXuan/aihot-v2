@@ -1,0 +1,2917 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>命途 · Destiny：一个个人生的文明兴衰 · AI 每日晨报</title>
+<style>
+:root{
+  --bg:#0b0e17; --bg2:#11151f; --panel:#141a28; --line:#232b3d;
+  --ink:#e6eaf2; --ink2:#94a3b8; --ink3:#64748b;
+  --gold:#fbbf24; --blue:#60a5fa; --green:#34d399; --pink:#f472b6; --red:#f87171; --purple:#c084fc;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:radial-gradient(1200px 800px at 70% -10%, #1a2138 0%, var(--bg) 55%);
+  color:var(--ink); line-height:1.6; overflow:hidden;
+}
+.app{display:flex;flex-direction:column;height:100vh}
+/* 顶栏 */
+.topbar{
+  display:flex;align-items:center;gap:14px;padding:10px 16px;
+  background:rgba(17,21,31,.85);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);z-index:20;flex-shrink:0;
+}
+.logo{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.logo .icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--gold),var(--pink));font-size:18px;box-shadow:0 2px 14px rgba(251,191,36,.3)}
+.logo b{font-size:16px;letter-spacing:.5px}
+.logo small{display:block;font-size:12px;color:var(--ink3);letter-spacing:2px}
+.hud{display:flex;gap:16px;flex-shrink:0;margin-left:6px}
+.hud .h{text-align:center}
+.hud .h b{display:block;font-size:15px;color:var(--gold);font-variant-numeric:tabular-nums}
+.hud .h span{font-size:12px;color:var(--ink3)}
+/* 时代更迭可视化：时代内进度条 + 切换闪烁 */
+.h-era{position:relative}
+.era-progress{width:52px;height:3px;background:rgba(255,255,255,.1);border-radius:2px;margin:3px auto 0;overflow:hidden}
+.era-progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),#f472b6);border-radius:2px;transition:width .3s}
+@keyframes eraFlash{0%{transform:scale(1.5);color:#f472b6}100%{transform:scale(1)}}
+.h-era.flash b{animation:eraFlash .8s ease}
+.h-era.flash{animation:eraFlash .8s ease}
+.controls{display:flex;gap:6px;margin-left:auto;flex-shrink:0}
+.btn{background:var(--panel);border:1px solid var(--line);color:var(--ink2);border-radius:9px;
+  padding:7px 13px;font-size:13px;cursor:pointer;font-family:inherit;transition:.15s}
+.btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn:active{transform:scale(.96)}
+.btn.playing{background:rgba(251,191,36,.15);border-color:var(--gold);color:var(--gold)}
+.btn.accent{background:linear-gradient(135deg,var(--gold),#f59e0b);color:#1a1405;border:none;font-weight:700}
+.ai-status{font-size:12px;color:var(--ink3);flex-shrink:0;padding:0 6px;white-space:nowrap}
+.ai-status.ok{color:var(--green)}
+.ai-status.thinking{color:var(--gold)}
+.ai-status.fallback{color:var(--ink2)}
+/* 主体 */
+.main{display:flex;flex:1;min-height:0}
+.stage-wrap{flex:1;position:relative;min-width:0}
+canvas{width:100%;height:100%;display:block;cursor:crosshair}
+.stage-hint{position:absolute;top:12px;left:50%;transform:translateX(-50%);color:var(--ink3);
+  font-size:12px;background:rgba(17,21,31,.7);padding:4px 12px;border-radius:99px;backdrop-filter:blur(8px);pointer-events:none}
+/* 左侧栏 */
+.side{
+  width:250px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--line);
+  overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px;
+}
+.side h3{font-size:12px;color:var(--ink3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}
+.dice{
+  background:linear-gradient(135deg,#1a2138,#141a28);border:1px solid var(--line);border-radius:14px;
+  padding:14px;text-align:center;position:relative;overflow:hidden;
+}
+.dice::after{content:'✨';position:absolute;right:8px;top:6px;font-size:18px;opacity:.4}
+.dice .d-icon{font-size:30px;margin-bottom:4px;display:block}
+.dice p{font-size:12px;color:var(--ink2);margin-bottom:8px}
+.dice .btn{width:100%}
+.era-row{display:flex;gap:4px;flex-wrap:wrap}
+.era-row .btn{flex:1;padding:5px 4px;font-size:12px}
+.era-row .btn.on{background:rgba(96,165,250,.15);border-color:var(--blue);color:var(--blue)}
+.intervene h3{margin-top:4px}
+.iv-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.iv{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px;text-align:center;
+  cursor:pointer;transition:.15s;font-family:inherit;color:var(--ink2);font-size:12px}
+.iv:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-1px)}
+.iv .i-ic{display:block;font-size:18px;margin-bottom:2px}
+.legend{margin-top:auto}
+.legend .lg{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink2);margin-bottom:4px}
+.legend .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+/* 右侧面板 */
+.panel{
+  width:290px;flex-shrink:0;background:var(--bg2);border-left:1px solid var(--line);
+  overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:14px;
+}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.sec h3{font-size:12px;color:var(--ink3);letter-spacing:1px;margin-bottom:8px}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.statgrid div{background:rgba(255,255,255,.03);border-radius:8px;padding:7px;text-align:center}
+.statgrid b{display:block;font-size:17px;color:var(--gold)}
+.statgrid span{font-size:12px;color:var(--ink3)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{background:rgba(255,255,255,.05);border-radius:6px;padding:3px 8px;font-size:12px;color:var(--ink2)}
+.tag-poor{background:rgba(156,163,175,.12);color:#9ca3af}
+.tag-common{background:rgba(96,165,250,.12);color:#60a5fa}
+.tag-mid{background:rgba(52,211,153,.12);color:#34d399}
+.tag-noble{background:rgba(251,191,36,.12);color:#fbbf24}
+.events{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow-y:auto}
+.ev{font-size:12px;color:var(--ink2);padding:4px 8px;border-left:2px solid var(--line);background:rgba(255,255,255,.02)}
+/* D11: 文明编年 */
+.chronicle{position:relative;background:rgba(255,255,255,.03);border-radius:8px;padding:8px}
+.chronicle svg{width:100%;height:64px;display:block}
+.chronicle-legend{display:flex;gap:12px;font-size:12px;color:var(--ink3);margin-top:4px}
+.lg-w{color:var(--gold)}.lg-b{color:var(--sky)}.lg-e{color:var(--pink)}
+.chronicle-meta{font-size:12px;color:var(--ink3);margin-top:3px;font-variant-numeric:tabular-nums}
+.ev-birth{border-color:var(--green)}.ev-death{border-color:var(--red)}
+.ev-marriage{border-color:var(--pink)}.ev-intervention{border-color:var(--gold)}.ev-fortune{border-color:var(--purple)}
+.muted{color:var(--ink3);font-size:12px}
+/* 人物 */
+.person-head{background:linear-gradient(135deg,#1a2138,#141a28)}
+.p-name{font-size:16px;font-weight:700}
+.p-name small{font-size:12px;color:var(--ink2);font-weight:400;margin-left:4px}
+.p-meta{font-size:12px;color:var(--ink2);margin-top:2px}
+.p-wealth{font-size:13px;color:var(--gold);margin-top:6px}
+.health{color:var(--green);margin-left:10px}
+.health.low{color:var(--red)}
+.verdict{margin-top:6px;font-size:13px;color:var(--purple)}
+.verdict-desc{font-size:12px;color:var(--ink3);margin-top:2px}
+.grade{display:inline-block;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:6px;
+  font-size:12px;font-weight:700;margin-right:6px;vertical-align:middle}
+.grade-S{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1405}
+.grade-A{background:rgba(52,211,153,.2);color:#34d399}
+.grade-B{background:rgba(96,165,250,.2);color:#60a5fa}
+.grade-C{background:rgba(148,163,184,.2);color:#94a3b8}
+.grade-D{background:rgba(248,113,113,.2);color:#f87171}
+.codex-head{font-size:12px;color:var(--ink3);margin-bottom:6px}
+.codex-progress{position:relative;height:8px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;margin-bottom:10px}
+.codex-progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),#f59e0b);border-radius:4px;transition:width .4s}
+.codex-progress-num{position:absolute;right:0;top:-15px;font-size:12px;color:var(--ink3)}
+.codex-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.codex-item{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:8px;padding:6px 8px;
+  display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
+.codex-item.locked{opacity:.45;filter:grayscale(.6)}
+.codex-ic{font-size:14px;flex-shrink:0}
+.codex-t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.codex-c{font-size:12px;color:var(--gold);flex-shrink:0}
+.bars{display:flex;flex-direction:column;gap:5px}
+.bar{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
+.bar span{width:28px;flex-shrink:0}
+.bar-track{flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:3px}
+.emos{display:flex;flex-wrap:wrap;gap:5px}
+.emo{background:rgba(255,255,255,.05);border-radius:6px;padding:3px 8px;font-size:12px;color:var(--ink2)}
+.rels{display:flex;flex-wrap:wrap;gap:5px}
+.rel{background:rgba(255,255,255,.05);border-radius:6px;padding:3px 8px;font-size:12px}
+.rel small{color:var(--ink3);margin-left:2px}
+.rel-友情{background:rgba(52,211,153,.1);color:#34d399}
+.rel-爱情{background:rgba(244,114,182,.1);color:#f472b6}
+.rel-asset{font-size:12px;color:var(--ink3);margin:6px 0;padding:4px 6px;background:rgba(255,255,255,.03);border-radius:6px}
+.rel-asset b{color:var(--accent);font-size:13px}
+/* D13: 关系网 & 脉搏 overlay */
+#relOverlay{position:fixed;inset:0;z-index:50;background:rgba(5,8,16,.78);display:none;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+#relOverlay.show{display:flex}
+#relOverlay .ro-box{position:relative;width:min(640px,94vw);max-height:88vh;overflow-y:auto;background:linear-gradient(160deg,#141a2e,#0a0f1c);border:1px solid rgba(120,180,255,.25);border-radius:14px;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+#relOverlay .ro-title{font-size:13px;letter-spacing:2px;color:var(--gold);margin-bottom:2px}
+#relOverlay .ro-sub{font-size:12px;color:var(--ink3);margin-bottom:10px}
+#relOverlay .ro-close{position:absolute;top:10px;right:14px;cursor:pointer;color:var(--ink3);font-size:18px}
+#relOverlay .ro-close:hover{color:var(--gold)}
+#relOverlay canvas{width:100%;display:block;border-radius:8px;background:rgba(255,255,255,.02)}
+#relOverlay .ro-legend{display:flex;gap:14px;font-size:12px;color:var(--ink3);margin-top:6px;flex-wrap:wrap}
+.ro-pulse-row{display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.ro-pulse-name{width:76px;flex-shrink:0;color:var(--ink)}
+.ro-pulse-type{width:34px;flex-shrink:0;font-size:12px}
+.ro-pulse-bar{flex:1;height:7px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}
+.ro-pulse-fill{height:100%;border-radius:4px;transition:width .3s}
+.rel-亲情{background:rgba(251,191,36,.1);color:#fbbf24}
+.rel-竞争{background:rgba(248,113,113,.1);color:#f87171}
+.biog{display:flex;flex-direction:column;gap:4px;max-height:230px;overflow-y:auto}
+.bio{font-size:12px;color:var(--ink2);padding:3px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.bio-age{color:var(--gold);font-weight:600;margin-right:6px;font-size:12px}
+/* D1: AI 人生传记 */
+.bioai{background:linear-gradient(135deg,rgba(251,191,36,.06),rgba(244,114,182,.05));border:1px solid rgba(251,191,36,.15);border-radius:10px;padding:10px}
+.bioai h3{display:flex;align-items:center;justify-content:space-between}
+.bioai-src{font-size:12px;color:var(--ink3);font-weight:400;letter-spacing:.5px}
+.bioai-text{font-size:12.5px;line-height:1.75;color:var(--ink);font-style:italic;letter-spacing:.2px}
+/* D3: 决策回放 */
+.sec-note{font-size:12px;color:var(--ink3);font-weight:400}
+.spark{position:relative;height:56px;background:rgba(255,255,255,.03);border-radius:8px;overflow:hidden;margin-bottom:8px}
+.spark svg{width:100%;height:100%}
+.sp-w{stroke:var(--gold);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.sp-h{stroke:var(--blue);stroke-width:1.2;vector-effect:non-scaling-stroke;opacity:.8}
+.spark-legend{position:absolute;top:4px;right:6px;display:flex;gap:8px;font-size:12px;color:var(--ink3)}
+.lg-w{color:var(--gold)}.lg-h{color:var(--blue)}
+.decisions{display:flex;flex-direction:column;gap:3px;max-height:170px;overflow-y:auto}
+.dec{display:flex;gap:8px;align-items:baseline;font-size:12px;padding:3px 6px;border-radius:6px;background:rgba(255,255,255,.02)}
+.dec-age{color:var(--ink3);font-size:12px;width:32px;flex-shrink:0}
+.dec-type{font-weight:600;flex-shrink:0;min-width:34px}
+.t-求学{color:var(--blue)}.t-工作{color:var(--green)}.t-创业{color:var(--gold)}.t-婚恋{color:var(--pink)}
+.t-生育{color:#c084fc}.t-迁徙{color:var(--sky)}.t-投资{color:#facc15}.t-冒险{color:#fb923c}
+.t-休养{color:#94a3b8}.t-社交{color:#4ade80}.t-无{color:#9ca3af}
+.dec-note{color:var(--ink3);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* D5: 人格雷达 + 完整生平时间线 */
+.radar-wrap{position:relative;max-width:190px;margin:0 auto}
+.radar{width:100%;height:auto;display:block}
+.radar-legend{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--ink3);white-space:nowrap}
+.tl{display:flex;gap:8px;font-size:12px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.tl-age{color:var(--ink3);font-size:12px;width:32px;flex-shrink:0;font-variant-numeric:tabular-nums}
+.tl-bio{color:var(--ink2)}
+.tl-dec{color:var(--gold)}
+.tl-mem{color:var(--purple);font-style:italic}
+/* T1: 时间预算 */
+.tacct{display:flex;flex-direction:column;gap:5px}
+.tacct-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2)}
+.tacct-name{width:28px;flex-shrink:0}
+.tacct-bar{flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.tacct-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:3px;transition:width .4s}
+.tacct-fill.over{background:linear-gradient(90deg,var(--red),#f59e0b)}
+.tacct-num{font-size:12px;color:var(--ink3);width:76px;text-align:right;font-variant-numeric:tabular-nums}
+.tacct-num small{opacity:.6}
+.tacct-verdict{font-size:12px;color:var(--ink3);margin-top:6px;line-height:1.5;border-top:1px solid rgba(255,255,255,.05);padding-top:6px}
+/* R1: 平行人生 */
+.rift-zone{display:flex;flex-direction:column;gap:8px}
+.rift-hint{font-size:12px;color:var(--ink3)}
+.rift-btns{display:flex;gap:5px;flex-wrap:wrap}
+.rift-btn{background:rgba(199,125,255,.08);border:1px solid rgba(199,125,255,.3);color:#c77dff;
+  border-radius:7px;padding:4px 9px;font-size:12px;cursor:pointer;font-family:inherit;transition:.15s}
+.rift-btn:hover{background:rgba(199,125,255,.18);border-color:#c77dff}
+.rift-out{font-size:12px;color:var(--ink2);line-height:1.6}
+.rift-out .rift-better{color:var(--green)}
+.rift-out .rift-worse{color:var(--red)}
+.rift-out .rift-cmp{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.rift-out .rift-col{flex:1;min-width:100px;background:rgba(255,255,255,.03);border-radius:6px;padding:5px 7px}
+.rift-out .rift-col b{display:block;font-size:12px;color:var(--ink)}
+.rift-out .rift-col span{font-size:12px;color:var(--ink3)}
+/* A2: 时代论辩 */
+.ag-args{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.ag-arg{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:9px 11px}
+.ag-arg-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.ag-side{font-size:12px;font-weight:700;padding:1px 7px;border-radius:8px}
+.ag-side.pro{background:rgba(52,211,153,.14);color:#34d399}
+.ag-side.con{background:rgba(248,113,113,.14);color:#f87171}
+.ag-label{font-size:12px;padding:1px 7px;border-radius:8px;color:var(--ink3);background:rgba(255,255,255,.05)}
+.ag-l-IN{color:#34d399}.ag-l-OUT{color:#f87171}.ag-l-UNDEC{color:#f0c274}
+.ag-text{font-size:12.5px;color:var(--ink);line-height:1.6}
+.ag-atk{font-size:12px;color:var(--ink3);margin-top:4px}
+.ag-verdict{font-size:13px;font-weight:700;color:var(--gold);margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)}
+.ag-note{font-size:12px;color:var(--ink3);margin-top:6px;line-height:1.5}
+/* D6: 家族树 */
+.famtree{display:flex;flex-direction:column;gap:8px}
+.fm-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.fm-row.fm-parents{opacity:.75}
+.fm-row.fm-children{opacity:.9}
+.fm{display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:5px 9px;min-width:58px}
+.fm.self{border-color:var(--gold);background:rgba(251,191,36,.08)}
+.fm.dead{opacity:.5}
+.fm-n{font-size:12px;font-weight:600;color:var(--ink)}
+.fm-m{font-size:12px;color:var(--ink3)}
+.fm-g{font-size:12px;font-weight:700;margin-top:2px}
+.fm-g.g-S{color:var(--gold)}.fm-g.g-A{color:#f472b6}.fm-g.g-B{color:#38bdf8}.fm-g.g-C{color:#94a3b8}.fm-g.g-D{color:#f87171}
+.fm-child{display:flex;flex-direction:column;align-items:center;gap:2px}
+.fm-grand{font-size:12px;color:var(--ink3)}
+/* 底部 */
+.bottombar{background:var(--bg2);border-top:1px solid var(--line);flex-shrink:0;height:110px;display:flex}
+.feed{flex:1;overflow-y:auto;padding:8px 14px;font-size:12px}
+.feed-item{padding:2px 0;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed-item .ft{color:var(--ink3);margin-right:8px;font-variant-numeric:tabular-nums}
+.type-birth{color:var(--green)}.type-death{color:var(--red)}
+.type-marriage{color:var(--pink)}.type-intervention{color:var(--gold)}.type-fortune{color:var(--purple)}
+.type-debate{color:#c77dff}.type-crisis{color:#f59e0b}
+.chart-panel{width:300px;flex-shrink:0;border-left:1px solid var(--line);padding:8px 10px;display:flex;flex-direction:column}
+.chart-panel h4{font-size:12px;color:var(--ink3);letter-spacing:1px;margin-bottom:4px}
+.chart-panel canvas{flex:1;min-height:0}
+/* toast */
+#toast{position:fixed;bottom:130px;left:50%;transform:translateX(-50%) translateY(20px);background:#1e2740;
+  color:var(--ink);padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:99;border:1px solid var(--line)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* 滚动条 */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+::-webkit-scrollbar-track{background:transparent}
+/* 响应式 */
+@media(max-width:900px){
+  .side{width:200px}
+  .panel{width:250px}
+  .hud{gap:10px}
+  .hud .h b{font-size:13px}
+}
+@media(max-width:680px){
+  .app{flex-direction:column}
+  .side{width:100%;flex-direction:row;overflow-x:auto;order:2;border-right:none;border-top:1px solid var(--line);padding:8px}
+  .panel{width:100%;order:3;border-left:none;border-top:1px solid var(--line);max-height:40vh}
+  .main{flex-direction:column}
+  .stage-wrap{min-height:50vh;order:1}
+  .bottombar{display:none}
+  .hud{display:none}
+}
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/destiny.html"><meta name="description" content="命途 · Destiny：一个个人生的文明兴衰 · AI 每日晨报"><meta property="og:title" content="命途 · Destiny：一个个人生的文明兴衰 · AI 每日晨报"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/destiny.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="命途 · Destiny：一个个人生的文明兴衰 · AI 每日晨报"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "命途 · Destiny：一个个人生的文明兴衰 · AI 每日晨报", "description": "命途 · Destiny：一个个人生的文明兴衰 · AI 每日晨报", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/destiny.html", "url": "https://恭喜发财888.cn:9006/web/destiny.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"></head>
+<body><main style="display:contents">
+<div class="app">
+  <!-- 顶栏 -->
+  <div class="topbar">
+    <div class="logo">
+      <div class="icon">🎲</div>
+      <div><b>命途 · Destiny</b><small>AI 人生剧场</small></div>
+    </div>
+    <div class="hud">
+      <div class="h"><b id="hud-year">0</b><span>纪年</span></div>
+      <div class="h"><b id="hud-pop">0</b><span>在世</span></div>
+      <div class="h"><b id="hud-wealth">0</b><span>人均财富</span></div>
+      <div class="h"><b id="hud-gen">1</b><span>世代</span></div>
+      <div class="h h-era"><b id="hud-era">近代</b><span>时代</span>
+        <div class="era-progress"><div class="era-progress-fill" id="hud-era-fill"></div></div>
+      </div>
+    </div>
+    <div class="ai-status" id="ai-status">AI 引擎待命</div>
+    <div class="controls">
+      <button class="btn" id="btn-roll">🎲 投骰</button>
+      <button class="btn" id="btn-step">⏭ 一步</button>
+      <button class="btn playing" id="btn-play">⏸ 暂停</button>
+      <button class="btn" id="btn-fast">⏩ 1×</button>
+    </div>
+  </div>
+
+  <!-- 主体 -->
+  <div class="main">
+    <!-- 左侧栏 -->
+    <div class="side">
+      <div class="dice">
+        <span class="d-icon">🎲</span>
+        <p>投下命运骰子，一个新的人生降临于世</p>
+        <button class="btn accent" id="btn-roll-2">投下命运骰子</button>
+      </div>
+      <div class="era-row">
+        <button class="btn on" data-era="古代">古代</button>
+        <button class="btn" data-era="近代">近代</button>
+        <button class="btn" data-era="现代">现代</button>
+        <button class="btn" data-era="未来">未来</button>
+      </div>
+      <div class="intervene">
+        <h3>命运之手（干预）</h3>
+        <div class="iv-grid">
+          <button class="iv" data-intervene="丰收"><span class="i-ic">🌾</span>丰收</button>
+          <button class="iv" data-intervene="瘟疫"><span class="i-ic">💀</span>瘟疫</button>
+          <button class="iv" data-intervene="机遇"><span class="i-ic">✨</span>机遇</button>
+          <button class="iv" data-intervene="变革"><span class="i-ic">🔥</span>变革</button>
+        </div>
+      </div>
+      <div class="intervene">
+        <h3>观察</h3>
+        <div class="iv-grid">
+          <button class="iv" id="btn-relweb"><span class="i-ic">🕸️</span>关系网</button>
+          <button class="iv" id="btn-relpulse"><span class="i-ic">💓</span>关系脉搏</button>
+          <button class="iv" id="btn-debate"><span class="i-ic">⚖️</span>时代论辩</button>
+        </div>
+      </div>
+      <div class="legend">
+        <h3>图例</h3>
+        <div class="lg"><span class="dot" style="background:#9ca3af"></span>贫民</div>
+        <div class="lg"><span class="dot" style="background:#60a5fa"></span>平民</div>
+        <div class="lg"><span class="dot" style="background:#34d399"></span>中产</div>
+        <div class="lg"><span class="dot" style="background:#fbbf24"></span>贵族</div>
+        <div class="lg" style="margin-top:6px;color:var(--ink3);font-size:12px">节点大小∝财富 · 连线=羁绊</div>
+      </div>
+    </div>
+
+    <!-- 舞台 -->
+    <div class="stage-wrap">
+      <canvas id="stage"></canvas>
+      <div class="stage-hint">点击「人」看其一生 · 拖拽可挪动 · 空格暂停/播放</div>
+    </div>
+
+    <!-- 右侧面板 -->
+    <div class="panel" id="panel"></div>
+  </div>
+
+  <!-- 底部 -->
+  <div class="bottombar">
+    <div class="feed" id="feed"></div>
+    <div class="chart-panel">
+      <h4>人口 · 财富曲线</h4>
+      <canvas id="chart"></canvas>
+    </div>
+  </div>
+</div>
+<!-- D13: 关系网 & 关系脉搏 overlay -->
+<div id="relOverlay"></div>
+
+<script>
+// ============================================================
+// 命途 Destiny —— 核心引擎（纯逻辑，无 DOM 依赖，可在 node 测试）
+// ============================================================
+'use strict';
+
+// ---------- 工具 ----------
+function mulberry32(seed){
+  let a = seed >>> 0;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function clamp(v, lo, hi){ return v < lo ? lo : (v > hi ? hi : v); }
+function randRange(rng, lo, hi){ return lo + rng() * (hi - lo); }
+function randInt(rng, lo, hi){ return Math.floor(randRange(rng, lo, hi + 1)); }
+function pick(rng, arr){ return arr[Math.floor(rng() * arr.length)]; }
+function uid(){ return 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function weightedPick(rng, items){ // items: [{k, w}]
+  let tot = 0; for (const it of items) tot += it.w;
+  let r = rng() * tot;
+  for (const it of items){ r -= it.w; if (r <= 0) return it.k; }
+  return items[items.length - 1].k;
+}
+
+// ---------- 常量 ----------
+const ERAS = ['古代', '近代', '现代', '未来'];
+const CLASSES = ['贫民', '平民', '中产', '贵族'];
+const GENDERS = ['male', 'female'];
+const SURNAMES = ['李','王','张','刘','陈','杨','赵','黄','周','吴','徐','孙','马','朱','胡','郭','何','林','罗','郑','梁','谢','宋','唐','许','韩','冯','邓','曹','彭','萧','蔡','潘','田','董','袁','于','蒋','余','叶','杜','苏','魏','程','吕','丁','任','沈','姚','卢','姜','崔','钟','谭','陆','汪','范','金','石','廖','贾','夏','韦','傅','方','白','邹','孟','熊','秦','邱','江','尹','薛','闫','段','雷','侯','龙','史','陶','黎','贺','顾','毛','郝','龚','邵','万','钱','严','覃','武','戴','莫','孔','向','汤'];
+const GIVEN_M = ['伟','芳','娜','敏','静','丽','强','磊','军','洋','勇','艳','杰','娟','涛','明','超','秀','霞','平','刚','桂','英','华','玉','红','梅','鑫','波','斌','宇','浩','凯','旭','晨','阳','博','睿','泽','宸','煜','轩','然','桐','霖','沐','清','澜','安','宁','逸','风','云','山','海','川','松','柏','竹','梅','兰','菊','莲'];
+const GIVEN_F = ['婷','雪','琳','菲','颖','慧','颖','瑶','晶','丹','露','欣','悦','蕾','薇','璇','妍','琦','璐','琪','萌','怡','佳','倩','仪','彤','萱','晴','雯','洁','淑','慧','珠','翠','云','霞','萍','蓉','燕','菊','红','梅','兰','竹','莲','荷','月','星','霜','露','雨','虹','云','雪','凤','凰','蝶','莺'];
+const DECISIONS = ['求学','工作','创业','婚恋','生育','迁徙','投资','冒险','休养','社交','无'];
+
+// ---------- 性格/技能预设 ----------
+function rollPersonality(rng){
+  // 五维性格，每维 0-100，围绕 50 正态分布
+  const dims = ['乐观','谨慎','野心','浪漫','务实'];
+  const p = {};
+  for (const d of dims) p[d] = clamp(Math.round(randRange(rng, 20, 80)), 0, 100);
+  return p;
+}
+function rollSkills(rng){
+  return { 智识: randInt(rng,20,70), 体魄: randInt(rng,20,70), 魅力: randInt(rng,20,70), 技艺: randInt(rng,20,70) };
+}
+
+// ---------- 人物生成 ----------
+function createPerson(rng, opts){
+  opts = opts || {};
+  const era = opts.era || pick(rng, ERAS);
+  const class_ = opts.class_ || weightedPick(rng, [
+    { k:'贫民', w:3 }, { k:'平民', w:4 }, { k:'中产', w:2 }, { k:'贵族', w:1 }
+  ]);
+  const gender = opts.gender || pick(rng, GENDERS);
+  const name = opts.name || (pick(rng, SURNAMES) + (gender === 'male' ? pick(rng, GIVEN_M) : pick(rng, GIVEN_F)));
+  const classWealth = { '贫民': 30, '平民': 80, '中产': 200, '贵族': 500 };
+  const p = {
+    id: opts.id || uid(),
+    name, gender,
+    era,
+    class_,
+    bornAge: opts.bornAge !== undefined ? opts.bornAge : 0,
+    age: opts.age !== undefined ? opts.age : randInt(rng, 16, 30),
+    alive: true,
+    wealth: opts.wealth !== undefined ? opts.wealth : Math.round(classWealth[class_] * randRange(rng, 0.5, 1.5)),
+    health: opts.health !== undefined ? opts.health : randInt(rng, 60, 95),
+    skills: opts.skills || rollSkills(rng),
+    personality: opts.personality || rollPersonality(rng),
+    emotion: { 满足: 50, 希望: 50, 焦虑: 10, 孤独: 30, 爱: 0 },
+    memory: [],
+    relations: {},
+    spouse: null,
+    parents: opts.parents || [],
+    children: [],
+    biography: [],
+    pos: { x: 0, y: 0 },
+    vx: 0, vy: 0,
+    lastDecision: '无',
+    lastNote: '',
+    lifetimeWealth: [],
+    decisions: [],   // D3: 决策回放快照
+    timeAccounts: { '成长': 0, '创造': 0, '羁绊': 0, '休养': 0 }, // T1: 时间账户
+    timeTotal: 0,    // T1: 一生累计已支取小时
+    generation: opts.generation || 0,
+  };
+  p.emotion.孤独 = clamp(80 - p.personality.乐观, 0, 100);
+  return p;
+}
+
+// ---------- 决策引擎（降级：性格矩阵） ----------
+function ruleDecision(p, rng){
+  const pers = p.personality;
+  const weight = {
+    '求学': 30 + pers.谨慎 * 0.4 + (p.age < 22 ? 40 : 0),
+    '工作': 50 + pers.务实 * 0.5 + (p.wealth < 150 ? 30 : 0),
+    '创业': pers.野心 * 0.6 + pers.乐观 * 0.2 - pers.谨慎 * 0.2,
+    '婚恋': pers.浪漫 * 0.5 + (p.spouse ? -60 : 20) + (p.age > 22 && p.age < 45 ? 30 : 0),
+    '生育': (p.spouse ? 30 : -100) + pers.浪漫 * 0.2 + (p.children.length < 3 ? 20 : -30),
+    '迁徙': pers.野心 * 0.3 + (p.wealth < 80 ? 20 : 0) + (p.age < 35 ? 15 : 0),
+    '投资': pers.野心 * 0.4 + pers.务实 * 0.2 + (p.wealth > 200 ? 30 : 0),
+    '冒险': pers.乐观 * 0.5 - pers.谨慎 * 0.4 + (p.age < 30 ? 20 : 0),
+    '休养': (100 - p.health) * 0.8 + (p.age > 50 ? 30 : 0),
+    '社交': pers.乐观 * 0.3 + p.emotion.孤独 * 0.3,
+    '无': 5,
+  };
+  // T1: 时间预算漂移——亏欠已久的账户获得权重补偿，暮年侧重羁绊/休养
+  try {
+    const tb = timeDecisionBias(p);
+    if (tb && tb.bias){
+      for (const k in tb.bias) if (weight[k] !== undefined) weight[k] += tb.bias[k];
+    }
+    p._timeAuditCache = tb.audit;   // 缓存供面板渲染
+    p._lifeLeftCache = tb.left;
+  } catch(e){ /* 时间引擎异常不影响决策 */ }
+  // A1: 时代议题裁决反哺——正方胜守成、反方胜求变，倾向写入 _eraBias
+  if (p._eraBias){
+    for (const k in p._eraBias) if (weight[k] !== undefined) weight[k] += p._eraBias[k];
+    p._eraBias = null;   // 一次性风向，消费即散
+  }
+  const items = Object.keys(weight).map(k => ({ k, w: Math.max(0.01, weight[k]) }));
+  const d = weightedPick(rng, items);
+  return { id: p.id, decision: d, intensity: clamp(0.3 + rng() * 0.5, 0, 1), note: '' };
+}
+
+// ---------- 应用决策（演化层核心）----------
+function applyDecision(p, d, world, rng, note){
+  p.lastDecision = d.decision;
+  p.lastNote = note || d.note || '';
+  // T1: 记录时间支取
+  const _ta = spendTime(p, d.decision);
+  p.lastTimeAccount = _ta.acct;
+  p.lastTimeHours = _ta.hours;
+  // D3: 决策回放快照（含决策后状态）
+  if (!p.decisions) p.decisions = [];
+  p.decisions.push({
+    age: p.age, decision: d.decision, intensity: d.intensity || 0,
+    note: p.lastNote,
+    wealth: p.wealth, health: Math.round(p.health), kids: p.children.length,
+    skills: Object.assign({}, p.skills),
+    emotion: Object.assign({}, p.emotion),
+  });
+  if (p.decisions.length > 60) p.decisions.splice(0, p.decisions.length - 60);
+  const eff = d.intensity !== undefined ? d.intensity : 0.6;
+  const biog = (text, weight) => p.biography.push({ age: p.age, text, weight: weight || 0 });
+  const mem = (type, text, impact) => {
+    p.memory.unshift({ t: world.time, type, text, impact: impact || 0 });
+    if (p.memory.length > 20) p.memory.length = 20;
+  };
+  switch (d.decision){
+    case '求学':
+      p.skills.智识 += Math.round(3 * eff); p.wealth -= Math.round(10 * eff);
+      if (rng() < 0.5) { p.emotion.希望 += 8; biog('求学深造，智识精进', 0.4); }
+      break;
+    case '工作':
+      p.wealth += Math.round(randRange(rng, 10, 40) * eff * (1 + p.skills.技艺 / 150));
+      p.skills.技艺 += Math.round(2 * eff);
+      p.emotion.满足 += 5; p.emotion.焦虑 = Math.max(0, p.emotion.焦虑 - 5);
+      if (rng() < 0.4) biog('辛勤工作，技艺渐长', 0.3);
+      break;
+    case '创业':
+      p.wealth += Math.round(randRange(rng, -50, 120) * eff);
+      if (p.wealth < 0) p.wealth = 0;
+      p.emotion.焦虑 += 15; p.emotion.希望 += (rng() < 0.5 ? 15 : -10);
+      biog('创业搏浪，' + (p.wealth > 150 ? '小有所成' : '几经波折'), 0.8);
+      break;
+    case '婚恋':
+      if (!p.spouse && p.age > 18){
+        // 找对象：优先已有高关系异性
+        const partner = findPartner(p, world);
+        if (partner){ marry(p, partner, world, rng); }
+        else { p.emotion.孤独 += 5; if (rng() < 0.3) biog('寻觅良缘未果', 0.2); }
+      }
+      break;
+    case '生育':
+      // 生育冷却：每对夫妇至少间隔 2 年（用最近一次生育年龄判断）
+      const lastBirthAge = p.biography.filter(b => /喜得/.test(b.text)).slice(-1)[0]?.age || -100;
+      const aliveCount = world.people.filter(x => x.alive).length;
+      const capacityOK = aliveCount < (world.config.maxPeople || 300) * 0.85;
+      if (p.spouse && p.children.length < 4 && p.age > 18 && p.age < 48 && p.health > 50
+          && p.age - lastBirthAge >= 2 && capacityOK && p.wealth > 40){
+        const child = createPerson(rng, { parents:[p.id, p.spouse], generation: p.generation + 1, era: world.era });
+        child.bornAge = p.age;
+        child.wealth = Math.round(p.wealth * 0.1);
+        p.children.push(child.id);
+        const sp = findById(world, p.spouse);
+        if (sp) sp.children.push(child.id);
+        world.people.push(child);
+        p.emotion.满足 += 15; p.emotion.爱 += 10;
+        p.emotion.焦虑 += 5;
+        biog('喜得' + (child.gender==='male'?'子':'女') + '「' + child.name + '」', 1);
+        if (sp) sp.biography.push({ age: sp.age, text: '喜得' + (child.gender==='male'?'子':'女') + '「' + child.name + '」', weight: 1 });
+        world.events.push({ t: world.time, type: 'birth', text: child.name + ' 出生（' + p.name + '家）', person: child.id });
+        mem('birth', child.name + ' 出生', 0.5);
+      } else if (!p.spouse && rng() < 0.5){
+        biog('渴望家庭，尚无良配', 0.2);
+      }
+      break;
+    case '迁徙':
+      p.era = pick(rng, ERAS); // 简化：迁徙改变环境感知
+      p.emotion.焦虑 += 10; p.emotion.孤独 += 5;
+      if (rng() < 0.6) biog('背井离乡，远赴' + p.era, 0.5);
+      mem('migrate', '迁徙至' + p.era, 0.3);
+      break;
+    case '投资':
+      const gain = Math.round(randRange(rng, -40, 80) * eff);
+      p.wealth += gain;
+      p.emotion.焦虑 += (gain < 0 ? 20 : -10);
+      if (rng() < 0.5) biog('投资' + (gain >= 0 ? '获利' : '失利') + (gain >= 0 ? '，' + gain : '，-' + Math.abs(gain)), 0.6);
+      break;
+    case '冒险':
+      p.wealth += Math.round(randRange(rng, -30, 100) * eff);
+      p.health -= Math.round(randRange(rng, 0, 10) * eff);
+      p.skills.体魄 += Math.round(2 * eff);
+      p.emotion.希望 += 12;
+      if (rng() < 0.5) biog('冒险远行，' + (p.wealth > 100 ? '满载而归' : '铩羽而归'), 0.7);
+      break;
+    case '休养':
+      p.health += Math.round(randRange(rng, 3, 12) * eff);
+      p.emotion.满足 += 10; p.emotion.焦虑 -= 5;
+      if (rng() < 0.3) biog('静心休养，身体渐愈', 0.2);
+      break;
+    case '社交':
+      const friend = findFriend(p, world);
+      p.emotion.孤独 -= 10; p.emotion.满足 += 6;
+      if (friend){
+        // D12: 社交刷新关系保温（lastContact），而非只加强度
+        if (p.relations[friend.id]) { p.relations[friend.id].strength = clamp((p.relations[friend.id].strength||0.3)+0.08,0,1); relTouch(p, friend.id, 0, world.time); }
+        else { p.relations[friend.id] = { type:'友情', strength: clamp(0.3 + 0.1,0,1), lastContact: world.time }; }
+        if (friend.relations[p.id]) relTouch(friend, p.id, 0.03, world.time);   // 双向保温
+      }
+      if (rng() < 0.3) biog('广交挚友', 0.3);
+      break;
+    default:
+      break;
+  }
+  // 情绪衰减与更新
+  p.emotion.满足 = clamp(p.emotion.满足 + randRange(rng,-3,3), 0, 100);
+  p.emotion.希望 = clamp(p.emotion.希望 + randRange(rng,-3,3), 0, 100);
+  p.emotion.焦虑 = clamp(p.emotion.焦虑 + randRange(rng,-2,4), 0, 100);
+  p.emotion.孤独 = clamp(p.emotion.孤独 + randRange(rng,-3,3), 0, 100);
+  p.emotion.爱 = clamp(p.emotion.爱 + (p.spouse ? 1 : -1), 0, 100);
+  // 财富记录
+  p.lifetimeWealth.push({ t: world.time, v: p.wealth });
+  if (p.lifetimeWealth.length > 500) p.lifetimeWealth.splice(0, p.lifetimeWealth.length - 500);
+}
+
+function findPartner(p, world){
+  // 找最高关系的异性且非近亲（D12: 用衰减后强度）
+  let best = null, bestS = -1;
+  for (const rid in p.relations){
+    if (p.relations[rid].type === '爱情' || p.relations[rid].type === '友情'){
+      const o = findById(world, rid);
+      if (o && o.alive && o.gender !== p.gender && !o.spouse && o.age > 16){
+        const s = relStrength(p.relations[rid], world.time);
+        if (s > bestS){ bestS = s; best = o; }
+      }
+    }
+  }
+  // 若没有强关系，随机找异性
+  if (!best){
+    const cands = world.people.filter(o => o.alive && o.gender !== p.gender && !o.spouse && o.age > 16 && o.id !== p.id && Math.abs(o.age - p.age) < 10);
+    if (cands.length && Math.random() < 0.3) best = cands[Math.floor(Math.random() * cands.length)];
+  }
+  return best;
+}
+function findFriend(p, world){
+  const cands = world.people.filter(o => o.alive && o.id !== p.id && Math.abs(o.age - p.age) < 8);
+  if (!cands.length) return null;
+  return cands[Math.floor(Math.random() * cands.length)];
+}
+function findById(world, id){
+  return world.people.find(x => x.id === id) || null;
+}
+
+/* ===== D12: 关系系统升级（移植 CHORD 弦 引擎）=====
+   - 关系衰减：half-life decay（亲情长、友情短），社交/同区域事件刷新 lastContact
+   - 承重墙 SPOF：族长死亡 → 家族失联人数 → 触发"家族分崩"事件
+   - 关系资产：度×结构洞×聚类 → 人物面板资产分 */
+const REL_HALF_LIFE = { '亲情': 60, '爱情': 50, '友情': 25, '竞争': 20 };   // 半衰期（年）
+const REL_MIN = 0.05;
+// 关系当前强度（衰减后）。rel: {type, strength, lastContact}；lastContact 缺省为世界起始
+function relStrength(rel, worldTime){
+  const base = rel.strength || 0.3;
+  if (rel.lastContact === undefined) return base;
+  const years = Math.max(0, (worldTime || 0) - rel.lastContact);
+  const half = REL_HALF_LIFE[rel.type] || 30;
+  return clamp(base * Math.pow(0.5, years / half), 0, 1);
+}
+// 刷新关系（社交/互动时调用）
+function relTouch(p, otherId, gain, worldTime){
+  const rel = p.relations[otherId];
+  if (!rel) return;
+  rel.strength = clamp((rel.strength || 0.3) + (gain || 0.05), 0, 1);
+  rel.lastContact = worldTime;
+}
+// 活跃关系邻接（衰减后 strength >= REL_MIN 才入图）
+function relAdjacency(people, worldTime){
+  const adj = new Map();
+  people.forEach(p => adj.set(p.id, []));
+  const aliveIds = new Set(people.filter(p=>p.alive).map(p=>p.id));
+  for (const p of people){
+    if (!p.alive) continue;
+    for (const rid in p.relations){
+      const s = relStrength(p.relations[rid], worldTime);
+      if (s < REL_MIN) continue;
+      if (!aliveIds.has(rid)) continue;
+      if (!adj.has(rid)) continue;
+      adj.get(p.id).push({ to: rid, w: s });
+      adj.get(rid).push({ to: p.id, w: s });
+    }
+  }
+  return adj;
+}
+// 承重墙 SPOF：移除 target 后，活人网络分崩出的失联人数（超出最大连通分量者）
+function relSpofLoss(people, worldTime, targetId){
+  const alive = people.filter(p => p.alive && p.id !== targetId);
+  if (alive.length < 2) return 0;
+  const parent = new Map(alive.map(p => [p.id, p.id]));
+  const find = x => { let y = x; while (parent.get(y) !== y){ parent.set(y, parent.get(parent.get(y))); y = parent.get(y); } return y; };
+  const union = (a,b) => { const ra=find(a), rb=find(b); if (ra!==rb) parent.set(ra, rb); };
+  for (const p of alive){
+    for (const rid in p.relations){
+      if (rid === targetId) continue;
+      const s = relStrength(p.relations[rid], worldTime);
+      if (s < REL_MIN) continue;
+      if (!parent.has(rid)) continue;
+      union(p.id, rid);
+    }
+  }
+  const compSize = new Map();
+  alive.forEach(p => { const r = find(p.id); compSize.set(r, (compSize.get(r)||0)+1); });
+  let maxComp = 0; compSize.forEach(v => { if (v > maxComp) maxComp = v; });
+  // 失联 = 存活但不在最大分量里
+  return alive.length - maxComp;
+}
+// 关系资产（度中心性 × 结构洞加成），CHORD assetScore 简化版
+function relAssetScore(p, people, worldTime){
+  const adj = relAdjacency(people, worldTime);
+  const nbrs = adj.get(p.id) || [];
+  const deg = nbrs.reduce((a,e)=>a+e.w, 0);
+  let holes = 0;
+  if (nbrs.length >= 2){
+    const ids = nbrs.map(e=>e.to);
+    let pairs = 0, edges = 0;
+    for (let i=0;i<ids.length;i++) for (let j=i+1;j<ids.length;j++){
+      pairs++;
+      const li = adj.get(ids[i]) || [];
+      if (li.some(e=>e.to===ids[j])) edges++;
+    }
+    holes = pairs ? 1 - edges/pairs : 0;
+  }
+  return { deg: Math.round(deg*10)/10, holes: Math.round(holes*100)/100, asset: Math.round(deg * (1 + 0.6*holes) * 10)/10 };
+}
+/* ===== T1: 时间预算引擎（移植 TEMPO 时间流）=====
+   核心洞察：生命是稀缺可预算资产。NPC 与人一样，先算清剩余，再决定这一年花在哪。
+   - lifeLeft：剩余年限 / 已耗百分比（基准寿命由健康与性格共同决定）
+   - weeklyBudget：每年可支配「时间筹码」（168 − 生理刚需 − 社会劳动）
+   - 四大时间账户：成长 / 创造 / 羁绊 / 休养，决策即支取，逐年审计
+   - 决策权重随生命阶段漂移：年轻多成长，壮年多创造，暮年多重羁绊与休养
+   全部纯函数，无 DOM，可单测。
+*/
+const LIFE_EXPECTANCY_BASE = 72;                    // 基准寿命（年）
+const TIME_ACCOUNTS = ['成长', '创造', '羁绊', '休养']; // 四大时间账户
+// 每项决策支取的时间账户与年消耗（小时/年，示意值）
+const DEC_TIME_ACCOUNT = {
+  '求学': '成长', '工作': '创造', '创业': '创造', '婚恋': '羁绊',
+  '生育': '羁绊', '迁徙': '创造', '投资': '创造', '冒险': '成长',
+  '休养': '休养', '社交': '羁绊', '无': '休养',
+};
+const DEC_TIME_HOURS = {
+  '求学': 900, '工作': 1100, '创业': 1300, '婚恋': 500, '生育': 800,
+  '迁徙': 600, '投资': 300, '冒险': 700, '休养': 1200, '社交': 600, '无': 200,
+};
+// 生命阶段 → 各账户的目标年配额（小时/年，合计约等于年度预算）
+const STAGE_QUOTA = {
+  '少年': { '成长': 900, '创造': 300, '羁绊': 500, '休养': 700 },
+  '青年': { '成长': 700, '创造': 800, '羁绊': 500, '休养': 600 },
+  '壮年': { '成长': 400, '创造': 1000, '羁绊': 600, '休养': 500 },
+  '暮年': { '成长': 300, '创造': 500, '羁绊': 800, '休养': 800 },
+};
+
+// 剩余寿命：已耗 / 剩余 / 已耗百分比（诚实倒数，不拍脑袋）
+function lifeLeft(p){
+  const lifespan = LIFE_EXPECTANCY_BASE + Math.round((p.personality.乐观 - 50) * 0.3)
+    + Math.round((p.health - 60) * 0.15);
+  const total = Math.max(1, lifespan);
+  const used = clamp(p.age, 0, total);
+  return { total, used, left: Math.max(0, total - used), pctUsed: used / total };
+}
+// 生命阶段标签
+function lifeStageOf(p){
+  if (p.age < 18) return '少年';
+  if (p.age < 35) return '青年';
+  if (p.age < 55) return '壮年';
+  return '暮年';
+}
+// 年度时间预算：168h/周 × 52 − 生理刚需（睡眠+基线休养）− 社会劳动（阶层决定）
+function yearlyBudget(p){
+  const sleepNeed = clamp(8 - Math.round((p.health - 60) / 20), 6, 9); // 健康差睡得多
+  const physiology = sleepNeed * 7 * 52;                               // 睡眠刚需
+  const labor = { '贫民': 2600, '平民': 2300, '中产': 2000, '贵族': 1200 }[p.class_] || 2200;
+  return clamp(168 * 52 - physiology - labor, 800, 4000);
+}
+// 初始化时间账户（createPerson 时调用）
+function initTimeAccounts(p){
+  if (p.timeAccounts) return p;
+  p.timeAccounts = { '成长': 0, '创造': 0, '羁绊': 0, '休养': 0 };
+  p.timeTotal = 0; // 一生累计已支取小时
+  return p;
+}
+// 支取时间：决策发生时计入账户
+function spendTime(p, decision){
+  initTimeAccounts(p);
+  const acct = DEC_TIME_ACCOUNT[decision] || '休养';
+  const hours = DEC_TIME_HOURS[decision] || 300;
+  p.timeAccounts[acct] += hours;
+  p.timeTotal += hours;
+  return { acct, hours };
+}
+// 时间审计：各账户占比 vs 该生命阶段的目标配额 → 偏差最大的账户即「被亏待的维度」
+function timeAudit(p){
+  initTimeAccounts(p);
+  const stage = lifeStageOf(p);
+  const quota = STAGE_QUOTA[stage];
+  const years = Math.max(1, p.age - 15); // 从 15 岁起算有意识的时间支配
+  const perYear = { '成长': 0, '创造': 0, '羁绊': 0, '休养': 0 };
+  for (const k of TIME_ACCOUNTS) perYear[k] = p.timeAccounts[k] / years;
+  let worst = '休养', worstGap = -1, total = 0;
+  for (const k of TIME_ACCOUNTS){
+    const gap = Math.max(0, quota[k] - perYear[k]); // 亏欠量（正数 = 还欠多少 h/年）
+    if (gap > worstGap){ worstGap = gap; worst = k; }
+    total += perYear[k];
+  }
+  // worstGap 不会是 -1（至少一个账户 gap >= 0），worstGap 至少为 0
+  return { stage, perYear, quota, worst, worstGap: Math.round(worstGap), totalPerYear: Math.round(total) };
+}
+// 时间预算权重：注入决策引擎，某个账户亏欠太久 → 该类决策权重上升（漂移）
+function timeDecisionBias(p){
+  const audit = timeAudit(p);
+  const left = lifeLeft(p);
+  const bias = {};
+  // 亏欠补偿：被亏待的账户对应的决策 + 权重
+  const acctToDecs = { '成长': ['求学', '冒险'], '创造': ['工作', '创业', '投资'], '羁绊': ['婚恋', '生育', '社交'], '休养': ['休养', '无'] };
+  for (const acct of TIME_ACCOUNTS){
+    const gap = audit.quota[acct] - audit.perYear[acct]; // 正 = 还欠着
+    if (gap <= 0) continue;
+    const boost = Math.min(45, gap / 20); // 最多 +45
+    for (const d of acctToDecs[acct]) bias[d] = (bias[d] || 0) + boost;
+  }
+  // 暮年补偿：剩余越少，休养/羁绊越重（TEMPO 的「此刻每一小时都该有名字」）
+  if (left.pctUsed > 0.75){
+    bias['休养'] = (bias['休养'] || 0) + 25;
+    bias['羁绊'] = (bias['羁绊'] || 0) + 15;
+    bias['社交'] = (bias['社交'] || 0) + 15;
+  }
+  // 年轻补偿：人生才刚开始，成长权重天然高
+  if (left.pctUsed < 0.3) bias['求学'] = (bias['求学'] || 0) + 20;
+  return { bias, audit, left };
+}
+// 一句话人生审计（用于传记/面板）
+function timeVerdict(p){
+  const a = timeAudit(p);
+  const l = lifeLeft(p);
+  const pct = Math.round(l.pctUsed * 100);
+  const acctTxt = TIME_ACCOUNTS.map(k => `${k} ${Math.round(a.perYear[k])}h`).join(' · ');
+  if (p.age < 16) return `人生才刚开始，时间簿尚未开页。`;
+  const worstMap = { '成长': '忘了给自己充电', '创造': '忘了认真做事', '羁绊': '忘了陪伴重要的人', '休养': '忘了好好休息' };
+  return `人生已用 ${pct}%，剩 ${l.left} 年。时间花在：${acctTxt}。—— 最亏欠的是「${a.worst}」（${worstMap[a.worst] || '该补回来了'}）`;
+}
+
+/* ===== R1: 平行人生引擎（移植 RIFT 裂）=====
+   核心思想：面对人生的「关键岔路」，配对推演两条世界线——同一随机流，只换决策。
+   差值即该决策的净效应（控制住一切外生运气），让用户看见"当初选别的会怎样"。
+   - forkLife：从某人当前状态分裂，用同一段随机流演完余生
+   - compareForks：A（原决策）vs B（假如换一个决策）→ 终局差 / 胜率 / 后悔值
+   全部纯函数，不改动真实世界状态。
+*/
+// 平行世界的人：深拷贝 + 只保留演化所需字段
+function _forkPerson(p){
+  return JSON.parse(JSON.stringify({
+    id: p.id, name: p.name, age: p.age, gender: p.gender, class_: p.class_, era: p.era,
+    wealth: p.wealth, health: p.health, skills: p.skills, personality: p.personality,
+    emotion: p.emotion, spouse: p.spouse, children: (p.children||[]).slice(),
+    relations: {}, alive: true, _decisions: [], _fork: true,
+  }));
+}
+// 单条平行人生：固定决策 d（每年），用给定 rng 演 H 年（复用命途的财富/健康/情绪规则）
+function forkLife(p, fixedDecision, H, rng){
+  const fp = _forkPerson(p);
+  const startAge = fp.age;
+  for (let y = 0; y < H; y++){
+    if (!fp.alive) break;
+    fp.age += 1;
+    const lifespan = 55 + Math.round(fp.personality.乐观 * 0.3);
+    if (fp.age > lifespan || fp.health <= 0){ fp.alive = false; break; }
+    fp.health = clamp(fp.health - (fp.age > 45 ? randRange(rng, 0.5, 2) : randRange(rng, 0, 0.5)), 0, 100);
+    const eff = 0.6;
+    switch (fixedDecision){
+      case '求学': fp.skills.智识 += Math.round(3 * eff); fp.wealth -= Math.round(10 * eff); break;
+      case '工作': fp.wealth += Math.round(randRange(rng, 10, 40) * eff * (1 + fp.skills.技艺 / 150)); fp.skills.技艺 += Math.round(2 * eff); break;
+      case '创业': fp.wealth += Math.round(randRange(rng, -50, 120) * eff); if (fp.wealth < 0) fp.wealth = 0; break;
+      case '投资': fp.wealth += Math.round(randRange(rng, -40, 80) * eff); break;
+      case '冒险': fp.wealth += Math.round(randRange(rng, -30, 100) * eff); fp.health -= Math.round(randRange(rng, 0, 10) * eff); fp.skills.体魄 += Math.round(2 * eff); break;
+      case '休养': fp.health += Math.round(randRange(rng, 3, 12) * eff); break;
+      case '社交': fp.emotion.孤独 = clamp(fp.emotion.孤独 - 10, 0, 100); break;
+      default: break;   // 婚恋/生育/迁徙/无：平行线里按 Neutral 处理（旁支叙事不模拟家族）
+    }
+    fp.emotion.满足 = clamp(fp.emotion.满足 + randRange(rng, -3, 3), 0, 100);
+    fp.wealth = Math.max(0, fp.wealth);
+    fp._decisions.push({ age: fp.age, d: fixedDecision, w: fp.wealth, h: Math.round(fp.health) });
+  }
+  // 幸福分 = 财富对数 + 健康 + 满足感（RIFT wellbeing 的命途版）
+  const wellbeing = Math.log10(Math.max(1, fp.wealth) + 1) * 10 + fp.health * 0.3 + (fp.emotion.满足) * 0.3;
+  return {
+    alive: fp.alive, age: fp.age, wealth: fp.wealth, health: Math.round(fp.health),
+    wellbeing: Math.round(wellbeing * 10) / 10, decisions: fp._decisions,
+    lifeYears: fp.age - startAge,
+  };
+}
+// 配对推演：同一批随机数（同种子序列），只换决策 → 差值即决策净效应
+// 返回 { evA, evB, winA, regretA, paths } —— regretA = A 不如 B 的差额均值
+// 配对核心（RIFT makeWorld 同款）：预生成一条世界线的全部随机冲击，
+// A、B 各自演完同一条世界 —— 决策只改变效应，不改变随机流，差值即净效应。
+function makeForkWorld(rng, H){
+  // 每年预抽固定数量（财富 2 次 + 健康 1 次 + 情绪 1 次），决策分支按固定槽位取值
+  const years = [];
+  for (let y = 0; y < H; y++){
+    years.push({
+      w1: rng(), w2: rng(),   // 财富冲击槽
+      h1: rng(),              // 健康冲击槽
+      m1: rng(),              // 情绪冲击槽
+    });
+  }
+  return years;
+}
+function forkLifeOnWorld(p, fixedDecision, world){
+  // 世界线驱动版：同一世界，只换决策 → 真配对
+  const fp = _forkPerson(p);
+  const startAge = fp.age;
+  for (let y = 0; y < world.length; y++){
+    if (!fp.alive) break;
+    fp.age += 1;
+    const lifespan = 55 + Math.round(fp.personality.乐观 * 0.3);
+    if (fp.age > lifespan || fp.health <= 0){ fp.alive = false; break; }
+    fp.health = clamp(fp.health - (fp.age > 45 ? 0.5 + world[y].h1 * 1.5 : world[y].h1 * 0.5), 0, 100);
+    const eff = 0.6;
+    switch (fixedDecision){
+      case '求学': fp.skills.智识 += Math.round(3 * eff); fp.wealth -= Math.round(10 * eff); break;
+      case '工作': fp.wealth += Math.round((10 + world[y].w1 * 30) * eff * (1 + fp.skills.技艺 / 150)); fp.skills.技艺 += Math.round(2 * eff); break;
+      case '创业': fp.wealth += Math.round((-50 + world[y].w1 * 170) * eff); if (fp.wealth < 0) fp.wealth = 0; break;
+      case '投资': fp.wealth += Math.round((-40 + world[y].w1 * 120) * eff); break;
+      case '冒险': fp.wealth += Math.round((-30 + world[y].w1 * 130) * eff); fp.health -= Math.round(world[y].h1 * 10 * eff); fp.skills.体魄 += Math.round(2 * eff); break;
+      case '休养': fp.health += Math.round((3 + world[y].h1 * 9) * eff); break;
+      case '社交': fp.emotion.孤独 = clamp(fp.emotion.孤独 - 10, 0, 100); break;
+      default: break;
+    }
+    fp.emotion.满足 = clamp(fp.emotion.满足 + (world[y].m1 - 0.5) * 6, 0, 100);
+    fp.wealth = Math.max(0, fp.wealth);
+    fp._decisions.push({ age: fp.age, d: fixedDecision, w: fp.wealth, h: Math.round(fp.health) });
+  }
+  const wellbeing = Math.log10(Math.max(1, fp.wealth) + 1) * 10 + fp.health * 0.3 + (fp.emotion.满足) * 0.3;
+  return {
+    alive: fp.alive, age: fp.age, wealth: fp.wealth, health: Math.round(fp.health),
+    wellbeing: Math.round(wellbeing * 10) / 10, decisions: fp._decisions,
+    lifeYears: fp.age - startAge,
+  };
+}
+function compareForks(p, decA, decB, N, H){
+  N = N || 60; H = H || 30;
+  let sumA = 0, sumB = 0, sumWA = 0, sumWB = 0, winA = 0, regretA = 0;
+  const paths = [];
+  for (let i = 0; i < N; i++){
+    const seedBase = (i * 7919 + 104729) >>> 0;
+    const fworld = makeForkWorld(mulberry32(seedBase), H);
+    const a = forkLifeOnWorld(p, decA, fworld);
+    const b = forkLifeOnWorld(p, decB, fworld);  // 同一条世界线
+    sumA += a.wealth; sumB += b.wealth;
+    sumWA += a.wellbeing; sumWB += b.wellbeing;
+    if (a.wellbeing >= b.wellbeing) winA++;
+    regretA += Math.max(0, b.wellbeing - a.wellbeing);
+    if (i < 5) paths.push({ a, b });
+  }
+  return {
+    evA: Math.round(sumA / N), evB: Math.round(sumB / N),
+    evWellA: Math.round(sumWA / N), evWellB: Math.round(sumWB / N),
+    winA: Math.round((winA / N) * 100),      // A 幸福分胜率 %
+    regretA: Math.round(regretA / N * 10) / 10, // A 平均后悔值
+    n: N, paths,
+  };
+}
+// 为候选决策生成「平行人生对比」摘要（供 UI 面板与 AI 叙事使用）
+function forkSummary(p, altDec, N, H){
+  const cur = (p.lastDecision && p.lastDecision !== '无') ? p.lastDecision : '工作';
+  const cmp = compareForks(p, cur, altDec, N, H);
+  const better = cmp.evWellB > cmp.evWellA;
+  return {
+    cur, alt: altDec, cmp, better,
+    text: `若当初选「${altDec}」而非「${cur}」：幸福分 ${cmp.evWellA} → ${cmp.evWellB}（${better ? '更好' : '更差'}），`
+      + `终局财富 ${cmp.evA} → ${cmp.evB}，胜率 ${cmp.winA}%，后悔值 ${cmp.regretA}。`,
+  };
+}
+
+/* ===== A1: 时代议题论辩引擎（移植 AGORA 论 — Dung 抽象论辩框架）=====
+   核心思想：时代变局（如「是否迁徙出国」）将社群撕成两派。立场相反的 NPC 各出论点，
+   互相攻击，用 grounded semantics 裁决（IN/OUT/UNDEC）。裁决结果反哺时代风向与决策权重。
+   - 纯规则生成 attacks（离线可裁决），AI 只负责生成论点文本（可选增强）
+   - grounded labeling：无冲突则 IN，被未击败者攻击则 OUT，循环则 UNDEC
+*/
+// 论点：{ id, text, stance(立场), by(论点所属者), attacks:[id...] }
+// 论辩：{ id, topic, args: [], source: 'rule'|'ai', t: world.time }
+
+// 规则论点库：按议题类型给出立场相反的论点对（离线可用，零 AI 依赖）
+const AGORA_TOPICS = [
+  { id: 'migrate', name: '是否迁徙他乡', pro: [
+      { text: '故土难离，根在人情', by: '保守派' },
+      { text: '远方有机会，值得一搏', by: '进取派' } ],
+    con: [
+      { text: '离乡背井，亲情就此淡了', by: '保守派' },
+      { text: '新天地虽好，风险难料', by: '谨慎派' } ] },
+  { id: 'wealth', name: '财富与情义孰先', pro: [
+      { text: '没有物质基础，情义是空中楼阁', by: '务实派' },
+      { text: '金钱可以慢慢赚，人心丢了就没了', by: '浪漫派' } ],
+    con: [
+      { text: '为了钱伤了至亲，晚年只剩悔恨', by: '浪漫派' },
+      { text: '贫贱夫妻百事哀，先立业再谈情', by: '务实派' } ] },
+  { id: 'tradition', name: '是否守旧制', pro: [
+      { text: '祖宗之法不可废，乱了纲常', by: '守旧派' },
+      { text: '时代变了，旧规矩该改', by: '革新派' } ],
+    con: [
+      { text: '因循守旧，家族迟早败落', by: '革新派' },
+      { text: '新法未必好，稳妥为上', by: '保守派' } ] },
+];
+
+// 规则生成 attacks：立场相反者互相攻击（A攻B 当且仅当 A.stance !== B.stance）
+function buildAttacks(args){
+  const attacks = new Map(); // argId -> [被它攻击的 argId]
+  for (const a of args) attacks.set(a.id, []);
+  for (let i = 0; i < args.length; i++){
+    for (let j = 0; j < args.length; j++){
+      if (i === j) continue;
+      if (args[i].stance !== args[j].stance){
+        attacks.get(args[i].id).push(args[j].id);
+      }
+    }
+  }
+  return attacks;
+}
+// Grounded semantics 标注（IN/OUT/UNDEC）：不动点迭代
+// IN: 所有攻击者都已是 OUT；OUT: 被某个 IN 攻击；UNDEC: 循环冲突
+// ⚠️ 规则顺序「先 IN 后 OUT」保证单调性与唯一性（Caminada），勿调整
+function groundedLabel(args, attacks){
+  const labels = new Map(); // id -> 'IN' | 'OUT' | 'UNDEC'
+  for (const a of args) labels.set(a.id, 'UNDEC');
+  // 攻击者索引（O(V+E)，避免每轮重复过滤）
+  const attackerMap = new Map(); // id -> [攻击者 id]
+  for (const a of args) attackerMap.set(a.id, []);
+  for (const a of args) for (const t of (attacks.get(a.id) || [])) attackerMap.get(t).push(a.id);
+  let changed = true;
+  while (changed){
+    changed = false;
+    for (const a of args){
+      if (labels.get(a.id) !== 'UNDEC') continue;
+      const att = attackerMap.get(a.id);
+      // 规则 1（先 IN）：无攻击者，或所有攻击者都已是 OUT
+      let allOut = true;
+      for (const b of att){ if (labels.get(b) !== 'OUT'){ allOut = false; break; } }
+      if (allOut){ labels.set(a.id, 'IN'); changed = true; continue; }
+      // 规则 2（后 OUT）：存在任一攻击者已是 IN
+      for (const b of att){ if (labels.get(b) === 'IN'){ labels.set(a.id, 'OUT'); changed = true; break; } }
+    }
+  }
+  return labels;
+}
+// 裁决：统计 IN/OUT/UNDEC，胜方 = IN 数多的立场
+function agoraVerdict(args, attacks){
+  const labels = groundedLabel(args, attacks);
+  const counts = { IN: 0, OUT: 0, UNDEC: 0 };
+  const byStance = {};
+  for (const a of args){
+    const l = labels.get(a.id);
+    counts[l]++;
+    byStance[a.stance] = byStance[a.stance] || { IN: 0, total: 0 };
+    byStance[a.stance].IN += (l === 'IN' ? 1 : 0);
+    byStance[a.stance].total++;
+  }
+  let winStance = null, winIn = -1;
+  for (const s in byStance){
+    if (byStance[s].IN > winIn){ winIn = byStance[s].IN; winStance = s; }
+  }
+  return { labels, counts, byStance, winStance, total: args.length };
+}
+// 生成一场议题论辩（纯规则：从库中取议题 + 双方论点）
+function genDebate(topicId, worldTime){
+  const tpl = AGORA_TOPICS.find(t => t.id === topicId) || pick2(AGORA_TOPICS);
+  const args = [];
+  let n = 0;
+  for (const a of tpl.pro) args.push({ id: 'arg' + (n++), text: a.text, stance: 'pro', by: a.by });
+  for (const a of tpl.con) args.push({ id: 'arg' + (n++), text: a.text, stance: 'con', by: a.by });
+  const attacks = buildAttacks(args);
+  const verdict = agoraVerdict(args, attacks);
+  return { id: 'debate_' + worldTime, topic: tpl.name, topicId: tpl.id, args, attacks, verdict, source: 'rule', t: worldTime };
+}
+// 辅助：无参数 pick（AGORA_TOPICS 用）
+function pick2(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+function marry(a, b, world, rng){
+  a.spouse = b.id; b.spouse = a.id;
+  a.relations[b.id] = { type:'爱情', strength: 0.8, lastContact: world.time };
+  b.relations[a.id] = { type:'爱情', strength: 0.8, lastContact: world.time };
+  a.emotion.爱 = 80; b.emotion.爱 = 80; a.emotion.孤独 = 5; b.emotion.孤独 = 5;
+  a.biography.push({ age:a.age, text:'与 ' + b.name + ' 结为连理', weight: 1 });
+  b.biography.push({ age:b.age, text:'与 ' + a.name + ' 结为连理', weight: 1 });
+  world.events.push({ t: world.time, type: 'marriage', text: a.name + ' ♥ ' + b.name + ' 成婚', person: a.id });
+}
+
+// ---------- 世界 ----------
+function createWorld(opts){
+  opts = opts || {};
+  const rng = mulberry32(opts.seed || (Date.now() % 2147483647));
+  return {
+    time: 0,
+    era: opts.era || '近代',
+    eraAuto: true,        // 时代自动更迭
+    eraIndex: Math.max(0, ERAS.indexOf(opts.era || '近代')),
+    eraDuration: 90,      // 每时代持续年数
+    people: [],
+    events: [],
+    wealthHistory: [],
+    seed: opts.seed,
+    interventions: [],
+    config: { maxPeople: opts.maxPeople || 300, speed: opts.speed || 1 },
+    rng,
+    nextId: 0,
+  };
+}
+
+function initWorld(world, n){
+  n = n || 12;
+  for (let i = 0; i < n; i++){
+    const p = createPerson(world.rng, { era: world.era });
+    p.bornAge = -Math.round(world.rng() * 20); // 起始散布不同年龄
+    p.age = Math.max(16, Math.round(16 + world.rng() * 30));
+    world.people.push(p);
+  }
+  // 初始关系
+  for (let i = 0; i < world.people.length; i++){
+    for (let j = i + 1; j < world.people.length; j++){
+      if (world.rng() < 0.15){
+        const type = world.rng() < 0.3 ? '友情' : (world.rng() < 0.5 ? '竞争' : '友情');
+        const s = 0.2 + world.rng() * 0.4;
+        world.people[i].relations[world.people[j].id] = { type, strength: s };
+        world.people[j].relations[world.people[i].id] = { type, strength: s };
+      }
+    }
+  }
+}
+
+// ---------- 演化 tick ----------
+function tickWorld(world, ticks){
+  ticks = ticks || 1;
+  for (let t = 0; t < ticks; t++){
+    world.time += 1;
+    // 时代自动更迭：每 eraDuration 年推进一个时代（±随机偏移），生成叙事事件
+    if (world.eraAuto && world.time % world.eraDuration === 0 && ERAS.length > 1){
+      const next = ERAS[(world.eraIndex + 1) % ERAS.length];
+      world.eraIndex = (world.eraIndex + 1) % ERAS.length;
+      world.era = next;
+      world.events.push({ t: world.time, type:'era', text:'『纪元更迭』世界进入【' + next + '】时代' });
+      // D7: AI 时代叙事（后台异步）
+      const _nai3 = (typeof window !== 'undefined' && window.DestinyAI) ? window.DestinyAI : null;
+      if (_nai3 && typeof _nai3.writeEraNarrative === 'function'){
+        _nai3.writeEraNarrative(next, world).then(txt => {
+          if (txt) world.events.push({ t: world.time, type:'narrative', text:'【' + next + '】' + txt });
+        }).catch(()=>{});
+      }
+      // 时代效应：财富重置波动 + 希望变化（文明变迁）
+      for (const p of world.people.filter(x=>x.alive)){
+        p.wealth = Math.round(p.wealth * randRange(world.rng, 0.7, 1.4));
+        p.emotion.希望 = clamp((p.emotion.希望||0) + 15, 0, 100);
+        p.biography.push({ age:p.age, text:'亲历纪元变迁：' + next, weight: 1 });
+      }
+      // A1+A2: 时代议题论辩——规则引擎即时裁决保底，AI 异步生成论点文本增强
+      try {
+        const topicByEra = { '古代':['tradition','wealth'], '近代':['wealth','migrate'], '现代':['migrate','tradition'], '未来':['tradition','migrate'] };
+        const cands = topicByEra[next] || ['tradition'];
+        // 同时代内轮换议题，避免每次更迭都辩同一件事
+        const eraCount = (world.debates || []).filter(d => d.t >= world.time - world.eraDuration).length;
+        const tid = cands[eraCount % cands.length];
+        const debate = genDebate(tid, world.time);
+        if (!world.debates) world.debates = [];
+        world.debates.push(debate);
+        if (world.debates.length > 30) world.debates.splice(0, world.debates.length - 30);
+        const v = debate.verdict;
+        world.events.push({ t: world.time, type:'debate', text:'⚖️ 时代议题「' + debate.topic + '」辩论：'
+          + v.counts.IN + ' 论成立 / ' + v.counts.OUT + ' 论被驳 / ' + v.counts.UNDEC + ' 论悬置'
+          + (v.winStance === 'pro' ? '（正方占优）' : v.winStance === 'con' ? '（反方占优）' : '（未决）') });
+        // 裁决反哺：正方胜 → 守成/保守权重升；反方胜 → 求变/迁徙权重升（NPC 倾向漂移）
+        if (v.winStance === 'con'){
+          for (const p of world.people.filter(x=>x.alive)){
+            // 反方≈求变：迁徙/创业权重上升，写入临时倾向
+            p._eraBias = { '迁徙': 12, '创业': 8, '投资': 6 };
+            p.biography.push({ age:p.age, text:'时代议题「' + debate.topic + '」见分晓，心中求变之火渐燃', weight: 0.3 });
+          }
+          world.events.push({ t: world.time, type:'debate', text:'🌱「' + debate.topic + '」裁决反哺：求变之风弥漫时代' });
+        } else if (v.winStance === 'pro'){
+          for (const p of world.people.filter(x=>x.alive)){
+            p._eraBias = { '休养': 8, '社交': 6, '求学': 5 };
+            p.biography.push({ age:p.age, text:'时代议题「' + debate.topic + '」有定论，心安处即是故乡', weight: 0.3 });
+          }
+          world.events.push({ t: world.time, type:'debate', text:'🏠「' + debate.topic + '」裁决反哺：守成之气安定人心' });
+        }
+        // A2: AI 生成论点文本（只改文本，不碰攻击图与裁决；失败静默，规则论点照常）
+        const _nai4 = (typeof window !== 'undefined' && window.DestinyAI) ? window.DestinyAI : null;
+        if (_nai4 && typeof _nai4.writeDebateArgs === 'function'){
+          _nai4.writeDebateArgs(debate.topic, world).then(args => {
+            if (!args) return;                     // AI 不可用 → 保留规则论点
+            let n = 0;
+            for (const a of debate.args){
+              if (a.stance === 'pro' && n < 2) a.text = args.pro, n++;
+            }
+            let m = 0;
+            for (const a of debate.args){
+              if (a.stance === 'con' && m < 2) a.text = args.con, m++;
+            }
+            debate.source = 'ai';
+            world.events.push({ t: world.time, type:'debate', text:'💬「' + debate.topic + '」众人各执一词：「' + args.pro + '」「' + args.con + '」' });
+          }).catch(()=>{});
+        }
+      } catch(e){ /* 论辩引擎异常不影响演化 */ }
+    }
+    // 每个个体一年
+    for (const p of world.people){
+      if (!p.alive) continue;
+      // 年龄与死亡
+      p.age += 1;
+      const lifespan = 55 + Math.round(p.personality.乐观 * 0.3);
+      if (p.age > lifespan || p.health <= 0){
+        p.alive = false;
+        p.emotion.满足 = Math.max(0, p.emotion.满足);
+        // D2：记录人生结局到图鉴（跨局）
+        const ending = recordEnding(p, world);
+        p.ending = ending;
+        world.events.push({ t: world.time, type:'death', text: p.name + ' 离世（享年 ' + p.age + '）· ' + ending.title, person: p.id });
+        p.biography.push({ age: p.age, text:'溘然长逝', weight: 1 });
+        p.biography.push({ age: p.age, text:'一生定格：' + ending.title, weight: 2 });
+        // 墓碑：保留最近死亡者供点选查看「人生总结」（最多 14 座）
+        if (!world._graves) world._graves = [];
+        if (!p.pos || (p.pos.x === 0 && p.pos.y === 0)){ p.pos = { x: 40 + Math.random()*520, y: 40 + Math.random()*340 }; }
+        world._graves.push(p);
+        if (world._graves.length > 14) world._graves.splice(0, world._graves.length - 14);
+        // D1：入队写 AI 人生传记，先用本地兜底占位（异步 AI 回来后覆盖）
+        p.biographyAI = localEpitaph(p, world);
+        p.biographyAIStatus = 'ai-pending';
+        if (!__destinyBioDone.has(p.id)){ __destinyBioDone.add(p.id); __destinyBioQueue.push(p); }
+        // 图鉴随 panel 渲染自动更新（codexHTML），无需手动刷新
+        // 遗泽
+        for (const cid of p.children){
+          const c = findById(world, cid);
+          if (c && c.alive){ c.wealth += Math.round(p.wealth * 0.3); c.memory.unshift({t:world.time,type:'inherit',text:'继承 ' + p.name + ' 遗产',impact:0.4}); }
+        }
+        // D12 承重墙：若逝者是家族枢纽（SPOF 失联人数 >= 3），触发"家族分崩"事件
+        const lost = relSpofLoss(world.people, world.time, p.id);
+        if (lost >= 3){
+          world.events.push({ t: world.time, type:'crisis', text:'🏚️ ' + p.name + ' 这根顶梁柱倒了，' + lost + ' 人从此失联，家族分崩' });
+          // 幸存者：孤独与焦虑上升，希望下降
+          const survivors = world.people.filter(x => x.alive && x.id !== p.id);
+          // 找出真正失联者（与逝者关系曾 >= 0.4、如今孤立无强关系）
+          for (const s of survivors){
+            const hadStrong = p.relations[s.id] && relStrength(p.relations[s.id], world.time) >= 0.4;
+            const nowStrong = Object.keys(s.relations).some(rid => relStrength(s.relations[rid], world.time) >= 0.5);
+            if (hadStrong && !nowStrong){
+              s.emotion.孤独 = clamp((s.emotion.孤独||0) + 30, 0, 100);
+              s.emotion.希望 = clamp((s.emotion.希望||0) - 20, 0, 100);
+              s.biography.push({ age:s.age, text:p.name + ' 离世后，顿觉天地孤寂', weight: 1 });
+            }
+          }
+        }
+        // 逝者生前羁绊的全部记录归档到 memory（温暖收尾）
+        let strongBonds = 0;
+        for (const rid in p.relations){ if (relStrength(p.relations[rid], world.time) >= 0.5) strongBonds++; }
+        if (strongBonds >= 2) p.memory.unshift({ t: world.time, type:'bond', text:'带着 ' + strongBonds + ' 段深情厚谊而眠', impact: 0.6 });
+        continue;
+      }
+      // 健康随年龄
+      p.health = clamp(p.health - (p.age > 45 ? randRange(world.rng, 0.5, 2) : randRange(world.rng, 0, 0.5)), 0, 100);
+      // 决策（降级规则或 AI，由外部注入；_decider 返回 null 时同样降级到规则引擎）
+      let _d = null;
+      if (world._decider){ _d = world._decider(p, world); }
+      if (_d){ applyDecision(p, _d, world, world.rng, _d.note); }
+      else { const d = ruleDecision(p, world.rng); applyDecision(p, d, world, world.rng, ''); }
+    }
+    // 清理死亡关系
+    for (const p of world.people){
+      for (const rid in p.relations){
+        const o = findById(world, rid);
+        if (!o || !o.alive) delete p.relations[rid];
+      }
+    }
+    // 人口记录
+    const alive = world.people.filter(x => x.alive);
+    const avgW = alive.length ? alive.reduce((s,x)=>s+x.wealth,0)/alive.length : 0;
+    world.wealthHistory.push({ t: world.time, v: Math.round(avgW), n: alive.length });
+    if (world.wealthHistory.length > 1000) world.wealthHistory.splice(0, world.wealthHistory.length - 1000);
+  }
+}
+
+// ===== D1 人生传记（模块级）：AI 撰写 + 本地兜底 + 队列 =====
+// 对标"人类程序员退役纪念馆"。死亡入队，异步 AI 写传记，失败用本地模板。
+const __destinyBioQueue = [];      // 待 AI 撰写传记的逝者
+const __destinyBioDone = new Set(); // 已提交过 AI 的 id，避免重复入队
+function localEpitaph(p, world){
+  const pers = p.personality || {};
+  const rich = p.wealth > 400 ? '一生积累殷实家业。' : p.wealth > 150 ? '虽非巨富，亦能安身立命。' : '一生清贫，却守住了本心。';
+  const fam = (p.children||[]).length ? '膝下' + p.children.length + '子，' + (p.spouse?'与' + (p.spouse.name||'伴侣') + '相守至暮年。':'含饴弄孙，晚景有托。') : (p.spouse?'与' + (p.spouse.name||'伴侣') + '相伴一生。':'孑然一身，却也活得认真。');
+  return `享年${p.age}岁。${rich}${fam}他（她）一生最看重的是${pers.浪漫>60?'情义':pers.野心>60?'抱负':pers.务实>60?'安稳':'本分'}，${
+    pers.乐观>55?'始终乐观豁达，':pers.焦虑>55?'虽常怀忧虑，':''}终被岁月温柔以待。`;
+}
+
+// ===== D2 结局系统（模块级）：结构化结局 + 评级 + 跨局图鉴 =====
+// 对标"程序员重开模拟器"结局收集。lifeVerdict/recordEnding/codexHTML 接受 world 参数。
+function _d2esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const ENDINGS = [
+  { id:'tycoon',   test:(p,w) => p.wealth > 800 && p.alive, title:'👑 富甲一方', grade:'S', desc:'财富积累到一方之最，生平传奇。' },
+  { id:'noble',    test:(p,w) => p.wealth > 400 && p.alive, title:'💎 家道殷实', grade:'A', desc:'家业兴旺，富足安稳。' },
+  { id:'patriarch',test:(p,w) => p.children.length >= 4 && p.alive, title:'🏡 儿孙满堂', grade:'A', desc:'开枝散叶，家族传承。' },
+  { id:'legend',   test:(p,w) => w && w.events.filter(e=>e.person===p.id).length >= 3 && p.alive, title:'🌟 传奇一生', grade:'A', desc:'多次站上时代舞台，波澜壮阔。' },
+  { id:'merchant', test:(p,w) => p.wealth > 250 && p.alive, title:'💰 小有积蓄', grade:'B', desc:'勤恳积累，生活渐入佳境。' },
+  { id:'scholar',  test:(p,w) => p.skills && p.skills.智识 > 80 && p.alive, title:'📚 博学多识', grade:'B', desc:'以智识立身，受人敬重。' },
+  { id:'poor',     test:(p,w) => p.wealth < 50 && p.alive, title:'🍂 清贫守志', grade:'C', desc:'一生清贫，却守着本心。' },
+  { id:'tragic',   test:(p,w) => !p.alive && p.health < 20, title:'💔 英年早逝', grade:'D', desc:'命运多舛，未及绽放。' },
+  { id:'pillar',   test:(p,w) => !p.alive && relSpofLoss(p && w ? w.people : [], w ? w.time : 0, p.id) >= 3, title:'🗼 家族顶梁柱', grade:'A', desc:'一生承重，身后挽歌——他（她）一走，整个家族分崩离析。' },
+  { id:'island',   test:(p,w) => p.alive && (!p.spouse || true) && Object.keys(p.relations).every(rid => relStrength(p.relations[rid], w ? w.time : 0) < 0.2) && Object.keys(p.relations).length > 0, title:'🏝️ 孤岛人生', grade:'C', desc:'孑然一身，与人世的弦都断了。' },
+  { id:'plain',    test:(p,w) => p.alive, title:'🌿 平凡而真实', grade:'C', desc:'平平淡淡，认真活过。' },
+];
+function lifeVerdict(p, world){
+  for (const e of ENDINGS) if (e.test(p, world)) return { emoji:e.title.slice(0,2), title:e.title, grade:e.grade, desc:e.desc, id:e.id };
+  return { emoji:'🌿', title:'🌿 平凡而真实', grade:'C', desc:'平平淡淡，认真活过。', id:'plain' };
+}
+const CODEX_KEY = 'destiny_codex_v1';
+function loadCodex(){
+  try { return JSON.parse(localStorage.getItem(CODEX_KEY)) || {}; }
+  catch(e){ return {}; }
+}
+function recordEnding(p, world){
+  const v = lifeVerdict(p, world);
+  const codex = loadCodex();
+  if (!codex[v.id]) codex[v.id] = { title:v.title, grade:v.grade, desc:v.desc, count:0 };
+  codex[v.id].count++;
+  try { localStorage.setItem(CODEX_KEY, JSON.stringify(codex)); } catch(e){}
+  return v;
+}
+function codexHTML(){
+  const codex = loadCodex();
+  const total = Object.values(codex).reduce((a,b)=>a+b.count,0);
+  const list = ENDINGS.map(e => {
+    const got = codex[e.id];
+    return `<div class="codex-item ${got?'':'locked'}" title="${_d2esc(e.desc)}"><span class="codex-ic">${got?e.title.slice(0,2):'🔒'}</span><span class="codex-t">${_d2esc(e.title.slice(2))}</span><span class="codex-c">${got?got.count+' 世':'未见证'}</span></div>`;
+  }).join('');
+  const pct = Math.round(Object.keys(codex).length / ENDINGS.length * 100);
+  return `<div class="sec"><h3>人生图鉴</h3><div class="codex-head">已见证 ${Object.keys(codex).length}/${ENDINGS.length} 种人生 · 累计 ${total} 世</div>
+    <div class="codex-progress"><div class="codex-progress-fill" style="width:${pct}%"></div><span class="codex-progress-num">${pct}%</span></div>
+    <div class="codex-grid">${list}</div></div>`;
+}
+
+// ---------- 干预 ----------
+function intervene(world, kind){
+  const alive = world.people.filter(x => x.alive);
+  world.interventions.push({ t: world.time, kind });
+  // D4: AI 旁白（后台异步，失败静默；通过 window.DestinyAI 调用，兼容模块加载顺序）
+  const _nai = (typeof window !== 'undefined' && window.DestinyAI) ? window.DestinyAI : null;
+  if (_nai && typeof _nai.writeNarrative === 'function'){
+    _nai.writeNarrative(kind, world).then(txt => {
+      if (txt) world.events.push({ t: world.time, type:'narrative', text: txt });
+    }).catch(()=>{});
+  }
+  world.events.push({ t: world.time, type:'narrative', text: '【' + kind + '】命运之手降临' });
+  switch (kind){
+    case '丰收':
+      for (const p of alive){ p.wealth += Math.round(randRange(world.rng, 20, 60)); p.emotion.满足 += 15; p.emotion.希望 += 10; }
+      break;
+    case '瘟疫':
+      for (const p of alive){
+        p.health -= Math.round(randRange(world.rng, 10, 40));
+        if (p.health <= 20 && world.rng() < 0.4){ p.health = 0; }
+        p.emotion.焦虑 += 25;
+      }
+      break;
+    case '机遇':
+      if (alive.length){ const lucky = pick(world.rng, alive); lucky.wealth += 200; lucky.skills.技艺 += 20; lucky.biography.push({age:lucky.age,text:'天降机缘，飞黄腾达',weight:1}); world.events.push({t:world.time,type:'fortune',text:lucky.name+' 遇天赐良机',person:lucky.id}); }
+      break;
+    case '变革':
+      for (const p of alive){ p.wealth = Math.round(p.wealth * (p.class_==='贫民'?1.3:(p.class_==='贵族'?0.7:1))); p.emotion.希望 += 10; }
+      break;
+  }
+}
+
+// ---------- 导出 ----------
+if (typeof module !== 'undefined' && module.exports){
+  module.exports = {
+    mulberry32, clamp, randRange, randInt, pick, weightedPick,
+    ERAS, CLASSES, DECISIONS,
+    createPerson, createWorld, initWorld, tickWorld, applyDecision,
+    ruleDecision, intervene, findById,
+  };
+}
+if (typeof window !== 'undefined'){ window.Destiny = { createPerson, createWorld, initWorld, tickWorld, applyDecision, ruleDecision, intervene, findById }; }
+
+// ============================================================
+// 命途 Destiny —— AI 决策引擎（批量化 + 容错 + 降级）
+// ============================================================
+'use strict';
+
+const DestinyAI = (function(){
+  // 网关配置（部署时由页面设置 GATEWAY_URL / GATEWAY_TOKEN）
+  let GATEWAY_URL = 'http://127.0.0.1:20128/v1/chat/completions';
+  let GATEWAY_TOKEN = '';
+  let enabled = true;
+  let failCount = 0;
+  let statusFn = null;
+  let lastStatus = 'idle';
+
+  function setGateway(url, token){ GATEWAY_URL = url; if (token !== undefined) GATEWAY_TOKEN = token; }
+  function onStatus(fn){ statusFn = fn; }
+  function status(s){ lastStatus = s; if (statusFn) statusFn(s); }
+  function isEnabled(){ return enabled; }
+  function disable(){ enabled = false; status('fallback'); }
+
+  // 构建批量决策 prompt
+  function buildPrompt(people, world){
+    const list = people.map(p => {
+      // T1: 时间预算视角——让 AI 看见每个人"时间花在哪、还剩多少"
+      const t = (typeof timeDecisionBias === 'function') ? timeDecisionBias(p) : null;
+      return {
+        id: p.id,
+        name: p.name,
+        age: p.age,
+        gender: p.gender === 'male' ? '男' : '女',
+        era: p.era,
+        cls: p.class_,
+        wealth: p.wealth,
+        health: p.health,
+        skills: p.skills,
+        pers: p.personality,
+        emo: p.emotion,
+        spouse: p.spouse ? '已婚' : '单身',
+        kids: p.children.length,
+        last: p.lastDecision,
+        timeBudget: t ? {
+          人生已用: Math.round(t.left.pctUsed * 100) + '%',
+          剩余年: t.left.left,
+          阶段: t.audit.stage,
+          时间账户: {
+            '成长': Math.round(t.audit.perYear['成长']) + 'h/年',
+            '创造': Math.round(t.audit.perYear['创造']) + 'h/年',
+            '羁绊': Math.round(t.audit.perYear['羁绊']) + 'h/年',
+            '休养': Math.round(t.audit.perYear['休养']) + 'h/年',
+          },
+          最亏欠: t.audit.worst,
+        } : undefined,
+      };
+    });
+    return `你是「命途 Destiny」的人生决策引擎。下面是 ${list.length} 个活跃人生个体的状态。
+请为每个个体决定这一年做什么，使其行为贴合其性格、情感、财富、健康与人生阶段。
+
+可选决策（必须从以下选一个）：
+求学｜工作｜创业｜婚恋｜生育｜迁徙｜投资｜冒险｜休养｜社交｜无
+
+决策逻辑参考：
+- 年轻人（<22）倾向求学；务实者倾向工作；野心高者倾向创业/投资；浪漫者倾向婚恋；
+- 已婚有孩子且健康财富充足者可生育；焦虑高者倾向休养/社交；健康差者休养；冒险者冒险。
+- 每个人的决策要有差异，符合其"人设"，不要千篇一律。
+- 时间预算（timeBudget）：人生是稀缺资产。若某人的"最亏欠"账户是羁绊/休养，
+  应倾向社交/婚恋/休养来补偿；若最亏欠成长，倾向求学/冒险。暮年（剩余年<20）加重羁绊与休养，
+  年轻（人生已用<30%）加重成长。让每个人的时间账目大体均衡，别让某一项长期亏空。
+
+返回严格的 JSON 数组，每个元素：{"id":"...","decision":"...","intensity":0.0-1.0,"note":"一句话理由"}
+重要：思考要简短（每人一句话即可），最后必须输出完整的 JSON 数组，不要 markdown 代码块。
+个体状态：
+${JSON.stringify(list)}`;
+  }
+
+  // 从响应文本提取 content（处理 SSE data: {...} 流式、普通 JSON、混合格式、reasoning-only）
+  function extractContent(rawText){
+    if (!rawText) return null;
+    let text = String(rawText);
+    // 辅助：从 message 取回复（content 优先，其次 reasoning 里的 JSON 数组）
+    function fromMsg(msg){
+      if (!msg) return null;
+      if (typeof msg.content === 'string' && msg.content.trim()) return msg.content;
+      if (typeof msg.reasoning === 'string' && msg.reasoning.includes('[')){
+        // reasoning 里可能含决策 JSON 数组
+        const a = msg.reasoning.indexOf('['), b = msg.reasoning.lastIndexOf(']');
+        if (a >= 0 && b > a) return msg.reasoning.slice(a, b+1);
+        return msg.reasoning;
+      }
+      if (typeof msg.reasoning === 'string') return msg.reasoning;
+      return null;
+    }
+    // 1) 尝试整段 JSON.parse（普通 JSON 响应）
+    try {
+      const j = JSON.parse(text);
+      const c = j && j.choices && j.choices[0] && j.choices[0].message && fromMsg(j.choices[0].message);
+      if (c) return c;
+      const dc = j && j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+      if (typeof dc === 'string' && dc.trim()) return dc;
+    } catch (e) { /* 继续 */ }
+    // 2) 混合/SSE：去掉 data: [DONE] 行，再尝试解析
+    const cleaned = text.split('\n').filter(l => !/^\s*data:\s*\[DONE\]\s*$/.test(l)).join('\n');
+    const nonSse = cleaned.split('\n').filter(l => !/^\s*data:\s*\{/.test(l)).join('\n').trim();
+    if (nonSse.startsWith('{')){
+      try {
+        const j = JSON.parse(nonSse);
+        const c = j && j.choices && j.choices[0] && j.choices[0].message && fromMsg(j.choices[0].message);
+        if (c) return c;
+      } catch (e) { /* 继续 */ }
+    }
+    // 3) 纯 SSE：每行 data: {...} 或 data: [DONE]
+    let lastContent = '';
+    let sawData = false;
+    const lines = text.split('\n');
+    for (const line of lines){
+      const m = line.match(/^\s*data:\s*(.+)\s*$/);
+      if (!m) continue;
+      sawData = true;
+      const payload = m[1].trim();
+      if (payload === '[DONE]') break;
+      try {
+        const j = JSON.parse(payload);
+        const dc = j && j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+        if (typeof dc === 'string') lastContent += dc;
+        const c = j && j.choices && j.choices[0] && j.choices[0].message && fromMsg(j.choices[0].message);
+        if (typeof c === 'string' && c.trim()) lastContent = c;
+      } catch (e) { /* 忽略坏行 */ }
+    }
+    if (sawData && lastContent) return lastContent;
+    // 4) 兜底：截取第一个 { 到最后一个 }
+    const a = text.indexOf('{'), b = text.lastIndexOf('}');
+    if (a >= 0 && b > a){
+      try {
+        const j = JSON.parse(text.slice(a, b+1));
+        const c = j && j.choices && j.choices[0] && j.choices[0].message && fromMsg(j.choices[0].message);
+        if (c) return c;
+      } catch (e) { /* 返回原文 */ }
+    }
+    return text;
+  }
+
+  // 解析 AI 返回（容错：去掉 markdown、找 JSON 数组）
+  function parseDecisions(content){
+    if (!content) return null;
+    let s = String(content).trim();
+    // 去掉 markdown 代码块
+    s = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+    // 找第一个 [ 到最后一个 ]
+    const a = s.indexOf('['), b = s.lastIndexOf(']');
+    if (a >= 0 && b > a) s = s.slice(a, b + 1);
+    try {
+      const arr = JSON.parse(s);
+      if (!Array.isArray(arr)) return null;
+      // 校验每项
+      return arr.filter(x => x && typeof x.id === 'string' && typeof x.decision === 'string');
+    } catch (e) { return null; }
+  }
+
+  // 批量决策（返回 Promise<{id:decision}[]>，失败返回 null）
+  async function decideBatch(people, world, timeoutMs){
+    timeoutMs = timeoutMs || 25000;
+    if (!enabled || !people.length) return null;
+    status('thinking');
+    const prompt = buildPrompt(people, world);
+    const body = {
+      model: 'sensenova-6.8-flash-lite',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.85,
+      // 关闭推理：否则 reasoning 模型会思考 40s+ 且吃光 token；禁用后 ~4s 直出 JSON
+      reasoning_effort: 'none',
+      max_tokens: Math.max(1200, people.length * 100),
+    };
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (GATEWAY_TOKEN) headers['Authorization'] = 'Bearer ' + GATEWAY_TOKEN;
+      const resp = await fetch(GATEWAY_URL, {
+        method: 'POST', headers, body: JSON.stringify(body),
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      // 支持 SSE（逐行 data: {...}）与非 SSE 两种响应
+      const rawText = await resp.text();
+      const content = extractContent(rawText);
+      const arr = parseDecisions(content);
+      if (!arr) throw new Error('parse failed');
+      failCount = 0;
+      status('ok');
+      return arr;
+    } catch (e) {
+      failCount++;
+      status('error:' + (e.message || 'unknown'));
+      if (failCount >= 3) { disable(); }
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  // ===== D1: AI 人生传记（对标"人类程序员退役纪念馆"）=====
+  // 为逝者生成一段有温度的"一生总结/墓志铭"。失败返回 null（UI 用本地兜底）。
+  function buildBioPrompt(p, world){
+    const timeline = (p.biography || []).slice().sort((a,b)=>a.age-b.age)
+      .map(b => b.age + '岁：' + b.text).join('\n') || '（一生无大事记，平静如水）';
+    const ending = p.ending || (typeof lifeVerdict === 'function' ? lifeVerdict(p, world) : null);
+    const pers = p.personality || {};
+    return `你是「命途 Destiny」的人生传记官。一位${p.era}的${p.gender==='male'?'男子':'女子'}刚刚离世，享年 ${p.age} 岁，${p.class_}出身。
+结局：${ending ? ending.title : '一生落幕'} —— ${ending ? ending.desc : ''}
+性格：乐观${pers.乐观||0} / 谨慎${pers.谨慎||0} / 野心${pers.野心||0} / 浪漫${pers.浪漫||0} / 务实${pers.务实||0}
+最终财富：${p.wealth}；婚配：${p.spouse?'有':'无'}；子女：${(p.children||[]).length}人。
+一生大事记：
+${timeline}
+
+请以「墓志铭 / 一生总结」的口吻，用 60~110 个汉字，为这位逝者写一段有温度、贴合其事迹与结局的文字。
+要求：不要 JSON、不要 markdown、不要引号包裹，直接输出正文。`;
+  }
+
+  async function writeBiography(p, world, timeoutMs){
+    timeoutMs = timeoutMs || 30000;
+    if (!enabled) return null;
+    const prompt = buildBioPrompt(p, world);
+    const body = {
+      model: 'sensenova-6.8-flash-lite',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.9,
+      reasoning_effort: 'none',
+      max_tokens: 2048,
+    };
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (GATEWAY_TOKEN) headers['Authorization'] = 'Bearer ' + GATEWAY_TOKEN;
+      const resp = await fetch(GATEWAY_URL, { method:'POST', headers, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const rawText = await resp.text();
+      const content = extractContent(rawText);
+      if (!content) return null;
+      let t = String(content).trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/i,'');
+      t = t.replace(/^["'「『]/,'').replace(/["'」』]$/,'').trim();
+      if (t.length < 8) return null;
+      return t;
+    } catch(e){ return null; }
+    finally { if (timer) clearTimeout(timer); }
+  }
+
+  // ===== D4: 命运旁白（命运干预叙事）=====
+  function buildNarrativePrompt(kind, world){
+    const alive = world.people.filter(p => p.alive);
+    const total = world.people.length;
+    const wealthAvg = alive.length ? Math.round(alive.reduce((s,p)=>s+p.wealth,0)/alive.length) : 0;
+    const fortune = world.events.filter(e => e.person || e.type === 'fortune').length;
+    return `你是「命途 Destiny」的命运旁白。时代：${world.era}。当前在世 ${alive.length}/${total} 人，平均财富 ${wealthAvg}。
+最近命中/奇遇：${fortune} 次。
+用户/命运之手召唤了【${kind}】，请用 80~180 个汉字，以史诗/传奇/宿命的语气，描述这次宏大事件的后果与氛围。
+要求：不要 JSON、不要 markdown、不要引号，直接输出叙事正文。`;
+  }
+
+  async function writeNarrative(kind, world, timeoutMs){
+    timeoutMs = timeoutMs || 25000;
+    if (!enabled) return null;
+    const prompt = buildNarrativePrompt(kind, world);
+    const body = {
+      model: 'sensenova-6.8-flash-lite',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.85,
+      reasoning_effort: 'none',
+      max_tokens: 2048,
+    };
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (GATEWAY_TOKEN) headers['Authorization'] = 'Bearer ' + GATEWAY_TOKEN;
+      const resp = await fetch(GATEWAY_URL, { method:'POST', headers, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const rawText = await resp.text();
+      const content = extractContent(rawText);
+      if (!content) return null;
+      let t = String(content).trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/i,'');
+      t = t.replace(/^["'「『]/,'').replace(/["'」』]$/,'').trim();
+      if (t.length < 40) return null;
+      return t;
+    } catch(e){ return null; }
+    finally { if (timer) clearTimeout(timer); }
+  }
+
+  // ===== D7: 时代背景叙事（切换时代时生成世界氛围） =====
+  async function writeEraNarrative(era, world, timeoutMs){
+    timeoutMs = timeoutMs || 25000;
+    if (!enabled) return null;
+    const alive = world.people.filter(p => p.alive);
+    const avgW = alive.length ? Math.round(alive.reduce((s,p)=>s+p.wealth,0)/alive.length) : 0;
+    const gen = world.people.reduce((m,p)=>Math.max(m,p.generation||0),0);
+    const prompt = `你是「命途 Destiny」的时代叙事者。世界正进入「${era}」时代（第${gen+1}代，在世${alive.length}人，平均财富${avgW}）。
+请用 70~150 个汉字，以散文/史诗的笔触，描绘这个时代的开篇气象——它的人文底色、可能兴衰、个体的心境。
+要求：不要 JSON、不要 markdown、不要引号，直接输出正文。`;
+    const body = {
+      model: 'sensenova-6.8-flash-lite',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.9,
+      reasoning_effort: 'none',
+      max_tokens: 2048,
+    };
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (GATEWAY_TOKEN) headers['Authorization'] = 'Bearer ' + GATEWAY_TOKEN;
+      const resp = await fetch(GATEWAY_URL, { method:'POST', headers, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const rawText = await resp.text();
+      const content = extractContent(rawText);
+      if (!content) return null;
+      let t = String(content).trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/i,'');
+      t = t.replace(/^["'「『]/,'').replace(/["'」』]$/,'').trim();
+      if (t.length < 40) return null;
+      return t;
+    } catch(e){ return null; }
+    finally { if (timer) clearTimeout(timer); }
+  }
+
+  // ===== A2: AI 生成论辩论点（AGORA 增强）=====
+  // 输入议题与双方立场，让 AI 为每方生成一条有血有肉的论点（60 字内）。
+  // 失败/不可用时返回 null —— 调用方回退到规则论点库（genDebate），离线照常裁决。
+  async function writeDebateArgs(topicName, world, timeoutMs){
+    timeoutMs = timeoutMs || 20000;
+    if (!enabled) return null;
+    const alive = world.people.filter(p => p.alive);
+    const avgW = alive.length ? Math.round(alive.reduce((s,p)=>s+p.wealth,0)/alive.length) : 0;
+    const prompt = `你是「命途 Destiny」的时代论辩手。当前「${topicName}」议题撕裂了社群（在世${alive.length}人，平均财富${avgW}）。
+请为正反双方各写一条论点，要像一个活生生的人会说的话，有立场、有代价感、不说套话。
+
+返回严格 JSON，不要 markdown、不要引号包裹：
+{"pro":"正方论点，60字内","con":"反方论点，60字内"}`;
+    const body = {
+      model: 'sensenova-6.8-flash-lite',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.85,
+      reasoning_effort: 'none',
+      max_tokens: 2048,
+    };
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (GATEWAY_TOKEN) headers['Authorization'] = 'Bearer ' + GATEWAY_TOKEN;
+      const resp = await fetch(GATEWAY_URL, { method:'POST', headers, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const rawText = await resp.text();
+      const content = extractContent(rawText);
+      if (!content) return null;
+      let s = String(content).trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/i,'');
+      const a = s.indexOf('{'), b = s.lastIndexOf('}');
+      if (a < 0 || b <= a) return null;
+      const obj = JSON.parse(s.slice(a, b+1));
+      if (!obj || typeof obj.pro !== 'string' || typeof obj.con !== 'string') return null;
+      if (!obj.pro.trim() || !obj.con.trim()) return null;
+      if (obj.pro.length > 90 || obj.con.length > 90) return null;   // 超长视为跑飞
+      return { pro: obj.pro.trim(), con: obj.con.trim() };
+    } catch(e){ return null; }
+    finally { if (timer) clearTimeout(timer); }
+  }
+
+  return { setGateway, onStatus, status, isEnabled, disable, decideBatch, parseDecisions, extractContent, buildPrompt, buildBioPrompt, writeBiography, writeNarrative, writeEraNarrative, writeDebateArgs, get lastStatus(){ return lastStatus; } };
+})();
+
+if (typeof module !== 'undefined' && module.exports){ module.exports = DestinyAI; }
+if (typeof window !== 'undefined'){ window.DestinyAI = DestinyAI; }
+
+// ============================================================
+// 命途 Destiny —— 渲染层（Canvas 力导向人生剧场 + 面板）
+// ============================================================
+'use strict';
+
+const DestinyRender = (function(){
+  const CLASS_COLOR = { '贫民':'#9ca3af', '平民':'#60a5fa', '中产':'#34d399', '贵族':'#fbbf24' };
+  const REL_COLOR = { '友情':'#34d399', '爱情':'#f472b6', '亲情':'#fbbf24', '竞争':'#f87171' };
+  const DEC_COLOR = { '求学':'#60a5fa','工作':'#34d399','创业':'#fbbf24','婚恋':'#f472b6','生育':'#c084fc','迁徙':'#38bdf8','投资':'#facc15','冒险':'#fb923c','休养':'#94a3b8','社交':'#4ade80','无':'#9ca3af' };
+
+  function init(canvas, opts){
+    opts = opts || {};
+    const ctx = canvas.getContext('2d');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    let W = 0, H = 0;
+    function resize(){
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    let world = null;
+    let selected = null;
+    let hover = null;
+    let onSelect = null; // D1: 点选回调（立即刷新面板）
+    let dragNode = null;
+    let running = false;
+    let tickCount = 0;
+    const NODE_R = 8;
+    const MAX_R = 26;
+
+    function setWorld(w){ world = w; }
+    function setRunning(r){ running = r; }
+
+    // ---- 力导向布局 ----
+    function layoutStep(){
+      if (!world) return;
+      const people = world.people.filter(p => p.alive);
+      const n = people.length;
+      if (!n) return;
+      // 初始化位置
+      for (const p of people){
+        if (!p.pos || (p.pos.x === 0 && p.pos.y === 0 && tickCount < 2)){
+          p.pos = { x: W/2 + (Math.random()-0.5)*W*0.6, y: H/2 + (Math.random()-0.5)*H*0.6 };
+        }
+      }
+      // 斥力
+      const k = Math.min(W, H) * 0.02;
+      for (let i = 0; i < n; i++){
+        for (let j = i+1; j < n; j++){
+          const a = people[i], b = people[j];
+          if (!a.pos || !b.pos) continue;
+          let dx = a.pos.x - b.pos.x, dy = a.pos.y - b.pos.y;
+          let d2 = dx*dx + dy*dy;
+          if (d2 < 1) { dx = (Math.random()-0.5)*0.1; dy = (Math.random()-0.5)*0.1; d2 = 1; }
+          const d = Math.sqrt(d2);
+          const force = k*k / d2 * 2.5;
+          const fx = dx / d * force, fy = dy / d * force;
+          a.vx += fx; a.vy += fy; b.vx -= fx; b.vy -= fy;
+        }
+      }
+      // 关系引力
+      for (const p of people){
+        for (const rid in p.relations){
+          const rel = p.relations[rid];
+          if (rel.type === '竞争') continue;
+          const o = world.people.find(x => x.id === rid && x.alive);
+          if (!o || !o.pos || !p.pos) continue;
+          let dx = o.pos.x - p.pos.x, dy = o.pos.y - p.pos.y;
+          const d = Math.max(1, Math.sqrt(dx*dx + dy*dy));
+          const spring = (d - 60) * 0.01 * (rel.strength || 0.3);
+          p.vx += dx / d * spring; p.vy += dy / d * spring;
+        }
+      }
+      // 中心引力 + 速度
+      for (const p of people){
+        if (!p.pos) continue;
+        p.vx += (W/2 - p.pos.x) * 0.002;
+        p.vy += (H/2 - p.pos.y) * 0.002;
+        p.vx *= 0.85; p.vy *= 0.85;
+        p.pos.x += p.vx; p.pos.y += p.vy;
+        p.pos.x = Math.max(NODE_R, Math.min(W - NODE_R, p.pos.x));
+        p.pos.y = Math.max(NODE_R, Math.min(H - NODE_R, p.pos.y));
+      }
+    }
+
+    // ---- 绘制 ----
+    function draw(){
+      ctx.clearRect(0, 0, W, H);
+      if (!world) return;
+      const people = world.people.filter(p => p.alive);
+      // 背景网格
+      ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < W; gx += 60){ ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+      for (let gy = 0; gy < H; gy += 60){ ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+      // 关系线
+      for (const p of people){
+        for (const rid in p.relations){
+          const o = world.people.find(x => x.id === rid && x.alive);
+          if (!o || !p.pos || !o.pos) continue;
+          const rel = p.relations[rid];
+          ctx.strokeStyle = REL_COLOR[rel.type] || '#666';
+          ctx.globalAlpha = Math.min(0.8, (rel.strength || 0.3) * 1.2);
+          ctx.lineWidth = Math.max(0.5, (rel.strength || 0.3) * 2.5);
+          ctx.beginPath(); ctx.moveTo(p.pos.x, p.pos.y); ctx.lineTo(o.pos.x, o.pos.y); ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+      // 节点
+      for (const p of people){
+        if (!p.pos) continue;
+        const r = NODE_R + Math.min(MAX_R - NODE_R, Math.log10(Math.max(1, p.wealth + 1)) * 4);
+        const isSel = selected && selected.id === p.id;
+        const isHover = hover && hover.id === p.id;
+        // 光晕
+        ctx.shadowBlur = isSel ? 20 : (isHover ? 12 : 6);
+        ctx.shadowColor = CLASS_COLOR[p.class_] || '#fff';
+        // 主体
+        ctx.fillStyle = CLASS_COLOR[p.class_] || '#999';
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath(); ctx.arc(p.pos.x, p.pos.y, r, 0, Math.PI*2); ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+        // 描边（性格：乐观亮边）
+        if (p.personality && p.personality.乐观 > 65){
+          ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(p.pos.x, p.pos.y, r + 2, 0, Math.PI*2); ctx.stroke();
+        }
+        // 名字
+        if (r > 11 || isSel || isHover){
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          ctx.font = (isSel ? 'bold ' : '') + '10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(p.name, p.pos.x, p.pos.y - r - 4);
+        }
+        // 性别符号
+        ctx.fillStyle = p.gender === 'male' ? '#7dd3fc' : '#f9a8d4';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText(p.gender === 'male' ? '♂' : '♀', p.pos.x + r * 0.8, p.pos.y - r * 0.8);
+      }
+      // 墓碑（D1：最近逝者可点选看人生总结；绘制在最上层）
+      const graves = world._graves || [];
+      for (const g of graves){
+        if (!g.pos) continue;
+        const isSel = selected && selected.id === g.id;
+        const isHover = hover && hover.id === g.id;
+        const alpha = isSel || isHover ? 0.9 : 0.45;
+        ctx.globalAlpha = alpha;
+        // 碑体
+        ctx.fillStyle = '#4b5563';
+        ctx.strokeStyle = isSel ? 'rgba(251,191,36,.8)' : 'rgba(255,255,255,.15)';
+        ctx.lineWidth = isSel ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(g.pos.x - 5, g.pos.y + 6);
+        ctx.lineTo(g.pos.x - 5, g.pos.y - 3);
+        ctx.arc(g.pos.x, g.pos.y - 3, 5, Math.PI, 0);
+        ctx.lineTo(g.pos.x + 5, g.pos.y + 6);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // 十字
+        ctx.strokeStyle = isSel ? '#fbbf24' : 'rgba(255,255,255,.6)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(g.pos.x, g.pos.y - 7); ctx.lineTo(g.pos.x, g.pos.y - 1);
+        ctx.moveTo(g.pos.x - 2.5, g.pos.y - 4.5); ctx.lineTo(g.pos.x + 2.5, g.pos.y - 4.5);
+        ctx.stroke();
+        // 名字
+        if (isSel || isHover || graves.length <= 8){
+          ctx.fillStyle = isSel ? '#fbbf24' : 'rgba(255,255,255,.55)';
+          ctx.font = (isSel ? 'bold ' : '') + '9px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(g.name + ' ✝' + g.age, g.pos.x, g.pos.y + 17);
+        }
+      }
+      ctx.globalAlpha = 1;
+      // 选中信息
+      if (selected){
+        drawSelectedInfo(selected);
+      }
+    }
+
+    function drawSelectedInfo(p){
+      ctx.fillStyle = 'rgba(10,10,20,0.9)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+      const bw = 210, bh = 150;
+      const bx = Math.min(W - bw - 12, Math.max(12, p.pos.x + 30));
+      const by = Math.max(12, p.pos.y - 30);
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(p.name + '（' + p.age + '岁' + (p.gender==='male'?'男':'女') + '）', bx + 12, by + 22);
+      ctx.font = '11px sans-serif';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(p.class_ + ' · ' + p.era + ' · ' + (p.spouse?'已婚':'单身'), bx + 12, by + 40);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText('💰 ' + p.wealth + '  🩺 ' + p.health, bx + 12, by + 58);
+      ctx.fillStyle = '#94a3b8';
+      const skills = p.skills || {};
+      ctx.fillText('技能 智' + (skills.智识||0) + ' 体' + (skills.体魄||0) + ' 魅' + (skills.魅力||0) + ' 技' + (skills.技艺||0), bx + 12, by + 76);
+      ctx.fillStyle = '#c084fc';
+      ctx.fillText('性格 ' + (p.personality ? '乐' + p.personality.乐观 + ' 谨' + p.personality.谨慎 + ' 野' + p.personality.野心 + ' 浪' + p.personality.浪漫 + ' 务' + p.personality.务实 : '-'), bx + 12, by + 94);
+      ctx.fillStyle = '#f472b6';
+      ctx.fillText('最近：' + (p.lastDecision || '-') + (p.lastNote ? ' · ' + p.lastNote.slice(0, 12) : ''), bx + 12, by + 112);
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('子女 ' + p.children.length + ' · 记忆 ' + (p.memory ? p.memory.length : 0) + ' 条', bx + 12, by + 130);
+    }
+
+    // ---- 交互 ----
+    function pickAt(x, y){
+      if (!world) return null;
+      // D1：墓碑优先（逝者点选意图明确；墓碑绘制在最上层），活人其次
+      const graves = world._graves || [];
+      for (let i = graves.length - 1; i >= 0; i--){
+        const g = graves[i];
+        if (!g.pos) continue;
+        const dx = g.pos.x - x, dy = g.pos.y - y;
+        if (dx*dx + dy*dy <= 20*20) return g;
+      }
+      const people = world.people.filter(p => p.alive && p.pos);
+      for (let i = people.length - 1; i >= 0; i--){
+        const p = people[i];
+        const r = NODE_R + Math.min(MAX_R - NODE_R, Math.log10(Math.max(1, p.wealth + 1)) * 4) + 4;
+        const dx = p.pos.x - x, dy = p.pos.y - y;
+        if (dx*dx + dy*dy <= r*r) return p;
+      }
+      return null;
+    }
+    function onDown(e){
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      const p = pickAt(x, y);
+      if (p){
+        dragNode = p; selected = p;
+        if (typeof onSelect === 'function') onSelect(p); // 立即刷新面板，无需等下一 tick
+      }
+    }
+    function onMove(e){
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      if (dragNode){ dragNode.pos.x = x; dragNode.pos.y = y; dragNode.vx = 0; dragNode.vy = 0; }
+      hover = pickAt(x, y);
+    }
+    function onUp(){ dragNode = null; }
+    canvas.addEventListener('mousedown', onDown);
+    canvas.addEventListener('mousemove', onMove);
+    canvas.addEventListener('mouseup', onUp);
+    canvas.addEventListener('mouseleave', () => { hover = null; });
+
+    // ---- 主循环 ----
+    function loop(){
+      if (running && world){ layoutStep(); }
+      draw();
+      tickCount++;
+      requestAnimationFrame(loop);
+    }
+    // 启动渲染循环
+    requestAnimationFrame(loop);
+
+    return { resize, setWorld, setRunning, setOnSelect(fn){ onSelect = fn; },
+      get selected(){ return selected; },
+      // 程序化选中（供测试/无障碍调用，等价于点击人物）
+      select(p){ if (!p) return; selected = p; if (typeof onSelect === 'function') onSelect(p); },
+      draw, layoutStep };
+  }
+
+  return { init, CLASS_COLOR, REL_COLOR, DEC_COLOR };
+})();
+
+if (typeof module !== 'undefined' && module.exports){ module.exports = DestinyRender; }
+if (typeof window !== 'undefined'){ window.DestinyRender = DestinyRender; }
+
+// ============================================================
+// 命途 Destiny —— UI 编排层（世界驱动、面板、交互）
+// ============================================================
+'use strict';
+
+const DestinyUI = (function(){
+  let world = null;
+  let render = null;
+  let running = false;
+  let speed = 1;
+  let acc = 0;
+  let lastTs = 0;
+  let aiTimer = null;
+  let aiBusy = false;
+  let gameEls = {};
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, txt){ const e = document.createElement(tag); if(cls) e.className = cls; if(txt!==undefined) e.textContent = txt; return e; }
+  function fmt(n){ return n >= 10000 ? (n/10000).toFixed(1)+'万' : String(n); }
+
+  // ---- 世界驱动 ----
+  function init(worldObj, renderObj){
+    world = worldObj;
+    render = renderObj;
+    render.setWorld(world);
+    render.setRunning(false);
+    // D1: 点选任意个体/墓碑 → 立即刷新面板
+    if (typeof render.setOnSelect === 'function') render.setOnSelect(function(){ refreshAll(); });
+    bindUI();
+    refreshAll();
+    requestAnimationFrame(tick);
+  }
+
+  function tick(ts){
+    const dt = lastTs ? (ts - lastTs) / 1000 : 0;
+    lastTs = ts;
+    if (running){
+      acc += dt;
+      const interval = 1 / speed; // 每秒推进多少年（speed 年/秒）
+      if (acc >= interval){
+        acc = 0;
+        stepWorld();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function stepWorld(){
+    Destiny.tickWorld(world, 1);
+    refreshAll();
+  }
+
+  function refreshAll(){
+    updateHUD();
+    renderPanel();
+    renderEvents();
+  }
+
+  // ---- HUD ----
+  function updateHUD(){
+    const alive = world.people.filter(p => p.alive);
+    const avgW = alive.length ? Math.round(alive.reduce((s,p)=>s+p.wealth,0)/alive.length) : 0;
+    const maxGen = world.people.reduce((m,p)=>Math.max(m,p.generation||0),0);
+    if ($('hud-year')) $('hud-year').textContent = world.time;
+    if ($('hud-pop')) $('hud-pop').textContent = alive.length;
+    if ($('hud-wealth')) $('hud-wealth').textContent = fmt(avgW);
+    if ($('hud-gen')) $('hud-gen').textContent = maxGen + 1;
+    if ($('hud-era')){
+      const eEl = $('hud-era');
+      if (eEl.textContent !== world.era){
+        eEl.textContent = world.era;
+        // 时代切换：闪烁动画
+        const hEl = eEl.closest('.h-era');
+        if (hEl){ hEl.classList.remove('flash'); void hEl.offsetWidth; hEl.classList.add('flash'); }
+      }
+      // 时代内进度条
+      const fill = $('hud-era-fill');
+      if (fill){
+        const dur = world.eraDuration || 90;
+        const pct = world.eraAuto ? Math.min(100, Math.round((world.time % dur) / dur * 100)) : 0;
+        fill.style.width = pct + '%';
+      }
+    }
+    // 出生/死亡
+    if ($('hud-birth')) $('hud-birth').textContent = world.events.filter(e=>e.type==='birth').length;
+    if ($('hud-death')) $('hud-death').textContent = world.events.filter(e=>e.type==='death').length;
+  }
+
+  // ---- 右侧面板：选中人物传记 or 概览 ----
+  function renderPanel(){
+    const sel = render && render.selected;
+    const panel = $('panel');
+    if (!panel) return;
+    if (!sel){ panel.innerHTML = overviewHTML(); return; }
+    panel.innerHTML = personHTML(sel);
+  }
+
+  function overviewHTML(){
+    const alive = world.people.filter(p => p.alive);
+    const byClass = {};
+    for (const p of alive) byClass[p.class_] = (byClass[p.class_]||0)+1;
+    const classLine = Object.keys(byClass).map(c => `<span class="tag tag-${clsKey(c)}">${c} ${byClass[c]}</span>`).join(' ');
+    const recent = world.events.slice(-6).reverse();
+    const evHTML = recent.map(e => `<div class="ev ev-${e.type}">${esc(e.text)}</div>`).join('') || '<div class="muted">命运之河尚未流动…</div>';
+    return `
+      <div class="sec"><h3>人生剧场</h3>
+        <p class="muted">点击图中的「人」查看其一生。命运正在自动演化。</p>
+        <div class="statgrid">
+          <div><b>${alive.length}</b><span>在世</span></div>
+          <div><b>${world.people.length}</b><span>总人口</span></div>
+          <div><b>${world.time}</b><span>纪年</span></div>
+          <div><b>${world.events.filter(e=>e.type==='marriage').length}</b><span>婚配</span></div>
+          <div><b>${world.events.filter(e=>e.type==='birth').length}</b><span>新生</span></div>
+          <div><b>${world.events.filter(e=>e.type==='death').length}</b><span>离世</span></div>
+        </div>
+      </div>
+      <div class="sec"><h3>阶层分布</h3><div class="tags">${classLine || '<span class="muted">—</span>'}</div></div>
+      ${(function(){
+        // D11: 文明编年——人口/财富曲线 + 纪元大事时间线
+        const hist = world.wealthHistory || [];
+        if (hist.length < 2) return '';
+        const W = 100, H = 44;
+        const maxV = Math.max(...hist.map(h=>h.v), 10);
+        const maxN = Math.max(...hist.map(h=>h.n), 1);
+        const pts = hist.map((h,i)=>`${(i/Math.max(1,hist.length-1))*W},${H - (h.v/maxV)*(H-6) - 2}`).join(' ');
+        const npts = hist.map((h,i)=>`${(i/Math.max(1,hist.length-1))*W},${H - (h.n/maxN)*(H-6) - 2}`).join(' ');
+        const eraMarks = world.events.filter(e=>e.type==='era').slice(-5).map(e=>{
+          const x = (e.t/Math.max(1,world.time))*W;
+          return `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="rgba(244,114,182,.35)" stroke-width="0.7" stroke-dasharray="1.5 1.5"/>`;
+        }).join('');
+        const last = hist[hist.length-1];
+        return `<div class="sec"><h3>文明编年</h3>
+          <div class="chronicle">
+            <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+              ${eraMarks}
+              <polyline points="${pts}" fill="none" stroke="#fbbf24" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+              <polyline points="${npts}" fill="none" stroke="#38bdf8" stroke-width="1.1" vector-effect="non-scaling-stroke" opacity=".8"/>
+            </svg>
+            <div class="chronicle-legend"><span class="lg-w">人均财富</span><span class="lg-b">人口</span><span class="lg-e">纪元更迭</span></div>
+            <div class="chronicle-meta">最近：${last.t} 年 · 人口 ${last.n} · 均富 ${last.v}</div>
+          </div>
+        </div>`;
+      })()}
+      ${codexHTML()}
+      <div class="sec"><h3>时代大事记</h3><div class="events">${evHTML}</div></div>
+    `;
+  }
+  function clsKey(c){ return { '贫民':'poor','平民':'common','中产':'mid','贵族':'noble' }[c] || 'common'; }
+
+  function personHTML(p){
+    const age = p.age;
+    const lifeStage = age < 18 ? '少年' : age < 35 ? '青年' : age < 55 ? '壮年' : '暮年';
+    const rels = Object.keys(p.relations).map(rid => {
+      const o = world.people.find(x=>x.id===rid);
+      if (!o) return '';
+      const r = p.relations[rid];
+      const cur = relStrength(r, world.time);
+      const aliveCls = o.alive ? '' : ' alive';
+      return `<span class="rel rel-${r.type}${aliveCls}" title="现任强度 ${cur.toFixed(2)} · 类型 ${r.type}">${o.name} <small>${r.type} ${cur.toFixed(2)}</small></span>`;
+    }).filter(Boolean).join(' ') || '<span class="muted">尚无羁绊</span>';
+    // D12: 关系资产（CHORD 弦）
+    const asset = relAssetScore(p, world.people, world.time);
+    const biog = (p.biography || []).slice().sort((a,b)=>a.age-b.age).slice(-12).map(b =>
+      `<div class="bio"><span class="bio-age">${b.age}岁</span><span>${esc(b.text)}</span></div>`
+    ).join('') || '<div class="muted">平静的一生，尚未留下波澜。</div>';
+    const bars = ['乐观','谨慎','野心','浪漫','务实'].map(k => {
+      const v = p.personality ? p.personality[k] : 50;
+      return `<div class="bar"><span>${k}</span><div class="bar-track"><div class="bar-fill" style="width:${v}%"></div></div></div>`;
+    }).join('');
+    const emo = p.emotion || {};
+    const emoLine = Object.keys(emo).map(k => `<span class="emo">${k} ${Math.round(emo[k])}</span>`).join(' ');
+    const verdict = lifeVerdict(p, world);
+    // D5: 六维雷达图（5 性格 + 健康）
+    const RADAR = ['乐观','谨慎','野心','浪漫','务实'];
+    const radarVals = RADAR.map(k => (p.personality ? p.personality[k] : 50)).concat([Math.round(p.health)]);
+    const radarLabels = RADAR.concat(['健康']);
+    function radarPoint(v, i, R, cx, cy){
+      const ang = (Math.PI * 2 / radarLabels.length) * i - Math.PI / 2;
+      const r = R * Math.max(0.05, v / 100);
+      return [(cx + r * Math.cos(ang)).toFixed(1), (cy + r * Math.sin(ang)).toFixed(1)];
+    }
+    const R = 42, cx = 50, cy = 50;
+    const gridPolys = [25, 50, 75, 100].map(pct => {
+      const pts = radarVals.map((_, i) => { const ang = (Math.PI*2/radarLabels.length)*i - Math.PI/2; const r = R*pct/100; return (cx + r*Math.cos(ang)).toFixed(1)+','+(cy + r*Math.sin(ang)).toFixed(1); }).join(' ');
+      return `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1"/>`;
+    }).join('');
+    const axisLines = radarVals.map((_, i) => { const ang = (Math.PI*2/radarLabels.length)*i - Math.PI/2; return `<line x1="${cx}" y1="${cy}" x2="${(cx+R*Math.cos(ang)).toFixed(1)}" y2="${(cy+R*Math.sin(ang)).toFixed(1)}" stroke="rgba(255,255,255,.08)" stroke-width="1"/>`; }).join('');
+    const dataPoly = radarVals.map((v,i)=>radarPoint(v,i,R,cx,cy).join(',')).join(' ');
+    const dataDots = radarVals.map((v,i)=>{ const [x,y]=radarPoint(v,i,R,cx,cy); return `<circle cx="${x}" cy="${y}" r="1.6" fill="#fbbf24"/>`; }).join('');
+    const labelTexts = radarLabels.map((lb,i)=>{ const [x,y]=radarPoint(radarVals[i],i,R+14,cx,cy); return `<text x="${x}" y="${y}" fill="#94a3b8" font-size="6.5" text-anchor="middle" dominant-baseline="middle">${lb}</text>`; }).join('');
+    const radarSVG = `<svg class="radar" viewBox="0 0 100 100">${gridPolys}${axisLines}<polygon points="${dataPoly}" fill="rgba(251,191,36,.25)" stroke="#fbbf24" stroke-width="1.2"/>${dataDots}${labelTexts}</svg>`;
+    // D5: 完整生平时间线（biography + decisions 合并，按 age 排序）
+    const timeline = [];
+    (p.biography || []).forEach(b => timeline.push({ age: b.age, kind:'bio', text: b.text }));
+    (p.decisions || []).forEach(d => timeline.push({ age: d.age, kind:'dec', text: d.decision + (d.note ? ' · ' + d.note : '') }));
+    (p.memory || []).forEach(m => timeline.push({ age: world.time - 0, kind:'mem', text: m.text })); // memory 无年龄，归入最近
+    const tlItems = timeline.sort((a,b)=>a.age-b.age).slice(-24).reverse().map(t =>
+      `<div class="tl tl-${t.kind}"><span class="tl-age">${t.age}岁</span><span>${esc(t.text)}</span></div>`
+    ).join('') || '<div class="muted">尚无轨迹。</div>';
+    return `
+      <div class="sec person-head">
+        <div class="p-name">${esc(p.name)} <small>${age}岁 · ${lifeStage} · ${p.gender==='male'?'男':'女'}</small></div>
+        <div class="p-meta">${p.class_} · ${p.era} · ${p.spouse?'已婚':'单身'} · 第${(p.generation||0)+1}代</div>
+        <div class="p-wealth">💰 ${p.wealth} <span class="health ${p.health<40?'low':''}">🩺 ${Math.round(p.health)}</span></div>
+        <div class="verdict"><span class="grade grade-${verdict.grade}">${verdict.grade}</span> ${verdict.title}<div class="verdict-desc">${esc(verdict.desc)}</div></div>
+      </div>
+      <div class="sec"><h3>性格</h3><div class="bars">${bars}</div></div>
+      <div class="sec"><h3>人格雷达</h3><div class="radar-wrap">${radarSVG}<div class="radar-legend"><span class="lg-w">● 六维画像</span></div></div></div>
+      <div class="sec"><h3>情绪</h3><div class="emos">${emoLine}</div></div>
+      <div class="sec"><h3>羁绊</h3>
+        <div class="rel-asset">关系资产 <b>${asset.asset}</b> · 强度总和 ${asset.deg} · 结构洞 ${asset.holes}${asset.holes>0.3?'（你在不同圈子间架桥）':asset.holes<0.1?'（同质小圈子）':''}</div>
+        <div class="rels">${rels}</div></div>
+      <div class="sec"><h3>完整生平</h3><div class="biog">${tlItems}</div></div>
+      <div class="sec"><h3>一生大事记</h3><div class="biog">${biog}</div></div>
+      ${(p.decisions && p.decisions.length) ? (function(){
+        const decs = p.decisions.slice().reverse(); // 最近在前
+        const decList = decs.slice(0,8).map(d =>
+          `<div class="dec"><span class="dec-age">${d.age}岁</span><span class="dec-type t-${d.decision}">${d.decision}</span><span class="dec-note">${esc((d.note||'').slice(0,40))}</span></div>`
+        ).join('');
+        // 财富曲线（SVG sparkline）
+        const pts = p.decisions.map((d,i)=>`${(i/Math.max(1,p.decisions.length-1))*100},${100 - Math.min(100, Math.max(0, (d.wealth/500)*100))}`).join(' ');
+        const hpts = p.decisions.map((d,i)=>`${(i/Math.max(1,p.decisions.length-1))*100},${100 - Math.min(100, Math.max(0, d.health))}`).join(' ');
+        return `<div class="sec"><h3>决策回放 <small class="sec-note">最近 ${Math.min(8,p.decisions.length)}/${p.decisions.length} 次</small></h3>
+          <div class="spark">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline class="sp-w" points="${pts}" fill="none"/><polyline class="sp-h" points="${hpts}" fill="none"/></svg>
+            <div class="spark-legend"><span class="lg-w">财富</span><span class="lg-h">健康</span></div>
+          </div>
+          <div class="decisions">${decList}</div>
+        </div>`;
+      })() : ''}
+      ${!p.alive && p.biographyAI ? `
+        <div class="sec bioai"><h3>人生总结 <small class="bioai-src">${p.biographyAIStatus==='ai-pending'?'AI 撰文中…':'AI 撰写'}</small></h3>
+          <div class="bioai-text">${esc(p.biographyAI)}</div>
+        </div>` : ''}
+      ${(function(){
+        // T1: 时间预算审计——这个人把时间花在哪
+        try {
+          if (p.age < 16) return '';
+          const a = timeAudit(p);
+          const l = lifeLeft(p);
+          const total = a.totalPerYear || 1;
+          const bars = TIME_ACCOUNTS.map(k => {
+            const v = a.perYear[k], q = a.quota[k];
+            const fillPct = clamp(Math.round(q ? (v/q)*100 : 0), 0, 100);
+            const lacking = v < q * 0.6;   // 低于六成配额 = 亏欠
+            return `<div class="tacct-row"><span class="tacct-name">${k}</span>
+              <div class="tacct-bar"><div class="tacct-fill ${lacking?'over':''}" style="width:${fillPct}%"></div></div>
+              <span class="tacct-num">${Math.round(v)}h<small>/${q}</small></span></div>`;
+          }).join('');
+          return `<div class="sec"><h3>时间预算 <small class="sec-note">${a.stage} · 人生已用 ${Math.round(l.pctUsed*100)}% · 剩 ${l.left} 年</small></h3>
+            <div class="tacct">${bars}</div>
+            <div class="tacct-verdict">${esc(timeVerdict(p))}</div>
+          </div>`;
+        } catch(e){ return ''; }
+      })()}
+      ${p.alive && p.age >= 18 ? (function(){
+        // R1: 平行人生——"当初选别的会怎样"（懒渲染，点按钮才算）
+        // 候选按生命阶段推荐：年轻多成长/冒险，壮年多创造，暮年多重羁绊
+        const stage = lifeStageOf(p);
+        const stagePicks = {
+          '少年': ['求学', '冒险', '社交'],
+          '青年': ['创业', '求学', '冒险'],
+          '壮年': ['创业', '投资', '休养'],
+          '暮年': ['休养', '社交', '投资'],
+        }[stage] || ['创业', '休养', '社交'];
+        const picks = stagePicks.filter(d => d !== p.lastDecision).slice(0, 3);
+        return `<div class="sec"><h3>平行人生 <small class="sec-note">RIFT 裂 · ${stage}岔路</small></h3>
+          <div class="rift-zone" id="rift-zone">
+            <div class="rift-hint">同一随机流，只换决策——量化「选错」的代价</div>
+            <div class="rift-btns">
+              ${picks.map(d =>
+                `<button class="rift-btn" data-rift="${d}">假如选「${d}」</button>`).join('')}
+            </div>
+            <div class="rift-out" id="rift-out"></div>
+          </div>
+        </div>`;
+      })() : ''}
+      ${p.children.length ? `<div class="sec"><h3>子女</h3><div class="tags">${p.children.map(cid=>{const c=world.people.find(x=>x.id===cid);return c?`<span class="tag">${esc(c.name)}${c.alive?'':' ✝'}</span>`:''}).join(' ')}</div></div>` : ''}
+      ${(function(){
+        // D6: 家族树（本人 + 父母 + 配偶 + 子女 + 孙辈，最多 3 代）
+        function memberCard(m, role){
+          if (!m) return '';
+          const aliveCls = m.alive ? ' alive' : ' dead';
+          const grade = lifeVerdict(m, world).grade;
+          return `<div class="fm ${role}${aliveCls}"><span class="fm-n">${esc(m.name)}</span><span class="fm-m">${m.gender==='male'?'♂':'♀'} ${m.age}岁 · ${m.class_}</span><span class="fm-g g-${grade}">${grade}</span></div>`;
+        }
+        const fam = [];
+        const self = memberCard(p, 'self');
+        const parentCards = (p.parents||[]).slice(0,2).map(pid => memberCard(world.people.find(x=>x.id===pid), 'parent')).join('');
+        const spouseCard = (p.spouse ? world.people.find(x=>x.id===p.spouse) : null);
+        const spouseHtml = spouseCard ? memberCard(spouseCard, 'spouse') : '';
+        const childCards = (p.children||[]).slice(0,8).map(cid => {
+          const c = world.people.find(x=>x.id===cid);
+          if (!c) return '';
+          const grand = (c.children||[]).length ? `<span class="fm-grand">孙 ${c.children.length}</span>` : '';
+          return `<div class="fm-child">${memberCard(c,'child')}${grand}</div>`;
+        }).join('');
+        const hasFam = parentCards || spouseHtml || childCards;
+        if (!hasFam && !self) return '';
+        return `<div class="sec"><h3>家族树 <small class="sec-note">第${(p.generation||0)+1}代</small></h3>
+          <div class="famtree">
+            ${parentCards ? `<div class="fm-row fm-parents">${parentCards}</div>` : ''}
+            <div class="fm-row fm-core">${self}${spouseHtml}</div>
+            ${childCards ? `<div class="fm-row fm-children">${childCards}</div>` : ''}
+          </div>
+        </div>`;
+      })()}
+    `;
+  }
+  // ---- 底部事件流 ----
+  function renderEvents(){
+    const feed = $('feed');
+    if (!feed) return;
+    const recent = world.events.slice(-40).reverse();
+    feed.innerHTML = recent.map(e => `<div class="feed-item type-${e.type}"><span class="ft">${e.t}</span> ${esc(e.text)}</div>`).join('') || '<div class="muted">等待命运开始…</div>';
+  }
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  // ---- UI 绑定 ----
+  function bindUI(){
+    $('btn-play') && ($('btn-play').onclick = togglePlay);
+    $('btn-step') && ($('btn-step').onclick = () => { stepWorld(); toast('推进一年'); });
+    $('btn-fast') && ($('btn-fast').onclick = cycleSpeed);
+    $('btn-roll') && ($('btn-roll').onclick = rollDice);
+    $('btn-roll-2') && ($('btn-roll-2').onclick = rollDice);
+    document.querySelectorAll('[data-intervene]').forEach(b => b.onclick = () => {
+      Destiny.intervene(world, b.dataset.intervene);
+      refreshAll(); toast('命运之手：' + b.dataset.intervene);
+    });
+    document.querySelectorAll('[data-era]').forEach(b => b.onclick = () => {
+      world.era = b.dataset.era;
+      document.querySelectorAll('[data-era]').forEach(x=>x.classList.toggle('on', x===b));
+      toast('时代切换：' + world.era);
+      // D7: AI 时代背景叙事（后台异步）
+      const _nai2 = window.DestinyAI;
+      if (_nai2 && typeof _nai2.writeEraNarrative === 'function'){
+        _nai2.writeEraNarrative(world.era, world).then(txt => {
+          if (txt) world.events.push({ t: world.time, type:'narrative', text: '【' + world.era + '】' + txt });
+        }).catch(()=>{});
+      }
+    });
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Space'){ e.preventDefault(); togglePlay(); }
+      if (e.key === 'f' || e.key === 'F') cycleSpeed();
+    });
+    // R1: 平行人生按钮（面板会重渲染，故用委托挂在 #panel 上）
+    const panelEl = $('panel');
+    if (panelEl && !panelEl._riftBound){
+      panelEl._riftBound = true;
+      panelEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-rift]');
+        if (!btn) return;
+        const sel = render && render.selected;
+        if (!sel) return;
+        const alt = btn.getAttribute('data-rift');
+        const out = $('rift-out');
+        if (out) out.innerHTML = '<span class="muted">推演中…（同流对照）</span>';
+        // 异步计算，避免阻塞 UI
+        setTimeout(() => {
+          try {
+            const s = forkSummary(sel, alt, 40, 25);
+            const cls = s.better ? 'rift-better' : 'rift-worse';
+            const arrow = s.better ? '↑' : '↓';
+            const inner = `
+              <div class="${cls}">${arrow} ${s.better ? '平行世界里，这条路更好' : '平行世界里，这条路更差'}</div>
+              <div class="rift-cmp">
+                <div class="rift-col"><b>${s.cur}</b><span>幸福 ${s.cmp.evWellA} · 财富 ${s.cmp.evA}</span></div>
+                <div class="rift-col"><b>${s.alt}</b><span>幸福 ${s.cmp.evWellB} · 财富 ${s.cmp.evB}</span></div>
+              </div>
+              <div style="margin-top:4px;font-size:12px;color:var(--ink3)">原路胜率 ${s.cmp.winA}% · 后悔值 ${s.cmp.regretA}（${s.cmp.n} 条平行世界线）</div>`;
+            if (out) out.innerHTML = inner;
+            toast('平行人生：' + (s.better ? alt + ' 会更好' : alt + ' 未必更好'));
+          } catch (err) {
+            if (out) out.innerHTML = '<span class="muted">推演失败：' + esc(err.message) + '</span>';
+          }
+        }, 30);
+      });
+    }
+    // A2: 时代论辩按钮——随机抽议题，规则引擎即时裁决，AI 异步补论点文本
+    const debateBtn = $('btn-debate');
+    if (debateBtn && !debateBtn._bound){
+      debateBtn._bound = true;
+      debateBtn.onclick = () => {
+        const topics = ['是否迁徙他乡', '财富与情义孰先', '是否守旧制'];
+        const topicName = topics[Math.floor(Math.random() * topics.length)];
+        const tid = ({ '是否迁徙他乡':'migrate', '财富与情义孰先':'wealth', '是否守旧制':'tradition' })[topicName];
+        const debate = genDebate(tid, world.time);
+        if (!world.debates) world.debates = [];
+        world.debates.push(debate);
+        const v = debate.verdict;
+        world.events.push({ t: world.time, type:'debate', text:'⚖️ 时代议题「' + debate.topic + '」辩论：'
+          + v.counts.IN + ' 论成立 / ' + v.counts.OUT + ' 论被驳 / ' + v.counts.UNDEC + ' 论悬置' });
+        refreshAll();
+        showDebateOverlay(debate);
+      };
+    }
+  }
+
+  // A2: 论辩 overlay——展示议题、双方论点与裁决，AI 论点异步填入
+  function showDebateOverlay(debate){
+    const ov = $('relOverlay');
+    if (!ov) return;
+    const v = debate.verdict;
+    const label = { IN:'成立', OUT:'被驳', UNDEC:'悬置' };
+    const argHTML = debate.args.map((a, i) => {
+      const l = v.labels.get(a.id);
+      const attackedBy = debate.args.filter(x => (debate.attacks.get(x.id) || []).includes(a.id)).map(x => x.id);
+      return `<div class="ag-arg ag-${a.stance}">
+        <div class="ag-arg-head"><span class="ag-side ${a.stance}">${a.stance === 'pro' ? '正方' : '反方'}</span>
+          <span class="ag-label ag-l-${l}">${label[l] || l}</span></div>
+        <div class="ag-text" id="ag-text-${a.id}">${esc(a.text)}</div>
+        <div class="ag-atk">${attackedBy.length ? '受攻于：' + attackedBy.map(id => '#' + id).join(' ') : '无攻击者'}</div>
+      </div>`;
+    }).join('');
+    ov.innerHTML = `<div class="ro-box" style="width:min(560px,94vw)">
+      <span class="ro-close" id="debate-close">✕</span>
+      <div class="ro-title">⚖️ 时代论辩 · AGORA</div>
+      <div class="ro-sub">议题「${esc(debate.topic)}」· ${v.counts.IN} 成立 / ${v.counts.OUT} 被驳 / ${v.counts.UNDEC} 悬置 · 来源 <span id="debate-src">${debate.source === 'ai' ? 'AI+规则' : '规则引擎'}</span></div>
+      <div class="ag-args">${argHTML}</div>
+      <div class="ag-verdict">${v.winStance === 'pro' ? '正方占优' : v.winStance === 'con' ? '反方占优' : '悬而未决'}</div>
+      <div class="ag-note">攻击图与裁决由规则引擎计算（离线可用）；论点文本由 AI 生成，失败时保留规则论点。</div>
+    </div>`;
+    ov.classList.add('show');
+    const close = $('debate-close');
+    if (close) close.onclick = () => ov.classList.remove('show');
+    ov.onclick = (e) => { if (e.target === ov) ov.classList.remove('show'); };
+    // AI 异步补论点
+    const nai = window.DestinyAI;
+    if (nai && typeof nai.writeDebateArgs === 'function' && nai.isEnabled()){
+      nai.writeDebateArgs(debate.topic, world).then(args => {
+        if (!args) return;
+        let n = 0, m = 0;
+        for (const a of debate.args){
+          if (a.stance === 'pro' && n < 2) { a.text = args.pro; n++; }
+          if (a.stance === 'con' && m < 2) { a.text = args.con; m++; }
+          const el = $('ag-text-' + a.id);
+          if (el) el.textContent = a.text;
+        }
+        debate.source = 'ai';
+        const src = $('debate-src');
+        if (src) src.textContent = 'AI+规则';
+        world.events.push({ t: world.time, type:'debate', text:'💬「' + debate.topic + '」众人各执一词：「' + args.pro + '」「' + args.con + '」' });
+        refreshAll();
+      }).catch(()=>{});
+    }
+  }
+
+  function togglePlay(){
+    running = !running;
+    render.setRunning(running);
+    const b = $('btn-play');
+    if (b){ b.textContent = running ? '⏸ 暂停' : '▶ 播放'; b.classList.toggle('playing', running); }
+    updateAI();
+  }
+  function cycleSpeed(){
+    speed = speed === 1 ? 2 : (speed === 2 ? 4 : 1);
+    const b = $('btn-fast');
+    if (b) b.textContent = '⏩ ' + speed + '×';
+  }
+  function rollDice(){
+    const p = Destiny.createPerson(world.rng, { era: world.era });
+    p.age = Math.max(18, Math.round(p.age));
+    // 随机位置
+    p.pos = { x: 100 + Math.random()*200, y: 100 + Math.random()*200 };
+    world.people.push(p);
+    world.events.push({ t: world.time, type:'birth', text: p.name + ' 投下命运骰子，降临于世', person: p.id });
+    refreshAll();
+    toast('🎲 ' + p.name + ' 出生于' + p.class_ + '（' + p.era + '）');
+  }
+
+  // ---- AI 决策调度 ----
+  function updateAI(){
+    if (aiTimer){ clearInterval(aiTimer); aiTimer = null; }
+    if (!running) return;
+    aiTimer = setInterval(runAIBatch, 4000);
+    runAIBatch();
+  }
+  async function runAIBatch(){
+    if (aiBusy || !running || !window.DestinyAI || !DestinyAI.isEnabled()) return;
+    const alive = world.people.filter(p => p.alive);
+    if (!alive.length) return;
+    // 每次挑最多 8 个，轮转
+    const batch = alive.slice(world._aiCursor % alive.length).concat(alive.slice(0, world._aiCursor % alive.length)).slice(0, 8);
+    world._aiCursor = ((world._aiCursor || 0) + 8) % alive.length;
+    aiBusy = true;
+    setAIStatus('思考中…', 'thinking');
+    try {
+      const arr = await DestinyAI.decideBatch(batch, world, 20000);
+      if (arr && arr.length){
+        let n = 0;
+        for (const d of arr){
+          const p = world.people.find(x => x.id === d.id && x.alive);
+          if (p && !p._aiApplied){ p._pendingAI = d; n++; }
+        }
+        setAIStatus('AI 已决策 ' + n + ' 人', 'ok');
+      } else {
+        setAIStatus('规则引擎运行中', 'fallback');
+      }
+    } finally { aiBusy = false; }
+  }
+  function setAIStatus(text, cls){
+    const s = $('ai-status');
+    if (s){ s.textContent = text; s.className = 'ai-status ' + (cls||''); }
+  }
+
+  // ---- toast ----
+  let toastTimer = null;
+  function toast(msg){
+    let t = $('toast');
+    if (!t){ t = el('div'); t.id = 'toast'; document.body.appendChild(t); }
+    t.textContent = msg;
+    t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ---- 财富曲线图 ----
+  let chartCtx = null, chartCanvas = null;
+  function initChart(){
+    chartCanvas = $('chart');
+    if (!chartCanvas) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    function sz(){
+      const w = chartCanvas.clientWidth, h = chartCanvas.clientHeight;
+      chartCanvas.width = w * dpr; chartCanvas.height = h * dpr;
+      chartCtx = chartCanvas.getContext('2d');
+      chartCtx.setTransform(dpr,0,0,dpr,0,0);
+      chartCtx.w = w; chartCtx.h = h;
+    }
+    sz(); window.addEventListener('resize', sz);
+  }
+  function drawChart(){
+    if (!chartCtx || !chartCtx.w) return;
+    const c = chartCtx, w = c.w, h = c.h;
+    c.clearRect(0,0,w,h);
+    const hist = world.wealthHistory;
+    if (!hist.length){ c.fillStyle='#64748b'; c.font='11px sans-serif'; c.textAlign='center'; c.fillText('等待演化…', w/2, h/2); return; }
+    const pad = 6;
+    const maxV = Math.max(1, ...hist.map(p=>p.v));
+    const maxN = Math.max(1, ...hist.map(p=>p.n));
+    // 网格
+    c.strokeStyle='rgba(255,255,255,.06)'; c.lineWidth=1;
+    for(let i=1;i<4;i++){ c.beginPath(); c.moveTo(pad, h*i/4); c.lineTo(w-pad, h*i/4); c.stroke(); }
+    // 财富线（金）
+    c.strokeStyle='#fbbf24'; c.lineWidth=2;
+    c.beginPath();
+    hist.forEach((p,i)=>{ const x = pad + (w-2*pad)*i/(hist.length-1||1); const y = h - pad - (h-2*pad)*(p.v/maxV); i?c.lineTo(x,y):c.moveTo(x,y); });
+    c.stroke();
+    // 人口线（蓝）
+    c.strokeStyle='rgba(96,165,250,.7)'; c.lineWidth=1.5;
+    c.beginPath();
+    hist.forEach((p,i)=>{ const x = pad + (w-2*pad)*i/(hist.length-1||1); const y = h - pad - (h-2*pad)*(p.n/maxN); i?c.lineTo(x,y):c.moveTo(x,y); });
+    c.stroke();
+    // 标签
+    c.fillStyle='#64748b'; c.font='9px sans-serif'; c.textAlign='left';
+    c.fillText('💰 '+maxV, pad, 10);
+    c.fillStyle='#60a5fa'; c.fillText('👥 '+maxN, pad, 20);
+  }
+
+  function refreshAll(){
+    updateHUD();
+    renderPanel();
+    renderEvents();
+    drawChart();
+  }
+
+  return { init, initChart, toast, refreshAll, drawChart, get world(){ return world; }, get running(){ return running; }, get speed(){ return speed; } };
+})();
+
+if (typeof window !== 'undefined'){ window.DestinyUI = DestinyUI; }
+
+// ---- 启动 ----
+(function(){
+  var world = Destiny.createWorld({ seed: Math.floor(Math.random()*1e9), maxPeople: 300 });
+  Destiny.initWorld(world, 14);
+  // 网关配置：http(s) 页面一律走同源 /ai/v1/ 代理（公网 nginx 注入 token，本地 serve 脚本代理）；file:// 用本地直连
+  var isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+  if (isHttp){
+    DestinyAI.setGateway(location.origin + '/ai/v1/chat/completions', '__NGINX_INJECTED__');
+  } else {
+    DestinyAI.setGateway('http://127.0.0.1:20128/v1/chat/completions', '__NGINX_INJECTED__');
+  }
+  DestinyAI.onStatus(function(s){ var el=document.getElementById('ai-status'); if(el){ el.textContent = s==='ok'?'AI 引擎运行中':(s==='thinking'?'AI 思考中…':(s==='fallback'?'规则引擎':s)); el.className='ai-status '+(s==='ok'?'ok':(s==='thinking'?'thinking':'fallback')); } });
+  var stage = document.getElementById('stage');
+  var renderObj = DestinyRender.init(stage, {});
+  window._destinyRender = renderObj; // 调试/验证引用
+  DestinyUI.initChart();
+  DestinyUI.init(world, renderObj);
+  // 世界决策：优先 AI 批量，失败降级规则
+  world._decider = function(p, w){
+    if (p._pendingAI){
+      var d=p._pendingAI; p._pendingAI=null;
+      // A1: 消费时代风向——把裁决倾向折叠进 note，供 AI 解释与传记留痕
+      if (p._eraBias){
+        var keys = Object.keys(p._eraBias);
+        if (d && typeof d.note === 'string' && keys.length){
+          d.note = '时代风向：' + keys.join('·') + '。' + d.note;
+        }
+        p._eraBias = null;   // AI 路径同样消费即散，避免残留
+      }
+      return d;
+    }
+    return null; // 无 AI 决策时用默认（tickWorld 内部有降级）
+  };
+  // 初始 AI 批次
+  setTimeout(function(){ DestinyUI.toast('命运之河开始流动…'); }, 400);
+})();
+
+// ---- D1：异步消费死亡传记队列（AI 撰写，失败已用本地兜底，不阻塞主循环）----
+(function(){
+  let busy = false;
+  async function drain(){
+    if (busy) return;
+    busy = true;
+    try {
+      while (__destinyBioQueue.length){
+        const p = __destinyBioQueue.shift();
+        const txt = await DestinyAI.writeBiography(p, DestinyUI.world);
+        if (txt){ p.biographyAI = txt; p.biographyAIStatus = 'ai'; }
+        else { p.biographyAIStatus = 'local'; }
+        // 若该逝者正被选中，刷新面板
+        if (window._destinyRender && _destinyRender.selected && _destinyRender.selected.id === p.id){
+          DestinyUI.refreshAll();
+        }
+        await new Promise(r => setTimeout(r, 120)); // 节流，避免打爆网关
+      }
+    } finally { busy = false; }
+  }
+  // 观察：死亡入队后触发。用 MutationObserver 不现实，改为定时器轻量轮询
+  setInterval(function(){ if (__destinyBioQueue.length) drain(); }, 900);
+})();
+
+</script>
+</main>
+<!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-ai-tools.html">AI 工具与办公</a></p><ul><li><a href="/web/fengshui.html">九宫玄筑：赛博风水罗盘，AI 批吉凶</a><time></time></li><li><a href="/web/echo.html">回响 Echo：写下一句愿念，看它长成整个文明</a><time></time></li><li><a href="/web/mandate.html">委任状 MANDATE：把「你授权 AI 做了什么」写成一份可审计的宪章</a><time></time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a"><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

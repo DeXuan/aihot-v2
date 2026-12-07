@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>人生审计仪工作台 · SHENJI</title>
+<meta name="description" content="人生审计仪工作台：九台审计仪收进一处——认知化石、人际契约、语纹、信条尸检、奖励函数、影响力场、摩擦力、叙事、偏航。tab 切换、共享导航、独立打开；本地优先、零外链、数据只存本机浏览器。">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07080d">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307080d'/%3E%3Ccircle cx='10' cy='11' r='5' fill='none' stroke='%233ecf8e' stroke-width='1.4'/%3E%3Ccircle cx='10' cy='11' r='1.2' fill='%233ecf8e'/%3E%3Crect x='19' y='6' width='8' height='8' rx='2' fill='none' stroke='%23c77dff' stroke-width='1.4'/%3E%3Cpath d='M7 21l8 6M15 21l-8 6' stroke='%23f0a35e' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E" type="image/svg+xml">
+<style>
+:root{
+  --bg-deep:#07080d;
+  --bg-panel:#0d0f16;
+  --bg-raise:#141824;
+  --line:#222736;
+  --line-soft:#191d29;
+  --ink:#e8ecf4;
+  --ink-dim:#9aa3b8;
+  --ink-faint:#8a93a9;
+  --accent-emerg:#3ecf8e;
+  --accent-dest:#c77dff;
+  --accent-ziling:#f0a35e;
+  --accent-genesis:#7aa2f7;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Noto Sans CJK SC","Hiragino Sans GB",system-ui,sans-serif;
+  --mono:"SF Mono","Menlo","Monaco","Consolas",monospace;
+  --bar-h:54px;
+  --tabs-h:66px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg-deep);
+  color:var(--ink);
+  font-family:var(--font);
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.shell{
+  height:100vh;
+  height:100dvh;
+  display:grid;
+  grid-template-rows:var(--bar-h) var(--tabs-h) 1fr;
+  background:
+    radial-gradient(1200px 420px at 50% -260px, rgba(62,207,142,.09), transparent 70%),
+    radial-gradient(900px 380px at 78% -220px, rgba(199,125,255,.08), transparent 70%),
+    radial-gradient(760px 320px at 22% -200px, rgba(240,163,94,.06), transparent 70%),
+    var(--bg-deep);
+}
+
+/* ── 顶栏 ── */
+.bar{
+  display:flex;align-items:center;gap:12px;
+  padding:0 18px;
+  border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(180deg, rgba(20,24,36,.75), rgba(13,15,22,.55));
+  backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{
+  width:30px;height:30px;flex:0 0 auto;
+  display:grid;place-items:center;
+  border-radius:9px;
+  background:var(--bg-raise);
+  border:1px solid var(--line);
+}
+.brand-mark svg{width:18px;height:18px;display:block}
+.brand-text{font-weight:650;letter-spacing:.02em;white-space:nowrap}
+.brand-text small{
+  display:inline-block;margin-left:8px;
+  font-family:var(--mono);font-size:12px;font-weight:500;
+  letter-spacing:.18em;color:var(--ink-faint);
+  transform:translateY(-1px);
+}
+.bar-meta{
+  margin-left:auto;color:var(--ink-faint);font-size:12px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+}
+.bar-meta b{color:var(--ink-dim);font-weight:500}
+.open-standalone{
+  flex:0 0 auto;margin-left:14px;
+  display:inline-flex;align-items:center;
+  padding:6px 10px;border:1px solid var(--line);border-radius:7px;
+  font-size:12px;color:var(--ink-dim);text-decoration:none;white-space:nowrap;
+  transition:color .16s ease,border-color .16s ease,background .16s ease;
+}
+.open-standalone:hover{color:var(--ink);border-color:var(--line-active,#3b4459);background:var(--bg-raise)}
+.open-standalone:focus-visible{outline:2px solid var(--accent-emerg);outline-offset:2px}
+
+/* ── 标签栏（共享导航） ── */
+.tabs{
+  display:flex;align-items:stretch;gap:6px;
+  padding:0 12px;
+  border-bottom:1px solid var(--line);
+  background:var(--bg-panel);
+  overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  -webkit-appearance:none;appearance:none;
+  position:relative;
+  display:flex;align-items:center;gap:9px;
+  flex:0 0 auto;
+  padding:0 18px;
+  min-height:100%;
+  border:0;background:transparent;
+  color:var(--ink-dim);
+  font-family:inherit;font-size:14px;font-weight:550;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:color .16s ease, background .16s ease;
+}
+.tab:hover{color:var(--ink);background:rgba(255,255,255,.025)}
+.tab:focus-visible{outline:2px solid var(--accent-emerg);outline-offset:-3px;border-radius:6px}
+.tab[aria-selected="true"]{color:var(--ink)}
+.tab[aria-selected="true"]::after{
+  content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;
+  border-radius:2px 2px 0 0;background:var(--tab-accent,var(--accent-emerg));
+}
+.tab[data-app="fossil"]{--tab-accent:#f0a35e}
+.tab[data-app="pacts"]{--tab-accent:#3ecf8e}
+.tab[data-app="idiom"]{--tab-accent:#c77dff}
+.tab[data-app="heresy"]{--tab-accent:#ff6b6b}
+.tab[data-app="proxy"]{--tab-accent:#7aa2f7}
+.tab[data-app="halo"]{--tab-accent:#f0c274}
+.tab[data-app="friction"]{--tab-accent:#9aa3b8}
+.tab[data-app="saga"]{--tab-accent:#58a6ff}
+.tab[data-app="drift"]{--tab-accent:#3ecf8e}
+.t-ico{
+  width:20px;height:20px;flex:0 0 auto;
+  display:grid;place-items:center;
+  color:var(--tab-accent,var(--ink-faint));
+  opacity:.55;transition:opacity .16s ease;
+}
+.tab[aria-selected="true"] .t-ico,.tab:hover .t-ico{opacity:1}
+.t-ico svg{width:18px;height:18px;display:block}
+.t-label{font-size:15px}
+.t-sub{
+  font-size:12px;font-weight:400;color:var(--ink-faint);
+  letter-spacing:.02em;
+}
+.tab[aria-selected="true"] .t-sub{color:var(--ink-dim)}
+
+/* ── 舞台 ── */
+.stage{position:relative;min-height:0;background:var(--bg-deep)}
+.panel{position:absolute;inset:0;display:none}
+.panel.active{display:block}
+.panel iframe{
+  display:block;width:100%;height:100%;border:0;
+  background:var(--bg-deep);
+  color-scheme:normal;
+}
+.panel-loading{
+  position:absolute;inset:0;display:grid;place-items:center;
+  color:var(--ink-faint);font-size:13px;letter-spacing:.04em;
+}
+.panel-loading .ring{
+  width:34px;height:34px;border-radius:50%;
+  border:2px solid var(--line);border-top-color:var(--tab-accent,var(--accent-emerg));
+  animation:spin 1s linear infinite;margin:0 auto 12px;
+}
+.panel-loading .fallback{line-height:1.7;text-align:center}
+.panel-loading .fallback a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.panel-loading .fallback a:hover{color:var(--accent-emerg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media (max-width:640px){
+  :root{--bar-h:50px;--tabs-h:58px}
+  .bar{padding:0 13px;gap:9px}
+  .brand-text small{display:none}
+  .bar-meta{display:none}
+  .tabs{padding:0 6px;gap:2px}
+  .tab{padding:0 13px;gap:7px}
+  .t-sub{display:none}
+  .t-label{font-size:14px}
+  /* 触控热区 >= 44x44（移动端统一标准） */
+  .tab{min-height:44px}
+  .open-standalone{min-height:44px;padding:0 12px;display:inline-flex;align-items:center}
+  .t-ico{width:24px;height:24px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+
+/* 统一焦点可见性（键盘可达性） */
+.tab:focus-visible,.open-standalone:focus-visible{outline:2px solid var(--tab-accent,var(--accent-weave,#58a6ff));outline-offset:2px}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#stage" id="skip-link">跳到内容</a>
+
+<div class="shell">
+  <header class="bar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+          <circle cx="8" cy="8" r="4.2" stroke="#3ecf8e"/>
+          <circle cx="8" cy="8" r="1" fill="#3ecf8e" stroke="none"/>
+          <rect x="14" y="4" width="6.5" height="6.5" rx="2" stroke="#c77dff"/>
+          <path d="M6 15.5l5 4M11 15.5l-5 4" stroke="#f0a35e" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-text">人生审计仪工作台<small>SHENJI</small></span>
+    </div>
+    <div class="bar-meta">9 台审计仪 · <b>把人生各维度量化审计</b> · 本地优先</div>
+    <a class="open-standalone" id="open-standalone" href="../emergentia.html" target="_blank" rel="noopener" title="在新标签页打开当前世界">独立打开 ↗</a>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="人生审计仪工作台">
+    <button class="tab" role="tab" id="tab-fossil" aria-controls="panel-fossil" aria-selected="true" tabindex="0" data-app="fossil">
+      <span class="t-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h16M4 8l2 9a2 2 0 0 0 2 1.6h8A2 2 0 0 0 18 17l2-9M4 8l1.5-3h13L20 8M9 12h6M10 15.5h4"/></svg>
+      </span>
+      <span class="t-label">化石</span><span class="t-sub">FOSSIL · 认知化石</span>
+    </button>
+    <button class="tab" role="tab" id="tab-pacts" aria-controls="panel-pacts" aria-selected="false" tabindex="-1" data-app="pacts">
+      <span class="t-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 12l3 3 7-7M4 13l4 4 3-3M14 6l3-3 3 3-3 3"/><circle cx="7" cy="7" r="2.2"/></svg>
+      </span>
+      <span class="t-label">协定</span><span class="t-sub">PACTS · 人际契约</span>
+    </button>
+    <button class="tab" role="tab" id="tab-idiom" aria-controls="panel-idiom" aria-selected="false" tabindex="-1" data-app="idiom">
+      <span class="t-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 4c-2 2.4-2 5 0 7s2 4.6 0 7M12 4c-2 2.4-2 5 0 7s2 4.6 0 7M17 4c-2 2.4-2 5 0 7s2 4.6 0 7"/></svg>
+      </span>
+      <span class="t-label">语纹</span><span class="t-sub">IDIOM · 语纹</span>
+    </button>
+    <button class="tab" role="tab" id="tab-heresy" aria-controls="panel-heresy" aria-selected="false" tabindex="-1" data-app="heresy">
+      <span class="t-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4v16M8 8h8M6 12h12M9 16h6"/><circle cx="12" cy="12" r="9" stroke-dasharray="2 2.4"/></svg>
+      </span>
+      <span class="t-label">异端</span><span class="t-sub">HERESY · 信条尸检</span>
+    </button>
+    <button class="tab" role="tab" id="tab-proxy" aria-controls="panel-proxy" aria-selected="false" tabindex="-1" data-app="proxy">
+      <span class="t-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="5" width="9" height="14" rx="1.6"/><rect x="12" y="7" width="8" height="10" rx="1.6" stroke-dasharray="2.2 2"/><path d="M12 12h8"/></svg>
+      </span>
+      <span class="t-label">替</span><span class="t-sub">PROXY · 奖励函数</span>
+    </button>
+    <button class="tab" role="tab" id="tab-halo" aria-controls="panel-halo" aria-selected="false" tabindex="-1" data-app="halo">
+      <span class="t-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="9" ry="3.4"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+      </span>
+      <span class="t-label">光环</span><span class="t-sub">HALO · 影响力场</span>
+    </button>
+    <button class="tab" role="tab" id="tab-friction" aria-controls="panel-friction" aria-selected="false" tabindex="-1" data-app="friction">
+      <span class="t-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9h11M4 15h11M15 9l4-3M15 15l4 3M4 12h13"/><circle cx="18.5" cy="6.5" r="1.4"/><circle cx="18.5" cy="17.5" r="1.4"/></svg>
+      </span>
+      <span class="t-label">摩擦</span><span class="t-sub">FRICTION · 摩擦力</span>
+    </button>
+    <button class="tab" role="tab" id="tab-saga" aria-controls="panel-saga" aria-selected="false" tabindex="-1" data-app="saga">
+      <span class="t-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 5h9a3 3 0 0 1 3 3v11H8a3 3 0 0 1-3-3V5z"/><path d="M8 9h6M8 13h6M8 17h5"/><path d="M17 8l3 1.5V19l-3-1"/></svg>
+      </span>
+      <span class="t-label">传</span><span class="t-sub">SAGA · 叙事</span>
+    </button>
+    <button class="tab" role="tab" id="tab-drift" aria-controls="panel-drift" aria-selected="false" tabindex="-1" data-app="drift">
+      <span class="t-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 12l5-5"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+      </span>
+      <span class="t-label">漂</span><span class="t-sub">DRIFT · 偏航</span>
+    </button>
+  </nav>
+
+  <main class="stage" id="stage" tabindex="-1">
+    <section class="panel active" role="tabpanel" id="panel-fossil" aria-labelledby="tab-fossil">
+      <div class="panel-loading" aria-hidden="true"><div><div class="ring"></div>载入化石…</div></div>
+      <iframe title="FOSSIL 化石 · 认知化石博物馆" data-src="../fossil/" loading="lazy"></iframe>
+    </section>
+    <section class="panel" role="tabpanel" id="panel-pacts" aria-labelledby="tab-pacts" hidden>
+      <div class="panel-loading" aria-hidden="true"><div><div class="ring"></div>载入协定…</div></div>
+      <iframe title="PACTS 协定 · 人际契约审计仪" data-src="../pacts/" loading="lazy"></iframe>
+    </section>
+    <section class="panel" role="tabpanel" id="panel-idiom" aria-labelledby="tab-idiom" hidden>
+      <div class="panel-loading" aria-hidden="true"><div><div class="ring"></div>载入语纹…</div></div>
+      <iframe title="IDIOM 语纹 · 个人语纹审计仪" data-src="../idiom/" loading="lazy"></iframe>
+    </section>
+    <section class="panel" role="tabpanel" id="panel-heresy" aria-labelledby="tab-heresy" hidden>
+      <div class="panel-loading" aria-hidden="true"><div><div class="ring"></div>载入异端…</div></div>
+      <iframe title="HERESY 异端 · 人生信条尸检仪" data-src="../heresy/" loading="lazy"></iframe>
+    </section>
+    <section class="panel" role="tabpanel" id="panel-proxy" aria-labelledby="tab-proxy" hidden>
+      <div class="panel-loading" aria-hidden="true"><div><div class="ring"></div>载入替…</div></div>
+      <iframe title="PROXY 替 · 个人奖励函数审计仪" data-src="../proxy/" loading="lazy"></iframe>
+    </section>
+    <section class="panel" role="tabpanel" id="panel-halo" aria-labelledby="tab-halo" hidden>
+      <div class="panel-loading" aria-hidden="true"><div><div class="ring"></div>载入光环…</div></div>
+      <iframe title="HALO 光环 · 个人影响力场审计仪" data-src="../halo/" loading="lazy"></iframe>
+    </section>
+    <section class="panel" role="tabpanel" id="panel-friction" aria-labelledby="tab-friction" hidden>
+      <div class="panel-loading" aria-hidden="true"><div><div class="ring"></div>载入摩擦…</div></div>
+      <iframe title="FRICTION 摩擦 · 人生摩擦力审计仪" data-src="../friction/" loading="lazy"></iframe>
+    </section>
+    <section class="panel" role="tabpanel" id="panel-saga" aria-labelledby="tab-saga" hidden>
+      <div class="panel-loading" aria-hidden="true"><div><div class="ring"></div>载入传…</div></div>
+      <iframe title="SAGA 传 · 个人叙事审计引擎" data-src="../saga/" loading="lazy"></iframe>
+    </section>
+    <section class="panel" role="tabpanel" id="panel-drift" aria-labelledby="tab-drift" hidden>
+      <div class="panel-loading" aria-hidden="true"><div><div class="ring"></div>载入漂…</div></div>
+      <iframe title="DRIFT 漂 · 偏航审计仪" data-src="../drift/" loading="lazy"></iframe>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'shenji.shell.v1';
+  var APPS = ['fossil', 'pacts', 'idiom', 'heresy', 'proxy', 'halo', 'friction', 'saga', 'drift'];
+  var URLS = { fossil: '../fossil/', pacts: '../pacts/', idiom: '../idiom/', heresy: '../heresy/', proxy: '../proxy/', halo: '../halo/', friction: '../friction/', saga: '../saga/', drift: '../drift/' };
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var panels = {};
+  APPS.forEach(function (a) { panels[a] = document.getElementById('panel-' + a); });
+
+  function storeGet() {
+    try { return localStorage.getItem(KEY); } catch (e) { return null; }
+  }
+  function storeSet(v) {
+    try { localStorage.setItem(KEY, v); } catch (e) {}
+  }
+
+  function panelOf(app) { return panels[app]; }
+
+  // 首次激活才给 iframe 赋 src：省内存，切换后保持挂载不重载
+  function ensureIframe(app) {
+    var p = panelOf(app);
+    if (!p) return;
+    var f = p.querySelector('iframe');
+    if (f && !f.getAttribute('src')) {
+      f.setAttribute('src', f.getAttribute('data-src'));
+    }
+  }
+
+  function hideLoaders(app) {
+    var p = panelOf(app);
+    if (!p) return;
+    var f = p.querySelector('iframe');
+    var l = p.querySelector('.panel-loading');
+    if (!f || !l) return;
+    if (l.getAttribute('data-wired') === '1') return;
+    l.setAttribute('data-wired', '1');
+    var done = function () { if (l && l.parentNode) l.parentNode.removeChild(l); };
+    // 已经就绪（切换回来）直接移除
+    try {
+      if (f.getAttribute('src') && f.contentDocument && f.contentDocument.readyState === 'complete') { done(); return; }
+    } catch (e) {}
+    // 6 秒兜底：给一条独立打开的逃生通道，避免白屏干等
+    var timer = setTimeout(function () {
+      if (!l.parentNode) return;
+      l.innerHTML = '<div class="fallback">载入较慢或失败<br>' +
+        '<a href="' + (URLS[app] || '#') + '" target="_blank" rel="noopener">在新标签页打开 ↗</a></div>';
+    }, 6000);
+    f.addEventListener('load', function () { clearTimeout(timer); done(); }, { once: true });
+  }
+
+  function activate(app, opts) {
+    opts = opts || {};
+    if (APPS.indexOf(app) === -1) app = 'fossil';
+
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-app') === app;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.setAttribute('tabindex', on ? '0' : '-1');
+    });
+    APPS.forEach(function (a) {
+      var p = panelOf(a);
+      var on = a === app;
+      p.classList.toggle('active', on);
+      if (on) { p.removeAttribute('hidden'); } else { p.setAttribute('hidden', ''); }
+    });
+
+    ensureIframe(app);
+    hideLoaders(app);
+
+    var open = document.getElementById('open-standalone');
+    if (open) open.setAttribute('href', URLS[app] || '#');
+
+    if (opts.focus) {
+      var t = document.getElementById('tab-' + app);
+      if (t) t.focus();
+    }
+    if (opts.updateHash !== false) {
+      var h = '#' + app;
+      if (location.hash !== h) {
+        try { history.replaceState(null, '', h); } catch (e) { location.hash = h; }
+      }
+    }
+    storeSet(app);
+  }
+
+  function fromHash() {
+    var h = (location.hash || '').replace(/^#\/?/, '');
+    return APPS.indexOf(h) !== -1 ? h : null;
+  }
+
+  // 点击切换
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      activate(t.getAttribute('data-app'), { focus: false });
+    });
+    // 键盘：左右箭头 / Home / End
+    t.addEventListener('keydown', function (e) {
+      var i = tabs.indexOf(t), n = tabs.length, to = null;
+      if (e.key === 'ArrowRight') to = (i + 1) % n;
+      else if (e.key === 'ArrowLeft') to = (i - 1 + n) % n;
+      else if (e.key === 'Home') to = 0;
+      else if (e.key === 'End') to = n - 1;
+      if (to === null) return;
+      e.preventDefault();
+      activate(tabs[to].getAttribute('data-app'), { focus: true });
+    });
+  });
+
+  // 跳过链接：把焦点交给舞台，而不是被 hash 兜底弹回
+  var skip = document.getElementById('skip-link');
+  if (skip) {
+    skip.addEventListener('click', function (e) {
+      e.preventDefault();
+      var s = document.getElementById('stage');
+      if (s) { s.focus(); }
+    });
+  }
+
+  window.addEventListener('hashchange', function () {
+    var a = fromHash();
+    if (a) activate(a, { updateHash: false });
+  });
+
+  // 初始：hash > 上次选择 > 默认
+  var initial = fromHash() || storeGet() || 'fossil';
+  if (APPS.indexOf(initial) === -1) initial = 'fossil';
+  activate(initial);
+})();
+</script>
+</body>
+</html>

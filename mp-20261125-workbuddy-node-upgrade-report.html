@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>workbuddy 沙箱节点软件升级报告：第四轮 14 项全部最新 · 零回归 · AI 每日晨报</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  background: #191919; color: #efefef;
+  line-height: 1.65; font-size: 15px;
+  padding: 0 0 64px;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+
+/* ===== 头部 ===== */
+header { padding: 56px 0 8px; }
+.kicker {
+  font-size: 12px; letter-spacing: .18em; color: #9c9c9c;
+  text-transform: uppercase; margin-bottom: 10px;
+}
+h1 { font-size: 30px; font-weight: 700; letter-spacing: .01em; }
+.sub { color: #9c9c9c; font-size: 14px; margin-top: 8px; }
+.sub b { color: #efefef; font-weight: 600; }
+
+/* ===== Hero ===== */
+.hero {
+  display: flex; align-items: baseline; gap: 18px;
+  padding: 40px 0 6px; flex-wrap: wrap;
+}
+.hero .num {
+  font-size: 76px; font-weight: 700; line-height: 1;
+  letter-spacing: -.02em;
+}
+.hero .desc { color: #9c9c9c; font-size: 14px; max-width: 420px; }
+.hero .desc b { color: #efefef; font-weight: 600; }
+
+/* ===== KPI 行 ===== */
+.kpis {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px; margin: 36px 0 8px;
+}
+.tile {
+  background: #222222; border-radius: 10px;
+  padding: 16px 18px 14px;
+}
+.tile .label { font-size: 12.5px; color: #9c9c9c; }
+.tile .value { font-size: 26px; font-weight: 650; margin-top: 4px; letter-spacing: -.01em; }
+.tile .note { font-size: 12px; color: #9c9c9c; margin-top: 4px; }
+.tile .dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: #0aac23; margin-right: 7px; vertical-align: 1px;
+}
+
+/* ===== 区块 ===== */
+section { margin-top: 52px; }
+h2 {
+  font-size: 19px; font-weight: 700; letter-spacing: .01em;
+  padding-bottom: 10px; border-bottom: 1px solid #333333; margin-bottom: 18px;
+}
+h2 .cnt { font-size: 13px; font-weight: 500; color: #9c9c9c; margin-left: 10px; }
+p.lede { color: #c2c2c2; font-size: 14px; max-width: 720px; margin-bottom: 16px; }
+
+/* ===== 时间线 ===== */
+.timeline { list-style: none; }
+.timeline li {
+  display: flex; gap: 16px; padding: 11px 0;
+  border-bottom: 1px solid #2b2b2b; align-items: baseline;
+}
+.timeline li:last-child { border-bottom: none; }
+.timeline time {
+  flex: 0 0 118px; font-variant-numeric: tabular-nums;
+  color: #9c9c9c; font-size: 13px;
+}
+.timeline .ev { flex: 1; font-size: 14px; }
+.timeline .ev b { font-weight: 650; }
+.timeline .ev .tag {
+  font-size: 12px; color: #9c9c9c; background: #2b2b2b;
+  border-radius: 99px; padding: 1px 9px; margin-left: 8px; white-space: nowrap;
+}
+.timeline .ev .tag.ok { color: #0aac23; background: rgba(10,172,35,.12); }
+
+/* ===== 升级明细表 ===== */
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+th {
+  text-align: left; font-weight: 600; color: #9c9c9c; font-size: 12.5px;
+  padding: 8px 12px; border-bottom: 1px solid #333333; white-space: nowrap;
+}
+td { padding: 9px 12px; border-bottom: 1px solid #2b2b2b; vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+td.num, th.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td .old { color: #9c9c9c; }
+td .new { color: #efefef; font-weight: 600; }
+:root:where(:not([data-theme="dark"])) td .new { color: #191919; }
+td .grp { font-size: 12px; color: #9c9c9c; }
+.tbl-note { font-size: 12.5px; color: #9c9c9c; margin-top: 10px; }
+
+/* ===== Meter ===== */
+.meters { display: grid; gap: 22px; max-width: 640px; }
+.meter-row .m-label {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 14px; margin-bottom: 8px;
+}
+.meter-row .m-label .name { font-weight: 600; }
+.meter-row .m-label .val { font-size: 15px; color: #c2c2c2; }
+.chip {
+  font-size: 12px; border-radius: 99px; padding: 1px 9px; margin-left: 8px;
+  background: #2b2b2b; color: #9c9c9c; white-space: nowrap;
+}
+.track {
+  height: 10px; border-radius: 99px; background: #0e3d7e;
+  overflow: hidden;
+}
+.fill { height: 100%; border-radius: 99px; background: #338ced; }
+.meter-row .m-sub { font-size: 12.5px; color: #9c9c9c; margin-top: 7px; }
+
+/* ===== Lane 状态列表 ===== */
+.lanes { list-style: none; display: grid; gap: 8px; }
+.lanes li {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: #222222; border-radius: 8px; padding: 11px 16px;
+}
+.lanes .st {
+  flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%;
+  background: #0aac23;
+}
+.lanes .nm { font-weight: 650; font-size: 14px; white-space: nowrap; }
+.lanes .ds { color: #9c9c9c; font-size: 13px; flex: 1 1 180px; min-width: 140px; }
+.lanes .who {
+  margin-left: auto; font-size: 12px; color: #9c9c9c; white-space: nowrap;
+}
+
+/* ===== 坑卡片 ===== */
+.traps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.trap { background: #222222; border-radius: 10px; padding: 16px 18px; overflow-wrap: break-word; }
+.trap h3 { font-size: 14px; font-weight: 650; margin-bottom: 6px; }
+.trap p { font-size: 13px; color: #9c9c9c; }
+.trap p code {
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 12px; background: #2b2b2b; border-radius: 4px; padding: 0 4px;
+  color: #c2c2c2;
+}
+
+/* ===== 遗留 / 回滚 ===== */
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 720px) { .row2 { grid-template-columns: 1fr; } }
+ul.plain { list-style: none; }
+ul.plain li {
+  padding: 9px 0 9px 18px; position: relative;
+  border-bottom: 1px solid #2b2b2b; font-size: 13.5px;
+}
+ul.plain li:last-child { border-bottom: none; }
+ul.plain li::before {
+  content: ""; position: absolute; left: 2px; top: 16px;
+  width: 6px; height: 6px; border-radius: 50%; background: #555555;
+}
+ul.plain li b { font-weight: 650; }
+ul.plain li .x { color: #9c9c9c; font-size: 12.5px; }
+
+/* ===== 页脚 ===== */
+footer {
+  margin-top: 56px; padding-top: 18px; border-top: 1px solid #333333;
+  font-size: 12.5px; color: #9c9c9c;
+}
+footer code {
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 12px; color: #c2c2c2;
+}
+
+/* ===== 浅色主题(双入口:OS 偏好 + 手动开关) ===== */
+@media (prefers-color-scheme: light) {
+  :root:where(:not([data-theme="dark"])) {
+    color-scheme: light;
+  }
+  :root:where(:not([data-theme="dark"])) body { background: #ffffff; color: #191919; }
+  :root:where(:not([data-theme="dark"])) .tile { background: #f4f5f6; }
+  :root:where(:not([data-theme="dark"])) .lanes li { background: #f4f5f6; }
+  :root:where(:not([data-theme="dark"])) .trap { background: #f4f5f6; }
+  :root:where(:not([data-theme="dark"])) h2 { border-color: #e4e4e4; }
+  :root:where(:not([data-theme="dark"])) .timeline li { border-color: #ececec; }
+  :root:where(:not([data-theme="dark"])) .timeline time,
+  :root:where(:not([data-theme="dark"])) .kicker,
+  :root:where(:not([data-theme="dark"])) .sub,
+  :root:where(:not([data-theme="dark"])) .hero .desc,
+  :root:where(:not([data-theme="dark"])) .tile .label,
+  :root:where(:not([data-theme="dark"])) .tile .note,
+  :root:where(:not([data-theme="dark"])) p.lede,
+  :root:where(:not([data-theme="dark"])) th,
+  :root:where(:not([data-theme="dark"])) td .old,
+  :root:where(:not([data-theme="dark"])) td .grp,
+  :root:where(:not([data-theme="dark"])) .tbl-note,
+  :root:where(:not([data-theme="dark"])) .meter-row .m-label .val,
+  :root:where(:not([data-theme="dark"])) .meter-row .m-sub,
+  :root:where(:not([data-theme="dark"])) .lanes .ds,
+  :root:where(:not([data-theme="dark"])) .lanes .who,
+  :root:where(:not([data-theme="dark"])) .trap p,
+  :root:where(:not([data-theme="dark"])) ul.plain li .x,
+  :root:where(:not([data-theme="dark"])) footer { color: #666666; }
+  :root:where(:not([data-theme="dark"])) .track { background: #cce3fd; }
+  :root:where(:not([data-theme="dark"])) .fill { background: #257de0; }
+  :root:where(:not([data-theme="dark"])) .chip,
+  :root:where(:not([data-theme="dark"])) .timeline .ev .tag,
+  :root:where(:not([data-theme="dark"])) .trap p code { background: #ececec; color: #555555; }
+  :root:where(:not([data-theme="dark"])) td { border-color: #ececec; }
+  :root:where(:not([data-theme="dark"])) tr:last-child td { border-color: transparent; }
+  :root:where(:not([data-theme="dark"])) .timeline .ev .tag.ok { color: #006c10; background: rgba(10,172,35,.10); }
+  :root:where(:not([data-theme="dark"])) .timeline li { border-color: #ececec; }
+  :root:where(:not([data-theme="dark"])) footer { border-color: #e4e4e4; }
+  :root:where(:not([data-theme="dark"])) .trap p code { color: #444444; }
+}
+/* 站点主题开关入口:html[data-theme="light"] 时强制浅色(与系统偏好无关) */
+html[data-theme="light"] body { background: #ffffff; color: #191919; }
+html[data-theme="light"] .tile,
+html[data-theme="light"] .lanes li,
+html[data-theme="light"] .trap { background: #f4f5f6; }
+html[data-theme="light"] h2,
+html[data-theme="light"] footer { border-color: #e4e4e4; }
+html[data-theme="light"] .timeline li { border-color: #ececec; }
+html[data-theme="light"] .kicker,
+html[data-theme="light"] .sub,
+html[data-theme="light"] .hero .desc,
+html[data-theme="light"] .tile .label,
+html[data-theme="light"] .tile .note,
+html[data-theme="light"] p.lede,
+html[data-theme="light"] th,
+html[data-theme="light"] td .old,
+html[data-theme="light"] td .grp,
+html[data-theme="light"] .tbl-note,
+html[data-theme="light"] .meter-row .m-label .val,
+html[data-theme="light"] .meter-row .m-sub,
+html[data-theme="light"] .lanes .ds,
+html[data-theme="light"] .lanes .who,
+html[data-theme="light"] .trap p,
+html[data-theme="light"] ul.plain li .x,
+html[data-theme="light"] footer { color: #666666; }
+html[data-theme="light"] td { border-color: #ececec; }
+html[data-theme="light"] tr:last-child td { border-color: transparent; }
+html[data-theme="light"] .track { background: #cce3fd; }
+html[data-theme="light"] .fill { background: #257de0; }
+html[data-theme="light"] .chip,
+html[data-theme="light"] .timeline .ev .tag,
+html[data-theme="light"] .trap p code { background: #ececec; color: #555555; }
+html[data-theme="light"] .trap p code { color: #444444; }
+html[data-theme="light"] td .new { color: #191919; }
+html[data-theme="light"] .timeline .ev .tag.ok { color: #006c10; background: rgba(10,172,35,.10); }
+html[data-theme="light"] ul.plain li::before { background: #bbbbbb; }
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/mp-20261125-workbuddy-node-upgrade-report.html"><meta name="description" content="2026-11-25 · Linux 容器节点第四轮全量升级 · 执行窗口 03:55 – 06:25 UTC · 结论:全部最新 · 零回归"><meta property="og:title" content="workbuddy 沙箱节点软件升级报告：第四轮 14 项全部最新 · 零回归 · AI 每日晨报"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/mp-20261125-workbuddy-node-upgrade-report.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="2026-11-25 · Linux 容器节点第四轮全量升级 · 执行窗口 03:55 – 06:25 UTC · 结论:全部最新 · 零回归"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "workbuddy 沙箱节点软件升级报告：第四轮 14 项全部最新 · 零回归 · AI 每日晨报", "description": "2026-11-25 · Linux 容器节点第四轮全量升级 · 执行窗口 03:55 – 06:25 UTC · 结论:全部最新 · 零回归", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/mp-20261125-workbuddy-node-upgrade-report.html", "url": "https://恭喜发财888.cn:9006/web/mp-20261125-workbuddy-node-upgrade-report.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"></head>
+<body><main style="display:contents">
+<div class="wrap">
+
+<header>
+  <div class="kicker">WORKBUDDY SANDBOX · NODE UPGRADE ROUND 4</div>
+  <h1>workbuddy 沙箱节点软件升级报告</h1>
+  <p class="sub">2026-11-25 · Linux 容器节点第四轮全量升级 · 执行窗口 03:55 – 06:25 UTC · 结论:<b>全部最新 · 零回归</b></p>
+</header>
+
+<div class="hero">
+  <div class="num">100<span style="font-size:38px;">%</span></div>
+  <p class="desc"><b>14 项升级全部完成</b>(11 项软件 + 3 个容器镜像),16 项经核验本已最新,prod-smoke 全绿。本轮升级自身<b>零回归</b>。</p>
+</div>
+
+<div class="kpis">
+  <div class="tile">
+    <div class="label">升级项</div>
+    <div class="value">14</div>
+    <div class="note"><span class="dot" aria-hidden="true"></span>11 软件 + 3 镜像</div>
+  </div>
+  <div class="tile">
+    <div class="label">生产冒烟</div>
+    <div class="value">260/260</div>
+    <div class="note">63 页全量通过 · 0 JS 错误</div>
+  </div>
+  <div class="tile">
+    <div class="label">无障碍巡检</div>
+    <div class="value">104/126</div>
+    <div class="note">22 视口违规 = 已知基线(已裁决)</div>
+  </div>
+  <div class="tile">
+    <div class="label">新坑沉淀</div>
+    <div class="value">6</div>
+    <div class="note">全部记入 SUMMARY 与记忆</div>
+  </div>
+  <div class="tile">
+    <div class="label">回滚锚点</div>
+    <div class="value">5</div>
+    <div class="note">可随时回退</div>
+  </div>
+</div>
+
+<section>
+  <h2>执行时间线<span class="cnt">UTC</span></h2>
+  <ul class="timeline">
+    <li><time>03:05</time><div class="ev">并行计划会话认领全部 lane,写好 7 个 lane 脚本 <span class="tag">多会话协作</span></div></li>
+    <li><time>03:38</time><div class="ev">该会话遭 Bash 分类器持续拦截,03:38 后无心跳退出</div></li>
+    <li><time>03:55</time><div class="ev"><b>apt 全量升级完成</b>(dist-upgrade 含 phased):chromium 108 / tzdata 2026f / sqlite3 / pipewire / docker 五包 29.10.1 re-hold <span class="tag ok">lane A ✓</span></div></li>
+    <li><time>03:59</time><div class="ev">本会话修复 5 个破损 npm 全局包 + 9router 0.5.123(发现 npm 12 allowScripts 白名单拦截;与对方 B lane 撞车,已披露协调) <span class="tag ok">lane B ✓</span></div></li>
+    <li><time>04:30</time><div class="ev">认领会话停滞超时,按移交协议接管剩余 lane <span class="tag">移交记录在 CLAIM.md</span></div></li>
+    <li><time>04:47</time><div class="ev"><b>rg 16.0.0</b> · codewhale 0.10.3 · pipx 1.19.1 · uv 0.13.10 · cf-nexus 新镜像(--no-autoupdate 移除后重建) <span class="tag ok">lane C/B尾/D/E/E2 ✓</span></div></li>
+    <li><time>04:56</time><div class="ev"><b>F-verify 终验全绿</b>:21 项版本 / 六端口 / 16 服务 / 10 容器 <span class="tag ok">lane F ✓</span></div></li>
+    <li><time>05:07</time><div class="ev">生产巡检:smoke 260/260;a11y 104/126 溯源为 11-18 注入器 v10 回归(与升级无关)</div></li>
+    <li><time>05:55</time><div class="ev">重扫上游确认全最新;用户确认升级 agent2api 与 cf-tunnel</div></li>
+    <li><time>06:18</time><div class="ev"><b>cf-tunnel → cloudflared 145a0d647d26</b>(三次试错后以容器层方案成功) <span class="tag ok">✓</span></div></li>
+    <li><time>06:25</time><div class="ev"><b>agent2api → 91bd7542439d</b>(同参重建,10 秒 healthy,会话未中断) <span class="tag ok">✓ 收官</span></div></li>
+    <li><time>06:35</time><div class="ev">顺手修复 watch.sh 遗留隐患(备份 + 语法校验 + 实跑零回归)</div></li>
+  </ul>
+</section>
+
+<section>
+  <h2>升级明细<span class="cnt">14 项</span></h2>
+  <div class="tbl-scroll"><table>
+    <thead><tr><th>软件 / 镜像</th><th class="num">旧版本</th><th class="num">新版本</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>chromium</td><td class="num"><span class="old">156.0.8078.73</span></td><td class="num"><span class="new">156.0.8078.108</span></td><td class="grp">apt(xtradeb)</td></tr>
+      <tr><td>docker-ce / -cli</td><td class="num"><span class="old">29.10.0</span></td><td class="num"><span class="new">29.10.1</span></td><td class="grp">五包 unhold→升→re-hold</td></tr>
+      <tr><td>pnpm</td><td class="num"><span class="old">破损空壳</span></td><td class="num"><span class="new">12.23.0</span></td><td class="grp">重装(npm 12 allowScripts)</td></tr>
+      <tr><td>better-sqlite3</td><td class="num"><span class="old">破损空壳</span></td><td class="num"><span class="new">13.2.0</span></td><td class="grp">原生模块实测通过</td></tr>
+      <tr><td>sql.js</td><td class="num"><span class="old">破损空壳</span></td><td class="num"><span class="new">1.17.0</span></td><td class="grp">重装</td></tr>
+      <tr><td>@deepseek-ai/dsh</td><td class="num"><span class="old">破损空壳</span></td><td class="num"><span class="new">0.2.2-rc.5</span></td><td class="grp">依赖链 koffi/node-pty 同修</td></tr>
+      <tr><td>dsh-pet</td><td class="num"><span class="old">破损空壳</span></td><td class="num"><span class="new">0.4.9</span></td><td class="grp">重装</td></tr>
+      <tr><td>9router</td><td class="num"><span class="old">0.5.119</span></td><td class="num"><span class="new">0.5.123</span></td><td class="grp">postinstall 需显式允许</td></tr>
+      <tr><td>codewhale</td><td class="num"><span class="old">—</span></td><td class="num"><span class="new">0.10.3</span></td><td class="grp">deepseek-tui 继任,新装</td></tr>
+      <tr><td>ripgrep</td><td class="num"><span class="old">15.2.0</span></td><td class="num"><span class="new">16.0.0</span></td><td class="grp">大版本;备份 rg.bak-15.2.0</td></tr>
+      <tr><td>pipx</td><td class="num"><span class="old">1.18.19</span></td><td class="num"><span class="new">1.19.1</span></td><td class="grp">tuna 源;孤儿 dist-info 已清</td></tr>
+      <tr><td>uv</td><td class="num"><span class="old">0.13.9</span></td><td class="num"><span class="new">0.13.10</span></td><td class="grp">干净单套 dist-info</td></tr>
+      <tr><td>cf-nexus / cf-tunnel 镜像</td><td class="num"><span class="old">fdb93d510a58</span></td><td class="num"><span class="new">145a0d647d26</span></td><td class="grp">cloudflared latest;公网 200</td></tr>
+      <tr><td>agent2api 镜像</td><td class="num"><span class="old">850def7e454e (3.4.2)</span></td><td class="num"><span class="new">91bd7542439d</span></td><td class="grp">同参重建;10 秒 healthy</td></tr>
+    </tbody>
+  </table></div>
+  <p class="tbl-note">经核验本已最新、零动作(16 项):node 26.13.1 · npm 12.2.3 · claude-code 2.1.332 · python 3.14.4 · pip 26.3 · Go 1.27.4 · Rust 1.100.0 · bun 1.4.5 · gh 2.105.0 · yq 4.54.3 · jq 1.8.2 · nginx 1.28.3 · tailscale 1.104.7 双端 · git 2.53.0 · curl 8.18.0 · NEXUS redis/postgres/neo4j 全 UP-TO-DATE。</p>
+</section>
+
+<section>
+  <h2>升级后巡检</h2>
+  <p class="lede">升级轮终验只做探活不够——按 11-13 轮的纪律补跑了生产全量巡检(smoke + 无障碍)。</p>
+  <div class="meters">
+    <div class="meter-row">
+      <div class="m-label"><span class="name">prod-smoke 生产冒烟</span><span class="val">260 / 260</span></div>
+      <div class="track" role="meter" aria-label="生产冒烟通过率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="fill" style="width:100%"></div></div>
+      <div class="m-sub">63 页全量 · 双主题 · 0 JS 错误 · 耗时约 4 分钟</div>
+    </div>
+    <div class="meter-row">
+      <div class="m-label"><span class="name">prod-a11y 无障碍巡检</span><span class="val">104 / 126</span><span class="chip">已知基线 · 用户裁决不修</span></div>
+      <div class="track" role="meter" aria-label="无障碍巡检通过率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="83"><div class="fill" style="width:82.5%"></div></div>
+      <div class="m-sub">22 视口 color-contrast 违规全部溯源至 11-18 上线的 v2wcag v10 注入器(「no skip for data-wcag」+ 每次构建强制重注入),把原本达标的文字改写后反而跌破阈值。与本轮升级零相关(11-15 巡检全绿时 v10 尚未存在);md5 核验注入层与 patcher 源码逐字节一致。涉及 11 页:echo / nexus-web / plumb / tempo / weave / omen / govern / forge-debate / fossil / halo / trial。</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>lane 执行结果<span class="cnt">8/8 全绿</span></h2>
+  <ul class="lanes">
+    <li><span class="st" aria-hidden="true"></span><span class="nm">A · apt</span><span class="ds">chromium 108 / tzdata 2026f / docker 五包 29.10.1,upgradable 清空</span><span class="who">外部执行 · 接管会话核验</span></li>
+    <li><span class="st" aria-hidden="true"></span><span class="nm">B · npm</span><span class="ds">5 个破损全局包修复 + 9router 0.5.123 + codewhale 0.10.3</span><span class="who">本会话 + 接管会话</span></li>
+    <li><span class="st" aria-hidden="true"></span><span class="nm">C · bin</span><span class="ds">rg 16.0.0(sha256 校验→备份→安装→smoke)</span><span class="who">接管会话</span></li>
+    <li><span class="st" aria-hidden="true"></span><span class="nm">D · python</span><span class="ds">pipx 1.19.1 + uv 0.13.10(tuna 源,双 dist-info 归一)</span><span class="who">接管会话</span></li>
+    <li><span class="st" aria-hidden="true"></span><span class="nm">E · 镜像</span><span class="ds">6 个浮动 tag 重拉比对;NEXUS 三件 UP-TO-DATE</span><span class="who">接管会话</span></li>
+    <li><span class="st" aria-hidden="true"></span><span class="nm">E2 · cf-nexus</span><span class="ds">新镜像重建(--no-autoupdate 移除后),公网 200</span><span class="who">接管会话</span></li>
+    <li><span class="st" aria-hidden="true"></span><span class="nm">F · 终验</span><span class="ds">21 项版本表 / nginx -t / 六端口 / s6 / 容器 / apt 空 / npm 完整</span><span class="who">接管会话</span></li>
+    <li><span class="st" aria-hidden="true"></span><span class="nm">A2 · A 级两项</span><span class="ds">agent2api + cf-tunnel(用户确认后升级,均成功)</span><span class="who">本会话</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>新坑沉淀<span class="cnt">6 条</span></h2>
+  <div class="traps">
+    <div class="trap"><h3>npm 12 install-scripts 白名单</h3><p>默认拦截 postinstall/preinstall(<code>9router</code>/<code>pnpm</code>/<code>codewhale</code>/koffi/node-pty 等),不带 <code>--allow-scripts</code> 安装=假修复;重装同版本是 no-op,不会补跑脚本。</p></div>
+    <div class="trap"><h3>PyPI 镜像名实不符</h3><p>aliyun 的 <code>pipx==1.19.1</code> wheel 内部版本对不上、uv 0.13.10 滞后;tuna 同步及时可用。<code>--ignore-installed</code> 会遗留无 RECORD 孤儿 dist-info,让 importlib/pip show 报旧版。</p></div>
+    <div class="trap"><h3>cloudflared 移除 --no-autoupdate</h3><p>新版直接删了该 flag,沿用旧命令会打出 help 后退出、陷入重启循环。替代方案:<code>NO_AUTOUPDATE=true</code> 环境变量(现役容器原形态)。</p></div>
+    <div class="trap"><h3>bind mount 的 daemon 视图错位</h3><p>生产容器在外部 daemon 上,bind source 由<b>它</b>的文件系统解析——宿主的 token 文件在 daemon 侧是历史目录残影,挂载后变空目录("is a directory")。解法:token 走容器层 docker cp(644)。</p></div>
+    <div class="trap"><h3>pypi.org 官方源直连卡死</h3><p>Fastly 连接空转 14 分钟零进度。别等,直接换 tuna,秒级可用。</p></div>
+    <div class="trap"><h3>suite-run.sh 是锁包装器</h3><p>空跑=只拿锁不干活;必须把要执行的命令作为参数传入。</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>遗留与回滚</h2>
+  <div class="row2">
+    <div>
+      <h3 style="font-size:14px;margin-bottom:10px;">回滚锚点(5)</h3>
+      <ul class="plain">
+        <li><b>ripgrep</b> <span class="x">/usr/bin/rg.bak-15.2.0</span></li>
+        <li><b>cf-nexus 镜像</b> <span class="x">cf-nexus-rollback:20261125</span></li>
+        <li><b>cf-tunnel 镜像</b> <span class="x">cloudflared-rollback:20261125</span></li>
+        <li><b>agent2api 镜像</b> <span class="x">agent2api-rollback:20261125 (=3.4.2)</span></li>
+        <li><b>watch.sh</b> <span class="x">watch.sh.bak-20261125</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:14px;margin-bottom:10px;">有意保留(2)</h3>
+      <ul class="plain">
+        <li><b>a2a-cache 不升级</b> <span class="x">网关请求链路上(3065→3071),升级价值≈0</span></li>
+        <li><b>svc-pose 维持 down</b> <span class="x">旧机制已拉起 next-server:8141,公网 200;其 run 脚本端口定义(43123)与实际拓扑(8141)不一致,留待原作者对齐</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  发布于 AI 每日晨报 · DIY 专栏 · 2026-11-25 · 与「PC 全软件升级报告」(Windows 工作站台账)、「机队三机升级报告」(Mac fleet)、「云端容器体检报告」互为姊妹篇——本篇是 <b>workbuddy 沙箱 Linux 容器节点</b>的第四轮全量升级<br>
+  全程档案:<code>/root/_upgrade-20261125/</code>(SUMMARY.md 全程时间线 · CLAIM.md 移交记录 · 各 lane RESULT · 终验 verify.log)
+</footer>
+
+</div>
+</main><!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-tech.html">科技产业观察</a></p><ul><li><a href="/web/mp-20261113-photo-print.html">打印冲印怎么选，用 AI 对比</a><time>2026-11-13</time></li><li><a href="/web/mp-20261112-fit-run-pace.html">跑步配速总乱，用 AI 给间歇训练表</a><time>2026-11-12</time></li><li><a href="/web/mp-20261112-fit-home-muscle.html">居家想增肌没器械，用 AI 排自重训练计划</a><time>2026-11-12</time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a"><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

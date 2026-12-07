@@ -1,0 +1,3612 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>声命 · Sonic Life：五行粒子 × 五声音阶，让音符活起来 · AI 每日晨报</title>
+<style>
+  :root {
+    --bg: #050507;
+    --panel: #0F1720;
+    --panel-2: #16202C;
+    --border: #1E293A;
+    --text: #E6EDF3;
+    --text-dim: #8B98A9;
+    --accent: #53CCEC;
+    --word: #AF7AC5;
+    --idiom: #FFD54F;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'HanXi', 'OPPOSans', 'PingFang SC', 'SimHei', sans-serif;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 { font-size: 16px; font-weight: 600; }
+  header .sub { font-size: 12px; color: var(--text-dim); margin-left: 8px; }
+  header .right { display: flex; gap: 8px; align-items: center; font-size: 12px; }
+  header .ai-dot { width: 8px; height: 8px; border-radius: 50%; background: #6B7280; }
+  header .ai-dot.ok { background: #4CAF50; }
+  header .ai-dot.off { background: #F44336; }
+
+  .main { display: flex; flex: 1; min-height: 0; }
+  .left, .right { width: 200px; background: var(--panel); padding: 10px; overflow-y: auto; }
+  .left { border-right: 1px solid var(--border); }
+  .right { border-left: 1px solid var(--border); display: flex; flex-direction: column; }
+
+  h2 { font-size: 12px; color: var(--text-dim); margin: 8px 0 6px; }
+  .btn {
+    display: block; width: 100%; padding: 6px 10px; margin-bottom: 5px;
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 4px;
+    font-size: 13px; cursor: pointer; text-align: center;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: #1E2A3A; }
+  .btn.pause { color: var(--accent); }
+  .el-btn { border-left: 3px solid; }
+  .el-btn[data-el="水"] { border-left-color: #4FC3F7; }
+  .el-btn[data-el="火"] { border-left-color: #FF7043; }
+  .el-btn[data-el="木"] { border-left-color: #81C784; }
+  .el-btn[data-el="金"] { border-left-color: #B0BEC5; }
+  .el-btn[data-el="土"] { border-left-color: #A1887F; }
+
+  /* 演化速度：三档并排 */
+  .speed-row { display: flex; gap: 5px; margin-bottom: 8px; }
+  .speed-row .btn { margin-bottom: 0; padding: 5px 4px; font-size: 12px; }
+  .speed-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  /* AI 间隔滑块 */
+  .slider-row { margin: 4px 0 8px; }
+  .slider-row label { display: block; font-size:12px; color: var(--text-dim); margin-bottom: 4px; }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+  input {
+    width: 100%; padding: 6px 8px; margin-bottom: 6px;
+    background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 4px;
+    font-size: 13px; font-family: inherit;
+  }
+
+  .stage { flex: 1; position: relative; min-width: 0; }
+  canvas { width: 100%; height: 100%; display: block; }
+
+  #sonic-detail {
+    display: none; position: absolute; top: 12px; right: 12px;
+    width: 200px; padding: 10px;
+    background: rgba(15, 23, 32, 0.95); border: 1px solid var(--border); border-radius: 6px;
+    font-size: 12px; line-height: 1.6;
+  }
+  #sonic-detail .z-head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; }
+  #sonic-detail .z-char { font-size: 22px; color: var(--idiom); }
+  #sonic-detail .z-era { font-size:12px; color: var(--text-dim); }
+  #sonic-detail .z-row { color: var(--text-dim); }
+  #sonic-detail .z-pers { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+  #sonic-detail .z-pers > span:first-child { width: 28px; color: var(--text-dim); }
+  #sonic-detail .z-bar { flex: 1; height: 6px; background: var(--panel-2); border-radius: 3px; overflow: hidden; }
+  #sonic-detail .z-fill { display: block; height: 100%; background: var(--accent); }
+  #sonic-detail .z-val { width: 26px; text-align: right; color: var(--text-dim); }
+
+  #sonic-chronicle { flex: 1; overflow-y: auto; font-size: 12px; line-height: 1.7; }
+  #sonic-chronicle p { margin-bottom: 6px; color: var(--text-dim); border-left: 2px solid var(--border); padding-left: 8px; }
+
+  #sonic-toast {
+    display: none; position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    padding: 6px 16px; background: rgba(15,23,32,.95); border: 1px solid var(--border);
+    border-radius: 16px; font-size: 12px;
+  }
+
+  /* 新手引导 */
+  #guide-overlay {
+    display: none; position: absolute; inset: 0; z-index: 50;
+    background: rgba(5,5,7,0.85); padding: 24px;
+    align-items: center; justify-content: center;
+  }
+  #guide-overlay .guide-card {
+    max-width: 480px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 20px; font-size: 13px; line-height: 1.8;
+  }
+  #guide-overlay h3 { font-size: 16px; margin-bottom: 10px; color: var(--accent); }
+  #guide-overlay label { display: flex; gap: 6px; align-items: center; margin: 12px 0; font-size: 12px; color: var(--text-dim); }
+</style>
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/sonic.html"><meta name="description" content="· 点击左侧声部按钮投放音符，它们会自己漂浮、共振、结成和声。 · 点击任意音符查看它的频率与五行性格。 · 拖拽音符可改变它的位置。 · 输入任意两个字符，看它们如何相遇。 · 空格暂停，N 投放，Shift+R 重开"><meta property="og:title" content="声命 · Sonic Life：五行粒子 × 五声音阶，让音符活起来 · AI 每日晨报"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/sonic.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="· 点击左侧声部按钮投放音符，它们会自己漂浮、共振、结成和声。 · 点击任意音符查看它的频率与五行性格。 · 拖拽音符可改变它的位置。 · 输入任意两个字符，看它们如何相遇。 · 空格暂停，N 投放，Shift+R 重开"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "声命 · Sonic Life：五行粒子 × 五声音阶，让音符活起来 · AI 每日晨报", "description": "· 点击左侧声部按钮投放音符，它们会自己漂浮、共振、结成和声。 · 点击任意音符查看它的频率与五行性格。 · 拖拽音符可改变它的位置。 · 输入任意两个字符，看它们如何相遇。 · 空格暂停，N 投放，Shift+R 重开", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/sonic.html", "url": "https://恭喜发财888.cn:9006/web/sonic.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script><meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"></head>
+<body><main style="display:contents">
+<header>
+  <div>
+    <h1>声命 Sonic Life</h1><span class="sub">让音符活起来</span>
+  </div>
+  <div class="right">
+    <span class="ai-dot" id="ai-dot"></span>
+    <span id="ai-status">AI…</span>
+    <button class="btn" id="btn-pause">暂停</button>
+    <button class="btn" id="btn-save">存档</button>
+    <button class="btn" id="btn-load">读档</button>
+    <button class="btn" id="btn-reset">重开</button>
+    <button class="btn" id="btn-help">ⓘ</button>
+  </div>
+</header>
+
+<div class="main">
+  <aside class="left">
+    <h2>声部投放</h2>
+    <button class="btn el-btn" id="btn-el-水" data-el="水">水 系（低音）</button>
+    <button class="btn el-btn" id="btn-el-火" data-el="火">火 系（中音）</button>
+    <button class="btn el-btn" id="btn-el-木" data-el="木">木 系（高音）</button>
+    <button class="btn el-btn" id="btn-el-金" data-el="金">金 系（泛音）</button>
+    <button class="btn el-btn" id="btn-el-土" data-el="土">土 系（谐振）</button>
+
+    <h2>自定音符</h2>
+    <input id="sonic-input" maxlength="2" placeholder="输入 1-2 个字，回车投放">
+
+    <h2>操作</h2>
+    <button class="btn" id="btn-export">导出画作</button>
+
+    <h2>演化速度</h2>
+    <div class="speed-row">
+      <button class="btn speed-btn" id="btn-slow" data-speed="0.5">慢</button>
+      <button class="btn speed-btn active" id="btn-norm" data-speed="1">中</button>
+      <button class="btn speed-btn" id="btn-fast" data-speed="2">快</button>
+    </div>
+    <div class="slider-row">
+      <label for="ai-interval">AI 间隔 <span id="ai-interval-val">5.0s</span></label>
+      <input type="range" id="ai-interval" min="1.5" max="12" step="0.5" value="5" aria-label="AI 决策间隔秒数">
+    </div>
+  </aside>
+
+  <div class="stage">
+    <canvas id="sonic-canvas"></canvas>
+    <div id="sonic-detail"></div>
+    <div id="sonic-toast"></div>
+    <div id="guide-overlay">
+      <div class="guide-card">
+        <h3>声命 Sonic Life · 玩法</h3>
+        <p>· 点击左侧声部按钮投放音符，它们会自己漂浮、共振、结成和声。<br>
+        · 点击任意音符查看它的频率与五行性格。<br>
+        · 拖拽音符可改变它的位置。<br>
+        · 输入任意两个字符，看它们如何相遇。<br>
+        · 空格暂停，N 投放，Shift+R 重开。</p>
+        <label><input type="checkbox" id="guide-never"> 不再显示</label>
+        <button class="btn" id="guide-ok">开始</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="right">
+    <h2>编年史</h2>
+    <div id="sonic-chronicle"></div>
+  </aside>
+</div>
+
+<script data-module="core">
+/* ============================================================================
+ * Sonic Life (声命) — sonic_core.js
+ * Pure logic layer: sound-particle physics + acoustic semantics.
+ * Emergentia(物活) → Destiny(人活) → Ziling(字活) → Sonic(音活)
+ *
+ * CONTRACT
+ *  1. No DOM / Canvas / Web Audio / rendering of any kind — logic only.
+ *  2. No Math.random(). Every stochastic choice comes from the seeded
+ *     mulberry32 RNG stored on the world. No Date.now() on any logic path.
+ *  3. Node-testable: require('./sonic_core.js') returns the API object.
+ *     In a browser the same object is published as globalThis.SonicCore.
+ *     Zero top-level declarations, so it is safe to concatenate next to
+ *     sibling files that share one <script> scope.
+ *  4. Computationally safe: dt/speed/velocity clamped, distances floored,
+ *     NaN and Infinity filtered at every entry point, per-tick work bounded
+ *     by world.maxParticles, O(n²) pair scan only.
+ *
+ * INTERVAL SEMANTICS (the heart of the sandbox)
+ *   2:1 octave        attract + blend
+ *   3:2 perfect fifth attract
+ *   4:3 perfect fourth attract (weak)
+ *   5:4 major third   cord building
+ *   6:5 minor third   cord building
+ *   anything else     inharmonic repulsion
+ * ==========================================================================*/
+
+(function (root, factory) {
+  var api = factory();
+  if (typeof module !== 'undefined' && module && module.exports) module.exports = api;
+  if (root) { try { root.SonicCore = api; } catch (e) { /* frozen global */ } }
+})(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
+  'use strict';
+
+  var TWO_PI = Math.PI * 2;
+
+  /* ------------------------------------------------------------------ */
+  /* 1. CONSTANTS                                                        */
+  /* ------------------------------------------------------------------ */
+
+  var FREQ_MIN = 65.41;   /* C2 */
+  var FREQ_MAX = 4186.0;  /* C8 */
+  var REF_FREQ = 110.0;   /* A2 — root reference of the sandbox */
+  var AMP_MIN = 0, AMP_MAX = 1;
+
+  var RATIO_MAX_DEN = 64;
+  var RATIO_TOL = 0.02;   /* ratio error accepted as "this just interval" (~35 cents) */
+
+  var MAX_PARTICLES_CAP = 256;
+  var MAX_DT = 0.1;       /* seconds per tick, hard ceiling */
+  var MAX_SPEED = 260;    /* px/s velocity clamp */
+  var MAX_FORCE = 4000;   /* px/s^2 clamp */
+  var MIN_DIST = 0.75;    /* distance floor — no divide-by-zero */
+  var EVENT_CAP = 48;
+  var MEMORY_CAP = 12;
+
+  var ELEMENTS = ['fire', 'wood', 'earth', 'water', 'air'];
+  var WAVEFORMS = ['sine', 'square', 'triangle', 'sawtooth'];
+
+  /* note-to-element mapping — bass=fire, pure=wood, mid=earth, high=air, over=water */
+  var ELEMENT_BANDS = [
+    { element: 'fire',  band: 'bass', lo: 0,          hi: REF_FREQ * 0.75 },
+    { element: 'wood',  band: 'pure', lo: REF_FREQ,   hi: REF_FREQ * 1.5 },
+    { element: 'earth', band: 'mid',  lo: REF_FREQ * 1.5, hi: REF_FREQ * 3 },
+    { element: 'air',   band: 'high', lo: REF_FREQ * 3,   hi: REF_FREQ * 12 },
+    { element: 'water', band: 'over', lo: REF_FREQ * 12,  hi: Infinity }
+  ];
+
+  var ELEMENT_TRAITS = {
+    fire:  { weight: 1.35, aggression: 0.80, sociability: 0.35, timbre: 'sawtooth' },
+    wood:  { weight: 0.75, aggression: 0.20, sociability: 0.80, timbre: 'sine' },
+    earth: { weight: 1.10, aggression: 0.35, sociability: 0.65, timbre: 'square' },
+    water: { weight: 0.60, aggression: 0.25, sociability: 0.70, timbre: 'triangle' },
+    air:   { weight: 0.35, aggression: 0.45, sociability: 0.55, timbre: 'sine' }
+  };
+
+  var SCALE_SETS = {
+    chromatic:       [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    cMajor:          [0, 2, 4, 5, 7, 9, 11],
+    major:           [0, 2, 4, 5, 7, 9, 11],
+    minor:           [0, 2, 3, 5, 7, 8, 10],
+    pentatonic:      [0, 2, 4, 7, 9],
+    pentatonicMinor: [0, 3, 5, 7, 10]
+  };
+
+  var CHORD_SHAPES = {
+    major: [0, 4, 7], minor: [0, 3, 7], diminished: [0, 3, 6],
+    augmented: [0, 4, 8], sus2: [0, 2, 7], sus4: [0, 5, 7], power: [0, 7, 12]
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* 2. DETERMINISTIC RNG                                                */
+  /* ------------------------------------------------------------------ */
+
+  /** mulberry32(seed) -> generator yielding floats in [0,1). Sole randomness. */
+  function mulberry32(seed) {
+    var a = (seed >>> 0) || 0x9E3779B9;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function rand(world) {
+    var g = world && typeof world.rng === 'function' ? world.rng : mulberry32(1);
+    var v = g();
+    return Number.isFinite(v) ? v : 0;
+  }
+  function randRange(world, lo, hi) { return lo + rand(world) * (hi - lo); }
+
+  /* ------------------------------------------------------------------ */
+  /* 3. MATH UTILITIES                                                   */
+  /* ------------------------------------------------------------------ */
+
+  function safe(v, fallback) { var n = Number(v); return Number.isFinite(n) ? n : fallback; }
+  function clamp(v, lo, hi) { v = safe(v, lo); return v < lo ? lo : (v > hi ? hi : v); }
+  function lerp(a, b, t) { return safe(a, 0) + (safe(b, 0) - safe(a, 0)) * clamp(t, 0, 1); }
+
+  function normalizeFreq(f) { return clamp(f, FREQ_MIN, FREQ_MAX); }
+  function normalizeAmp(a) { return clamp(a, AMP_MIN, AMP_MAX); }
+
+  function dist2d(x1, y1, x2, y2) {
+    var dx = safe(x2, 0) - safe(x1, 0), dy = safe(y2, 0) - safe(y1, 0);
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function gcdInt(a, b) {
+    a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b));
+    while (b) { var t = a % b; a = b; b = t; }
+    return a || 1;
+  }
+
+  /**
+   * rationalApprox(x, maxDen) — continued-fraction convergent of x as n/d.
+   * Returns the last convergent whose denominator fits maxDen. x<=0 or NaN
+   * degrades to 1:1, which the classifier reads as a plain unison.
+   */
+  function rationalApprox(x, maxDen) {
+    var limit = Math.max(1, Math.round(safe(maxDen, RATIO_MAX_DEN)));
+    if (!Number.isFinite(x) || x <= 0) return { n: 1, d: 1 };
+    var h2 = 0, h1 = 1, k2 = 1, k1 = 0;   /* h[-2],h[-1],k[-2],k[-1] */
+    var best = { n: 1, d: 1 };
+    var frac = x, guard = 0;
+    while (guard++ < 40) {
+      var ai = Math.floor(frac);
+      var h = ai * h1 + h2;
+      var k = ai * k1 + k2;
+      h2 = h1; h1 = h; k2 = k1; k1 = k;
+      if (k > limit || h <= 0 || k <= 0) break;
+      best = { n: h, d: k };
+      var rem = frac - ai;
+      if (rem < 1e-9) break;
+      frac = 1 / rem;
+    }
+    var g = gcdInt(best.n, best.d);
+    return { n: best.n / g, d: best.d / g };
+  }
+
+  /** factorize(n) — prime exponent map of a positive integer. */
+  function factorize(n) {
+    var out = {};
+    n = Math.round(Math.abs(safe(n, 1)));
+    if (n < 2) return out;
+    for (var d = 2; d * d <= n && d < 4096; d++) {
+      while (n % d === 0) { out[d] = (out[d] || 0) + 1; n /= d; }
+    }
+    if (n > 1) out[n] = (out[n] || 0) + 1;
+    return out;
+  }
+
+  function centsBetween(f1, f2) {
+    if (!(f1 > 0) || !(f2 > 0)) return 0;
+    return 1200 * Math.log2(f1 / f2);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 4. FREQUENCY RATIO / INTERVAL / MONZO / ELEMENT                     */
+  /* ------------------------------------------------------------------ */
+
+  /**
+   * frequencyRatio(f1, f2) -> { num, den, reduced, ratio, decimals, simplified }
+   * Octave-normalised small-integer ratio with num >= den (220 vs 440 -> 2:1).
+   */
+  function frequencyRatio(f1, f2) {
+    var a = Number(f1), b = Number(f2);
+    if (!(a > 0) || !(b > 0)) {
+      return { num: 1, den: 1, reduced: '1:1', ratio: 1, decimals: NaN, simplified: true };
+    }
+    var hi = Math.max(a, b), lo = Math.min(a, b);
+    var r = rationalApprox(hi / lo);
+    var num = Math.max(1, Math.round(r.n)), den = Math.max(1, Math.round(r.d));
+    if (num < den) { var t = num; num = den; den = t; }
+    return {
+      num: num, den: den,
+      reduced: num + ':' + den,
+      ratio: num / den,
+      decimals: a / b,
+      simplified: num <= 6 && den <= 6
+    };
+  }
+
+  /* [name, num, den, attraction(-1..1), tension(0..1), blendable] */
+  var INTERVALS = [
+    { name: 'unison',       num: 1, den: 1, attraction:  0.90, tension: 0.02, blend: true,  consonance: 1.00 },
+    { name: 'octave',       num: 2, den: 1, attraction:  0.85, tension: 0.05, blend: true,  consonance: 0.98 },
+    { name: 'perfectFifth', num: 3, den: 2, attraction:  0.70, tension: 0.10, blend: true,  consonance: 0.92 },
+    { name: 'perfectFourth',num: 4, den: 3, attraction:  0.45, tension: 0.22, blend: true,  consonance: 0.78 },
+    { name: 'majorThird',   num: 5, den: 4, attraction:  0.35, tension: 0.28, blend: false, consonance: 0.72 },
+    { name: 'minorThird',   num: 6, den: 5, attraction:  0.30, tension: 0.34, blend: false, consonance: 0.66 },
+    { name: 'wholeTone',    num: 9, den: 8, attraction:  0.05, tension: 0.48, blend: false, consonance: 0.50 },
+    { name: 'majorSixth',   num: 5, den: 3, attraction:  0.10, tension: 0.55, blend: false, consonance: 0.48 },
+    { name: 'subFifth',     num: 7, den: 4, attraction: -0.35, tension: 0.68, blend: false, consonance: 0.36 },
+    { name: 'majorSeventh', num: 15, den: 8, attraction: -0.45, tension: 0.88, blend: false, consonance: 0.20 }
+  ];
+
+  var INHARMONIC = {
+    name: 'inharmonic', num: 0, den: 0, attraction: -0.60,
+    tension: 0.95, blend: false, consonance: 0.05
+  };
+
+  /** intervalOf(f1, f2) — full semantic record for a pair (see INTERVAL SEMANTICS). */
+  function intervalOf(f1, f2) {
+    var r = frequencyRatio(f1, f2);
+    if (!Number.isFinite(r.decimals)) {
+      return { name: 'silent', num: 0, den: 0, reduced: '0:0', ratio: 0, cents: 0,
+        deviation: 1, attraction: 0, tension: 1, consonance: 0, blendable: false, inharmonic: true };
+    }
+    var best = null, err = Infinity;
+    for (var i = 0; i < INTERVALS.length; i++) {
+      var it = INTERVALS[i];
+      var e = Math.abs(it.num / it.den - r.ratio) / (it.num / it.den);
+      if (e < err) { err = e; best = it; }
+    }
+    var matched = !!best && err <= RATIO_TOL;
+    var rec = matched ? best : INHARMONIC;
+    return {
+      name: rec.name, num: rec.num, den: rec.den,
+      reduced: r.reduced, ratio: r.ratio,
+      cents: centsBetween(f1, f2), deviation: err,
+      attraction: rec.attraction, tension: rec.tension,
+      consonance: rec.consonance, blendable: !!rec.blend,
+      inharmonic: !matched
+    };
+  }
+
+  function ratioName(f1, f2) { return intervalOf(f1, f2).name; }
+  function attractionIn(f1, f2) { return clamp(intervalOf(f1, f2).attraction, -1, 1); }
+
+  /**
+   * monzo(f1, f2) -> { f:[v2,v3,v5,v7], vector, primes, ratio, complexity, cents }
+   * Euler-circle lattice coordinates of the interval: prime exponents of num/den.
+   * 2:1 -> [1,0,0,0]; 3:2 -> [-1,1,0,0]; 5:4 -> [-2,0,1,0]. One argument compares
+   * against REF_FREQ.
+   */
+  var MONZO_PRIMES = [2, 3, 5, 7];
+  function monzo(f1, f2) {
+    var a = Number(f1);
+    var b = (f2 === undefined || f2 === null) ? REF_FREQ : Number(f2);
+    if (!(a > 0) || !(b > 0)) {
+      return { f: [0, 0, 0, 0], vector: [0, 0, 0, 0], primes: MONZO_PRIMES.slice(),
+        ratio: '1:1', complexity: 0, cents: 0 };
+    }
+    var hi = Math.max(a, b), lo = Math.min(a, b);
+    var r = rationalApprox(hi / lo);
+    var nf = factorize(r.n), df = factorize(r.d);
+    var vec = [0, 0, 0, 0], cx = 0;
+    for (var i = 0; i < MONZO_PRIMES.length; i++) {
+      var p = MONZO_PRIMES[i];
+      vec[i] = (nf[p] || 0) - (df[p] || 0);
+      cx += Math.abs(vec[i]);
+    }
+    return {
+      f: vec.slice(), vector: vec.slice(), primes: MONZO_PRIMES.slice(),
+      ratio: r.n + ':' + r.d, complexity: cx,
+      height: cx, cents: centsBetween(a, b)
+    };
+  }
+
+  /** elementOf(freq) -> 'fire' | 'wood' | 'earth' | 'air' | 'water' */
+  function elementOf(freq) {
+    var f = Number(freq);
+    if (!(f > 0)) return 'earth';
+    for (var i = 0; i < ELEMENT_BANDS.length; i++) {
+      var b = ELEMENT_BANDS[i];
+      if (f >= b.lo && f < b.hi) return b.element;
+    }
+    /* gap below the pure band (between bass ceiling and root) is still mid body */
+    return f < REF_FREQ ? 'fire' : 'earth';
+  }
+
+  function elementTypeOf(freq) {
+    var e = elementOf(freq);
+    var band = 'mid';
+    for (var i = 0; i < ELEMENT_BANDS.length; i++) if (ELEMENT_BANDS[i].element === e) band = ELEMENT_BANDS[i].band;
+    var tr = ELEMENT_TRAITS[e] || ELEMENT_TRAITS.earth;
+    return { element: e, band: band, weight: tr.weight, label: band + '·' + e };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 5. SOUND WAVE PHYSICS (pure)                                        */
+  /* ------------------------------------------------------------------ */
+
+  function waveformShape(kind, p) {
+    var t = TWO_PI * p;
+    switch (kind) {
+      case 'square':   return Math.sin(t) >= 0 ? 1 : -1;
+      case 'triangle': return (2 / Math.PI) * Math.asin(Math.sin(t));
+      case 'sawtooth': return 2 * (p - Math.floor(p + 0.5));
+      default:         return Math.sin(t);
+    }
+  }
+
+  /**
+   * soundWave(w, time) -> y. Spec form: y = amp * sin(2π*freq*time + phase).
+   * Accepts {freq, amp, phase} with optional `timbre` or `type` selecting the
+   * waveform. Phase is kept in radians so the sine case is exactly the spec.
+   */
+  function soundWave(w, time) {
+    if (!w) return 0;
+    var freq = safe(w.freq, 0);
+    var amp = normalizeAmp(w.amp);
+    var phase = safe(w.phase, 0);
+    var t = safe(time, 0);
+    if (freq <= 0 || amp === 0) return 0;
+    if (!Number.isFinite(t) || Math.abs(t) > 1e9) return 0;
+    var kind = w.timbre || w.type || 'sine';
+    if (kind === 'sine' || WAVEFORMS.indexOf(kind) < 0) return amp * Math.sin(freq * t * TWO_PI + phase);
+    var p = ((freq * t + phase / TWO_PI) % 1 + 1) % 1;
+    return amp * waveformShape(kind, p);
+  }
+
+  /** Superposition — averaged (not summed) pressure, always within [-1,1]. */
+  function superpose(notes, time, x) {
+    if (!notes || !notes.length) return 0;
+    var acc = 0, n = 0, limit = Math.min(notes.length, MAX_PARTICLES_CAP);
+    var px = safe(x, 0);
+    for (var i = 0; i < limit; i++) {
+      var nt = notes[i];
+      if (!nt || !nt.alive) continue;
+      acc += soundWave(nt, safe(time, 0) - (px / 340) * safe(nt.freq, 0));
+      n++;
+    }
+    return n ? clamp(acc / n, -1, 1) : 0;
+  }
+
+  /**
+   * repulsion(distance, opts) -> non-negative scalar.
+   * Inverse-square inharmonic push. Floored so coincident particles cannot
+   * yield Infinity, capped so a pile-up cannot explode the integrator.
+   */
+  function repulsion(distance, opts) {
+    var o = opts || {};
+    var strength = Math.max(0, safe(o.strength, 1));
+    var scale = Math.max(1, safe(o.scale, 900));
+    var floor = Math.max(MIN_DIST, safe(o.floor, MIN_DIST));
+    var cap = Math.max(0, safe(o.cap, 60));
+    var d = Math.max(floor, Math.abs(safe(distance, floor)));
+    return clamp((strength * scale * scale) / (d * d), 0, cap);
+  }
+
+  /**
+   * forceBetween(a, b) -> signed radial force, positive = attract.
+   * Interval semantics set the sign; 1/d sets the reach; overlapping radii
+   * add a soft-body push so nothing ever stacks at one point.
+   */
+  function forceBetween(a, b) {
+    if (!a || !b) return 0;
+    var iv = intervalOf(a.freq, b.freq);
+    var dx = safe(b.x, 0) - safe(a.x, 0);
+    var dy = safe(b.y, 0) - safe(a.y, 0);
+    var d = Math.max(MIN_DIST, Math.sqrt(dx * dx + dy * dy));
+    var field = iv.attraction * (2400 / d);
+    var contact = safe(a.r, 5) + safe(b.r, 5);
+    var soft = d < contact ? -repulsion(d, { strength: 1.4, scale: contact }) : 0;
+    var aggr = clamp(safe(a.personality && a.personality.aggression, 0.5), 0, 1) +
+               clamp(safe(b.personality && b.personality.aggression, 0.5), 0, 1) - 1;
+    return clamp(field + soft - aggr * 40 * (iv.attraction >= 0 ? 1 : -1), -MAX_FORCE, MAX_FORCE);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 6. CHORD TENSION / CONSONANCE / IMPEDANCE                           */
+  /* ------------------------------------------------------------------ */
+
+  /**
+   * chordTension(freqs) -> 0..1. Mean pairwise dissonance lifted by the
+   * harshest single relation. Accepts an array of frequencies OR an array of
+   * interval records (whatever intervalOf/frequencyRatio produced).
+   */
+  function chordTension(freqs) {
+    if (!freqs || !freqs.length) return 0;
+    var list = [];
+    for (var i = 0; i < freqs.length; i++) {
+      var v = freqs[i];
+      if (v && typeof v === 'object') {
+        if (Number.isFinite(v.tension)) list.push(clamp(v.tension, 0, 1));
+        continue;
+      }
+      var f = Number(v);
+      if (f > 0) list.push(f);
+      if (list.length >= 24) break;
+    }
+    if (!list.length) return 0;
+    if (list.length === 1 && freqs[0] && typeof freqs[0] === 'object') {
+      return clamp(list[0], 0, 1);
+    }
+    var sum = 0, pairs = 0, worst = 0;
+    for (var a = 0; a < list.length; a++) {
+      for (var b = a + 1; b < list.length; b++) {
+        var t = clamp(intervalOf(list[a], list[b]).tension, 0, 1);
+        sum += t; pairs++;
+        if (t > worst) worst = t;
+      }
+    }
+    if (!pairs) return 0;
+    return clamp(0.6 * (sum / pairs) + 0.4 * worst, 0, 1);
+  }
+
+  function consonance(freqs) { return clamp(1 - chordTension(freqs), 0, 1); }
+
+  /**
+   * impedanceMatch(f1, f2) -> 0..1. Energy-transfer efficiency between two
+   * acoustic media: high when the ratio is a small-integer (low monzo
+   * complexity) and the registers are close. Drives blend probability.
+   */
+  function impedanceMatch(f1, f2) {
+    var a = Number(f1), b = Number(f2);
+    if (!(a > 0) || !(b > 0)) return 0;
+    var complexity = safe(monzo(a, b).complexity, 6);
+    var lattice = 1 / (1 + complexity);
+    var spectral = Math.exp(-Math.abs(Math.log2(a / b)) * 0.55);
+    return clamp(0.55 * lattice + 0.45 * spectral, 0, 1);
+  }
+
+  /**
+   * ech缓和(f1, f2, opts) — "echo easing / softened reflection".
+   * Tap list for a reflection of f1 heard against f2. Amplitude decays
+   * geometrically, and additionally by the interval's own consonance: inharmonic
+   * echoes go muddy and die fast, which is the 缓和 (softening) behaviour.
+   */
+  function ech缓和(f1, f2, opts) {
+    var o = opts || {};
+    var a = safe(f1, REF_FREQ);
+    var b = (f2 === undefined || f2 === null) ? a : safe(f2, a);
+    var taps = Math.round(clamp(safe(o.taps, 4), 1, 16));
+    var feedback = clamp(safe(o.feedback, 0.62), 0, 0.98);
+    var delay = clamp(safe(o.delay, 0.18), 0.001, 2);
+    var iv = intervalOf(a, b);
+    var softened = clamp(0.35 + 0.65 * iv.consonance, 0, 1);
+    var echoes = [], amp = 1, sustain = 0;
+    for (var i = 0; i < taps; i++) {
+      echoes.push({
+        t: +(delay * (i + 1)).toFixed(4),
+        amp: +amp.toFixed(6),
+        freq: +normalizeFreq(b * (i % 2 === 0 ? 1 : 0.5)).toFixed(2),
+        pan: +(((i % 2) * 2 - 1) * 0.4 * (1 - feedback * 0.5)).toFixed(3)
+      });
+      sustain += amp;
+      amp *= feedback * softened;
+    }
+    return {
+      echoes: echoes, sustain: +sustain.toFixed(6), softened: +softened.toFixed(4),
+      interval: iv.name, tail: +(delay * echoes.length * softened).toFixed(4)
+    };
+  }
+
+  /**
+   * st生产能力(note, opts) — "spectral production capacity".
+   * How much new harmonic material one note can mint: its natural partial
+   * series clipped to the audible range, weighted by energy and amplitude.
+   * Deterministic — takes a note object (or a bare frequency number).
+   */
+  function st生产能力(note, opts) {
+    var o = opts || {};
+    var n = (note && typeof note === 'object') ? note : { freq: note, amp: o.amp, energy: o.energy, personality: null, element: null };
+    var base = normalizeFreq(n.freq);
+    var limit = Math.round(clamp(safe(o.partials, 8), 1, 16));
+    var energy = clamp(safe(n.energy, 100), 0, 100) / 100;
+    var amp = normalizeAmp(n.amp === undefined ? 0.7 : n.amp);
+    var stability = clamp(safe(n.personality && n.personality.stability, 0.5), 0, 1);
+    var partials = [];
+    for (var i = 1; i <= limit; i++) {
+      var f = base * i;
+      if (f > FREQ_MAX) break;
+      partials.push({
+        index: i,
+        freq: +f.toFixed(3),
+        amp: +clamp((amp / i) * (0.6 + 0.4 * stability), 0, 1).toFixed(4),
+        cents: +(centsBetween(f, base) % 1200).toFixed(2)
+      });
+    }
+    return {
+      base: base,
+      partials: partials,
+      count: partials.length,
+      harmonics: partials.map(function (p) { return p.freq; }),
+      capacity: +(partials.length * (0.25 + 0.55 * energy) * (0.5 + 0.5 * amp)).toFixed(4),
+      tension: +chordTension(partials.map(function (p) { return p.freq; })).toFixed(4),
+      element: n.element || elementOf(base)
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 7. SCALES                                                           */
+  /* ------------------------------------------------------------------ */
+
+  /** scaleOf(name, root) — equal-tempered frequencies spanning [FREQ_MIN, FREQ_MAX]. */
+  function scaleOf(name, root) {
+    var steps = SCALE_SETS[name] || SCALE_SETS.chromatic;
+    var base = clamp(safe(root, FREQ_MIN), FREQ_MIN, FREQ_MAX);
+    var out = [];
+    for (var oct = -1; oct < 10; oct++) {
+      for (var i = 0; i < steps.length; i++) {
+        var f = base * Math.pow(2, (oct * 12 + steps[i]) / 12);
+        if (f >= FREQ_MIN && f <= FREQ_MAX) out.push(+f.toFixed(2));
+      }
+    }
+    out.sort(function (a, b) { return a - b; });
+    return out;
+  }
+
+  function getScale(name) { return scaleOf(name); }
+
+  /** snapToScale(freq, name, root) — nearest member of a tuning system. */
+  function snapToScale(freq, name, root) {
+    var list = scaleOf(name, root);
+    var f = clamp(safe(freq, REF_FREQ), FREQ_MIN, FREQ_MAX);
+    if (!list.length) return f;
+    var best = list[0], bd = Math.abs(Math.log2(list[0] / f));
+    for (var i = 1; i < list.length; i++) {
+      var d = Math.abs(Math.log2(list[i] / f));
+      if (d < bd) { bd = d; best = list[i]; }
+    }
+    return best;
+  }
+
+  function waveformOf(note) {
+    var n = note || {};
+    return {
+      type: WAVEFORMS.indexOf(n.timbre) >= 0 ? n.timbre : 'sine',
+      freq: normalizeFreq(n.freq), amp: normalizeAmp(n.amp), phase: safe(n.phase, 0)
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 8. ENTITY — THE SOUND NOTE                                          */
+  /* ------------------------------------------------------------------ */
+
+  /**
+   * makeNote(world, spec) -> note entity with every field from the design spec.
+   * Personality/timbre/harmonics are drawn from world.rng, biased by the note's
+   * element so bass really does behave like fire. Never uses Math.random.
+   */
+  function makeNote(world, spec) {
+    var w = world || {}, s = spec || {};
+    var freq = normalizeFreq(s.freq === undefined ? REF_FREQ : s.freq);
+    var element = ELEMENTS.indexOf(s.element) >= 0 ? s.element : elementOf(freq);
+    var trait = ELEMENT_TRAITS[element] || ELEMENT_TRAITS.earth;
+
+    var p = s.personality;
+    var personality = p && typeof p === 'object' ? {
+      openness:    clamp(safe(p.openness, 0.5), 0, 1),
+      aggression:  clamp(safe(p.aggression, 0.5), 0, 1),
+      curiosity:   clamp(safe(p.curiosity, 0.5), 0, 1),
+      sociability: clamp(safe(p.sociability, 0.5), 0, 1),
+      stability:   clamp(safe(p.stability, 0.5), 0, 1)
+    } : {
+      openness:    clamp(randRange(w, 0.15, 0.9) + (trait.aggression - 0.4) * 0.15, 0, 1),
+      aggression:  clamp(randRange(w, 0.05, 0.6) + trait.aggression * 0.4, 0, 1),
+      curiosity:   clamp(randRange(w, 0.15, 0.95), 0, 1),
+      sociability: clamp(randRange(w, 0.05, 0.65) + trait.sociability * 0.35, 0, 1),
+      stability:   clamp(randRange(w, 0.2, 0.9), 0, 1)
+    };
+
+    var timbre = WAVEFORMS.indexOf(s.timbre) >= 0 ? s.timbre : (
+      rand(w) < 0.55 ? trait.timbre : WAVEFORMS[Math.floor(rand(w) * WAVEFORMS.length)]
+    );
+
+    var harmonic = [];
+    if (Array.isArray(s.harmonic)) {
+      for (var h = 0; h < s.harmonic.length && harmonic.length < 12; h++) {
+        var hv = Number(s.harmonic[h]);
+        if (hv > 0) harmonic.push(+hv.toFixed(3));
+      }
+    }
+    if (!harmonic.length) {
+      var count = 2 + Math.floor(rand(w) * 4);
+      for (var i = 1; i <= count; i++) {
+        if (freq * i > FREQ_MAX) break;
+        harmonic.push(+(freq * i).toFixed(3));
+      }
+    }
+
+    return {
+      id: (typeof w.nextId === 'number' ? ++w.nextId : 1),
+      kind: 'note',
+      freq: freq,
+      amp: normalizeAmp(s.amp === undefined ? randRange(w, 0.35, 0.9) : s.amp),
+      phase: safe(s.phase, randRange(w, 0, TWO_PI)),
+      x: clamp(safe(s.x, rand(w) * safe(w.width, 800)), 0, safe(w.width, 800)),
+      y: clamp(safe(s.y, rand(w) * safe(w.height, 600)), 0, safe(w.height, 600)),
+      vx: clamp(safe(s.vx, randRange(w, -30, 30)), -MAX_SPEED, MAX_SPEED),
+      vy: clamp(safe(s.vy, randRange(w, -30, 30)), -MAX_SPEED, MAX_SPEED),
+      r: clamp(safe(s.r, 5 + freq / 240), 1.5, 60),
+      mass: clamp(safe(s.mass, 0.6 + 220 / freq), 0.2, 12),
+      timbre: timbre,
+      envelope: (s.envelope && typeof s.envelope === 'object') ? s.envelope : {
+        attack:  +randRange(w, 0.02, 0.12).toFixed(3),
+        decay:   +randRange(w, 0.05, 0.4).toFixed(3),
+        sustain: +randRange(w, 0.25, 0.8).toFixed(3),
+        release: +randRange(w, 0.1, 0.9).toFixed(3)
+      },
+      harmonic: harmonic,
+      age: Math.max(0, safe(s.age, 0)),
+      alive: s.alive !== false,
+      bornEra: safe(s.bornEra, safe(w.time, 0)),
+      element: element,
+      personality: personality,
+      memory: Array.isArray(s.memory) ? s.memory.slice(0, MEMORY_CAP) : [],
+      bonds: (s.bonds && typeof s.bonds === 'object') ? s.bonds : {},
+      energy: clamp(safe(s.energy, 100), 0, 100),
+
+      /* derived, render-agnostic bookkeeping */
+      pitchClass: Math.round(((12 * Math.log2(freq / REF_FREQ) % 12) + 12) % 12) % 12,
+      sounding: 1,
+      silentFor: 0,
+      role: s.role || 'wild'
+    };
+  }
+
+  function findNote(world, id) {
+    if (!world || !Array.isArray(world.notes)) return null;
+    for (var i = 0; i < world.notes.length; i++) if (world.notes[i].id === id) return world.notes[i];
+    return null;
+  }
+
+  function killNote(world, id) {
+    var n = findNote(world, id);
+    if (!n) return false;
+    n.alive = false; n.sounding = 0;
+    emit(world, { type: 'silence', id: n.id, freq: n.freq });
+    return true;
+  }
+
+  function describeNote(note) {
+    if (!note) return null;
+    return {
+      id: note.id, kind: note.kind, freq: note.freq, element: note.element,
+      timbre: note.timbre, amp: note.amp, energy: Math.round(safe(note.energy, 0)),
+      age: +safe(note.age, 0).toFixed(2), alive: !!note.alive,
+      x: Math.round(safe(note.x, 0)), y: Math.round(safe(note.y, 0)),
+      bonds: Object.keys(note.bonds || {}).length
+    };
+  }
+
+  /** noteSignature(note, others) — what a note perceives: its intervals vs the
+   *  loudest neighbours, ordered by attraction. Feeds memory + the AI layer. */
+  function noteSignature(note, others) {
+    if (!note) return { self: null, intervals: [] };
+    var list = (others || []).filter(function (o) { return o && o.id !== note.id && o.alive; });
+    list.sort(function (a, b) { return b.amp - a.amp; });
+    var top = list.slice(0, 6).map(function (o) {
+      var iv = intervalOf(note.freq, o.freq);
+      return { with: o.id, element: o.element, name: iv.name, reduced: iv.reduced,
+        attraction: +iv.attraction.toFixed(3), tension: +iv.tension.toFixed(3) };
+    });
+    top.sort(function (a, b) { return b.attraction - a.attraction; });
+    return { self: describeNote(note), intervals: top };
+  }
+
+  function remember(note, ev) {
+    if (!note || !ev) return;
+    if (!Array.isArray(note.memory)) note.memory = [];
+    note.memory.push({
+      t: +safe(ev.t, 0).toFixed(3), ev: ev.ev || 'event',
+      with: ev.with === undefined ? null : ev.with,
+      freq: ev.freq === undefined ? null : +safe(ev.freq, 0).toFixed(2),
+      name: ev.name || null, child: ev.child === undefined ? null : ev.child
+    });
+    while (note.memory.length > MEMORY_CAP) note.memory.shift();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 9. WORLD                                                            */
+  /* ------------------------------------------------------------------ */
+
+  /** createWorld(opts) -> { seed, rng, width, height, speed, maxParticles, notes: [], … } */
+  function createWorld(opts) {
+    var o = opts || {};
+    var seed = safe(o.seed, 20260101) >>> 0;
+    return {
+      seed: seed,
+      rng: mulberry32(seed),
+      width: clamp(safe(o.width, 800), 40, 4096),
+      height: clamp(safe(o.height, 600), 40, 4096),
+      speed: clamp(safe(o.speed, 1), 0, 8),
+      maxParticles: Math.round(clamp(safe(o.maxParticles, 100), 1, MAX_PARTICLES_CAP)),
+      notes: [],
+      nextId: 0,
+      time: 0,
+      tick: 0,
+      era: 1,
+      chord: SCALE_SETS[o.chord] ? o.chord : 'cMajor',
+      events: [],
+      pressure: 0,
+      stats: { spawned: 0, blended: 0, bursts: 0, died: 0, collisions: 0, resonance: 0, peak: 0 }
+    };
+  }
+
+  function emit(world, ev) {
+    if (!world || !ev || !Array.isArray(world.events)) return;
+    ev.era = safe(world.time, 0);
+    world.events.push(ev);
+    while (world.events.length > EVENT_CAP) world.events.shift();
+  }
+
+  function pruneDead(world) {
+    for (var i = world.notes.length - 1; i >= 0; i--) {
+      if (!world.notes[i] || !world.notes[i].alive) world.notes.splice(i, 1);
+    }
+  }
+
+  /**
+   * initWorld(world, n) — spawn a base chord at the centre plus n random notes.
+   * Idempotent per call; `n` includes nothing already present.
+   */
+  function initWorld(world, n) {
+    if (!world || !Array.isArray(world.notes)) return world;
+    var count = Math.round(clamp(safe(n, 24), 0, world.maxParticles));
+
+    /* base chord: root, major third, fifth, octave — the world's first harmony */
+    var shape = CHORD_SHAPES.major;
+    var chordFreqs = [];
+    for (var s = 0; s < shape.length; s++) chordFreqs.push(+(REF_FREQ * Math.pow(2, shape[s] / 12)).toFixed(2));
+    chordFreqs.push(+(REF_FREQ * 2).toFixed(2));
+
+    for (var c = 0; c < chordFreqs.length; c++) {
+      var ang = (c / chordFreqs.length) * TWO_PI;
+      var rad = Math.min(90, Math.min(world.width, world.height) * 0.18);
+      var note = makeNote(world, {
+        freq: chordFreqs[c], amp: 0.85, timbre: 'sine',
+        x: world.width / 2 + Math.cos(ang) * rad,
+        y: world.height / 2 + Math.sin(ang) * rad,
+        vx: -Math.sin(ang) * 12, vy: Math.cos(ang) * 12, role: 'chord'
+      });
+      world.notes.push(note);
+      world.stats.spawned++;
+    }
+
+    var scale = scaleOf(world.chord);
+    var want = Math.max(0, count - chordFreqs.length);
+    for (var i = 0; i < want; i++) {
+      if (world.notes.length >= world.maxParticles) break;
+      var pick = scale.length ? scale[Math.floor(rand(world) * scale.length)] : randRange(world, FREQ_MIN, FREQ_MAX);
+      world.notes.push(makeNote(world, { freq: snapToScale(pick, world.chord), role: 'wild' }));
+      world.stats.spawned++;
+    }
+
+    world.stats.peak = Math.max(world.stats.peak, world.notes.length);
+    emit(world, { type: 'genesis', notes: world.notes.length, chord: world.chord, root: REF_FREQ });
+    return world;
+  }
+
+  /** spawnNote(world, freq, x, y, opts) -> note, or null when the world is full. */
+  function spawnNote(world, freq, x, y, opts) {
+    if (!world || !Array.isArray(world.notes)) return null;
+    pruneDead(world);
+    if (world.notes.length >= world.maxParticles) {
+      emit(world, { type: 'crowded', wanted: world.notes.length + 1 });
+      return null;
+    }
+    var spec = { freq: freq, x: x, y: y };
+    if (opts && typeof opts === 'object') {
+      for (var k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) spec[k] = opts[k];
+    }
+    var note = makeNote(world, spec);
+    world.notes.push(note);
+    world.stats.spawned++;
+    world.stats.peak = Math.max(world.stats.peak, world.notes.length);
+    emit(world, { type: 'spawn', id: note.id, freq: note.freq, element: note.element, timbre: note.timbre });
+    return note;
+  }
+
+  /**
+   * addFrequency(world, freq) — special event: a pure frequency is injected
+   * from outside the simulation. Arrives centred, at full amplitude, as a sine
+   * fundamental, and excites every neighbour that shares a simple ratio.
+   */
+  function addFrequency(world, freq) {
+    if (!world || !Array.isArray(world.notes)) return null;
+    var f = normalizeFreq(freq);
+    pruneDead(world);
+    var note;
+    if (world.notes.length < world.maxParticles) {
+      note = makeNote(world, {
+        freq: f, x: world.width / 2, y: world.height / 2,
+        amp: 1, phase: 0, timbre: 'sine', energy: 100, role: 'pure'
+      });
+      note.vx = 0; note.vy = 0;
+      world.notes.push(note);
+      world.stats.spawned++;
+    } else {
+      /* no room — retune the loudest existing note into the pure tone */
+      var loudest = world.notes[0];
+      for (var l = 1; l < world.notes.length; l++) if (world.notes[l].amp > loudest.amp) loudest = world.notes[l];
+      note = loudest;
+      note.freq = f;
+      note.element = elementOf(f);
+      note.amp = 1;
+      note.timbre = 'sine';
+      note.pure = true;
+      note.energy = clamp(note.energy + 40, 0, 100);
+      note.pitchClass = Math.round(((12 * Math.log2(f / REF_FREQ) % 12) + 12) % 12) % 12;
+    }
+
+    var excited = 0;
+    for (var j = 0; j < world.notes.length; j++) {
+      var other = world.notes[j];
+      if (!other || other === note || !other.alive) continue;
+      var match = impedanceMatch(note.freq, other.freq);
+      if (match > 0.45 && rand(world) < match) {
+        other.energy = clamp(other.energy + 8 * match, 0, 100);
+        excited++;
+        remember(other, { t: world.time, ev: 'resonance', with: note.id, freq: note.freq });
+      }
+    }
+    world.stats.resonance += excited;
+    emit(world, { type: 'addFrequency', id: note.id, freq: f, element: note.element,
+      excited: excited, ratio: frequencyRatio(f, REF_FREQ).reduced });
+    return note;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 10. BLENDING & BURSTS                                               */
+  /* ------------------------------------------------------------------ */
+
+  /**
+   * blendNote(a, b) — PURE, no world, no RNG: the child two sound-particles
+   * produce when they fuse. Fundamentals combine as a geometric mean (musically
+   * correct octave midpoint), the child inherits both harmonic series, and the
+   * parents' elements are recorded. Inharmonic pairs return null.
+   */
+  function blendNote(a, b) {
+    if (!a || !b || a === b) return null;
+    if (!(a.freq > 0) || !(b.freq > 0)) return null;
+    var iv = intervalOf(a.freq, b.freq);
+    if (iv.inharmonic) return null;
+
+    var childFreq = normalizeFreq(Math.sqrt(a.freq * b.freq));
+    var harmonic = [];
+    var pushAll = function (arr) {
+      if (!Array.isArray(arr)) return;
+      for (var i = 0; i < arr.length && harmonic.length < 12; i++) {
+        var v = Number(arr[i]);
+        if (v > 0 && harmonic.indexOf(v) < 0) harmonic.push(+v.toFixed(3));
+      }
+    };
+    pushAll(a.harmonic); pushAll(b.harmonic);
+    var parents = [+(a.freq).toFixed(3), +(b.freq).toFixed(3)];
+    var merged = parents.concat(harmonic).filter(function (v, idx, arr) { return arr.indexOf(v) === idx; });
+
+    var pa = a.personality || {}, pb = b.personality || {};
+    return {
+      id: 0,                       /* assigned on insertion into a world */
+      kind: 'note',
+      freq: +childFreq.toFixed(2),
+      amp: normalizeAmp((safe(a.amp, 0.5) + safe(b.amp, 0.5)) / 2 + 0.1),
+      phase: +(((safe(a.phase, 0) + safe(b.phase, 0)) / 2) % TWO_PI).toFixed(4),
+      x: +((safe(a.x, 0) + safe(b.x, 0)) / 2).toFixed(2),
+      y: +((safe(a.y, 0) + safe(b.y, 0)) / 2).toFixed(2),
+      vx: +((safe(a.vx, 0) + safe(b.vx, 0)) / 2).toFixed(3),
+      vy: +((safe(a.vy, 0) + safe(b.vy, 0)) / 2).toFixed(3),
+      r: clamp(((safe(a.r, 5) + safe(b.r, 5)) / 2) * 1.15, 1.5, 60),
+      mass: clamp(((safe(a.mass, 1) + safe(b.mass, 1)) / 2) * 1.2, 0.2, 12),
+      timbre: a.timbre === b.timbre ? a.timbre : 'sine',
+      envelope: { attack: 0.02, decay: 0.2, sustain: 0.7, release: 0.5 },
+      harmonic: merged,
+      age: 0,
+      alive: true,
+      bornEra: Math.max(safe(a.bornEra, 0), safe(b.bornEra, 0)),
+      element: elementOf(childFreq),
+      elements: [a.element || elementOf(a.freq), b.element || elementOf(b.freq)],
+      personality: {
+        openness:    clamp((safe(pa.openness, 0.5) + safe(pb.openness, 0.5)) / 2, 0, 1),
+        aggression:  clamp(Math.min(safe(pa.aggression, 0.5), safe(pb.aggression, 0.5)) * 0.8, 0, 1),
+        curiosity:   clamp(Math.max(safe(pa.curiosity, 0.5), safe(pb.curiosity, 0.5)), 0, 1),
+        sociability: clamp((safe(pa.sociability, 0.5) + safe(pb.sociability, 0.5)) / 2 + 0.1, 0, 1),
+        stability:   clamp(Math.max(safe(pa.stability, 0.5), safe(pb.stability, 0.5)), 0, 1)
+      },
+      memory: [],
+      bonds: {},
+      energy: clamp((safe(a.energy, 100) + safe(b.energy, 100)) * 0.35, 10, 100),
+      bornOf: [a.id, b.id],
+      interval: iv.name,
+      reduced: iv.reduced,
+      consonance: +iv.consonance.toFixed(3),
+      role: 'blend'
+    };
+  }
+
+  /** blendFrequency(world, a, b) — world-level fusion: insert the child, spend
+   *  the parents' energy, record the bond both ways. a/b may be ids or notes. */
+  function blendFrequency(world, a, b) {
+    if (!world) return null;
+    var n1 = (a && typeof a === 'object') ? a : findNote(world, a);
+    var n2 = (b && typeof b === 'object') ? b : findNote(world, b);
+    if (!n1 || !n2 || n1 === n2) return null;
+    var child = blendNote(n1, n2);
+    if (!child) return null;
+
+    pruneDead(world);
+    var made = spawnNote(world, child.freq, child.x, child.y, {
+      amp: child.amp, phase: child.phase, vx: child.vx, vy: child.vy,
+      r: child.r, mass: child.mass, timbre: child.timbre,
+      harmonic: child.harmonic, energy: child.energy, element: child.element
+    });
+    if (!made) return null;
+
+    made.bornOf = child.bornOf;
+    made.interval = child.interval;
+    made.reduced = child.reduced;
+    made.elements = child.elements;
+    made.role = 'blend';
+    made.bonds[n1.id] = 1;
+    made.bonds[n2.id] = 1;
+
+    n1.energy = clamp(n1.energy - 32, 0, 100);
+    n2.energy = clamp(n2.energy - 32, 0, 100);
+    n1.bonds[made.id] = clamp(safe(n1.bonds[made.id], 0) + 0.8, 0, 1);
+    n2.bonds[made.id] = clamp(safe(n2.bonds[made.id], 0) + 0.8, 0, 1);
+    remember(n1, { t: world.time, ev: 'blend', with: n2.id, child: made.id, name: child.interval });
+    remember(n2, { t: world.time, ev: 'blend', with: n1.id, child: made.id, name: child.interval });
+
+    world.stats.blended++;
+    emit(world, { type: 'blend', parents: [n1.id, n2.id], child: made.id,
+      freq: made.freq, interval: child.interval, reduced: child.reduced, harmonics: made.harmonic.length });
+    return made;
+  }
+
+  /**
+   * chordBurst(world, x, y, chord) — sound burst. Detonates a chord radially
+   * and throws a shockwave at everything nearby. `chord` accepts an array of
+   * frequencies, a CHORD_SHAPES name, or a root frequency (major triad).
+   * Returns the notes it created.
+   */
+  function chordBurst(world, x, y, chord) {
+    if (!world || !Array.isArray(world.notes)) return [];
+    var cx = clamp(safe(x, world.width / 2), 0, world.width);
+    var cy = clamp(safe(y, world.height / 2), 0, world.height);
+
+    var list;
+    if (Array.isArray(chord) && chord.length) list = chord.slice(0, 12);
+    else if (typeof chord === 'string' && CHORD_SHAPES[chord]) {
+      list = CHORD_SHAPES[chord].map(function (s) { return REF_FREQ * Math.pow(2, s / 12); });
+    } else if (typeof chord === 'number' && chord > 0) {
+      list = CHORD_SHAPES.major.map(function (s) { return chord * Math.pow(2, s / 12); });
+    } else {
+      list = CHORD_SHAPES.power.map(function (s) { return REF_FREQ * Math.pow(2, s / 12); });
+    }
+    list = list.map(normalizeFreq);
+
+    var radius = clamp(60 + list.length * 22, 60, 320);
+    var burst = [];
+    for (var i = 0; i < list.length; i++) {
+      var ang = (i / list.length) * TWO_PI + rand(world) * 0.35;
+      var made = spawnNote(world, list[i],
+        cx + Math.cos(ang) * radius * 0.5,
+        cy + Math.sin(ang) * radius * 0.5,
+        { amp: 1, vx: Math.cos(ang) * 90, vy: Math.sin(ang) * 90, energy: 92, timbre: 'sine', role: 'burst' });
+      if (made) burst.push(made);
+    }
+
+    for (var j = 0; j < world.notes.length; j++) {
+      var note = world.notes[j];
+      if (!note.alive || burst.indexOf(note) >= 0) continue;
+      var dx = note.x - cx, dy = note.y - cy;
+      var d = Math.max(MIN_DIST, Math.sqrt(dx * dx + dy * dy));
+      if (d > radius) continue;
+      var fall = 1 - d / radius;
+      note.vx = clamp(note.vx + (dx / d) * 180 * fall, -MAX_SPEED, MAX_SPEED);
+      note.vy = clamp(note.vy + (dy / d) * 180 * fall, -MAX_SPEED, MAX_SPEED);
+      note.energy = clamp(note.energy + 18 * fall, 0, 100);
+    }
+
+    world.stats.bursts++;
+    emit(world, { type: 'burst', x: Math.round(cx), y: Math.round(cy),
+      radius: Math.round(radius), notes: burst.length, freqs: list,
+      tension: +chordTension(list).toFixed(3) });
+    return burst;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 11. TICK                                                            */
+  /* ------------------------------------------------------------------ */
+
+  /** tickWorld(world, dt) — advance one step. dt in seconds, clamped, scaled
+   *  by world.speed. Deterministic for a given seed + call sequence. */
+  function tickWorld(world, dt) {
+    if (!world || !Array.isArray(world.notes)) return world;
+    var raw = clamp(safe(dt, 1 / 60), 0, MAX_DT);
+    var step = raw * clamp(safe(world.speed, 1), 0, 8);
+    world.time = safe(world.time, 0) + step;
+    world.tick = Math.floor(safe(world.tick, 0)) + 1;
+    world.era = Math.floor(world.time / 12) + 1;
+
+    var notes = world.notes;
+    var n = Math.min(notes.length, world.maxParticles);
+    var i, j, a, b;
+
+    /* 11.1 pairwise acoustic field */
+    var blends = [];
+    for (i = 0; i < n; i++) {
+      a = notes[i];
+      if (!a || !a.alive) continue;
+      var ax = 0, ay = 0;
+      for (j = i + 1; j < n; j++) {
+        b = notes[j];
+        if (!b || !b.alive) continue;
+
+        var dx = safe(b.x, 0) - safe(a.x, 0);
+        var dy = safe(b.y, 0) - safe(a.y, 0);
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (!Number.isFinite(d)) continue;
+        world.stats.collisions += d < (a.r + b.r) ? 1 : 0;
+        d = Math.max(MIN_DIST, d);
+        var ux = dx / d, uy = dy / d;
+
+        var f = forceBetween(a, b);
+        var ma = Math.max(0.2, safe(a.mass, 1)), mb = Math.max(0.2, safe(b.mass, 1));
+        ax += ux * f / ma; ay += uy * f / ma;
+        b.vx = clamp(b.vx - ux * f / mb * step * 0.5, -MAX_SPEED, MAX_SPEED);
+        b.vy = clamp(b.vy - uy * f / mb * step * 0.5, -MAX_SPEED, MAX_SPEED);
+
+        var iv = intervalOf(a.freq, b.freq);
+        if (iv.consonance > 0.6 && d < 160) {
+          var inc = iv.consonance * step * 0.12;
+          a.bonds[b.id] = clamp(safe(a.bonds[b.id], 0) + inc, 0, 1);
+          b.bonds[a.id] = clamp(safe(b.bonds[a.id], 0) + inc, 0, 1);
+        }
+
+        if (d < (a.r + b.r) && iv.blendable && a.energy > 45 && b.energy > 45 &&
+            blends.length < 3 && rand(world) < 0.55 * impedanceMatch(a.freq, b.freq)) {
+          blends.push([a, b]);
+        }
+      }
+      a.vx = clamp(safe(a.vx, 0) + ax * step * 0.5, -MAX_SPEED, MAX_SPEED);
+      a.vy = clamp(safe(a.vy, 0) + ay * step * 0.5, -MAX_SPEED, MAX_SPEED);
+    }
+
+    /* 11.2 integrate, damp, envelope, live/die */
+    for (i = 0; i < notes.length; i++) {
+      a = notes[i];
+      if (!a || !a.alive) continue;
+
+      var cur = clamp(safe(a.personality && a.personality.curiosity, 0.5), 0, 1);
+      var opn = clamp(safe(a.personality && a.personality.openness, 0.5), 0, 1);
+      a.vx = clamp(a.vx + (rand(world) - 0.5) * (12 + 60 * cur) * step, -MAX_SPEED, MAX_SPEED);
+      a.vy = clamp(a.vy + (rand(world) - 0.5) * (12 + 60 * cur) * step, -MAX_SPEED, MAX_SPEED);
+
+      var trait = ELEMENT_TRAITS[a.element] || ELEMENT_TRAITS.earth;
+      var drag = 1 - clamp((0.4 + trait.weight * 0.3) * step, 0, 0.5);
+      a.vx = safe(a.vx * drag, 0); a.vy = safe(a.vy * drag, 0);
+
+      a.x = clamp(safe(a.x, 0) + a.vx * step, 0, world.width);
+      a.y = clamp(safe(a.y, 0) + a.vy * step, 0, world.height);
+
+      var env = a.envelope || {};
+      var atk = Math.max(0.001, safe(env.attack, 0.1));
+      var dec = Math.max(0.001, safe(env.decay, 0.3));
+      var sus = clamp(safe(env.sustain, 0.5), 0, 1);
+      a.age = safe(a.age, 0) + step;
+      var seg;
+      if (a.age < atk) seg = a.age / atk;
+      else if (a.age < atk + dec) seg = lerp(1, sus, (a.age - atk) / dec);
+      else seg = sus;
+      a.sounding = clamp(seg * (a.energy / 100), 0, 1);
+
+      var bondSum = 0;
+      var keys = Object.keys(a.bonds || {});
+      for (var k = 0; k < keys.length; k++) {
+        var other = findNote(world, Number(keys[k]));
+        if (other && other.alive) bondSum += safe(a.bonds[keys[k]], 0);
+        else a.bonds[keys[k]] = Math.max(0, safe(a.bonds[keys[k]], 0) - 0.002);
+      }
+      a.energy = clamp(a.energy + (bondSum * 3.5 * clamp(opn + 0.2, 0, 1) - 0.55) * step, 0, 100);
+
+      a.silentFor = (a.energy <= 0.01 || a.sounding < 0.02) ? safe(a.silentFor, 0) + step : 0;
+      if (a.energy <= 0.01 || a.silentFor > 3) {
+        a.alive = false;
+        world.stats.died++;
+        emit(world, { type: 'silence', id: a.id, freq: a.freq, element: a.element, age: +a.age.toFixed(2) });
+      }
+    }
+
+    /* 11.3 resolve fusions born of acoustic collisions */
+    for (i = 0; i < blends.length; i++) {
+      var pair = blends[i];
+      if (pair[0].alive && pair[1].alive && pair[0].energy > 30 && pair[1].energy > 30) {
+        blendFrequency(world, pair[0], pair[1]);
+      }
+    }
+
+    /* 11.4 spontaneous overtones + emergent events */
+    pruneDead(world);
+    if (rand(world) < clamp(step * 60, 0, 1) * 0.006 && world.notes.length < world.maxParticles - 4) {
+      var src = world.notes.length ? world.notes[Math.floor(rand(world) * world.notes.length)] : null;
+      var mult = [2, 3, 4, 5][Math.floor(rand(world) * 4)];
+      var wild = spawnNote(world, snapToScale(safe(src && src.freq, REF_FREQ) * mult, world.chord),
+        undefined, undefined, { amp: 0.5, energy: 70, timbre: 'triangle', role: 'overtone' });
+      if (wild) emit(world, { type: 'overtone', id: wild.id, partial: mult, from: src ? src.id : null, freq: wild.freq });
+    }
+    detectEmergence(world);
+
+    world.pressure = superpose(world.notes, world.time, undefined);
+    return world;
+  }
+
+  /** detectEmergence — announce whole-world phenomena: chord locks and
+   *  dissonance pressure that forces a burst. */
+  function detectEmergence(world) {
+    var notes = world.notes;
+    if (notes.length < 3) return;
+    var i, j;
+
+    var byClass = {};
+    for (i = 0; i < notes.length; i++) {
+      var pc = notes[i].pitchClass;
+      (byClass[pc] || (byClass[pc] = [])).push(notes[i]);
+    }
+    var bestPc = null, bestCount = 0;
+    var pcs = Object.keys(byClass);
+    for (i = 0; i < pcs.length; i++) {
+      if (byClass[pcs[i]].length > bestCount) { bestCount = byClass[pcs[i]].length; bestPc = pcs[i]; }
+    }
+    if (bestCount >= Math.max(4, notes.length * 0.45) && world._lastLock !== bestPc) {
+      var members = byClass[bestPc];
+      var tension = chordTension(members.map(function (m) { return m.freq; }));
+      if (tension < 0.3) {
+        world._lastLock = bestPc;
+        for (j = 0; j < members.length; j++) {
+          members[j].energy = clamp(members[j].energy + 6, 0, 100);
+          remember(members[j], { t: world.time, ev: 'lock', name: 'pitchClass' + bestPc });
+        }
+        emit(world, { type: 'chordlock', pitchClass: +bestPc, size: members.length,
+          tension: +tension.toFixed(3), ids: members.map(function (m) { return m.id; }) });
+      }
+    } else if (world._lastLock !== null && bestCount < notes.length * 0.3) {
+      world._lastLock = null;
+    }
+
+    var harsh = 0;
+    for (i = 0; i < notes.length; i++) {
+      for (j = i + 1; j < notes.length; j++) {
+        if (Math.abs(centsBetween(notes[i].freq, notes[j].freq)) < 90) harsh++;
+      }
+    }
+    if (harsh > 10 && !world._burstCool) {
+      world._burstCool = world.tick + 90;
+      var loudest = notes[0];
+      for (i = 1; i < notes.length; i++) if (notes[i].amp > loudest.amp) loudest = notes[i];
+      emit(world, { type: 'dissonance', count: harsh, at: loudest.id });
+      chordBurst(world, loudest.x, loudest.y, [loudest.freq * 2, loudest.freq * 3, loudest.freq * 4]);
+    } else if (world._burstCool && world.tick > world._burstCool) {
+      world._burstCool = 0;
+    }
+  }
+
+  /** worldSummary(world) — compact state read for tests, AI prompts and UI. */
+  function worldSummary(world) {
+    if (!world || !Array.isArray(world.notes)) return null;
+    var el = { fire: 0, wood: 0, earth: 0, water: 0, air: 0 };
+    var tm = { sine: 0, square: 0, triangle: 0, sawtooth: 0 };
+    var energy = 0, alive = 0, freqs = [];
+    for (var i = 0; i < world.notes.length; i++) {
+      var nt = world.notes[i];
+      if (!nt || !nt.alive) continue;
+      alive++;
+      el[nt.element] = (el[nt.element] || 0) + 1;
+      tm[nt.timbre] = (tm[nt.timbre] || 0) + 1;
+      energy += safe(nt.energy, 0);
+      freqs.push(nt.freq);
+    }
+    return {
+      time: +safe(world.time, 0).toFixed(3), tick: world.tick, era: world.era, seed: world.seed,
+      notes: alive, cap: world.maxParticles,
+      avgEnergy: alive ? +(energy / alive).toFixed(2) : 0,
+      elements: el, timbres: tm,
+      tension: +chordTension(freqs).toFixed(4),
+      pressure: +safe(world.pressure, 0).toFixed(4),
+      stats: world.stats
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 12. SINGLE EXPORT BLOCK                                             */
+  /* ------------------------------------------------------------------ */
+
+  return {
+    /* constants */
+    FREQ_MIN: FREQ_MIN, FREQ_MAX: FREQ_MAX, REF_FREQ: REF_FREQ,
+    ELEMENTS: ELEMENTS, WAVEFORMS: WAVEFORMS,
+    INTERVALS: INTERVALS, CHORD_SHAPES: CHORD_SHAPES, SCALE_SETS: SCALE_SETS,
+
+    /* world */
+    createWorld: createWorld,
+    initWorld: initWorld,
+    tickWorld: tickWorld,
+    spawnNote: spawnNote,
+    addFrequency: addFrequency,
+    blendNote: blendNote,
+    blendFrequency: blendFrequency,
+    chordBurst: chordBurst,
+    makeNote: makeNote,
+    findNote: findNote,
+    killNote: killNote,
+    describeNote: describeNote,
+    noteSignature: noteSignature,
+    worldSummary: worldSummary,
+
+    /* acoustics */
+    mulberry32: mulberry32,
+    elementOf: elementOf,
+    elementTypeOf: elementTypeOf,
+    frequencyRatio: frequencyRatio,
+    intervalOf: intervalOf,
+    ratioName: ratioName,
+    attractionIn: attractionIn,
+    monzo: monzo,
+    repulsion: repulsion,
+    forceBetween: forceBetween,
+    soundWave: soundWave,
+    superpose: superpose,
+    waveformOf: waveformOf,
+    chordTension: chordTension,
+    consonance: consonance,
+    impedanceMatch: impedanceMatch,
+    ech缓和: ech缓和,
+    st生产能力: st生产能力,
+
+    /* tuning */
+    scaleOf: scaleOf,
+    getScale: getScale,
+    snapToScale: snapToScale,
+    centsBetween: centsBetween,
+
+    /* utils */
+    clamp: clamp,
+    lerp: lerp,
+    normalizeFreq: normalizeFreq,
+    normalizeAmp: normalizeAmp,
+    rationalApprox: rationalApprox,
+    factorize: factorize,
+    dist2d: dist2d
+  };
+});
+
+</script>
+<script data-module="audio">
+// sonic_audio.js — Web Audio synthesis engine for Sonic Life (声命)
+//
+// Single shared AudioContext + master GainNode → destination.
+// Each voice: OscillatorNode(s) → [optional BiquadFilterNode] → voice GainNode → master.
+// Envelopes use AudioParam ramps only (linearRamp / exponentialRamp / setTargetAtTime)
+// — never a bare .gain.value write on a running node — so there are no clicks or pops.
+//
+// Browser-only at runtime, but fully guarded: the file parses and imports cleanly
+// under `node --check` and `require()` because every AudioContext access is lazy
+// and typeof-checked. No DOM, no canvas, no game logic.
+
+(() => {
+  "use strict";
+
+  // ─────────────────────────────────────────────────────────────────────
+  // Section 1 — Environment guard
+  // ─────────────────────────────────────────────────────────────────────
+  // Under Node there is no AudioContext. Rather than throwing at import time,
+  // the engine stays permanently "not ready" and every call degrades to a
+  // harmless no-op, so tooling/tests can require the module for its API shape.
+  const AUDIO_AVAILABLE =
+    typeof AudioContext !== "undefined" ||
+    (typeof globalThis !== "undefined" &&
+      typeof globalThis.webkitAudioContext !== "undefined");
+
+  // ─────────────────────────────────────────────────────────────────────
+  // Section 2 — Tunables
+  // ─────────────────────────────────────────────────────────────────────
+  const MAX_VOICES = 24; // hard voice cap; oldest/quietest gets stolen
+  const FREQ_MIN = 27.5; // A1 — below this is sub-audible mud
+  const FREQ_MAX = 4186; // C8 — above this is hiss
+  const DEFAULT_MASTER = 0.35; // leaves headroom so dense chords don't clip
+  const ATTACK_TIME = 0.012; // s — fade in a new sustained voice
+  const RELEASE_TIME = 0.18; // s — noteStop fade out
+  const UPDATE_THROTTLE = 0.02; // s — min gap between applied noteUpdate ramps
+  const FFT_SIZE = 512; // → 256 magnitude bins for spectrum()
+  const TIMBRES = {
+    sine: 1, square: 1, triangle: 1, sawtooth: 1,
+    piano: 1, string: 1, pad: 1,
+  };
+
+  // ─────────────────────────────────────────────────────────────────────
+  // Section 3 — Shared state (all created lazily inside init)
+  // ─────────────────────────────────────────────────────────────────────
+  let ctx = null; // AudioContext
+  let master = null; // master GainNode → ctx.destination
+  let analyser = null; // AnalyserNode, dead-end tap off master
+  let spectrumData = null; // reused Uint8Array so spectrum() doesn't allocate
+  let userGain = DEFAULT_MASTER; // the level last set through masterGain()
+  let muted = false;
+  let duckTimer = null;
+  let strikeSeq = 0;
+  const voices = new Map(); // particle id → voice record
+
+  // ─────────────────────────────────────────────────────────────────────
+  // Section 4 — Clamps and tiny helpers
+  // ─────────────────────────────────────────────────────────────────────
+  const num = (v, fallback) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : fallback;
+  };
+  const clamp = (v, lo, hi, fallback) =>
+    Math.max(lo, Math.min(hi, num(v, fallback == null ? lo : fallback)));
+  const clampFreq = (f) => clamp(f, FREQ_MIN, FREQ_MAX, FREQ_MIN);
+  const clampAmp = (a) => clamp(a, 0, 1, 0.5);
+
+  // Unknown/missing timbre falls back to sine rather than throwing.
+  const normalizeTimbre = (t) =>
+    typeof t === "string" && TIMBRES[t] ? t : "sine";
+
+  // Read an AudioParam's current computed value — this reflects ramps already
+  // in flight, which is what we need when re-anchoring a new ramp from "now".
+  const paramValue = (p) => (p && typeof p.value === "number" ? p.value : 0);
+
+  // Re-anchor a gain param at its live value, then ramp to `target`.
+  // cancelScheduledValues alone would snap the param backwards, so the
+  // setValueAtTime of the *measured* value is what makes this click-free.
+  const rampGain = (gain, target, when, seconds, exponential) => {
+    try {
+      const from = paramValue(gain);
+      gain.cancelScheduledValues(when);
+      gain.setValueAtTime(Math.max(0.0001, from), when);
+      if (exponential) {
+        gain.exponentialRampToValueAtTime(Math.max(0.0001, target), when + seconds);
+      } else {
+        gain.linearRampToValueAtTime(Math.max(0, target), when + seconds);
+      }
+    } catch (e) {
+      /* param or context unavailable — voice is already dying */
+    }
+  };
+
+  // ─────────────────────────────────────────────────────────────────────
+  // Section 5 — init / resume / isReady
+  // ─────────────────────────────────────────────────────────────────────
+  // Lazily builds the graph on first user gesture. Idempotent: repeated calls
+  // reuse the live context and wake it if a browser suspended it.
+  function init() {
+    if (ctx && ctx.state !== "closed") {
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    }
+    if (!AUDIO_AVAILABLE) return null;
+
+    const AC =
+      typeof AudioContext !== "undefined" ? AudioContext : globalThis.webkitAudioContext;
+
+    try {
+      ctx = new AC();
+    } catch (e) {
+      ctx = null;
+      return null;
+    }
+
+    // master → destination
+    master = ctx.createGain();
+    master.gain.value = muted ? 0 : userGain;
+    master.connect(ctx.destination);
+
+    // Analyser is a dead-end sink tapped off master. It must NOT be connected
+    // back into master — that would close a feedback cycle.
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = FFT_SIZE;
+    analyser.smoothingTimeConstant = 0.8;
+    spectrumData = new Uint8Array(analyser.frequencyBinCount);
+    master.connect(analyser);
+
+    voices.clear();
+    return ctx;
+  }
+
+  // Satisfy the autoplay policy: must be called from within a user gesture.
+  function resume() {
+    if (!ctx) init();
+    if (ctx && ctx.state === "suspended") {
+      ctx.resume().catch(() => {}); // may still be blocked; caller retries
+    }
+    return isReady();
+  }
+
+  function isReady() {
+    return !!(ctx && ctx.state !== "closed");
+  }
+
+  // ─────────────────────────────────────────────────────────────────────
+  // Section 6 — Voice construction, teardown and stealing
+  // ─────────────────────────────────────────────────────────────────────
+  // Pulse waveforms are a single native oscillator. piano/string/pad get a
+  // deliberately cheap subtractive patch: 2–3 detuned oscillators into one
+  // lowpass biquad. No FM, no wavetables — we may run 24 of these at once.
+  function createVoice(freq, timbre, amp) {
+    const gain = ctx.createGain();
+    gain.gain.value = 0.0001; // start silent; the attack ramp opens it
+    gain.connect(master);
+
+    const oscs = [];
+    let filter = null;
+
+    const native = { sine: "sine", square: "square", triangle: "triangle", sawtooth: "sawtooth" };
+
+    if (native[timbre]) {
+      const osc = ctx.createOscillator();
+      osc.type = native[timbre];
+      osc.frequency.value = freq;
+      osc.connect(gain);
+      oscs.push(osc);
+    } else {
+      filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = clamp(freq * 6, 300, 6000, 800);
+      filter.Q.value = 0.7;
+      filter.connect(gain);
+
+      // pad = wide chorus, string = gentle beat, piano = slight bright detune
+      const detunes = timbre === "pad" ? [-7, 0, 7] : timbre === "string" ? [-4, 4] : [0, 8];
+      const wave = timbre === "piano" ? "triangle" : "sawtooth";
+
+      for (const cents of detunes) {
+        const osc = ctx.createOscillator();
+        osc.type = wave;
+        osc.frequency.value = freq;
+        osc.detune.value = cents;
+        osc.connect(filter);
+        oscs.push(osc);
+      }
+    }
+
+    return {
+      id: null,
+      oscs, gain, filter,
+      freq, timbre, amp,
+      startedAt: ctx.currentTime,
+      lastUpdate: 0,
+      releasing: false,
+      pending: null,
+      pendingTimer: null,
+    };
+  }
+
+  // Fully unhook a voice: disconnect every node it owns and drop the record.
+  // Oscillators are one-shot objects in Web Audio, so releasing our references
+  // is what actually reclaims them — this is what prevents the slow leak.
+  function disposeVoice(voice) {
+    if (!voice) return;
+    for (const o of voice.oscs) {
+      try { o.disconnect(); } catch (e) {}
+    }
+    try { if (voice.filter) voice.filter.disconnect(); } catch (e) {}
+    try { voice.gain.disconnect(); } catch (e) {}
+    voice.oscs.length = 0; // drop node refs so the GC can reclaim them
+    if (voice.id !== null) voices.delete(voice.id);
+  }
+
+  // Release a voice with a fade. `hard` shortens the fade for voice stealing
+  // and for one-shots that have already decayed to silence on their own.
+  function stopVoice(voice, hard) {
+    if (!voice || voice.releasing) return;
+    voice.releasing = true;
+
+    clearTimeout(voice.pendingTimer);
+    voice.pending = null;
+
+    if (voice.id !== null) voices.delete(voice.id);
+    voice.id = null;
+
+    const fade = hard ? 0.02 : RELEASE_TIME;
+    const t = ctx.currentTime;
+
+    rampGain(voice.gain.gain, 0.0001, t, fade / 3, true);
+
+    // Stop after the fade has landed. stop() on an already-stopped oscillator
+    // throws, hence the guard, and re-stopping with a later time is fine.
+    const stopAt = t + fade + 0.03;
+    for (const o of voice.oscs) {
+      try { if (o.state !== "stopped") o.stop(stopAt); } catch (e) {}
+    }
+
+    setTimeout(() => disposeVoice(voice), (fade + 0.15) * 1000);
+  }
+
+  // Voice cap. Quiet voices are the preferred casualties; among voices of the
+  // same loudness class the oldest one goes, so a sustained bed survives
+  // having short blips stolen from it.
+  function stealVoice() {
+    let victim = null;
+    for (const v of voices.values()) {
+      if (v.releasing) continue;
+      if (!victim) { victim = v; continue; }
+      const vQuiet = paramValue(v.gain.gain) < 0.05;
+      const oQuiet = paramValue(victim.gain.gain) < 0.05;
+      if (vQuiet !== oQuiet) {
+        if (vQuiet) victim = v;
+      } else if (v.startedAt < victim.startedAt) {
+        victim = v;
+      }
+    }
+    if (victim) stopVoice(victim, true);
+  }
+
+  // ─────────────────────────────────────────────────────────────────────
+  // Section 7 — Sustained voices: noteStart / noteUpdate / noteStop
+  // ─────────────────────────────────────────────────────────────────────
+  // Begin (or retrigger) a sustained voice for particle `id`.
+  function noteStart(id, opts) {
+    if (!isReady() || id == null) return null;
+    opts = opts || {};
+
+    // Retrigger: release whatever currently owns this id.
+    if (voices.has(id)) stopVoice(voices.get(id), true);
+
+    if (voices.size >= MAX_VOICES) stealVoice();
+
+    const freq = clampFreq(opts.freq);
+    const timbre = normalizeTimbre(opts.timbre);
+    const amp = clampAmp(num(opts.amp, 0.5));
+
+    const voice = createVoice(freq, timbre, amp);
+    voice.id = id;
+    voices.set(id, voice);
+
+    const t = ctx.currentTime;
+    rampGain(voice.gain.gain, Math.max(0.0002, amp), t, ATTACK_TIME, false);
+
+    for (const o of voice.oscs) {
+      try { o.start(); } catch (e) {}
+    }
+    return id;
+  }
+
+  // Glide frequency and crossfade amplitude to new values.
+  function applyUpdate(voice, opts, t) {
+    if (opts.freq != null) {
+      const f = clampFreq(opts.freq);
+      voice.freq = f;
+      for (const o of voice.oscs) {
+        try {
+          const from = Math.max(0.0001, paramValue(o.frequency));
+          o.frequency.cancelScheduledValues(t);
+          o.frequency.setValueAtTime(from, t);
+          o.frequency.exponentialRampToValueAtTime(f, t + 0.03);
+        } catch (e) {}
+      }
+      // Keep the subtractive timbres' cutoff tracking the pitch.
+      if (voice.filter) {
+        try {
+          voice.filter.frequency.setTargetAtTime(clamp(f * 6, 300, 6000, 800), t, 0.05);
+        } catch (e) {}
+      }
+    }
+    if (opts.amp != null) {
+      const a = clampAmp(opts.amp);
+      voice.amp = a;
+      rampGain(voice.gain.gain, Math.max(0.0002, a), t, 0.03, false);
+    }
+    voice.lastUpdate = t;
+  }
+
+  // Live-adjust a running voice. Particle systems call this every frame, so
+  // updates inside the throttle window are coalesced: the newest opts are
+  // kept and flushed once the window elapses, instead of being dropped
+  // (which would make pitch movement look steppy) or applied raw.
+  function noteUpdate(id, opts) {
+    if (!isReady()) return;
+    const voice = voices.get(id);
+    if (!voice || voice.releasing) return;
+    opts = opts || {};
+
+    const t = ctx.currentTime;
+    if (t - voice.lastUpdate < UPDATE_THROTTLE) {
+      voice.pending = opts;
+      clearTimeout(voice.pendingTimer);
+      voice.pendingTimer = setTimeout(() => {
+        if (voice.releasing || !voices.has(id)) return;
+        if (voice.pending) {
+          applyUpdate(voice, voice.pending, ctx.currentTime);
+          voice.pending = null;
+        }
+      }, UPDATE_THROTTLE * 1000 + 5);
+      return;
+    }
+    voice.pending = null;
+    applyUpdate(voice, opts, t);
+  }
+
+  function noteStop(id) {
+    if (!isReady()) return;
+    const voice = voices.get(id);
+    if (voice) stopVoice(voice, false);
+  }
+
+  // ─────────────────────────────────────────────────────────────────────
+  // Section 8 — One-shots: strikeNote / chord
+  // ─────────────────────────────────────────────────────────────────────
+  // Percussive blip: near-instant attack, exponential decay across `dur`.
+  // Fully scheduled against ctx.currentTime, so this returns immediately.
+  function strikeNote(opts) {
+    if (!isReady()) return null;
+    opts = opts || {};
+
+    const freq = clampFreq(opts.freq);
+    const timbre = normalizeTimbre(opts.timbre);
+    const amp = clampAmp(num(opts.amp, 0.8));
+    const dur = clamp(num(opts.dur, 0.25), 0.03, 4, 0.25);
+
+    if (voices.size >= MAX_VOICES) stealVoice();
+
+    const id = "__strike_" + (++strikeSeq);
+    const voice = createVoice(freq, timbre, amp);
+    voice.id = id;
+    voices.set(id, voice);
+
+    const t = ctx.currentTime;
+    const peak = Math.max(0.0002, amp);
+    try {
+      voice.gain.gain.cancelScheduledValues(t);
+      voice.gain.gain.setValueAtTime(0.0001, t);
+      voice.gain.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+      voice.gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    } catch (e) {}
+
+    const endAt = t + dur + 0.05;
+    for (const o of voice.oscs) {
+      try { o.start(); } catch (e) {}
+      try { o.stop(endAt); } catch (e) {}
+    }
+
+    // The decay has already reached silence, so this is a cheap hard teardown.
+    setTimeout(() => stopVoice(voice, true), (dur + 0.08) * 1000);
+    return id;
+  }
+
+  // Several freqs together for a moment. Per-voice amplitude is divided by the
+  // note count so a 6-note chord is no louder than a 1-note one.
+  function chord(freqs, opts) {
+    if (!isReady()) return [];
+    opts = opts || {};
+    const list = Array.isArray(freqs) ? freqs.filter((f) => Number.isFinite(Number(f))) : [freqs];
+    if (list.length === 0) return [];
+
+    const timbre = normalizeTimbre(opts.timbre);
+    const amp = clampAmp(num(opts.amp, 0.5)) / list.length;
+    const dur = clamp(num(opts.dur, 0.8), 0.05, 6, 0.8);
+
+    const ids = [];
+    for (const f of list) {
+      const id = "__chord_" + (++strikeSeq);
+      if (noteStart(id, { freq: f, timbre, amp }) != null) ids.push(id);
+    }
+
+    // Release only the voices this chord started — not the whole registry.
+    setTimeout(() => {
+      for (const id of ids) noteStop(id);
+    }, dur * 1000);
+
+    return ids;
+  }
+
+  // ─────────────────────────────────────────────────────────────────────
+  // Section 9 — Master level, ducking, mute
+  // ─────────────────────────────────────────────────────────────────────
+  // Push the current (mute-aware) target onto the master param with a short
+  // ramp, re-anchoring from the live value so a duck in flight won't jump.
+  function applyMaster(seconds) {
+    if (!master || !ctx) return;
+    rampGain(master.gain, muted ? 0 : userGain, ctx.currentTime, seconds || 0.02, false);
+  }
+
+  // Set the master volume (0..1), or read the current setting with no args.
+  function masterGain(v) {
+    if (v == null) return userGain;
+    userGain = clampAmp(num(v, DEFAULT_MASTER));
+    applyMaster();
+    return userGain;
+  }
+
+  // Cut the volume by `pct` (0..1) for `ms`, then restore. Used to duck the
+  // ambient bed under an event sting. Rapid calls simply re-dip and re-arm
+  // the single restore timer.
+  function duck(pct, ms) {
+    if (!isReady() || !master) return;
+    const p = clamp(num(pct, 0.6), 0, 1, 0.6);
+    const hold = clamp(num(ms, 200), 0, 10000, 200);
+
+    const t = ctx.currentTime;
+    const dip = (muted ? 0 : userGain) * (1 - p);
+    try {
+      master.gain.cancelScheduledValues(t);
+      master.gain.setValueAtTime(paramValue(master.gain), t);
+      master.gain.linearRampToValueAtTime(dip, t + Math.min(0.05, hold / 2000));
+    } catch (e) {}
+
+    clearTimeout(duckTimer);
+    duckTimer = setTimeout(() => applyMaster(0.06), hold);
+  }
+
+  // Mute without tearing voices down — the graph keeps running and unmute is
+  // instant. Voices stay alive so nothing has to be retriggered mid-game.
+  function setMuted(bool) {
+    muted = !!bool;
+    if (master) applyMaster(0.04);
+    return muted;
+  }
+
+  // ─────────────────────────────────────────────────────────────────────
+  // Section 10 — Spectrum analysis (visualiser feed)
+  // ─────────────────────────────────────────────────────────────────────
+  // Returns the shared Uint8Array of FFT magnitude bins (0..255), or null
+  // before init(). The buffer is reused every call — copy it if a frame
+  // needs to hold the values past this tick.
+  function spectrum() {
+    if (!analyser || !spectrumData || !isReady()) return null;
+    try {
+      analyser.getByteFrequencyData(spectrumData);
+    } catch (e) {
+      return null;
+    }
+    return spectrumData;
+  }
+
+  // Active voice count, for the game loop's performance cap.
+  function voicesCount() {
+    return voices.size;
+  }
+
+  // ─────────────────────────────────────────────────────────────────────
+  // Section 11 — Exports
+  // ─────────────────────────────────────────────────────────────────────
+  const api = {
+    init, resume, isReady,
+    noteStart, noteUpdate, noteStop,
+    strikeNote, chord,
+    masterGain, duck, spectrum, setMuted, voicesCount,
+    MAX_VOICES, FREQ_MIN, FREQ_MAX,
+  };
+
+  // Browser: global const-style handle for the single-file app.
+  if (typeof globalThis !== "undefined") globalThis.SonicAudio = api;
+  // Node: importable for tooling/tests (all audio calls no-op without a
+  // real AudioContext, which is exactly why the guards above exist).
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})();
+
+</script>
+<script data-module="render">
+// ============================================================
+// 声命 Sonic Life —— 渲染层（Canvas，零外部依赖）
+// 纯函数副作用：所有绘制函数只接受 ctx，不读 DOM。
+// 附赠 makeCanvas() —— 带像素缓冲的 2D mock，供 Node 单测统计非零像素。
+// ============================================================
+
+'use strict';
+
+// ---------- 视觉增强：粒子池（涟漪/火花/星幕/光晕）----------
+const PARTICLE = {
+  ripple: [],   // 投放时的声波纹（中心向外扩散）
+  spark: [],    // 碰撞时的火花（径向飞散）
+  star: [],     // 背景星幕（缓慢漂移，夜空感）
+  glow: [],     // 和声/成曲时的光晕环（扩张淡出）
+};
+
+function addRipple(x, y, color){
+  PARTICLE.ripple.push({ x, y, r: 6, life: 1.0, color: color || 'rgba(255,255,255,0.4)' });
+}
+function addSpark(x, y, color){
+  for (let i = 0; i < 8; i++){
+    const ang = (i / 8) * Math.PI * 2;
+    PARTICLE.spark.push({ x, y, vx: Math.cos(ang) * 2.4, vy: Math.sin(ang) * 2.4, life: 1.0, color: color || '#FFD54F' });
+  }
+}
+function addGlow(x, y, color){
+  PARTICLE.glow.push({ x, y, r: 8, life: 1.0, color: color || 'rgba(255,213,79,0.7)' });
+}
+function initStarField(count){
+  PARTICLE.star.length = 0;
+  for (let i = 0; i < count; i++){
+    PARTICLE.star.push({
+      x: Math.random(), y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.0006, vy: (Math.random() - 0.5) * 0.0006,
+      size: 0.8 + Math.random() * 1.6, alpha: 0.25 + Math.random() * 0.5,
+      tw: Math.random() * Math.PI * 2,
+    });
+  }
+}
+// 粒子池上限：防止长时间运行后数组无限增长
+const MAX_PARTICLES = 120;
+function cap(arr) {
+  if (arr.length > MAX_PARTICLES) arr.splice(0, arr.length - MAX_PARTICLES);
+}
+function updateParticles(){
+  for (let i = PARTICLE.ripple.length - 1; i >= 0; i--){
+    const p = PARTICLE.ripple[i]; p.r += 2.2; p.life -= 0.02;
+    if (p.life <= 0) PARTICLE.ripple.splice(i, 1);
+  }
+  for (let i = PARTICLE.spark.length - 1; i >= 0; i--){
+    const p = PARTICLE.spark[i]; p.x += p.vx; p.y += p.vy; p.vx *= 0.96; p.vy *= 0.96; p.life -= 0.035;
+    if (p.life <= 0) PARTICLE.spark.splice(i, 1);
+  }
+  for (let i = PARTICLE.glow.length - 1; i >= 0; i--){
+    const p = PARTICLE.glow[i]; p.r += 2.6; p.life -= 0.025;
+    if (p.life <= 0) PARTICLE.glow.splice(i, 1);
+  }
+  for (const p of PARTICLE.star){
+    p.x += p.vx; p.y += p.vy; p.tw += 0.04;
+    if (p.x < 0) p.x = 1; if (p.x > 1) p.x = 0;
+    if (p.y < 0) p.y = 1; if (p.y > 1) p.y = 0;
+  }
+  cap(PARTICLE.ripple); cap(PARTICLE.spark); cap(PARTICLE.glow);
+}
+function drawParticles(ctx, world){
+  const W = world.width, H = world.height;
+  // 星幕（screen 合成，夜空感）
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  ctx.fillStyle = '#BFD8FF';
+  for (const p of PARTICLE.star){
+    ctx.globalAlpha = p.alpha * (0.55 + 0.45 * Math.sin(p.tw));
+    ctx.fillRect(p.x * W, p.y * H, p.size, p.size);
+  }
+  ctx.restore();
+  // 涟漪
+  for (const p of PARTICLE.ripple){
+    ctx.save();
+    ctx.globalAlpha = p.life * 0.6;
+    ctx.strokeStyle = p.color; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  // 光晕环
+  for (const p of PARTICLE.glow){
+    ctx.save();
+    ctx.globalAlpha = p.life * 0.55;
+    ctx.strokeStyle = p.color; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  // 火花（lighter 合成，更亮）
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const p of PARTICLE.spark){
+    ctx.save();
+    ctx.globalAlpha = p.life;
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 1.8 * p.life + 0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// ---------- 常量 ----------
+const COLOR = {
+  water: '#4FC3F7', fire: '#FF7043', wood: '#81C784',
+  metal: '#B0BEC5', earth: '#A1887F', air: '#7FD4E8',
+  word: '#AF7AC5', idiom: '#FFD54F', glyph: '#FFFFFF',
+};
+COLOR.WORD = COLOR.word;
+COLOR.IDIOM = COLOR.idiom;
+COLOR.GLYPH = COLOR.glyph;
+COLOR.ENERGY_FULL = '#4CAF50';
+COLOR.ENERGY_LOW = '#F44336';
+COLOR.SELECTED = '#FFD54F';
+const R_ELEMENT_NAMES = { water: '水', fire: '火', wood: '木', metal: '金', earth: '土', air: '气' };
+const FONT = 'Menlo, Consolas, monospace';
+// 音符呼吸振幅（半径的百分比）与周期(tick)
+const BREATHE_AMP = 0.05;
+const BREATHE_PERIOD = 60;
+
+// 频率 -> 音名标签（A4=440Hz）
+const PITCH_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+function freqLabel(freq) {
+  if (!freq || freq <= 0) return '';
+  const semi = Math.round(12 * Math.log2(freq / 440)) + 69;
+  const name = PITCH_NAMES[((semi % 12) + 12) % 12];
+  const oct = Math.floor(semi / 12) - 1;
+  return name + oct;
+}
+
+// ---------- 绘制：单个音符 ----------
+// 音符以圆点 + 音名标签呈现，大小=振幅，亮度=能量
+function drawNote(ctx, n, scale) {
+  scale = scale === undefined ? 1.0 : scale;
+  // 呼吸：半径随 tick 缓慢脉动，振幅越大脉动越明显
+  const breathe = 1 + Math.sin((n.age || 0) / BREATHE_PERIOD * Math.PI * 2) * BREATHE_AMP * (n.amp || 0.5);
+  const r = n.r * scale * breathe, x = n.x * scale, y = n.y * scale;
+  const el = COLOR[n.element] || COLOR.air;
+
+  // 选中态：金色双层描边
+  if (n.selected) {
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    ctx.strokeStyle = COLOR.SELECTED;
+    ctx.lineWidth = 2.4 * scale;
+    ctx.setLineDash([6 * scale, 4 * scale]);
+    ctx.beginPath(); ctx.arc(x, y, r * 2.0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 6 * scale;
+    ctx.beginPath(); ctx.arc(x, y, r * 2.0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 辉光外环（lighter 合成，性能友好）
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 0.5;
+  const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 2.2);
+  grad.addColorStop(0, el + 'AA');
+  grad.addColorStop(1, el + '00');
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.arc(x, y, r * 1.9, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // 音名标签
+  ctx.save();
+  ctx.font = 'bold ' + Math.round(13 * scale) + 'px ' + FONT;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 2 * scale;
+  ctx.strokeText(freqLabel(n.freq), x, y);
+  ctx.fillStyle = COLOR.glyph;
+  ctx.fillText(freqLabel(n.freq), x, y);
+  ctx.restore();
+
+  // 五行（声部）小标签
+  if (R_ELEMENT_NAMES[n.element]) {
+    const sw = ctx.measureText(freqLabel(n.freq)).width * 1.2;
+    ctx.fillStyle = el + 'CC';
+    ctx.beginPath();
+    ctx.roundRect(x - sw / 2, y - r * 1.8, sw, 14 * scale, 7 * scale);
+    ctx.fill();
+    ctx.fillStyle = '#000';
+    ctx.font = 'normal ' + Math.round(10 * scale) + 'px ' + FONT;
+    ctx.fillText(R_ELEMENT_NAMES[n.element], x, y - r * 1.8);
+  }
+}
+
+// ---------- 绘制：批量单位 ----------
+function drawUnits(ctx, world, scale) {
+  scale = scale || 1.0;
+  for (const n of world.notes) if (n.alive) drawNote(ctx, n, scale);
+}
+
+// ---------- 绘制：频谱条 ----------
+function drawSpectrum(ctx, world, scale) {
+  scale = scale === undefined ? 1.0 : scale;
+  const sx = 20 * scale, sy = world.height - 60 * scale;
+  const sw = world.width - 40 * scale, sh = 40 * scale;
+  const bins = world.spectrum || null;
+  const n = bins ? bins.length : 32;
+  const bw = sw / n;
+  for (let i = 0; i < n; i++) {
+    const v = bins ? (bins[i] / 255) : 0;
+    const bh = v * sh;
+    ctx.fillStyle = 'rgba(83,204,236,' + (0.15 + 0.5 * v) + ')';
+    ctx.fillRect(sx + i * bw, sy + sh - bh, bw * 0.85, bh);
+  }
+  ctx.strokeStyle = '#FFFFFF22';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(sx, sy, sw, sh);
+}
+
+// ---------- 绘制：统计面板 ----------
+function drawStats(ctx, world, scale) {
+  scale = scale === undefined ? 1.0 : scale;
+  ctx.save();
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#FFF8';
+  ctx.font = '13px ' + FONT;
+  const st = world.stats || {};
+  const lines = [
+    '时代 ' + (world.era !== undefined ? world.era : '初声'),
+    '音符 ' + world.notes.filter(n => n.alive).length,
+    '统计 生 ' + (st.spawned || st.born || 0) + ' 融 ' + (st.blended || st.combined || 0) + ' 鸣 ' + (st.resonance || 0) + ' 殁 ' + (st.died || st.deaths || 0),
+  ];
+  for (let i = 0; i < lines.length; i++) {
+    const x = ctx.canvas.width - 6 * scale;
+    const y = ctx.canvas.height - (i + 1) * 24 * scale - 10 * scale;
+    ctx.fillText(lines[i], x, y);
+  }
+  ctx.restore();
+}
+
+// ---------- 绘制：背景与文明指标 ----------
+function drawBg(ctx, world) {
+  const w = world.width, h = world.height;
+  const pad = 40;
+  ctx.fillStyle = '#050507';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.save();
+  ctx.strokeStyle = '#DDDDDD15';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = pad; x < w - pad; x += 100) { ctx.moveTo(x, pad); ctx.lineTo(x, h - pad); }
+  for (let y = pad; y < h - pad; y += 100) { ctx.moveTo(pad, y); ctx.lineTo(w - pad, y); }
+  ctx.stroke();
+
+  ctx.font = '16px ' + FONT;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#FFFFFF60';
+  ctx.fillText('时代：' + (world.era !== undefined ? world.era : '初声'), pad, pad + 12);
+
+  // 文明指标：world.civ 可能为空（core 未提供），用 stats 派生
+  const civ = world.civ || {};
+  const st = world.stats || {};
+  const harmony = civ.harmony !== undefined ? civ.harmony : Math.round((st.resonance || 0) * 10);
+  const vitality = civ.vitality !== undefined ? civ.vitality : Math.round((st.peak || 0) * 10);
+  const order = civ.order !== undefined ? civ.order : harmony;
+  const wisdom = civ.wisdom !== undefined ? civ.wisdom : vitality;
+  const metrics = [['harmony', '和谐', harmony], ['vitality', '活力', vitality], ['order', '秩序', order], ['wisdom', '智慧', wisdom]];
+  let row = pad + 40;
+  for (const [m, label, val] of metrics) {
+    ctx.fillStyle = '#FFFFFF60';
+    ctx.font = '13px ' + FONT;
+    ctx.fillText(label + ': ' + val, pad, row);
+    const px = pad + 200, barW = 200;
+    ctx.fillStyle = '#333';
+    ctx.fillRect(px, row - 12, barW, 12);
+    ctx.fillStyle = m === 'harmony' ? COLOR.word : m === 'vitality' ? COLOR.fire : COLOR.metal;
+    ctx.fillRect(px, row - 12, Math.max(0, barW * (val / 100)), 12);
+    ctx.fillStyle = '#FFF';
+    ctx.textAlign = 'right';
+    ctx.fillText(String(val), px + barW + 12, row);
+    ctx.textAlign = 'left';
+    row += 24;
+  }
+  ctx.restore();
+}
+
+// ---------- 主渲染 ----------
+function renderCanvas(ctx, world) {
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  drawBg(ctx, world);
+  drawParticles(ctx, world);
+  drawUnits(ctx, world, 1.0);
+  drawSpectrum(ctx, world, 1.0);
+  drawStats(ctx, world, 1.0);
+}
+
+// ---------- Node 用像素 mock ----------
+function makeCanvas(w, h) {
+  const buffer = new Uint8Array(w * h);
+  function paint(px, py) {
+    const xi = Math.floor(px), yi = Math.floor(py);
+    if (xi < 0 || yi < 0 || xi >= w || yi >= h) return;
+    buffer[yi * w + xi] = 0xFF;
+  }
+  function fillRect(x, y, rw, rh) {
+    const x0 = Math.max(0, Math.floor(x)), y0 = Math.max(0, Math.floor(y));
+    const x1 = Math.min(w, Math.ceil(x + rw)), y1 = Math.min(h, Math.ceil(y + rh));
+    for (let yi = y0; yi < y1; yi++) for (let xi = x0; xi < x1; xi++) buffer[yi * w + xi] = 0xFF;
+  }
+  function fillArc(cx, cy, r) {
+    const x0 = Math.max(0, Math.floor(cx - r)), y0 = Math.max(0, Math.floor(cy - r));
+    const x1 = Math.min(w, Math.ceil(cx + r)), y1 = Math.min(h, Math.ceil(cy + r));
+    for (let yi = y0; yi < y1; yi++) {
+      for (let xi = x0; xi < x1; xi++) {
+        const dx = xi - cx, dy = yi - cy;
+        if (dx * dx + dy * dy <= r * r) buffer[yi * w + xi] = 0xFF;
+      }
+    }
+  }
+  const canvas = { width: w, height: h, buffer };
+  const state = {
+    fillStyle: '#000', strokeStyle: '#000', globalAlpha: 1, lineWidth: 1,
+    font: '16px monospace', textAlign: 'center', textBaseline: 'middle',
+    shadowColor: 'transparent', shadowBlur: 0,
+  };
+  canvas.pixelCount = () => { let c = 0; for (let i = 0; i < buffer.length; i++) if (buffer[i]) c++; return c; };
+  canvas.getContext = function () {
+    let cur = { arcs: [], rects: [] };
+    const ctx = {
+      canvas,
+      save() {}, restore() {}, scale() {}, translate() {}, setLineDash() {},
+      globalAlpha: 1, shadowColor: 'transparent', shadowBlur: 0,
+      lineWidth: 1, lineDashOffset: 0,
+      clearRect: (x, y, rw, rh) => {
+        const x0 = Math.max(0, Math.floor(x)), y0 = Math.max(0, Math.floor(y));
+        const x1 = Math.min(w, Math.ceil(x + rw)), y1 = Math.min(h, Math.ceil(y + rh));
+        for (let yi = y0; yi < y1; yi++) for (let xi = x0; xi < x1; xi++) buffer[yi * w + xi] = 0;
+      },
+      fillRect,
+      strokeRect: fillRect,
+      beginPath: () => { cur = { arcs: [], rects: [] }; },
+      moveTo: () => {}, lineTo: () => {}, closePath: () => {},
+      arc: (x, y, r) => { cur.arcs.push([x, y, r]); },
+      rect: (x, y, rw, rh) => { cur.rects.push([x, y, rw, rh]); },
+      roundRect: (x, y, rw, rh) => { cur.rects.push([x, y, rw, rh]); },
+      fill: () => {
+        for (const r of cur.rects) fillRect(r[0], r[1], r[2], r[3]);
+        for (const a of cur.arcs) fillArc(a[0], a[1], a[2]);
+      },
+      stroke: () => { for (const r of cur.rects) fillRect(r[0], r[1], r[2], r[3]); },
+      measureText: t => ({ width: String(t || '').length * 12 }),
+      fillText: (t, x, y) => { for (let i = 0; i < String(t || '').length; i++) paint(x + i * 12, y); },
+      strokeText: (t, x, y) => { for (let i = 0; i < String(t || '').length; i++) paint(x + i * 12, y); },
+      createRadialGradient: () => ({ addColorStop: () => {} }),
+      createLinearGradient: () => ({ addColorStop: () => {} }),
+    };
+    Object.defineProperties(ctx, {
+      fillStyle: { get: () => state.fillStyle, set: v => { state.fillStyle = v; } },
+      strokeStyle: { get: () => state.strokeStyle, set: v => { state.strokeStyle = v; } },
+      globalAlpha: { get: () => state.globalAlpha, set: v => { state.globalAlpha = v; } },
+      lineWidth: { get: () => state.lineWidth, set: v => { state.lineWidth = v; } },
+      font: { get: () => state.font, set: v => { state.font = v; } },
+      textAlign: { get: () => state.textAlign, set: v => { state.textAlign = v; } },
+      textBaseline: { get: () => state.textBaseline, set: v => { state.textBaseline = v; } },
+      shadowColor: { get: () => state.shadowColor, set: v => { state.shadowColor = v; } },
+      shadowBlur: { get: () => state.shadowBlur, set: v => { state.shadowBlur = v; } },
+    });
+    return ctx;
+  };
+  return canvas;
+}
+
+// ---------- 导出 ----------
+(function(){
+const SonicRenderAPI = {
+  COLOR, R_ELEMENT_NAMES, FONT, PARTICLE, MAX_PARTICLES,
+  addRipple, addSpark, addGlow, initStarField, updateParticles, drawParticles,
+  drawNote, drawUnits, drawSpectrum, drawStats, drawBg,
+  renderCanvas, makeCanvas,
+};
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = SonicRenderAPI;
+} else {
+  globalThis.SonicRender = SonicRenderAPI;
+}
+
+}());
+
+</script>
+<script data-module="ai">
+// ============================================================
+// 声命 Sonic Life —— AI 层（批量作曲 / 叙事 / 即兴 / 传记，全部带降级）
+// 网关：页面同源 /ai/v1/（nginx 注入 token）；file:// 直连本机 9router
+// ============================================================
+
+'use strict';
+
+// ---------- 配置 ----------
+const GATEWAY_HTTP = 'http://127.0.0.1:20128/v1/chat/completions';
+const MODEL = 'sensenova-6.8-flash-lite';
+const TOKEN_PLACEHOLDER = '__NGINX_INJECTED__';
+const FAIL_LIMIT = 3;
+const MAX_TOKENS = 2048;
+
+// 动作集：音符的作曲决策
+const ACTIONS = ['靠近', '远离', '共振', '解决', '延缓', '变奏', '即兴', '休止'];
+
+// ---------- 状态 ----------
+let gatewayUrl = null;
+let token = TOKEN_PLACEHOLDER;
+let fails = 0;
+let disabled = false;
+let lastStatus = 'init';
+let totalCalls = 0;
+
+function configure(opts) {
+  if (opts.gatewayUrl) gatewayUrl = opts.gatewayUrl;
+  if (opts.token) token = opts.token;
+  if (opts.disabled !== undefined) disabled = opts.disabled;
+}
+
+function enableFromLocation() {
+  if (typeof location === 'undefined') return;
+  if (location.protocol === 'file:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+    gatewayUrl = GATEWAY_HTTP;
+    token = TOKEN_PLACEHOLDER;
+  } else {
+    gatewayUrl = location.origin + '/ai/v1/chat/completions';
+    token = TOKEN_PLACEHOLDER;
+  }
+}
+
+function isDisabled() { return disabled; }
+function status() { return { status: lastStatus, fails, disabled, calls: totalCalls }; }
+
+// ---------- 响应解析（复用字灵踩平的四级兜底） ----------
+
+/**
+ * 从网关混合响应中提取 content：
+ *   1) 整体 JSON.parse
+ *   2) 去掉 [DONE] 行再 parse
+ *   3) 纯 SSE 逐行
+ *   4) 兜底截首尾 {}
+ */
+function extractContent(raw) {
+  if (!raw) return null;
+  const s = String(raw);
+  try {
+    const j = JSON.parse(s);
+    if (j && j.choices && j.choices[0]) {
+      const m = j.choices[0].message || j.choices[0].delta;
+      if (m && m.content) return m.content;
+      if (m && m.reasoning) return extractJsonArray(m.reasoning);
+    }
+  } catch (e) { /* 继续兜底 */ }
+  const clean = s.replace(/\r?\n?\s*data:\s*\[DONE\].*$/s, '');
+  try {
+    const j = JSON.parse(clean);
+    const m = j && j.choices && (j.choices[0].message || j.choices[0].delta);
+    if (m && m.content) return m.content;
+  } catch (e) { /* 继续兜底 */ }
+  const lines = s.split(/\r?\n/);
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const l = lines[i].trim();
+    if (!/^data:/.test(l)) continue;
+    const payload = l.replace(/^data:\s*/, '');
+    if (payload === '[DONE]') continue;
+    try {
+      const j = JSON.parse(payload);
+      const m = j && j.choices && (j.choices[0].message || j.choices[0].delta);
+      if (m && m.content) return m.content;
+    } catch (e) { /* 下一行 */ }
+  }
+  const a = s.indexOf('{');
+  const b = s.lastIndexOf('}');
+  if (a >= 0 && b > a) {
+    try {
+      const j = JSON.parse(s.slice(a, b + 1));
+      const m = j && j.choices && (j.choices[0].message || j.choices[0].delta);
+      if (m && m.content) return m.content;
+    } catch (e) { /* 放弃 */ }
+  }
+  return null;
+}
+
+/**
+ * 从文本里提取 JSON 数组（去 markdown 代码块）
+ */
+function extractJsonArray(text) {
+  if (!text) return null;
+  let s = String(text).trim();
+  s = s.replace(/```[a-zA-Z]*/g, '').replace(/```/g, '').trim();
+  const a = s.indexOf('[');
+  const b = s.lastIndexOf(']');
+  if (a < 0 || b <= a) return null;
+  try { return JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
+}
+
+/** 校验单条决策 */
+function validDecision(d) {
+  return d && typeof d === 'object' &&
+    ACTIONS.indexOf(d.action) >= 0 &&
+    typeof d.note === 'string';
+}
+
+/** 写回一批决策 */
+function applyDecisions(world, decisions) {
+  let applied = 0;
+  if (!Array.isArray(decisions)) return 0;
+  for (const d of decisions) {
+    if (!validDecision(d)) continue;
+    const z = allNoteById(world, d.id);
+    if (!z) continue;
+    applyOneDecision(world, z, d);
+    applied++;
+  }
+  return applied;
+}
+
+function allNoteById(world, id) {
+  for (const n of world.notes) if (n.alive && n.id === id) return n;
+  return null;
+}
+
+/** 把一条决策落到位移/能量/bonds 上 */
+function applyOneDecision(world, n, d) {
+  const intensity = typeof d.intensity === 'number' ? aiClamp(d.intensity, 0, 1) : 0.35;
+  n.lastDecision = d.action;
+  n.lastNote = d.note || '';
+  switch (d.action) {
+    case '靠近': {
+      const t = nearestOther(world, n);
+      if (t) {
+        const dx = t.x - n.x, dy = t.y - n.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        n.vx += dx / dist * 0.08 * intensity * 10;
+        n.vy += dy / dist * 0.08 * intensity * 10;
+      }
+      break;
+    }
+    case '远离': {
+      const t = nearestOther(world, n);
+      if (t) {
+        const dx = n.x - t.x, dy = n.y - t.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        n.vx += dx / dist * 0.08 * intensity * 10;
+        n.vy += dy / dist * 0.08 * intensity * 10;
+      }
+      break;
+    }
+    case '共振': {
+      // 朝频率最和谐的伙伴靠近（纯五度/八度优先）
+      const t = nearestHarmonic(world, n) || nearestOther(world, n);
+      if (t) {
+        const dx = t.x - n.x, dy = t.y - n.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        n.vx += dx / dist * 0.06 * intensity * 10;
+        n.vy += dy / dist * 0.06 * intensity * 10;
+        n.energy = aiClamp(n.energy + 1.5 * intensity, 0, 200);
+      }
+      break;
+    }
+    case '解决': {
+      // 朝主音方向修正频率（向最近的目标音 Gilbert）
+      const tonic = world.tonicFreq || 261.63;
+      n.targetFreq = tonic;
+      n.energy = aiClamp(n.energy + 1.0 * intensity, 0, 200);
+      n.vx *= 0.9; n.vy *= 0.9;
+      break;
+    }
+    case '延缓': {
+      n.vx *= 0.85; n.vy *= 0.85;
+      n.energy = aiClamp(n.energy + 0.8 * intensity, 0, 200);
+      break;
+    }
+    case '变奏': {
+      const rng = world.rng || Math;
+      n.targetFreq = n.freq * (rng() < 0.5 ? 1.5 : 2); // 上五度或八度
+      break;
+    }
+    case '即兴': {
+      const rng = world.rng || Math;
+      const ang = rng() * Math.PI * 2;
+      n.vx += Math.cos(ang) * 0.07 * intensity * 10;
+      n.vy += Math.sin(ang) * 0.07 * intensity * 10;
+      break;
+    }
+    case '休止': {
+      n.vx *= 0.9; n.vy *= 0.9;
+      n.energy = aiClamp(n.energy + 2.5 * intensity * 10, 0, 200);
+      break;
+    }
+    default: break;
+  }
+}
+
+function nearestOther(world, n) {
+  let best = null, bd = Infinity;
+  for (const u of world.notes) {
+    if (!u.alive || u.id === n.id) continue;
+    const dist = Math.hypot(u.x - n.x, u.y - n.y);
+    if (dist < bd) { bd = dist; best = u; }
+  }
+  return best;
+}
+
+/** 找频率比最和谐的伙伴（纯五度 3:2 或八度 2:1） */
+function nearestHarmonic(world, n) {
+  let best = null, bd = Infinity;
+  for (const u of world.notes) {
+    if (!u.alive || u.id === n.id) continue;
+    const ratio = u.freq > n.freq ? u.freq / n.freq : n.freq / u.freq;
+    // 距离理想和谐比（2 或 1.5）的偏差
+    const dev = Math.min(Math.abs(ratio - 2), Math.abs(ratio - 1.5), Math.abs(ratio - 1.333), Math.abs(ratio - 1.25));
+    if (dev < 0.05) {
+      const dist = Math.hypot(u.x - n.x, u.y - n.y);
+      if (dist < bd) { bd = dist; best = u; }
+    }
+  }
+  return best;
+}
+
+// ---------- 规则引擎（降级） ----------
+
+/**
+ * 声学驱动的规则决策（离线可用）
+ */
+function ruleDecision(world, n) {
+  const p = n.personality || { optimism: .5, aggression: .5, curiosity: .5, sociability: .5 };
+  const lowEnergy = n.energy < 35;
+  const near = nearestOther(world, n);
+  const dist = near ? Math.hypot(near.x - n.x, near.y - n.y) : 999;
+
+  let action = '即兴';
+  let note = '';
+  if (lowEnergy) { action = '休止'; note = '气力将尽，静以蓄声'; }
+  else if (p.aggression > 0.7 && dist < 120) { action = '远离'; note = '性孤绝，避喧而鸣'; }
+  else if (p.sociability > 0.65 && dist < 200) { action = '共振'; note = '愿与同声相应'; }
+  else if (p.curiosity > 0.7) { action = '变奏'; note = '欲穷新声'; }
+  else if (p.optimism < 0.3 && dist < 150) { action = '解决'; note = '归向主音以求安'; }
+  else action = '即兴', note = '随心动静';
+  return { id: n.id, action, intensity: 0.4, note };
+}
+
+function aiClamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+// ---------- 网络请求 ----------
+
+function buildMessages(system, user) {
+  return [
+    { role: 'system', content: system },
+    { role: 'user', content: user },
+  ];
+}
+
+/**
+ * 调一次模型。失败返回 null。
+ */
+async function callModel(messages, maxTokens, temperature) {
+  if (disabled) return null;
+  if (!gatewayUrl) enableFromLocation();
+  totalCalls++;
+  try {
+    const body = {
+      model: MODEL,
+      messages,
+      temperature: temperature === undefined ? 0.85 : temperature,
+      max_tokens: maxTokens || MAX_TOKENS,
+      reasoning_effort: 'none',   // 关键：禁推理，否则吃光 token
+      thinking: { type: 'disabled' },
+    };
+    const resp = await fetch(gatewayUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify(body),
+    });
+    if (!resp.ok) { lastStatus = 'http_' + resp.status; noteFail(); return null; }
+    const raw = await resp.text();
+    const content = extractContent(raw);
+    if (!content) { lastStatus = 'no_content'; noteFail(); return null; }
+    fails = 0;
+    lastStatus = 'ok';
+    return content;
+  } catch (e) {
+    lastStatus = 'err_' + (e && e.name ? e.name : 'unknown');
+    noteFail();
+    return null;
+  }
+}
+
+function noteFail() {
+  fails++;
+  if (fails >= FAIL_LIMIT) { disabled = true; lastStatus = 'disabled'; }
+}
+
+// ---------- 四个 AI 端点 ----------
+
+/**
+ * 批量作曲决策：world 快照 → 每个音符的动作
+ */
+async function decideBatch(world, maxN) {
+  maxN = maxN || 24;
+  const units = [];
+  for (const n of world.notes) if (n.alive && units.length < maxN) units.push(n);
+
+  const snapshot = units.map(n => ({
+    id: n.id,
+    freq: Math.round(n.freq * 10) / 10,
+    freqName: freqName(n.freq),
+    amp: Math.round(n.amp * 100) / 100,
+    timbre: n.timbre,
+    x: Math.round(n.x), y: Math.round(n.y),
+    energy: Math.round(n.energy), age: n.age,
+    personality: n.personality,
+  }));
+
+  const sys = '你是声音精灵世界的作曲家。输出 JSON 数组，每个元素 {"id","action","intensity","note"}。'
+    + 'action 必须是 ' + ACTIONS.join('/') + ' 之一。note 是 12 字内古风短句。只输出 JSON。';
+  const user = JSON.stringify(snapshot);
+
+  const content = await callModel(buildMessages(sys, user), MAX_TOKENS);
+  if (!content) {
+    lastStatus = disabled ? 'fallback_rule' : lastStatus;
+    return { from: 'rule', decisions: units.map(n => ruleDecision(world, n)), raw: null };
+  }
+  const arr = extractJsonArray(content);
+  if (!Array.isArray(arr)) {
+    noteFail();
+    return { from: 'rule', decisions: units.map(n => ruleDecision(world, n)), raw: content };
+  }
+  return { from: 'ai', decisions: arr, raw: content };
+}
+
+/** 频率 → 音名（十二平均律，A4=440） */
+function freqName(freq) {
+  if (!freq || freq <= 0) return '?';
+  const semis = Math.round(12 * Math.log2(freq / 440));
+  const names = ['A', 'A#', 'B', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#'];
+  const idx = ((semis % 12) + 12) % 12;
+  const oct = 4 + Math.floor((semis + 9) / 12);
+  return names[idx] + oct;
+}
+
+/**
+ * 乐章叙事
+ */
+async function writeChronicle(world, evt) {
+  const sys = '你是声音文明的记录者。用 60-120 字文言风记录声音事件，只输出正文。';
+  const user = JSON.stringify({ era: world.era, type: evt.type, msg: evt.msg, stats: world.stats });
+  const content = await callModel(buildMessages(sys, user), 400, 0.9);
+  if (!content || content.length > 300) return localChronicle(world, evt);
+  return content.trim();
+}
+
+function localChronicle(world, evt) {
+  const era = world.era;
+  const map = {
+    chord: `_${era}间，${evt.msg}，数声相和，遂成和弦。`,
+    scale: `_${era}之世，${evt.msg}，律制为之一新。`,
+    era: `_天运流转，${evt.msg}，万象更新。`,
+    death: `_${era}末，${evt.msg}。`,
+    resolve: `_${era}中，${evt.msg}。`,
+  };
+  return (map[evt.type] || `_${era}间，${evt.msg}。`).replace(/^_/, '');
+}
+
+/**
+ * 与音符即兴对奏
+ */
+async function talkToNote(world, n, question) {
+  const sys = '你是一个声音精灵。用第一人称、古风短句回答，12-40 字。只输出对话。';
+  const user = JSON.stringify({
+    freq: Math.round(n.freq), freqName: freqName(n.freq), timbre: n.timbre,
+    energy: Math.round(n.energy),
+    personality: n.personality, era: world.era, question,
+  });
+  const content = await callModel(buildMessages(sys, user), 300, 0.95);
+  if (!content) return localTalk(world, n, question);
+  const t = content.trim();
+  if (t.length > 200) return localTalk(world, n, question);
+  return t;
+}
+
+function localTalk(world, n, question) {
+  const p = n.personality || { optimism: .5 };
+  const mood = n.energy < 35 ? '声气衰微' : p.optimism > 0.6 ? '鸣声清越' : '音绪郁结';
+  return `吾乃「${freqName(n.freq)}」音，${mood}。汝问「${question}」——天机不可尽泄，且听此间声起声灭。`;
+}
+
+/**
+ * 音符传记（消亡时）
+ */
+async function writeEpitaph(world, n) {
+  const sys = '你是声音文明的记录者。为消逝的音符写 30-60 字传记，文言风。只输出正文。';
+  const user = JSON.stringify({
+    freq: Math.round(n.freq), freqName: freqName(n.freq), timbre: n.timbre,
+    age: n.age, era: n.bornEra, stats: world.stats,
+  });
+  const content = await callModel(buildMessages(sys, user), 300, 0.9);
+  if (!content || content.length > 200) return localEpitaph(world, n);
+  return content.trim();
+}
+
+function localEpitaph(world, n) {
+  return `「${freqName(n.freq)}」音生于${n.bornEra}，鸣响${Math.round(n.age)}息，今能量尽而散。曾与诸声相和，余韵难忘。`;
+}
+
+// ---------- 导出 ----------
+(function(){
+const SonicAIAPI = {
+  configure, enableFromLocation, isDisabled, status,
+  extractContent, extractJsonArray, validDecision,
+  decideBatch, applyDecisions, ruleDecision,
+  writeChronicle, localChronicle,
+  talkToNote, localTalk,
+  writeEpitaph, localEpitaph,
+  callModel, ACTIONS, MODEL, freqName,
+};
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = SonicAIAPI;
+} else {
+  globalThis.SonicAI = SonicAIAPI;
+}
+
+}());
+
+</script>
+<script data-module="ui">
+// ============================================================
+// 声命 Sonic Life —— UI 编排（无 DOM 依赖核心逻辑；DOM 调用由 page 端包装）
+// ============================================================
+
+'use strict';
+
+// ---------- 状态 ----------
+const state = {
+  world: null, render: null, ai: null, audio: null,
+  paused: false, speed: 1, tickMs: 50,
+  selectedId: null, eventCursor: 0, lastEvents: [],
+};
+
+function getState() { return state; }
+
+// ---------- 按需加载（browser / node 通用） ----------
+function requireCore() {
+  if (typeof module !== 'undefined' && module.exports) return require('./sonic_core.js');
+  return globalThis.SonicCore;
+}
+function requireRender() {
+  if (typeof module !== 'undefined' && module.exports) return require('./sonic_render.js');
+  return globalThis.SonicRender;
+}
+function requireAI() {
+  if (typeof module !== 'undefined' && module.exports) return require('./sonic_ai.js');
+  return globalThis.SonicAI;
+}
+function requireAudio() {
+  if (typeof module !== 'undefined' && module.exports) return require('./sonic_audio.js');
+  return globalThis.SonicAudio;
+}
+
+// ---------- 启动 ----------
+function boot(opts) {
+  opts = opts || {};
+  const Z = requireCore();
+  const world = Z.createWorld(opts);
+  Z.initWorld(world, opts.count || 8);
+  state.world = world;
+  state.render = requireRender();
+  state.ai = requireAI();
+  state.audio = requireAudio();
+  state.eventCursor = 0;
+  state.lastEvents = [];
+  return world;
+}
+
+function setRender(r) { state.render = r; }
+function setAI(a) { state.ai = a; }
+function setAudio(a) { state.audio = a; }
+
+// ---------- 推进 ----------
+function step(dt) {
+  if (!state.world || state.paused) return;
+  const Z = requireCore();
+  const cursor = state.eventCursor;
+  Z.tickWorld(state.world, (dt || 1) * state.speed);
+  const fresh = state.world.events.slice(cursor);
+  for (const e of fresh) state.lastEvents.push(e);
+  state.eventCursor = state.world.events.length;
+  if (state.lastEvents.length > 30) state.lastEvents = state.lastEvents.slice(-30);
+}
+
+function render(ctx) {
+  if (!state.world || !state.render) return;
+  state.render.renderCanvas(ctx, state.world);
+}
+
+// ---------- 投放音符 ----------
+function spawnNote(freq, x, y) {
+  const Z = requireCore();
+  if (!state.world) return null;
+  const rng = state.world.rng;
+  const W = state.world.width, H = state.world.height;
+  const px = x !== undefined ? x : W * 0.5 + (rng() - 0.5) * 100;
+  const py = y !== undefined ? y : H * 0.5 + (rng() - 0.5) * 100;
+  const n = Z.spawnNote(state.world, freq, px, py);
+  // 视觉：投放粒子
+  try {
+    const R = requireRender();
+    if (R && R.addRipple) R.addRipple(px, py);
+  } catch (e) { /* 渲染层不可用时无碍 */ }
+  return n;
+}
+
+function spawnChar(ch, x, y) {
+  const Z = requireCore();
+  if (!state.world) return null;
+  // 字符 → 频率：按字符码映射到 C 大调音阶（保证和谐），再交给 core 归一化
+  const code = ch.charCodeAt(0);
+  const scale = (Z.getScale && Z.getScale('cMajor')) || [261.63];
+  const freq = scale[code % scale.length];
+  return spawnNote(freq, x, y);
+}
+
+// ---------- 选择 ----------
+function select(id) {
+  // 清旧选中态
+  if (state.world) {
+    for (const u of allNotesOf(state.world)) u.selected = false;
+  }
+  state.selectedId = id;
+  const u = selected();
+  if (u) u.selected = true;
+  return u;
+}
+function selected() {
+  if (!state.world || !state.selectedId) return null;
+  for (const n of state.world.notes) if (n.id === state.selectedId && n.alive) return n;
+  return null;
+}
+function deselect() {
+  if (state.world) {
+    for (const n of allNotesOf(state.world)) n.selected = false;
+  }
+  state.selectedId = null;
+}
+function allNotesOf(world) {
+  return world.notes;
+}
+
+// ---------- 存档 ----------
+function save() {
+  if (!state.world) return null;
+  const snap = JSON.stringify({
+    world: JSON.parse(JSON.stringify(state.world)) // 深拷贝
+  });
+  if (typeof localStorage !== 'undefined') {
+    try { localStorage.setItem('sonic_save', snap); } catch (e) {}
+  }
+  return snap;
+}
+
+function load() {
+  if (typeof localStorage !== 'undefined') {
+    try {
+      const raw = localStorage.getItem('sonic_save');
+      if (raw) {
+        const data = JSON.parse(raw);
+        if (data.world) { state.world = data.world; return true; }
+      }
+    } catch (e) {}
+  }
+  return false;
+}
+
+function clearSave() {
+  if (typeof localStorage !== 'undefined') {
+    try { localStorage.removeItem('sonic_save'); } catch (e) {}
+  }
+}
+
+// ---------- 面板数据 ----------
+function stats() {
+  if (!state.world) return null;
+  const w = state.world;
+  return {
+    era: w.era, tick: w.tick,
+    notes: w.notes.filter(n => n.alive).length,
+    civ: Object.assign({}, w.civ),
+    born: w.stats.born, combined: w.stats.combined,
+    idioms: w.stats.idioms, splits: w.stats.splits, deaths: w.stats.deaths,
+  };
+}
+
+function recentEvents(n) {
+  n = n || 10;
+  return state.lastEvents.slice(-n);
+}
+
+// ---------- 导出 ----------
+(function(){
+const SonicUIAPI = {
+  state, getState,
+  boot, setRender, setAI, setAudio, spawnNote, step, render,
+  select, selected, deselect,
+  save, load, clearSave,
+  stats, recentEvents,
+};
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = SonicUIAPI;
+} else {
+  globalThis.SonicUI = SonicUIAPI;
+}
+
+}());
+</script>
+<script data-module="page">
+// ============================================================
+// 声命 Sonic Life —— 页面编排（浏览器端，无外部依赖）
+// 启动：window.SonicPage.init()
+// ============================================================
+
+(function () {
+  'use strict';
+
+  const PAGE = {
+    canvas: null, ctx: null,
+    world: null,
+    running: false, lastTs: 0,
+    animId: null,
+    audio: null,
+    mode: 'public',
+  };
+
+  // ---------- 启动 ----------
+  function init() {
+    stop();
+    if (PAGE.audioTimer) { clearTimeout(PAGE.audioTimer); PAGE.audioTimer = null; }
+    PAGE.bound = false;
+
+    PAGE.canvas = document.getElementById('sonic-canvas');
+    if (!PAGE.canvas) { console.error('[sonic] #sonic-canvas missing'); return; }
+    const dpr = window.devicePixelRatio || 1;
+    const cw = Math.max(1, PAGE.canvas.clientWidth);
+    const ch = Math.max(1, PAGE.canvas.clientHeight);
+    PAGE.canvas.width = cw * dpr;
+    PAGE.canvas.height = ch * dpr;
+    PAGE.ctx = PAGE.canvas.getContext('2d');
+    PAGE.ctx.scale(dpr, dpr);
+
+    PAGE.world = SonicUI.boot({ seed: 42, count: 8, width: cw, height: ch });
+
+    // 视觉：夜空星幕
+    SonicRender.initStarField(70);
+
+    // 音频
+    SonicAudio.init();
+    PAGE.audio = SonicAudio;
+    // 确保 world.civ 存在（render 依赖它渲染文明指标）
+    if (!PAGE.world.civ) PAGE.world.civ = { resonance: 50, harmony: 50, order: 50, wisdom: 50 };
+
+    bindUI();
+    requestAnimationFrame(loop);
+    scheduleAI();
+    console.log('[sonic] init ok mode=' + PAGE.mode);
+  }
+
+  // ---------- 主循环 ----------
+  function loop(ts) {
+    if (!PAGE.running) return;
+    const dt = PAGE.lastTs ? (ts - PAGE.lastTs) / 16 : 1;
+    PAGE.lastTs = ts;
+    PAGE.world && SonicUI.step(dt);
+    SonicRender.updateParticles();
+    // 音频驱动：同步每个活跃音符的发声/滑音/释放
+    driveAudio();
+    PAGE.ctx && SonicUI.render(PAGE.ctx);
+    PAGE.animId = requestAnimationFrame(loop);
+  }
+
+  // ---------- 音频驱动 ----------
+  // 每帧同步世界音符状态到 Web Audio 引擎：
+  //   - 新音符 spawn → noteStart（起振）
+  //   - 频率/能量变化 → noteUpdate（滑音/力度）
+  //   - 音符消亡 → noteStop（释放+回收）
+  //   - 把频谱推到 world.spectrum 供可视化（若有）
+  function driveAudio() {
+    const w = PAGE.world;
+    if (!w || !PAGE.audio) return;
+    const audio = PAGE.audio;
+    const driven = audio._driven || (audio._driven = new Set());
+    for (const n of w.notes) {
+      if (!n.alive) continue;
+      if (!driven.has(n.id)) {
+        // 新音符起振
+        if (typeof audio.noteStart === 'function') {
+          try { audio.noteStart(n.id, { freq: n.freq, timbre: n.timbre || 0.5, amp: 0.06 }); } catch (e) {}
+        }
+        driven.add(n.id);
+      } else if (typeof audio.noteUpdate === 'function') {
+        try { audio.noteUpdate(n.id, { freq: n.freq, amp: 0.05 + (n.energy / 200) * 0.05 }); } catch (e) {}
+      }
+    }
+    // 回收已消亡的音符（释放声音）
+    for (const id of Array.from(driven)) {
+      const alive = w.notes.some(n => n.id === id && n.alive);
+      if (!alive) {
+        if (typeof audio.noteStop === 'function') { try { audio.noteStop(id); } catch (e) {} }
+        driven.delete(id);
+      }
+    }
+    // 频谱可视化数据（若引擎提供）
+    if (typeof audio.spectrum === 'function') {
+      try { const sp = audio.spectrum(); if (sp) w.spectrum = sp; } catch (e) {}
+    }
+    // 文明指标镜像到 world.civ（render 消费）
+    if (w.stats) {
+      w.civ = w.civ || {};
+      w.civ.resonance = Math.round((w.stats.resonance || 0) / 10);
+      w.civ.harmony = Math.round(Math.max(0, 100 - (w.stats.died || 0) * 3));
+      w.civ.order = Math.round(Math.min(100, 50 + (w.stats.blended || 0) * 2));
+      w.civ.wisdom = Math.round(Math.min(100, 50 + (w.stats.bursts || 0) * 2));
+    }
+  }
+
+  function start() { PAGE.running = true; PAGE.lastTs = 0; }
+  function stop() { PAGE.running = false; if (PAGE.animId) cancelAnimationFrame(PAGE.animId); }
+
+  // ---------- AI 决策调度 ----------
+  function scheduleAI() {
+    if (PAGE.audioTimer) clearTimeout(PAGE.audioTimer);
+    PAGE.audioTimer = setTimeout(async () => {
+      const world = PAGE.world;
+      if (!world) { scheduleAI(); return; }
+      try {
+        if (typeof SonicAI !== 'undefined' && SonicAI.decideBatch) {
+          const res = await SonicAI.decideBatch(world, 16);
+          if (PAGE.world !== world) { scheduleAI(); return; }
+          SonicAI.applyDecisions(world, res.decisions);
+        }
+      } catch (e) { /* AI 降级 */ }
+      scheduleAI();
+    }, 5000);
+  }
+
+  // ---------- UI 绑定 ----------
+  function bindUI() {
+    if (PAGE.bound && PAGE.unbind) PAGE.unbind();
+    const handlers = [];
+    const on = (id, fn, evt) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const type = evt || 'click';
+      el.addEventListener(type, fn);
+      handlers.push([el, type, fn]);
+    };
+    PAGE.unbind = () => {
+      for (const [el, type, fn] of handlers) el.removeEventListener(type, fn);
+      handlers.length = 0;
+    };
+    PAGE.bound = true;
+
+    on('btn-pause', () => {
+      PAGE.running = !PAGE.running;
+      if (PAGE.running) requestAnimationFrame(loop);
+      toggleClass('btn-pause', PAGE.running ? 'resume' : 'pause');
+    });
+
+    on('btn-reset', () => {
+      stop(); SonicUI.clearSave(); PAGE.world = null;
+      setTimeout(function () { init(); }, 50);
+    });
+
+    on('btn-save', () => { SonicUI.save(); toast('已存档'); });
+    on('btn-load', () => { if (SonicUI.load()) { start(); toast('已读档'); } else { toast('无存档'); } });
+
+    // 演化速度控件（慢 / 中 / 快）
+    const speedBtns = document.querySelectorAll('.speed-btn');
+    const setSpeed = (speed) => {
+      SonicUI.state.speed = speed;
+      speedBtns.forEach(b => b.classList.toggle('active', b.dataset.speed === speed.toString()));
+      toast('演化速度 ×' + speed);
+    };
+    speedBtns.forEach(b => b.addEventListener('click', () => setSpeed(parseFloat(b.dataset.speed))));
+
+    // AI 间隔滑块
+    const valLabel = document.getElementById('ai-interval-val');
+    on('ai-interval', () => {
+      const sec = parseFloat(document.getElementById('ai-interval').value);
+      if (valLabel) valLabel.textContent = sec.toFixed(1) + 's';
+    }, 'input');
+
+    // 声部投放：水=低频 木=中低 土=中 火=中高 金=高频
+    const EL_FREQ = { '水': 110, '木': 220, '土': 440, '火': 880, '金': 1760 };
+    ['水', '火', '木', '金', '土'].forEach(el => {
+      on('btn-el-' + el, () => {
+        if (!PAGE.world) return;
+        // 在该声部附近随机取一个和谐频率
+        const base = EL_FREQ[el] || 440;
+        const scale = (SonicCore.getScale && SonicCore.getScale('cMajor')) || [261.63];
+        const freq = base * (1 + Math.floor(Math.random() * 3)); // 基频 ×1/×2/×3
+        SonicUI.spawnNote(freq);
+        toast('投放「' + el + '系」' + Math.round(freq) + 'Hz');
+      });
+    });
+
+    // 输入框
+    const inp = document.getElementById('sonic-input');
+    if (inp) {
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && inp.value.trim()) {
+          const v = inp.value.trim().slice(0, 2);
+          for (let i = 0; i < v.length; i++) SonicUI.spawnChar(v[i]);
+          inp.value = '';
+        }
+      });
+    }
+
+    // 窗口缩放
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (!PAGE.canvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        const cw = Math.max(1, PAGE.canvas.clientWidth);
+        const ch = Math.max(1, PAGE.canvas.clientHeight);
+        PAGE.canvas.width = cw * dpr;
+        PAGE.canvas.height = ch * dpr;
+        PAGE.ctx.setTransform(1, 0, 0, 1, 0, 0);
+        PAGE.ctx.scale(dpr, dpr);
+        if (PAGE.world) { PAGE.world.width = cw; PAGE.world.height = ch; }
+      }, 80);
+    });
+
+    // 全局快捷键
+    document.addEventListener('keydown', e => {
+      if (document.activeElement === inp) return;
+      switch (e.key) {
+        case ' ': e.preventDefault(); PAGE.running ? stop() : start(); break;
+        case 'n': case 'N': {
+          if (!PAGE.world) return;
+          const scale = (SonicCore.getScale && SonicCore.getScale('cMajor')) || [261.63];
+          const freq = scale[Math.floor(Math.random() * scale.length)];
+          SonicUI.spawnNote(freq);
+          toast('投放 ' + Math.round(freq) + 'Hz');
+          break;
+        }
+        case 'r': case 'R': {
+          if (e.shiftKey) { stop(); SonicUI.clearSave(); PAGE.world = null; setTimeout(() => init(), 50); }
+          break;
+        }
+      }
+    });
+
+    // canvas 点击选中 / 拖拽
+    function canvasPoint(ev) {
+      const rect = PAGE.canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      return {
+        cx: (ev.clientX - rect.left) * dpr,
+        cy: (ev.clientY - rect.top) * dpr,
+      };
+    }
+    let dragId = null;
+    function onMove(ev) {
+      if (!dragId || !PAGE.world) return;
+      const { cx, cy } = canvasPoint(ev);
+      const u = findNoteById(PAGE.world, dragId);
+      if (u) {
+        u.x = Math.max(u.r, Math.min(rectWidth() - u.r, cx));
+        u.y = Math.max(u.r, Math.min(rectHeight() - u.r, cy));
+        u.vx = 0; u.vy = 0;
+      }
+    }
+    function rectWidth() { return PAGE.canvas.clientWidth * (window.devicePixelRatio || 1); }
+    function rectHeight() { return PAGE.canvas.clientHeight * (window.devicePixelRatio || 1); }
+    function rectWidthLogical() { return PAGE.canvas.clientWidth; }
+    function rectHeightLogical() { return PAGE.canvas.clientHeight; }
+    PAGE.canvas.addEventListener('click', ev => {
+      if (!PAGE.world) return;
+      const { cx, cy } = canvasPoint(ev);
+      const u = hitTest(PAGE.world, cx, cy);
+      if (u) { SonicUI.select(u.id); showDetail(u); }
+      else { SonicUI.deselect(); hideDetail(); }
+    });
+    PAGE.canvas.addEventListener('mousedown', ev => {
+      const { cx, cy } = canvasPoint(ev);
+      const u = hitTest(PAGE.world, cx, cy);
+      if (u) { dragId = u.id; SonicUI.select(u.id); showDetail(u); ev.preventDefault(); }
+    });
+    PAGE.canvas.addEventListener('mousemove', onMove);
+    PAGE.canvas.addEventListener('mouseup', () => { dragId = null; });
+    PAGE.canvas.addEventListener('mouseleave', () => { dragId = null; });
+    // 移动端
+    PAGE.canvas.addEventListener('touchstart', ev => {
+      if (!ev.touches[0]) return;
+      const t = ev.touches[0];
+      const { cx, cy } = canvasPoint(t);
+      const u = hitTest(PAGE.world, cx, cy);
+      if (u) { dragId = u.id; SonicUI.select(u.id); showDetail(u); }
+      else {
+        const scale = (SonicCore.getScale && SonicCore.getScale('cMajor')) || [261.63];
+        const freq = scale[Math.floor(Math.random() * scale.length)];
+        SonicUI.spawnNote(freq, cx, cy);
+        SonicRender.addRipple(cx, cy);
+      }
+      ev.preventDefault();
+    }, { passive: false });
+    PAGE.canvas.addEventListener('touchmove', ev => {
+      if (!ev.touches[0]) return;
+      onMove(ev.touches[0]);
+      ev.preventDefault();
+    }, { passive: false });
+    PAGE.canvas.addEventListener('touchend', () => { dragId = null; });
+
+    // 导出画作
+    on('btn-export', () => {
+      if (!PAGE.world) return;
+      const data = PAGE.canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.download = '声命-' + (PAGE.world.era || 'ziling') + '.png';
+      a.href = data;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      toast('已导出画作');
+    });
+
+    // 新手引导
+    const GUIDE_KEY = 'sonic_guide_hidden';
+    const overlay = document.getElementById('guide-overlay');
+    const showGuide = () => { if (overlay) overlay.style.display = 'block'; };
+    const hideGuide = () => {
+      if (!overlay) return;
+      const never = document.getElementById('guide-never');
+      if (never && never.checked) { try { localStorage.setItem(GUIDE_KEY, '1'); } catch (e) {} }
+      overlay.style.display = 'none';
+    };
+    on('btn-help', showGuide);
+    on('guide-ok', hideGuide);
+    if (overlay) overlay.addEventListener('click', ev => { if (ev.target === overlay) hideGuide(); });
+    let hidden = false;
+    try { hidden = localStorage.getItem(GUIDE_KEY) === '1'; } catch (e) {}
+    if (!hidden) showGuide();
+
+    start();
+  }
+
+  // ---------- 命中测试 ----------
+  function hitTest(world, x, y) {
+    const all = world.notes;
+    for (let i = all.length - 1; i >= 0; i--) {
+      const u = all[i];
+      if (u.alive && Math.hypot(u.x - x, u.y - y) <= u.r) return u;
+    }
+    return null;
+  }
+  function findNoteById(world, id) {
+    for (const n of world.notes) if (n.id === id && n.alive) return n;
+    return null;
+  }
+
+  // ---------- 浮层 ----------
+  function showDetail(u) {
+    const el = document.getElementById('sonic-detail');
+    if (!el) return;
+    const p = u.personality || {};
+    const persLabel = { openness: '开放', aggression: '进取', curiosity: '好奇', sociability: '合群', stability: '沉稳' };
+    const persRows = Object.entries(p).map(([k, v]) => {
+      const val = Math.round((v || 0.5) * 100);
+      return '<div class="z-row z-pers"><span>' + (persLabel[k] || k) + '</span>' +
+        '<span class="z-bar"><span class="z-fill" style="width:' + val + '%"></span></span>' +
+        '<span class="z-val">' + val + '</span></div>';
+    }).join('');
+    el.innerHTML =
+      '<div class="z-head"><span class="z-char">' + (u.label || u.freq.toFixed(1)) + '</span>' +
+      '<span class="z-era">时代 ' + (u.bornEra || 0) + '</span></div>' +
+      '<div class="z-row">频率: ' + Math.round(u.freq) + ' Hz</div>' +
+      '<div class="z-row">能量: ' + Math.round(u.energy) + '</div>' +
+      '<div class="z-row">年龄: ' + Math.round(u.age) + '</div>' +
+      '<div class="z-row">记忆: ' + (u.memory ? u.memory.length : 0) + '</div>' +
+      '<div class="z-row">关系: ' + (u.bonds ? Object.keys(u.bonds).length : 0) + '</div>' +
+      '<div class="z-pers-block">' + persRows + '</div>';
+    el.style.display = 'block';
+  }
+
+  function hideDetail() {
+    const el = document.getElementById('sonic-detail');
+    if (el) el.style.display = 'none';
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('sonic-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = 'none'; }, 2000);
+  }
+
+  function toggleClass(id, cls) {
+    const el = document.getElementById(id);
+    if (el) { el.className = 'btn ' + cls; }
+  }
+
+  // ---------- 暴露 ----------
+  window.SonicPage = { init, start, stop, PAGE };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+}());
+
+</script>
+
+</main><!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-life.html">生活实用</a></p><ul><li><a href="/web/relation-helper.html">关系助手：把「怎么开口」变成三个可改的版本</a><time></time></li><li><a href="/web/mp-20260828-gaoqian-kuaibao.html">独立开发者的收入数字怎么核：自报数占多数，能查的是自家页面、平台侧、支付侧三处</a><time>2026-08-28</time></li><li><a href="/web/mp-20260917-shanghai-weekend.html">上海周末行动清单 · 常驻市民版</a><time>2026-09-17</time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a"><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>

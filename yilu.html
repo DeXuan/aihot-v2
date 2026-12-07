@@ -1,0 +1,4644 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)" data-v2-topbar="1">
+<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
+
+
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>音律字灵 · Yinlu：汉字五行 × 五声音阶，让文字唱歌 · AI 每日晨报</title>
+<style>
+  :root {
+    --bg: #050507;
+    --panel: #0F1720;
+    --panel-2: #16202C;
+    --border: #1E293A;
+    --text: #E6EDF3;
+    --text-dim: #8B98A9;
+    --accent: #53CCEC;
+    --word: #AF7AC5;
+    --idiom: #FFD54F;
+    --c-water: #4FC3F7;
+    --c-fire: #FF7043;
+    --c-wood: #81C784;
+    --c-metal: #B0BEC5;
+    --c-earth: #A1887F;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'HanXi', 'OPPOSans', 'PingFang SC', 'SimHei', sans-serif;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 { font-size: 16px; font-weight: 600; }
+  header .sub { font-size: 12px; color: var(--text-dim); margin-left: 8px; }
+  header .right { display: flex; gap: 8px; align-items: center; font-size: 12px; }
+  header .ai-dot { width: 8px; height: 8px; border-radius: 50%; background: #6B7280; }
+  header .ai-dot.ok { background: #4CAF50; }
+  header .ai-dot.off { background: #F44336; }
+
+  .main { display: flex; flex: 1; min-height: 0; }
+  .left, .right-panel { width: 200px; background: var(--panel); padding: 10px; overflow-y: auto; }
+  .left { border-right: 1px solid var(--border); }
+  .right-panel { border-left: 1px solid var(--border); display: flex; flex-direction: column; }
+
+  h2 { font-size: 12px; color: var(--text-dim); margin: 8px 0 6px; }
+  .btn {
+    display: block; width: 100%; padding: 6px 10px; margin-bottom: 5px;
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 4px;
+    font-size: 13px; cursor: pointer; text-align: center;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: #1E2A3A; }
+  .btn.pause { color: var(--accent); }
+  .el-btn { border-left: 3px solid; }
+  .el-btn[data-el="水"] { border-left-color: var(--c-water); }
+  .el-btn[data-el="火"] { border-left-color: var(--c-fire); }
+  .el-btn[data-el="木"] { border-left-color: var(--c-wood); }
+  .el-btn[data-el="金"] { border-left-color: var(--c-metal); }
+  .el-btn[data-el="土"] { border-left-color: var(--c-earth); }
+
+  input {
+    width: 100%; padding: 6px 8px; margin-bottom: 6px;
+    background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 4px;
+    font-size: 13px; font-family: inherit;
+  }
+  input[type="range"] { padding: 0; }
+
+  .stage { flex: 1; position: relative; min-width: 0; }
+  canvas#yilu-canvas { width: 100%; height: 100%; display: block; }
+
+  #yilu-detail {
+    display: none; position: absolute; top: 12px; right: 12px;
+    width: 200px; padding: 10px;
+    background: rgba(15, 23, 32, 0.95); border: 1px solid var(--border); border-radius: 6px;
+    font-size: 12px; line-height: 1.6;
+  }
+  #yilu-detail .z-head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; }
+  #yilu-detail .z-char { font-size: 22px; color: var(--idiom); }
+  #yilu-detail .z-era { font-size:12px; color: var(--text-dim); }
+  #yilu-detail .z-row { color: var(--text-dim); }
+
+  #yilu-chronicle { flex: 1; overflow-y: auto; font-size: 12px; line-height: 1.7; }
+  #yilu-chronicle p { margin-bottom: 6px; color: var(--text-dim); border-left: 2px solid var(--border); padding-left: 8px; }
+
+  #yilu-spectrum {
+    width: 100%; height: 60px; display: block;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 4px;
+    margin-top: 6px;
+  }
+
+  #yilu-toast {
+    display: none; position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    padding: 6px 16px; background: rgba(15,23,32,.95); border: 1px solid var(--border);
+    border-radius: 16px; font-size: 12px;
+  }
+
+  #yilu-guide {
+    display: none; position: absolute; top: 40px; left: 50%; transform: translateX(-50%);
+    width: 420px; max-width: 90%; padding: 18px 22px;
+    background: rgba(15, 23, 32, 0.98); border: 1px solid var(--border); border-radius: 8px;
+    font-size: 13px; line-height: 1.8; z-index: 10;
+  }
+  #yilu-guide h3 { font-size: 15px; margin-bottom: 8px; color: var(--idiom); }
+  #yilu-guide p { color: var(--text-dim); margin-bottom: 6px; }
+  #yilu-guide kbd {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 3px;
+    padding: 0 5px; font-size:12px; font-family: inherit;
+  }
+</style>
+
+<link rel="canonical" href="https://恭喜发财888.cn:9006/web/yilu.html"><meta name="description" content="· 点击任意单位可选中对话；空格暂停，N 随机投放，Ctrl+S 存档"><meta property="og:title" content="音律字灵 · Yinlu：汉字五行 × 五声音阶，让文字唱歌 · AI 每日晨报"><meta property="og:url" content="https://恭喜发财888.cn:9006/web/yilu.html"><meta property="og:type" content="article"><meta property="og:site_name" content="AI 每日晨报"><meta property="og:description" content="· 点击任意单位可选中对话；空格暂停，N 随机投放，Ctrl+S 存档"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "音律字灵 · Yinlu：汉字五行 × 五声音阶，让文字唱歌 · AI 每日晨报", "description": "· 点击任意单位可选中对话；空格暂停，N 随机投放，Ctrl+S 存档", "mainEntityOfPage": "https://恭喜发财888.cn:9006/web/yilu.html", "url": "https://恭喜发财888.cn:9006/web/yilu.html", "image": "https://恭喜发财888.cn:9006/web/apple-touch-icon.png"}</script><style id="a11y-fix">
+/* a11y: 深色主题目录三级项 opacity .92 使链接色压到 4.44:1 → 恢复不透明 */
+html[data-theme="dark"] .v2-toc li.lv3{opacity:1}
+</style>
+<meta property="og:image" content="https://恭喜发财888.cn:9006/web/apple-touch-icon.png"></head>
+<body><main style="display:contents">
+<header>
+  <div>
+    <h1>音律字灵 Yinlu</h1><span class="sub">汉字五行 × 五声音阶 · 让文字唱歌</span>
+  </div>
+  <div class="right">
+    <span class="ai-dot" id="ai-dot"></span>
+    <span id="ai-status">AI…</span>
+    <button class="btn" id="btn-mute" aria-label="静音开关" style="width:auto;padding:4px 10px;">静音:关</button>
+    <button class="btn" id="btn-pause">暂停</button>
+    <button class="btn" id="btn-save">存档</button>
+    <button class="btn" id="btn-load">读档</button>
+    <button class="btn" id="btn-reset">重开</button>
+  </div>
+</header>
+
+<div class="main">
+  <aside class="left">
+    <h2>五行投放</h2>
+    <button class="btn el-btn" id="btn-el-水" data-el="水">水 系·羽</button>
+    <button class="btn el-btn" id="btn-el-火" data-el="火">火 系·徵</button>
+    <button class="btn el-btn" id="btn-el-木" data-el="木">木 系·角</button>
+    <button class="btn el-btn" id="btn-el-金" data-el="金">金 系·商</button>
+    <button class="btn el-btn" id="btn-el-土" data-el="土">土 系·宫</button>
+
+    <h2>自定字灵</h2>
+    <input id="yilu-input" maxlength="2" placeholder="输入 1-2 个字，回车投放">
+    <h2>名字故事</h2>
+    <input id="yilu-name" maxlength="2" placeholder="写下你的名字">
+    <button class="btn" id="btn-name">投下名字</button>
+
+    <h2>演奏模式</h2>
+    <label for="ai-interval" style="font-size:12px;color:var(--text-dim);">AI 间隔 <span id="ai-interval-val">5.0s</span></label>
+    <input type="range" id="ai-interval" min="1.5" max="12" step="0.5" value="5" aria-label="AI 决策间隔秒数">
+
+    <h2>操作</h2>
+    <button class="btn" id="btn-decide">AI 决策一次</button>
+    <button class="btn" id="btn-export">导出画作</button>
+    <button class="btn" id="btn-idioms">成语字典</button>
+  </aside>
+
+  <div class="stage">
+    <canvas id="yilu-canvas" role="img" aria-label="音律字灵画布：汉字粒子在宫商角徵羽律线间漂浮结词成典"></canvas>
+    <div id="yilu-detail"></div>
+    <div id="yilu-toast"></div>
+    <div id="yilu-guide">
+      <h3>音律字灵 · 新手上路</h3>
+      <p>· 左侧投放五行字灵，或直接输入任意汉字（<kbd>回车</kbd>）</p>
+      <p>· 两字相遇结成<b>词灵</b>，和音共鸣；四字成语诞生<b>典灵</b>，奏出乐章</p>
+      <p>· 点击任意单位可选中对话；空格暂停，<kbd>N</kbd> 随机投放，<kbd>Ctrl+S</kbd> 存档</p>
+      <p>· 静音按钮可关闭音效，纯视觉模式照常运行</p>
+      <button class="btn" id="btn-guide-close" style="margin-top:8px;">知道了</button>
+    </div>
+  </div>
+
+  <aside class="right-panel">
+    <h2>编年史</h2>
+    <div id="yilu-chronicle"></div>
+    <h2>音景</h2>
+    <canvas id="yilu-spectrum" width="180" height="60" aria-label="实时音频频谱"></canvas>
+    <h2>对话</h2>
+    <input id="yilu-talk-q" placeholder="选中字灵后对话">
+    <button class="btn" id="btn-talk">发问</button>
+    <div id="yilu-talk-a" style="font-size:12px;color:var(--text-dim);line-height:1.6;margin-top:6px;"></div>
+  </aside>
+</div>
+
+<script data-module="core">
+// ============================================================
+// 音律字灵 Yinlu —— 核心引擎（纯逻辑 · 零 DOM · 零 AudioContext · 零 Math.random）
+// ============================================================
+// fork 自 字灵 ziling_core.js（61/61 单测通过的成熟引擎），**全部机制原样保留**：
+//   三级涌现：字灵 glyph → 词灵 ci → 典灵 dian
+//   五行相生相克（GEN/OVE/elementAffinity）
+//   因缘三档分级引力（idiomBond：ci > half > glyph）
+//   语义优先级（pairSemantics：结词 > 因缘 > 反义 > 同部首 > 五行）
+//   长程引力力场（applyFields + BOND_REACH）
+//   碰撞能量交换（exchangeEnergy：生/克/同/反义）
+//   成语文明级效果（applyIdiomEffect）与盛世乱世里程碑（civMilestone）
+//   时代更迭（tickEra + ERA_CHAIN）、编年史（recordEvent）
+//   mulberry32 确定性随机（同种子完全可复现）
+//   存档（snapshotWorld / restoreWorld）
+//
+// 音律增量（本项目新增，共 6 项）：
+//   1. 导出名 YiluCore；模块内顶层私有符号统一 yl_ 前缀，且**整个模块包进一个 IIFE**
+//      —— 浏览器把多个模块内联进同一 HTML 的多个 classic script 时共享全局词法环境，
+//      顶层重名 const 会直接 SyntaxError（字灵项目踩过的致命坑），双保险彻底规避。
+//   2. 五行 ↔ 五声：木→角 火→徵 土→宫 金→商 水→羽；并派生音名 C D E G A
+//      与十二平均律频率（A4=440），音频层零计算直接取用。
+//   3. _fx 视觉/音频事件队列统一化：每个事件必带 element/note/pitch/freq；
+//      combine 带 word，idiom 带 word+chars+motif，era 带 era，类型至少
+//      spawn / combine / idiom / kill / era / glow / clash。
+//   4. 单位生成时携带 note 字段（=ELEMENT_NOTES[element]），渲染层显示五声标签。
+//   5. tryIdiom 额外生成 motif：按成语四字的五行顺序映射四音序列，
+//      挂到 _fx 事件与典灵上，供音频层琶音播放。
+//   6. tickEra 时代更迭时向 _fx 推 era 事件并携带新 era 名（含该时代五声）。
+//
+// 附加：时代链按五行相生环排布（甲骨土→金文金→小篆水→隶书木→楷书火→(火生土)简体土），
+//       使"改朝换代"在音频上是一段循环相生的旋律，非凭空设定。
+// ============================================================
+
+(function () {
+  'use strict';
+
+  // ---------- 工具 ----------
+
+  /** 确定性伪随机（与 ziling_core / destiny_core 同一实现，同种子可复现） */
+  function yl_mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function yl_clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function yl_randRange(rng, lo, hi) { return lo + rng() * (hi - lo); }
+  function yl_pick(rng, arr) { return arr[Math.floor(rng() * arr.length) % arr.length]; }
+  function yl_distance(a, b) { return Math.hypot(b.x - a.x, b.y - a.y); }
+  function yl_distanceTo(u, x, y) { return Math.hypot(x - u.x, y - u.y); }
+
+  // ---------- 五行 ----------
+
+  const yl_ELEMENTS = ['water', 'fire', 'wood', 'metal', 'earth'];
+  const yl_ELEMENT_NAMES = { water: '水', fire: '火', wood: '木', metal: '金', earth: '土' };
+
+  // 相生：木生火、火生土、土生金、金生水、水生木
+  const yl_GEN = { wood: 'fire', fire: 'earth', earth: 'metal', metal: 'water', water: 'wood' };
+  // 相克：木克土、土克水、水克火、火克金、金克木
+  const yl_OVE = { wood: 'earth', earth: 'water', water: 'fire', fire: 'metal', metal: 'wood' };
+
+  /**
+   * 两个五行的关系（双向判定，五行本身没有方向）
+   * @returns {{kind:'same'|'gen'|'ove'|'neutral', force:number}}
+   */
+  function yl_elementAffinity(e1, e2) {
+    if (!e1 || !e2) return { kind: 'neutral', force: 0 };
+    if (e1 === e2) return { kind: 'same', force: 0.05 };
+    if (yl_GEN[e1] === e2 || yl_GEN[e2] === e1) return { kind: 'gen', force: 0.12 };
+    if (yl_OVE[e1] === e2 || yl_OVE[e2] === e1) return { kind: 'ove', force: 0.16 };
+    return { kind: 'neutral', force: 0 };
+  }
+
+  // ---------- 五声（音律核心）----------
+  // 五行配五声（《黄帝akarta》《史记·乐书》通行的对应）：
+  //   木—角(jué)  火—徵(zhǐ)  土—宫(gōng)  金—商(shāng)  水—羽(yǔ)
+  // 五声即中国五声音阶，缺半音，任意两音相叠皆和谐 → 天然适合"涌现式配乐"。
+
+  const yl_ELEMENT_NOTES = { wood: '角', fire: '徵', earth: '宫', metal: '商', water: '羽' };
+
+  // 反向：五声 → 五行
+  const yl_NOTE_ELEMENTS = { '角': 'wood', '徵': 'fire', '宫': 'earth', '商': 'metal', '羽': 'water' };
+
+  // 五声 → 音名（以宫为 do，即 C 宫调式）
+  const yl_NOTE_PITCHES = { '宫': 'C', '商': 'D', '角': 'E', '徵': 'G', '羽': 'A' };
+
+  // 五声的标准音序（宫商角徵羽 = do re mi sol la）
+  const yl_NOTE_ORDER = ['宫', '商', '角', '徵', '羽'];
+
+  // 音名 → 距中央 C 的半音数（用于算频率）
+  const yl_NOTE_SEMITONES = { '宫': 0, '商': 2, '角': 4, '徵': 7, '羽': 9 };
+
+  // 基准八度（宫 = C4 = 中央 C）
+  const yl_OCTAVE_BASE = 4;
+
+  // 五行 → 音名（派生，直接给音频层用）
+  const yl_ELEMENT_PITCHES = Object.create(null);
+  for (const yl_e of yl_ELEMENTS) yl_ELEMENT_PITCHES[yl_e] = yl_NOTE_PITCHES[yl_ELEMENT_NOTES[yl_e]];
+
+  // 五行 → 基准频率（派生缓存）
+  const yl_ELEMENT_FREQS = Object.create(null);
+
+  /** 五行 → 五声（未知五行归土＝宫，保证永不为 undefined） */
+  function yl_noteForElement(element) {
+    return yl_ELEMENT_NOTES[element] || '宫';
+  }
+
+  /** 五声 → 五行（容错：接受全角/异体「徴」写法） */
+  function yl_elementForNote(note) {
+    if (!note) return 'earth';
+    if (yl_NOTE_ELEMENTS[note]) return yl_NOTE_ELEMENTS[note];
+    if (note === '徴') return 'fire'; // 常见误写（徵 的简化形）
+    return 'earth';
+  }
+
+  /** 五声 → 音名 */
+  function yl_pitchForNote(note) {
+    return yl_NOTE_PITCHES[note] || 'C';
+  }
+
+  /** 五行 → 音名 */
+  function yl_pitchForElement(element) {
+    return yl_pitchForNote(yl_noteForElement(element));
+  }
+
+  /** 五声 → 频率（十二平均律，A4=440Hz；octave 缺省取基准八度） */
+  function yl_freqForNote(note, octave) {
+    const semi = yl_NOTE_SEMITONES[note] === undefined ? 0 : yl_NOTE_SEMITONES[note];
+    const oct = (octave === undefined || octave === null) ? yl_OCTAVE_BASE : octave;
+    const midi = (oct + 1) * 12 + semi; // 宫=C：oct 4 → midi 60
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  /** 五行 → 频率 */
+  function yl_freqForElement(element, octave) {
+    return yl_freqForNote(yl_noteForElement(element), octave);
+  }
+
+  /**
+   * 以某五行为主音的五声调式（音阶循环），供音频层定"调"。
+   * 例：modeFromElement('wood') → 角调式 ['角','徵','羽','宫','商']
+   */
+  function yl_modeFromElement(element) {
+    const start = yl_NOTE_ORDER.indexOf(yl_noteForElement(element));
+    const out = [];
+    for (let i = 0; i < yl_NOTE_ORDER.length; i++) {
+      out.push(yl_NOTE_ORDER[(start + i) % yl_NOTE_ORDER.length]);
+    }
+    return out;
+  }
+
+  /**
+   * 两音是否和谐（五声音阶内除同度外皆协和，此处给出可用的相对判定）
+   * @returns {{ok:boolean, semitones:number, name:string}}
+   */
+  function yl_interval(noteA, noteB) {
+    const sa = yl_NOTE_SEMITONES[noteA] === undefined ? 0 : yl_NOTE_SEMITONES[noteA];
+    const sb = yl_NOTE_SEMITONES[noteB] === undefined ? 0 : yl_NOTE_SEMITONES[noteB];
+    let d = Math.abs(sa - sb) % 12;
+    if (d > 6) d = 12 - d;
+    const names = { 0: '同度', 2: '大二度', 4: '大三度', 5: '纯四度', 7: '纯五度', 9: '大六度' };
+    return { ok: true, semitones: d, name: names[d] || ('音程' + d) };
+  }
+
+  // ---------- 字库 ----------
+  // 格式：字 → [五行, 部首, 笔画]
+  const yl_GLYPH_DB = {
+    // 水
+    '水': ['water', '水', 4], '江': ['water', '氵', 6], '河': ['water', '氵', 8],
+    '湖': ['water', '氵', 12], '海': ['water', '氵', 10], '波': ['water', '氵', 8],
+    '浪': ['water', '氵', 10], '流': ['water', '氵', 10], '泉': ['water', '氵', 9],
+    '清': ['water', '氵', 11], '澜': ['water', '氵', 15], '浇': ['water', '氵', 9],
+    '油': ['water', '氵', 8], '满': ['water', '氵', 13], '舟': ['water', '舟', 6],
+    '雨': ['water', '雨', 8], '云': ['water', '云', 4], '冰': ['water', '氵', 6],
+    // 火
+    '火': ['fire', '火', 4], '炎': ['fire', '火', 8], '烧': ['fire', '火', 10],
+    '燃': ['fire', '火', 16], '灯': ['fire', '火', 6], '光': ['fire', '儿', 6],
+    '日': ['fire', '日', 4], '星': ['fire', '日', 9], '灿': ['fire', '火', 7],
+    '烬': ['fire', '火', 8], '热': ['fire', '火', 10], '燎': ['fire', '火', 16],
+    '明': ['fire', '日', 8], '暗': ['fire', '日', 13],
+    // 木
+    '木': ['wood', '木', 4], '林': ['wood', '木', 8], '森': ['wood', '木', 12],
+    '树': ['wood', '木', 9], '枝': ['wood', '木', 8], '叶': ['wood', '艹', 5],
+    '花': ['wood', '艹', 7], '草': ['wood', '艹', 9], '竹': ['wood', '竹', 6],
+    '松': ['wood', '木', 8], '柏': ['wood', '木', 9], '梅': ['wood', '木', 11],
+    '柳': ['wood', '木', 9], '果': ['wood', '木', 8], '秀': ['wood', '禾', 7],
+    '风': ['wood', '风', 4],
+    // 金
+    '金': ['metal', '金', 8], '银': ['metal', '钅', 11], '铜': ['metal', '钅', 11],
+    '铁': ['metal', '钅', 10], '锋': ['metal', '钅', 12], '刃': ['metal', '刀', 3],
+    '玉': ['metal', '玉', 5],
+    // 土
+    '土': ['earth', '土', 3], '石': ['earth', '石', 5], '山': ['earth', '山', 3],
+    '岩': ['earth', '石', 8], '城': ['earth', '土', 9], '田': ['earth', '土', 5],
+    '沙': ['earth', '氵', 7], '尘': ['earth', '土', 6], '原': ['earth', '厂', 10],
+    '天': ['earth', '大', 4], '空': ['earth', '穴', 8],
+    // 抽象字（无五行倾向，计入土）
+    '大': ['earth', '大', 3], '小': ['earth', '小', 3], '多': ['earth', '夕', 6],
+    '少': ['earth', '小', 4], '生': ['earth', '生', 5], '死': ['earth', '歹', 6],
+    '爱': ['earth', '爫', 10], '恨': ['earth', '忄', 9], '上': ['earth', '一', 3],
+    '下': ['earth', '一', 3], '左': ['earth', '工', 5], '右': ['earth', '口', 5],
+    '高': ['earth', '高', 10], '低': ['earth', '亻', 7], '远': ['earth', '辶', 7],
+    '近': ['earth', '辶', 7], '不': ['earth', '一', 4], '已': ['earth', '己', 3],
+    '成': ['earth', '戈', 6], '容': ['earth', '宀', 10], '堂': ['earth', '土', 11],
+  };
+
+  // 未收录字的粗略五行推断（只处理单字，够用）
+  const yl_ELEMENT_HINTS = {
+    '水': 'water', '氵': 'water', '雨': 'water', '冰': 'water',
+    '火': 'fire', '灬': 'fire', '日': 'fire', '光': 'fire',
+    '木': 'wood', '艹': 'wood', '竹': 'wood', '禾': 'wood',
+    '金': 'metal', '钅': 'metal', '玉': 'metal', '刀': 'metal',
+  };
+
+  /**
+   * 查询/推断一个字的基本属性
+   * @returns {{ch:string, element:string, radical:string, strokes:number, note:string, known:boolean}}
+   */
+  function yl_glyphInfo(ch) {
+    const row = yl_GLYPH_DB[ch];
+    if (row) {
+      return { ch, element: row[0], radical: row[1], strokes: row[2], note: yl_noteForElement(row[0]), known: true };
+    }
+    let element = 'earth';
+    for (const k in yl_ELEMENT_HINTS) if (ch.indexOf(k) >= 0) { element = yl_ELEMENT_HINTS[k]; break; }
+    // 笔画：未收录字按码位估算，保证确定性且落在 4~15
+    const strokes = 4 + (ch.charCodeAt(0) % 12);
+    return { ch, element, radical: ch, strokes, note: yl_noteForElement(element), known: false };
+  }
+
+  // 预填五行基准频率缓存
+  for (const yl_e of yl_ELEMENTS) yl_ELEMENT_FREQS[yl_e] = yl_freqForElement(yl_e, yl_OCTAVE_BASE);
+
+  // ---------- 词表 ----------
+  // kind: 'word' 双字词（可结字）  'idiom' 四字成语（触发文明级事件）
+
+  const yl_WORDS = [
+    { word: '火山', kind: 'word', element: 'fire', meaning: '地火喷涌' },
+    { word: '光明', kind: 'word', element: 'fire', meaning: '日月同辉' },
+    { word: '山河', kind: 'word', element: 'earth', meaning: '大地与江河' },
+    { word: '金石', kind: 'word', element: 'metal', meaning: '坚硬的盟约' },
+    { word: '水土', kind: 'word', element: 'earth', meaning: '一方水土' },
+    { word: '星火', kind: 'word', element: 'fire', meaning: '微光初燃' },
+    { word: '江海', kind: 'word', element: 'water', meaning: '百川归海' },
+    { word: '森林', kind: 'word', element: 'wood', meaning: '万木葱茏' },
+    { word: '江湖', kind: 'word', element: 'water', meaning: '人间的远水' },
+    { word: '风雨', kind: 'word', element: 'water', meaning: '天象无常' },
+    { word: '灯火', kind: 'word', element: 'fire', meaning: '人间夜明' },
+    { word: '竹林', kind: 'word', element: 'wood', meaning: '清幽之地' },
+    { word: '大地', kind: 'word', element: 'earth', meaning: '承载万物' },
+    { word: '天空', kind: 'word', element: 'earth', meaning: '无垠之上' },
+    { word: '燎原', kind: 'word', element: 'fire', meaning: '烧遍原野' },
+    { word: '不容', kind: 'word', element: 'earth', meaning: '彼此相斥' },
+  ];
+
+  // effect: 元素能量增减 + 文明指标增减 + 事件文案
+  const yl_IDIOMS = [
+    {
+      word: '星火燎原', kind: 'idiom', element: 'fire',
+      meaning: '一点星火，可烧遍原野',
+      effect: { fire: 28, wood: -18, civ: { vitality: +12, order: -6 }, event: '野火燎原，火灵大盛' },
+    },
+    {
+      word: '山清水秀', kind: 'idiom', element: 'earth',
+      meaning: '山水明净，万物安宁',
+      effect: { water: +14, wood: +14, civ: { harmony: +12 }, event: '山水清秀，万灵安宁' },
+    },
+    {
+      word: '金玉满堂', kind: 'idiom', element: 'metal',
+      meaning: '器道大兴，珍宝盈室',
+      effect: { metal: +22, civ: { order: +10, wisdom: +6 }, event: '金玉满堂，器道大兴' },
+    },
+    {
+      word: '水火不容', kind: 'idiom', element: 'water',
+      meaning: '两族相克，永不相融',
+      effect: { water: -12, fire: -12, civ: { harmony: -14, vitality: +4 }, event: '水火不容，两族交恶' },
+    },
+    {
+      word: '木已成舟', kind: 'idiom', element: 'wood',
+      meaning: '大势既定，不可逆转',
+      effect: { wood: +10, civ: { order: +12 }, event: '木已成舟，大势既定' },
+    },
+    {
+      word: '火上浇油', kind: 'idiom', element: 'fire',
+      meaning: '烈焰滔天，势不可挡',
+      effect: { fire: +34, water: -10, civ: { harmony: -10, vitality: +16 }, event: '火上浇油，烈焰滔天' },
+    },
+  ];
+
+  // 反义对（双向）
+  const yl_ANTONYM_PAIRS = [
+    ['大', '小'], ['生', '死'], ['爱', '恨'], ['光', '暗'], ['热', '冷'],
+    ['上', '下'], ['左', '右'], ['高', '低'], ['多', '少'], ['远', '近'],
+    ['明', '暗'],
+  ];
+
+  // ---------- 派生索引（只读，构建一次） ----------
+
+  const yl_WORD_BY_TEXT = Object.create(null);
+  for (const yl_w of yl_WORDS) yl_WORD_BY_TEXT[yl_w.word] = yl_w;
+  const yl_IDIOM_BY_TEXT = Object.create(null);
+  for (const yl_x of yl_IDIOMS) yl_IDIOM_BY_TEXT[yl_x.word] = yl_x;
+  // 成语用到的字（做候选过滤，避免每帧全表扫描）
+  const yl_IDIOM_CHARS = new Set();
+  for (const yl_x of yl_IDIOMS) for (const yl_c of yl_x.word) yl_IDIOM_CHARS.add(yl_c);
+  // 反义查询表
+  const yl_ANTONYM_OF = Object.create(null);
+  for (const yl_p of yl_ANTONYM_PAIRS) { yl_ANTONYM_OF[yl_p[0]] = yl_p[1]; yl_ANTONYM_OF[yl_p[1]] = yl_p[0]; }
+
+  // 成语 motif 缓存（词条固定，只算一次）
+  const yl_MOTIF_CACHE = Object.create(null);
+
+  // ---------- 语义判定 ----------
+
+  /**
+   * 两个单位能否结词（双向匹配，只认双字词）
+   * @returns {object|null} 词条
+   */
+  function yl_wordFor(t1, t2) {
+    const w = yl_WORD_BY_TEXT[t1 + t2] || yl_WORD_BY_TEXT[t2 + t1];
+    return w && w.kind === 'word' ? w : null;
+  }
+
+  function yl_isAntonym(t1, t2) {
+    return yl_ANTONYM_OF[t1] === t2;
+  }
+
+  /** 单位文本 */
+  function yl_textOf(u) { return u.kind === 'glyph' ? u.ch : u.text; }
+
+  /**
+   * 「因缘」：两个单位同属一条成语，且**按当前拆法真能拼成该成语** → 产生吸引。
+   * 这是三级涌现的驱动力：没有它，典灵只能靠随机撞见。
+   *
+   * 三档（tier 决定引力强度）：
+   *   ci    —— 两词灵恰好二分整条成语（星火 + 燎原 = 星火燎原）→ 最强
+   *   half  —— 一词灵一字灵，字落在成语的另一半里（星火 + 燎）→ 次之
+   *   glyph —— 两个单字同属一条成语（星 + 燎）→ 聚簇引力，最弱
+   * @returns {{entry:object, bond:string, tier:string}|null}
+   */
+  function yl_idiomBond(a, b) {
+    const ta = yl_textOf(a), tb = yl_textOf(b);
+    if (ta === tb) return null;
+    for (const entry of yl_IDIOMS) {
+      const w = entry.word;
+      if (w.length !== 4) continue;
+
+      // ci：两词灵精确二分
+      if (ta.length === 2 && tb.length === 2 && (ta + tb === w || tb + ta === w)) {
+        return { entry, bond: w, tier: 'ci' };
+      }
+      // glyph：两个单字同属一成语，且**在成语中不相邻**
+      //   相邻字对（星/火、燎/原）本身就是结词对，或（水/火）本身携带五行/反义语义，
+      //   必须让位给结词与相克，否则因缘会遮蔽基础语义。
+      //   非相邻字对（星/燎、火/原）才是纯聚簇引力，把四字拽成一团。
+      if (ta.length === 1 && tb.length === 1) {
+        const ia = w.indexOf(ta), ib = w.indexOf(tb);
+        if (ia >= 0 && ib >= 0 && Math.abs(ia - ib) >= 2) {
+          return { entry, bond: w, tier: 'glyph' };
+        }
+        continue;
+      }
+      // half：词灵 + 单字，且单字在成语剩余的一半里
+      if (ta.length + tb.length === 3) {
+        const ci = ta.length === 2 ? ta : tb;
+        const g = ta.length === 2 ? tb : ta;
+        const at = w.indexOf(ci);
+        if (at < 0) continue;
+        const rest = w.slice(0, at) + w.slice(at + 2);
+        if (rest.indexOf(g) >= 0) return { entry, bond: w, tier: 'half' };
+      }
+    }
+    return null;
+  }
+
+  // 因缘引力强度：能直接成典的最强，纯聚簇的最弱
+  const yl_BOND_FORCE = { ci: 0.40, half: 0.28, glyph: 0.20 };
+
+  /**
+   * 两单位之间的语义关系与力（纯函数，优先级固定）
+   * 优先级：结词（即时反应）> 因缘（同成语长程引力）> 反义 > 同部首 > 五行
+   * @returns {{kind:string, force:number, word?:object}}
+   */
+  function yl_pairSemantics(a, b) {
+    const ta = a.text, tb = b.text;
+    // 结词是近距离即时行为，优先于一切
+    const w = yl_wordFor(ta, tb);
+    if (w) return { kind: 'word', force: 0.30, word: w };
+    // 因缘：能拼成整条成语 → 分级引力，驱动三级涌现
+    const bond = yl_idiomBond(a, b);
+    if (bond) return { kind: 'bond', force: yl_BOND_FORCE[bond.tier], bond: bond.bond, tier: bond.tier };
+    if (yl_isAntonym(ta, tb)) return { kind: 'antonym', force: 0.34 };
+    if (a.radical && a.radical === b.radical) return { kind: 'kin', force: 0.10 };
+    const e = yl_elementAffinity(a.element, b.element);
+    return { kind: e.kind, force: e.force };
+  }
+
+  // ---------- 音律 motif ----------
+
+  /**
+   * 【音律增量 5】成语 → 四音序列（motif）
+   * 按成语四字的五行顺序映射五声：星火燎原 → 火/火/火/土 → 徵/徵/徵/宫
+   * @param {object|string} entryOrText 成语词条或成语文本
+   * @returns {{word:string, chars:string[], elements:string[], notes:string[], pitches:string[], freqs:number[]}|null}
+   */
+  function yl_buildMotif(entryOrText) {
+    const entry = typeof entryOrText === 'string' ? yl_IDIOM_BY_TEXT[entryOrText] : entryOrText;
+    if (!entry) return null;
+    const word = entry.word;
+    if (typeof word !== 'string' || !word) return null;
+    if (entry.kind === 'idiom' && yl_MOTIF_CACHE[word]) return yl_MOTIF_CACHE[word];
+
+    const chars = Array.from(word);
+    const elements = [], notes = [], pitches = [], freqs = [];
+    for (const ch of chars) {
+      const el = yl_glyphInfo(ch).element;
+      const nt = yl_noteForElement(el);
+      elements.push(el); notes.push(nt); pitches.push(yl_pitchForNote(nt));
+      freqs.push(yl_freqForNote(nt, yl_OCTAVE_BASE));
+    }
+    const motif = {
+      word, chars, elements, notes, pitches, freqs,
+      // 主音：成语自身五行所对应的声（词条没有 element 时退回首字五行）
+      tonic: yl_noteForElement(entry.element || elements[0]),
+      element: entry.element || elements[0],
+    };
+    if (entry.kind === 'idiom') yl_MOTIF_CACHE[word] = motif;
+    return motif;
+  }
+
+  /** 一组单位的音序（渲染/音频层可直接按 x 排序取旋律线） */
+  function yl_notesOfUnits(units) {
+    const out = [];
+    for (const u of (units || [])) {
+      const n = u.note || yl_noteForElement(u.element);
+      out.push({ id: u.id, text: u.text, element: u.element, note: n, pitch: yl_pitchForNote(n), freq: yl_freqForNote(n, yl_OCTAVE_BASE) });
+    }
+    return out;
+  }
+
+  // ---------- 单位工厂 ----------
+
+  function yl_nextId(world, prefix) {
+    world.uid = (world.uid || 0) + 1;
+    return prefix + world.uid;
+  }
+
+  function yl_rollPersonality(rng) {
+    return {
+      optimism: rng(), aggression: rng(), curiosity: rng(),
+      sociability: rng(), stability: rng(),
+    };
+  }
+
+  /** 两个人格取均值（结词/成典时继承父母，不额外消耗随机流） */
+  function yl_blendPersonality(a, b) {
+    if (!a) return b ? Object.assign({}, b) : yl_rollPersonality(yl_mulberry32(0));
+    if (!b) return Object.assign({}, a);
+    return {
+      optimism: (a.optimism + b.optimism) / 2,
+      aggression: (a.aggression + b.aggression) / 2,
+      curiosity: (a.curiosity + b.curiosity) / 2,
+      sociability: (a.sociability + b.sociability) / 2,
+      stability: (a.stability + b.stability) / 2,
+    };
+  }
+
+  /**
+   * 生成一个字灵
+   * 【音律增量 4】note = ELEMENT_NOTES[element]，渲染层直接显示五声标签
+   */
+  function yl_createGlyph(world, ch, x, y, opts) {
+    opts = opts || {};
+    const info = yl_glyphInfo(ch);
+    const element = opts.element || info.element;
+    const g = {
+      id: yl_nextId(world, 'g'),
+      kind: 'glyph',
+      text: ch, ch,
+      element,
+      radical: info.radical,
+      strokes: info.strokes,
+      note: yl_noteForElement(element),
+      x, y,
+      vx: opts.vx !== undefined ? opts.vx : yl_randRange(world.rng, -0.4, 0.4),
+      vy: opts.vy !== undefined ? opts.vy : yl_randRange(world.rng, -0.4, 0.4),
+      r: 16 + info.strokes * 0.7,
+      mass: 1 + info.strokes / 10,
+      energy: opts.energy !== undefined ? opts.energy : 100,
+      age: 0,
+      cooldown: 0,
+      alive: true,
+      bornEra: world.era,
+      personality: opts.personality || yl_rollPersonality(world.rng),
+      selected: false,
+      lastDecision: null,
+      lastNote: null,
+    };
+    return g;
+  }
+
+  function yl_spawnGlyph(world, ch, x, y, opts) {
+    const g = yl_createGlyph(world, ch, x, y, opts);
+    world.glyphs.push(g);
+    world.stats.born++;
+    yl_pushFx(world, { t: 'spawn', x: g.x, y: g.y, ch: g.ch, unit: g, element: g.element });
+    return g;
+  }
+
+  /**
+   * 生成一个词灵（由两个字灵合成）
+   * 【音律增量 4】同样带 note；补齐共享契约要求的 ch/radical/strokes/cooldown/personality
+   */
+  function yl_createCilin(world, entry, a, b) {
+    const id = yl_nextId(world, 'c');
+    const element = entry.element || a.element;
+    return {
+      id,
+      kind: 'ci',
+      text: entry.word, word: entry.word,
+      chars: [a.ch, b.ch],
+      ch: a.ch,
+      element,
+      radical: a.radical,
+      strokes: (a.strokes || 0) + (b.strokes || 0),
+      note: yl_noteForElement(element),
+      meaning: entry.meaning || '',
+      x: (a.x + b.x) / 2,
+      y: (a.y + b.y) / 2,
+      vx: (a.vx + b.vx) / 2,
+      vy: (a.vy + b.vy) / 2,
+      r: 22 + Math.min(20, (a.strokes + b.strokes) * 0.8),
+      mass: a.mass + b.mass,
+      energy: Math.min(200, (a.energy + b.energy) * 0.5 + 18),
+      age: 0,
+      cooldown: 0,
+      alive: true,
+      bornEra: world.era,
+      stability: 1,
+      parts: [a.id, b.id],
+      parents: [a.personality, b.personality],
+      personality: yl_blendPersonality(a.personality, b.personality),
+      // 词灵的两音动机：其二字各自主音
+      motif: { word: entry.word, chars: [a.ch, b.ch], elements: [a.element, b.element], notes: [a.note, b.note] },
+      selected: false,
+      lastDecision: null,
+      lastNote: null,
+    };
+  }
+
+  /**
+   * 生成一个典灵（成语）
+   * 【音律增量 5】直接挂上 motif（四字五行 → 四音）
+   */
+  function yl_createDianling(world, entry, units) {
+    const cx = units.reduce((s, u) => s + u.x, 0) / units.length;
+    const cy = units.reduce((s, u) => s + u.y, 0) / units.length;
+    const element = entry.element;
+    let personality = null;
+    for (const u of units) personality = personality ? yl_blendPersonality(personality, u.personality) : (u.personality ? Object.assign({}, u.personality) : null);
+    return {
+      id: yl_nextId(world, 'd'),
+      kind: 'dian',
+      text: entry.word, word: entry.word,
+      chars: Array.from(entry.word),
+      element,
+      radical: units[0] ? units[0].radical : entry.word.charAt(0),
+      strokes: units.reduce((s, u) => s + (u.strokes || 0), 0),
+      note: yl_noteForElement(element),
+      meaning: entry.meaning || '',
+      x: cx, y: cy, vx: 0, vy: 0,
+      r: 44,
+      mass: units.reduce((s, u) => s + u.mass, 0) * 2,
+      energy: 200,
+      age: 0,
+      cooldown: 0,
+      alive: true,
+      bornEra: world.era,
+      parts: units.map(u => u.id),
+      personality: personality || yl_rollPersonality(world.rng),
+      motif: yl_buildMotif(entry),
+      selected: false,
+      lastDecision: null,
+      lastNote: null,
+    };
+  }
+
+  // ---------- L2：结字（字灵 → 词灵） ----------
+
+  const yl_COMBINE_PAD = 6;     // 允许的额外间距
+  const yl_COMBINE_ENERGY = 18; // 结字所需最低能量
+
+  /**
+   * 尝试把两个字灵结成词灵。
+   * 成功时 a/b 标记死亡、词灵入 world.cilins，并记录事件。
+   * 纯副作用集中在传入的 world 上，便于测试。
+   * @returns {object|null} 新词灵
+   */
+  function yl_combineGlyphs(world, a, b) {
+    if (!a || !b || a === b) return null;
+    if (a.kind !== 'glyph' || b.kind !== 'glyph') return null;
+    if (!a.alive || !b.alive) return null;
+    if (a.cooldown > 0 || b.cooldown > 0) return null;
+
+    const entry = yl_wordFor(a.ch, b.ch);
+    if (!entry) return null;
+    if (a.energy < yl_COMBINE_ENERGY || b.energy < yl_COMBINE_ENERGY) return null;
+    if (yl_distance(a, b) > a.r + b.r + yl_COMBINE_PAD) return null;
+
+    const cilin = yl_createCilin(world, entry, a, b);
+    a.alive = false;
+    b.alive = false;
+    world.cilins.push(cilin);
+    world.stats.combined++;
+    recordEvent(world, 'combine', `「${a.ch}」「${b.ch}」结为词灵「${entry.word}」`, [cilin.id, a.id, b.id],
+      { element: cilin.element, note: cilin.note, word: cilin.word });
+    // 【音律增量 3】combine 事件必带 word + element（两音和声，音频层可播双音）
+    yl_pushFx(world, {
+      t: 'combine', x: cilin.x, y: cilin.y, unit: cilin,
+      word: cilin.word, element: cilin.element,
+      pair: [a.ch, b.ch], notes: [a.note, b.note],
+    });
+    return cilin;
+  }
+
+  function yl_tryCombineAll(world) {
+    const gs = world.glyphs.filter(g => g.alive);
+    for (let i = 0; i < gs.length; i++) {
+      const a = gs[i];
+      if (!a.alive) continue;
+      for (let j = i + 1; j < gs.length; j++) {
+        const b = gs[j];
+        if (!b.alive) continue;
+        if (yl_combineGlyphs(world, a, b)) break; // a 已被消耗，换下一个
+      }
+    }
+  }
+
+  // ---------- L3：成语（→ 典灵 + 文明级事件） ----------
+
+  const yl_IDIOM_RADIUS = 90; // 触发成语的最大跨度
+
+  /**
+   * 碰撞时的五行能量交换：
+   *   相生 → 生者耗元气滋养所生者（木生火：木损火益）
+   *   相克 → 克者夺所克者元气
+   *   同五行 → 互益（取环境之精）
+   *   反义 → 两败俱伤（对撞事件）
+   * 返回本次交换摘要，便于测试与事件文案。
+   */
+  function yl_exchangeEnergy(a, b) {
+    const s = yl_pairSemantics(a, b);
+    let ga = 0, gb = 0, kind = s.kind;
+    if (s.kind === 'gen') {
+      if (yl_GEN[a.element] === b.element) { ga = -1.5; gb = +2.5; }
+      else { ga = +2.5; gb = -1.5; }
+    } else if (s.kind === 'ove') {
+      if (yl_OVE[a.element] === b.element) { ga = +2.0; gb = -2.0; }
+      else { ga = -2.0; gb = +2.0; }
+    } else if (s.kind === 'same') {
+      ga = gb = +0.8;
+    } else if (s.kind === 'antonym') {
+      ga = gb = -3.0;
+      kind = 'clash';
+    } else if (s.kind === 'word') {
+      ga = gb = +1.0;   // 有缘字彼此滋养，鼓励结词
+      kind = 'kinship';
+    }
+    if (ga || gb) {
+      a.energy = yl_clamp(a.energy + ga, 0, 200);
+      b.energy = yl_clamp(b.energy + gb, 0, 200);
+    }
+    return { kind, ga, gb };
+  }
+
+  /** 全排列（≤4 个元素，24 种） */
+  function yl_permutations(arr) {
+    if (arr.length <= 1) return [arr.slice()];
+    const out = [];
+    for (let i = 0; i < arr.length; i++) {
+      const rest = arr.slice(0, i).concat(arr.slice(i + 1));
+      for (const p of yl_permutations(rest)) out.push([arr[i]].concat(p));
+    }
+    return out;
+  }
+
+  /**
+   * 给定若干单位（字灵或词灵），判断它们能否按某种顺序拼成成语。
+   * @returns {object|null} 成语词条
+   */
+  function yl_matchIdiom(units) {
+    if (!units || units.length < 2 || units.length > 4) return null;
+    const texts = units.map(yl_textOf);
+    for (const p of yl_permutations(texts)) {
+      const entry = yl_IDIOM_BY_TEXT[p.join('')];
+      if (entry) return entry;
+    }
+    return null;
+  }
+
+  /**
+   * 在世界里寻找一个可触发的成语组合。
+   * 两种路径：
+   *   A. 两个词灵合成（星火 + 燎原 → 星火燎原）
+   *   B. 四个字灵聚簇（星 + 火 + 燎 + 原）
+   * @returns {{units:object[], entry:object}|null}
+   */
+  function yl_findIdiomCandidate(world, radius) {
+    radius = radius || yl_IDIOM_RADIUS;
+    const units = yl_allUnits(world);
+
+    // A. 词灵 + 词灵
+    const cis = units.filter(u => u.kind === 'ci');
+    for (let i = 0; i < cis.length; i++) {
+      for (let j = i + 1; j < cis.length; j++) {
+        if (yl_distance(cis[i], cis[j]) > radius) continue;
+        const entry = yl_matchIdiom([cis[i], cis[j]]);
+        if (entry) return { units: [cis[i], cis[j]], entry };
+      }
+    }
+
+    // B. 四个字灵：按成语逐字取最近的一个，再校验整体跨度
+    for (const entry of yl_IDIOMS) {
+      const chars = Array.from(entry.word);
+      const pool = units.filter(u => u.kind === 'glyph' && chars.indexOf(u.ch) >= 0);
+      if (pool.length < chars.length) continue;
+
+      const cx = pool.reduce((s, u) => s + u.x, 0) / pool.length;
+      const cy = pool.reduce((s, u) => s + u.y, 0) / pool.length;
+
+      const chosen = [];
+      let ok = true;
+      for (const ch of chars) {
+        const cands = pool
+          .filter(u => u.ch === ch && chosen.indexOf(u) < 0)
+          .sort((p, q) => yl_distanceTo(p, cx, cy) - yl_distanceTo(q, cx, cy) || (p.id < q.id ? -1 : 1));
+        if (!cands.length) { ok = false; break; }
+        chosen.push(cands[0]);
+      }
+      if (!ok) continue;
+
+      let maxD = 0;
+      for (let i = 0; i < chosen.length; i++) {
+        for (let j = i + 1; j < chosen.length; j++) {
+          maxD = Math.max(maxD, yl_distance(chosen[i], chosen[j]));
+        }
+      }
+      if (maxD <= radius) return { units: chosen, entry };
+    }
+    return null;
+  }
+
+  /**
+   * 把成语的文明级效果施加到世界上（纯函数式副作用，全部落在 world 上）
+   * @returns {{changed:string[], civ:object, event:string, meaning:string}}
+   */
+  function yl_applyIdiomEffect(world, entry) {
+    const eff = entry.effect || {};
+    const changed = [];
+    for (const u of yl_allUnits(world)) {
+      const delta = eff[u.element] || 0;
+      if (!delta) continue;
+      u.energy = yl_clamp(u.energy + delta, 0, 200);
+      changed.push(u.id);
+    }
+    const civ = {};
+    if (eff.civ) {
+      for (const k in eff.civ) {
+        const before = world.civ[k];
+        world.civ[k] = yl_clamp(world.civ[k] + eff.civ[k], 0, 100);
+        civ[k] = world.civ[k] - before;
+      }
+    }
+    // 修字灵版遗留：tryIdiom 曾读 eff.event（applyIdiomEffect 未返回）→ 编年史文案恒为 undefined
+    return { changed, civ, event: eff.event || '', meaning: entry.meaning || '' };
+  }
+
+  /**
+   * 尝试触发一个典灵。成功时消耗组成单位，返回典灵。
+   * 【音律增量 3+5】idiom 事件带 word / chars（成语四字） / motif（四音序列）
+   * @returns {object|null} 典灵
+   */
+  function yl_tryIdiom(world) {
+    const cand = yl_findIdiomCandidate(world);
+    if (!cand) return null;
+
+    const { units, entry } = cand;
+    for (const u of units) u.alive = false;
+
+    const dian = yl_createDianling(world, entry, units);
+    world.dianlings.push(dian);
+    world.stats.idioms++;
+
+    const motif = dian.motif || yl_buildMotif(entry);
+    const eff = yl_applyIdiomEffect(world, entry);
+    dian.effect = eff;
+
+    // 【音律增量 3】典灵事件额外带 chars（成语四字数组）与 motif，供音频层琶音播放
+    yl_pushFx(world, {
+      t: 'idiom', x: dian.x, y: dian.y, unit: dian,
+      word: dian.text, chars: dian.chars.slice(),
+      element: dian.element, motif: motif, notes: motif ? motif.notes.slice() : [],
+    });
+
+    recordEvent(world, 'idiom', `典灵诞生：「${entry.word}」—— ${eff.event || entry.meaning}`, [dian.id],
+      { element: dian.element, note: dian.note, word: dian.text, motif: motif });
+    return dian;
+  }
+
+  // ---------- 物理 ----------
+
+  const yl_PHYS = {
+    damping: 0.985,     // 速度阻尼
+    centerPull: 0.0016, // 向心漂移
+    noise: 0.022,       // 随机扰动
+    maxSpeed: 3.2,      // 最大速度
+    restitution: 0.78,  // 碰撞恢复系数
+    minSpeed: 0.02,
+  };
+
+  const yl_REACH = 46;        // 普通语义交互半径
+  const yl_BOND_REACH = 260;  // 因缘长程引力半径
+
+  /** 单位积分：向心 + 噪声 + 边界反弹 */
+  function yl_integrateUnit(world, u, dt) {
+    const cx = world.width / 2, cy = world.height / 2;
+
+    u.vx += (cx - u.x) * yl_PHYS.centerPull * dt;
+    u.vy += (cy - u.y) * yl_PHYS.centerPull * dt;
+
+    u.vx += (world.rng() - 0.5) * yl_PHYS.noise * dt;
+    u.vy += (world.rng() - 0.5) * yl_PHYS.noise * dt;
+
+    u.vx *= yl_PHYS.damping;
+    u.vy *= yl_PHYS.damping;
+
+    const sp = Math.hypot(u.vx, u.vy);
+    if (sp > yl_PHYS.maxSpeed) { u.vx = u.vx / sp * yl_PHYS.maxSpeed; u.vy = u.vy / sp * yl_PHYS.maxSpeed; }
+
+    u.x += u.vx * dt;
+    u.y += u.vy * dt;
+
+    // 边界反弹（考虑半径）
+    if (u.x < u.r) { u.x = u.r; u.vx = Math.abs(u.vx) * yl_PHYS.restitution; }
+    if (u.x > world.width - u.r) { u.x = world.width - u.r; u.vx = -Math.abs(u.vx) * yl_PHYS.restitution; }
+    if (u.y < u.r) { u.y = u.r; u.vy = Math.abs(u.vy) * yl_PHYS.restitution; }
+    if (u.y > world.height - u.r) { u.y = world.height - u.r; u.vy = -Math.abs(u.vy) * yl_PHYS.restitution; }
+  }
+
+  /**
+   * 弹性碰撞：位置分离 + 法向冲量。就地修改 a/b，不做语义判定。
+   * @returns {{depth:number, nx:number, ny:number}|null}
+   */
+  function yl_resolveCollision(a, b) {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    let d = Math.hypot(dx, dy);
+    const minD = a.r + b.r;
+    if (d >= minD) return null;
+
+    // 完全重合时给一个确定的方向，避免除零
+    let nx, ny;
+    if (d < 1e-6) { nx = 1; ny = 0; d = 1e-6; }
+    else { nx = dx / d; ny = dy / d; }
+
+    const depth = minD - d;
+    const totalMass = a.mass + b.mass || 1;
+    const shareA = b.mass / totalMass;
+    const shareB = a.mass / totalMass;
+
+    a.x -= nx * depth * shareA;
+    a.y -= ny * depth * shareA;
+    b.x += nx * depth * shareB;
+    b.y += ny * depth * shareB;
+
+    // 相对速度沿法线的分量
+    const rvn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+    if (rvn < 0) {
+      const j = -(1 + yl_PHYS.restitution) * rvn / totalMass;
+      a.vx -= j * nx * b.mass;
+      a.vy -= j * ny * b.mass;
+      b.vx += j * nx * a.mass;
+      b.vy += j * ny * a.mass;
+    }
+    return { depth, nx, ny };
+  }
+
+  /**
+   * 语义力场：按语义关系加减速。
+   * 关键设计：「因缘」（同属一条成语）拥有远高于普通语义的感知半径，
+   * 否则两个词灵几乎不可能自然相遇，L3 只能靠运气。
+   * 力场作用于全部单位（字灵/词灵/典灵），不只字灵。
+   * 关系判定统一走 pairSemantics（内含 结词 > 因缘 > 反义 > 同部首 > 五行 优先级）。
+   */
+  function yl_applyFields(world, dt) {
+    const units = yl_allUnits(world);
+
+    for (let i = 0; i < units.length; i++) {
+      const a = units[i];
+      for (let j = i + 1; j < units.length; j++) {
+        const b = units[j];
+        const s = yl_pairSemantics(a, b);
+        if (!s.force) continue;
+
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d = Math.hypot(dx, dy) || 0.001;
+
+        // 因缘用长程半径（驱动聚合成语），其它语义用近距半径
+        const bond = s.kind === 'bond';
+        const reach = bond ? yl_BOND_REACH : a.r + b.r + yl_REACH;
+        if (d > reach) continue;
+
+        const repel = (s.kind === 'antonym' || s.kind === 'ove');
+        const dir = repel ? -1 : 1;
+        // 因缘随距离线性衰减，避免瞬间吸附；近距语义不衰减
+        const falloff = bond ? Math.max(0.25, 1 - d / yl_BOND_REACH) : 1;
+        const f = s.force * dir * falloff * dt;
+        const nx = dx / d, ny = dy / d;
+
+        a.vx += nx * f * 0.5; a.vy += ny * f * 0.5;
+        b.vx -= nx * f * 0.5; b.vy -= ny * f * 0.5;
+      }
+    }
+  }
+
+  function yl_resolveAllCollisions(world) {
+    const units = yl_allUnits(world);
+    for (let i = 0; i < units.length; i++) {
+      for (let j = i + 1; j < units.length; j++) {
+        const a = units[i], b = units[j];
+        if (!a.alive || !b.alive) continue;
+        // 物理碰撞 + 接触时的五行能量交换
+        if (yl_resolveCollision(a, b)) {
+          const ex = yl_exchangeEnergy(a, b);
+          if (ex.kind === 'clash') {
+            recordEvent(world, 'clash', `「${a.text}」与「${b.text}」反义对撞，两败俱伤`, [a.id, b.id],
+              { element: a.element, note: a.note });
+            // 【音律增量 3】clash 事件：两个反义字各自的主音同时发声（音频层可播不谐和撞音）
+            yl_pushFx(world, {
+              t: 'clash',
+              x: (a.x + b.x) / 2, y: (a.y + b.y) / 2,
+              unit: a, element: a.element,
+              pair: [a.text, b.text],
+              notes: [a.note || yl_noteForElement(a.element), b.note || yl_noteForElement(b.element)],
+              elements: [a.element, b.element],
+            });
+          }
+        }
+      }
+    }
+  }
+
+  // ---------- 生命周期 ----------
+
+  const yl_GLYPH_DRAIN = 0.02;
+  const yl_CI_DRAIN = 0.03;
+  const yl_DIAN_DRAIN = 0.004;
+  const yl_CILIN_DECAY = 0.004; // 词灵稳定度每 tick 衰减
+  const yl_COOLDOWN_TICK = 60;  // 解散后重新结字的冷却
+
+  function yl_tickUnits(world, dt) {
+    for (const u of yl_allUnits(world)) {
+      if (!u.alive) continue;
+      u.age += dt;
+      if (u.kind === 'glyph') u.energy -= yl_GLYPH_DRAIN * dt;
+      else if (u.kind === 'ci') u.energy -= yl_CI_DRAIN * dt;
+      else u.energy -= yl_DIAN_DRAIN * dt;
+
+      if (u.cooldown > 0) u.cooldown -= dt;
+      if (u.energy <= 0) yl_killUnit(world, u);
+    }
+  }
+
+  function yl_killUnit(world, u) {
+    u.alive = false;
+    u.energy = 0;
+    world.stats.deaths++;
+    yl_pushFx(world, {
+      t: 'kill', x: u.x, y: u.y, unit: u,
+      element: u.element, text: u.text, ch: u.ch,
+    });
+    recordEvent(world, 'death', `「${u.text}」能量耗尽，消散于${world.eraName}`, [u.id],
+      { element: u.element, note: u.note });
+  }
+
+  /** 词灵稳定度归零 → 解散回两个字灵 */
+  function yl_splitCilin(world, cilin) {
+    cilin.alive = false;
+    const chars = cilin.chars;
+    const half = Math.max(20, cilin.energy * 0.4);
+    const a = yl_spawnGlyph(world, chars[0], cilin.x - 8, cilin.y, { energy: half });
+    const b = yl_spawnGlyph(world, chars[1], cilin.x + 8, cilin.y, { energy: half });
+    a.cooldown = yl_COOLDOWN_TICK;
+    b.cooldown = yl_COOLDOWN_TICK;
+    world.stats.splits++;
+    recordEvent(world, 'split', `词灵「${cilin.text}」散形，重归二字`, [a.id, b.id],
+      { element: cilin.element, note: cilin.note });
+    return [a, b];
+  }
+
+  function yl_decayCilins(world, dt) {
+    for (const c of world.cilins) {
+      if (!c.alive) continue;
+      c.stability -= yl_CILIN_DECAY * dt;
+      if (c.stability <= 0) yl_splitCilin(world, c);
+    }
+  }
+
+  function yl_cullUnits(world) {
+    world.glyphs = world.glyphs.filter(u => u.alive);
+    world.cilins = world.cilins.filter(u => u.alive);
+    world.dianlings = world.dianlings.filter(u => u.alive);
+  }
+
+  // ---------- 时代 ----------
+
+  const yl_ERA_CHAIN = ['甲骨', '金文', '小篆', '隶书', '楷书', '简体'];
+
+  /**
+   * 时代 → 五行（相生环：土生金、金生水、水生木、木生火、火生土）
+   *   甲骨=土(宫) 金文=金(商) 小篆=水(羽) 隶书=木(角) 楷书=火(徵) 简体=土(宫)
+   * 于是每次改朝换代在音频上是一段相生的转调，回到原点自成循环。
+   */
+  const yl_ERA_ELEMENT_CYCLE = ['earth', 'metal', 'water', 'wood', 'fire'];
+
+  const yl_ERA_ELEMENTS = Object.create(null);
+  for (let yl_i = 0; yl_i < yl_ERA_CHAIN.length; yl_i++) {
+    yl_ERA_ELEMENTS[yl_ERA_CHAIN[yl_i]] = yl_ERA_ELEMENT_CYCLE[yl_i % yl_ERA_ELEMENT_CYCLE.length];
+  }
+
+  /** 时代名（或时代下标）→ 五行 */
+  function yl_eraElement(eraOrIndex) {
+    if (typeof eraOrIndex === 'number') {
+      return yl_ERA_ELEMENT_CYCLE[((eraOrIndex % yl_ERA_ELEMENT_CYCLE.length) + yl_ERA_ELEMENT_CYCLE.length) % yl_ERA_ELEMENT_CYCLE.length];
+    }
+    return yl_ERA_ELEMENTS[eraOrIndex] || 'earth';
+  }
+
+  function yl_tickEra(world, dt) {
+    world.eraTick += dt;
+    if (world.eraTick < world.eraTicks) return;
+    world.eraTick = 0;
+    world.eraIndex = (world.eraIndex + 1) % yl_ERA_CHAIN.length;
+    world.era = yl_ERA_CHAIN[world.eraIndex];
+    world.eraName = world.era;   // 渲染层读 eraName，保持同步
+    // 时代更迭：全体获得一阵元气
+    for (const u of yl_allUnits(world)) u.energy = yl_clamp(u.energy + 8, 0, 200);
+    world.stats.eras++;
+    const eraEl = yl_eraElement(world.eraIndex);
+    recordEvent(world, 'era', `时代更迭：${world.era}降临`, [], { element: eraEl, note: yl_noteForElement(eraEl) });
+    // 【音律增量 6】era 事件推入 _fx，携带新时代名 + 该时代五声（音频层做一次转调铃）
+    yl_pushFx(world, {
+      t: 'era', x: world.width / 2, y: world.height / 2,
+      era: world.era, eraName: world.eraName, eraIndex: world.eraIndex,
+      element: eraEl,
+    });
+    // 文明指标驱动：盛世/乱世事件（civ 不再是摆设）
+    yl_civMilestone(world);
+  }
+
+  /**
+   * 文明指标里程碑：每次时代更迭时检查 civ 四项。
+   *   盛世（和谐+秩序 ≥ 150）→ 全体字灵获得元气、五行相生加强
+   *   乱世（和谐 ≤ 25 或 秩序 ≤ 25）→ 反义对撞加剧、能量损耗
+   * 这是典灵 effect.civ → 世界演化的闭环。
+   */
+  function yl_civMilestone(world) {
+    const c = world.civ;
+    if (c.harmony + c.order >= 150) {
+      for (const u of yl_allUnits(world)) u.energy = yl_clamp(u.energy + 20, 0, 200);
+      recordEvent(world, 'era', '文明盛世：字灵元气大振，百业俱兴', [], { element: 'earth', note: '宫' });
+      // 盛世 = 宫（土，居中、定调之音）
+      yl_pushFx(world, {
+        t: 'glow', x: world.width / 2, y: world.height / 2,
+        color: 'gold', era: world.eraName, element: 'earth',
+      });
+    } else if (c.harmony <= 25 || c.order <= 25) {
+      for (const u of yl_allUnits(world)) u.energy = yl_clamp(u.energy - 15, 0, 200);
+      recordEvent(world, 'era', '文明乱世：礼崩乐坏，字灵元气受损', [], { element: 'fire', note: '徵' });
+      // 乱世 = 徵（火，躁烈之音）
+      yl_pushFx(world, {
+        t: 'glow', x: world.width / 2, y: world.height / 2,
+        color: 'red', era: world.eraName, element: 'fire',
+      });
+    }
+  }
+
+  // ---------- 事件队列（视觉 / 音频共用） ----------
+
+  /**
+   * 【音律增量 3】统一的 _fx 推入器：保证每个事件都带齐音频层需要的字段。
+   * 约定字段：t(类型) x y element note pitch freq tick seq
+   *          spawn→ch  combine→word  idiom→word+chars+motif  era→era  glow→color  clash→pair
+   * 元素来源：显式 element > 传入 unit 的 element > 兑底 'earth'（宫）
+   * @returns {object} 推入队列的事件对象
+   */
+  function yl_pushFx(world, ev) {
+    if (!ev) return null;
+    if (!Array.isArray(world._fx)) world._fx = [];
+
+    if (ev.element === undefined || ev.element === null) {
+      ev.element = (ev.unit && ev.unit.element) || 'earth';
+    }
+    if (!yl_ELEMENT_NOTES[ev.element]) ev.element = 'earth'; // 未知五行兜底，绝不下发 undefined
+
+    ev.note = yl_noteForElement(ev.element);
+    ev.pitch = yl_pitchForNote(ev.note);
+    ev.freq = (ev.unit && ev.unit.freq) || yl_freqForNote(ev.note, yl_OCTAVE_BASE);
+    ev.tick = world.tick;
+    ev.seq = world._fx.length;         // 同帧内的先后次序（页面 drain 后重新计数）
+    if (ev.id === undefined) ev.id = 'fx' + world._fx.length;
+
+    world._fx.push(ev);
+    return ev;
+  }
+
+  /** 取走并清空 _fx（页面/音频层每帧调用一次） */
+  function yl_drainFx(world) {
+    const out = Array.isArray(world._fx) ? world._fx : [];
+    world._fx = [];
+    return out;
+  }
+
+  // ---------- 编年史 ----------
+
+  const yl_MAX_EVENTS = 200;
+
+  /**
+   * 记录一条编年史事件
+   * @param {object} [extra] 附加字段（音律层常读 element/note/word/motif）
+   * @returns {object} 事件
+   */
+  function recordEvent(world, type, msg, refs, extra) {
+    const ev = {
+      id: 'e' + (++world.eventSeq),
+      type, msg,
+      tick: world.tick,
+      era: world.era,
+      refs: refs || [],
+    };
+    if (extra) for (const k in extra) if (ev[k] === undefined) ev[k] = extra[k];
+    world.events.push(ev);
+    if (world.events.length > yl_MAX_EVENTS) world.events.shift();
+    return ev;
+  }
+
+  // ---------- 世界 ----------
+
+  function yl_allUnits(world) {
+    const out = [];
+    for (const g of world.glyphs) if (g.alive) out.push(g);
+    for (const c of world.cilins) if (c.alive) out.push(c);
+    for (const d of world.dianlings) if (d.alive) out.push(d);
+    return out;
+  }
+
+  function yl_createWorld(opts) {
+    opts = opts || {};
+    const seed = opts.seed !== undefined ? opts.seed : 1;
+    return {
+      seed,
+      rng: yl_mulberry32(seed),
+      width: opts.width || 960,
+      height: opts.height || 640,
+      maxUnits: opts.maxUnits || 140,
+      eraTicks: opts.eraTicks || 300,
+
+      tick: 0,
+      timeSec: 0,
+      secPerTick: 1 / 60,
+
+      eraIndex: 0,
+      era: yl_ERA_CHAIN[0],
+      eraName: yl_ERA_CHAIN[0],
+      eraTick: 0,
+
+      uid: 0,
+      eventSeq: 0,
+
+      glyphs: [],
+      cilins: [],
+      dianlings: [],
+      events: [],
+
+      // 文明指标 0~100
+      civ: { harmony: 50, vitality: 50, order: 50, wisdom: 50 },
+
+      stats: { born: 0, combined: 0, idioms: 0, splits: 0, deaths: 0, eras: 0 },
+
+      // 轻量视觉+音频事件队列（页面层消费并清空；每条必带 element/note/pitch/freq）
+      _fx: [],
+
+      // 当前音律上下文：以宫定调，页面/音频层可读写（核心不依赖）
+      keyNote: '宫',
+      keyElement: 'earth',
+      octave: yl_OCTAVE_BASE,
+
+      // 外部注入的 AI 决策函数（保持接口位置，核心不依赖它）
+      decider: null,
+    };
+  }
+
+  /** 用池子里的常见字随机播种 */
+  const yl_SPAWN_POOL = Object.keys(yl_GLYPH_DB);
+
+  /**
+   * 初始化世界。
+   * 除随机字外，会额外播种一个「成语簇」（4 字）+ 一个「词对」（2 字）。
+   *
+   * ⚠ 关键：散布半径刻意**大于**即时触发半径（IDIOM_RADIUS 90），
+   * 落在因缘长程引力（BOND_REACH 260）之内。
+   * 这样字灵是被引力一点点拽拢、逐级结词成典，玩家能亲眼看见三级涌现发生，
+   * 而不是开局第 1 tick 典灵就直接成型（那等于把涌现写死成彩蛋）。
+   */
+  function yl_initWorld(world, n) {
+    n = n || 14;
+    const pad = 80;
+    const W = world.width, H = world.height;
+    let count = 0;
+
+    // 种子簇：优先选「两个半句都是词」的成语（星火|燎原、金玉|满堂、水火|不容），
+    // 播成两个近距词对、两对之间落在因缘引力范围内 —— 于是先结词（L2），
+    // 词灵再互相吸引成典（L3），三级涌现成为可见的级联过程。
+    if (n >= 6) {
+      const chainable = yl_IDIOMS.filter(e =>
+        yl_WORD_BY_TEXT[e.word.slice(0, 2)] && yl_WORD_BY_TEXT[e.word.slice(2, 4)]);
+      const idiom = yl_pick(world.rng, chainable.length ? chainable : yl_IDIOMS);
+      const idiomChars = Array.from(idiom.word);
+      const cx = yl_randRange(world.rng, pad + 150, W - pad - 150);
+      const cy = yl_randRange(world.rng, pad + 150, H - pad - 150);
+      const ang = world.rng() * Math.PI * 2;
+      // 半句内两字相距 ~64（略大于即时结字距离，让结词"发生"而不是"预设"）
+      const inner = 32;
+      // 两半句中心相距 ~220（> IDIOM_RADIUS 90 防开局成型，< BOND_REACH 260 供因缘拽拢）
+      const outer = 110;
+      const ax = Math.cos(ang), ay = Math.sin(ang);
+      const px = -ay, py = ax; // 垂直方向
+      const pairCenterA = { x: cx - ax * outer, y: cy - ay * outer };
+      const pairCenterB = { x: cx + ax * outer, y: cy + ay * outer };
+      const offsets = [
+        { x: pairCenterA.x - px * inner, y: pairCenterA.y - py * inner },
+        { x: pairCenterA.x + px * inner, y: pairCenterA.y + py * inner },
+        { x: pairCenterB.x - px * inner, y: pairCenterB.y - py * inner },
+        { x: pairCenterB.x + px * inner, y: pairCenterB.y + py * inner },
+      ];
+      for (let i = 0; i < idiomChars.length; i++) {
+        yl_spawnGlyph(world, idiomChars[i],
+          yl_clamp(offsets[i].x, 40, W - 40),
+          yl_clamp(offsets[i].y, 40, H - 40));
+      }
+      count += idiomChars.length;
+
+      // 一个与成语字不重叠的双字词对
+      let word = null;
+      for (let t = 0; t < 40; t++) {
+        const cand = yl_pick(world.rng, yl_WORDS);
+        if (cand.kind === 'word' &&
+            idiomChars.indexOf(cand.word[0]) < 0 &&
+            idiomChars.indexOf(cand.word[1]) < 0) { word = cand; break; }
+      }
+      if (word) {
+        const wx = yl_clamp(yl_randRange(world.rng, pad, W - pad), 40, W - 60);
+        const wy = yl_clamp(yl_randRange(world.rng, pad, H - pad), 40, H - 60);
+        yl_spawnGlyph(world, word.word[0], wx, wy);
+        yl_spawnGlyph(world, word.word[1], wx + 80, wy);
+        count += 2;
+      }
+    }
+
+    while (count < n) {
+      const ch = yl_pick(world.rng, yl_SPAWN_POOL);
+      yl_spawnGlyph(world, ch,
+        yl_randRange(world.rng, pad, W - pad),
+        yl_randRange(world.rng, pad, H - pad));
+      count++;
+    }
+    return world;
+  }
+
+  /** 世界总单位数是否超过上限（超了就不再自动生成） */
+  function yl_atCapacity(world) { return yl_allUnits(world).length >= world.maxUnits; }
+
+  /**
+   * 推进一个时间步
+   * @returns {object} world（便于链式调用）
+   */
+  function yl_tickWorld(world, dt) {
+    dt = dt === undefined ? 1 : dt;
+    world.tick += dt;
+    world.timeSec += dt * world.secPerTick;
+
+    yl_tickEra(world, dt);
+    yl_tickUnits(world, dt);
+    yl_applyFields(world, dt);
+    for (const u of yl_allUnits(world)) yl_integrateUnit(world, u, dt);
+    yl_resolveAllCollisions(world);
+    yl_tryCombineAll(world);
+    yl_tryIdiom(world);
+    yl_decayCilins(world, dt);
+    yl_cullUnits(world);
+
+    // _fx 队列由页面每帧 drain，此处不自动清空（避免页面尚未消费就丢弃）
+    return world;
+  }
+
+  function yl_runWorld(world, steps, dt) {
+    for (let i = 0; i < (steps || 1); i++) yl_tickWorld(world, dt);
+    return world;
+  }
+
+  // ---------- 存档 ----------
+
+  /** 可 JSON 序列化的世界快照（不含 rng 函数；note/motif 随单位一起序列化） */
+  function yl_snapshotWorld(world) {
+    return {
+      seed: world.seed,
+      width: world.width,
+      height: world.height,
+      maxUnits: world.maxUnits,
+      eraTicks: world.eraTicks,
+      tick: world.tick,
+      timeSec: world.timeSec,
+      eraIndex: world.eraIndex,
+      era: world.era,
+      eraName: world.eraName,
+      eraTick: world.eraTick,
+      uid: world.uid,
+      eventSeq: world.eventSeq,
+      keyNote: world.keyNote,
+      keyElement: world.keyElement,
+      octave: world.octave,
+      civ: Object.assign({}, world.civ),
+      stats: Object.assign({}, world.stats),
+      glyphs: world.glyphs.map(u => Object.assign({}, u)),
+      cilins: world.cilins.map(u => Object.assign({}, u)),
+      dianlings: world.dianlings.map(u => Object.assign({}, u)),
+      events: world.events.map(e => Object.assign({}, e)),
+    };
+  }
+
+  /** 从快照恢复（rng 按 seed 重新播种，不影响已有个体） */
+  function yl_restoreWorld(snap) {
+    const world = yl_createWorld(snap);
+    Object.assign(world, {
+      tick: snap.tick,
+      timeSec: snap.timeSec || 0,
+      eraIndex: snap.eraIndex,
+      era: snap.era,
+      eraName: snap.eraName || snap.era,
+      eraTick: snap.eraTick,
+      uid: snap.uid,
+      eventSeq: snap.eventSeq,
+      keyNote: snap.keyNote || world.keyNote,
+      keyElement: snap.keyElement || world.keyElement,
+      octave: snap.octave === undefined ? yl_OCTAVE_BASE : snap.octave,
+      civ: Object.assign({}, snap.civ),
+      stats: Object.assign({}, snap.stats),
+      glyphs: (snap.glyphs || []).map(u => Object.assign({}, u)),
+      cilins: (snap.cilins || []).map(u => Object.assign({}, u)),
+      dianlings: (snap.dianlings || []).map(u => Object.assign({}, u)),
+      events: (snap.events || []).map(e => Object.assign({}, e)),
+      _fx: [],
+    });
+    // 老存档可能没有 note —— 按五行补齐，保证渲染/音频层永不为 undefined
+    for (const u of yl_allUnits(world)) {
+      if (!u.note) u.note = yl_noteForElement(u.element);
+      if (u.cooldown === undefined) u.cooldown = 0;
+      if (!u.personality) u.personality = yl_rollPersonality(world.rng);
+      if (u.kind === 'dian' && !u.motif) u.motif = yl_buildMotif(u.text);
+    }
+    return world;
+  }
+
+  // ---------- 导出 ----------
+
+  const YiluCoreAPI = {
+    // 五行 / 相生相克
+    ELEMENTS: yl_ELEMENTS, ELEMENT_NAMES: yl_ELEMENT_NAMES, GEN: yl_GEN, OVE: yl_OVE,
+    // 【音律】五行 ↔ 五声 ↔ 音名 ↔ 频率
+    ELEMENT_NOTES: yl_ELEMENT_NOTES, NOTE_ELEMENTS: yl_NOTE_ELEMENTS,
+    NOTE_PITCHES: yl_NOTE_PITCHES, NOTE_ORDER: yl_NOTE_ORDER,
+    NOTE_SEMITONES: yl_NOTE_SEMITONES, ELEMENT_PITCHES: yl_ELEMENT_PITCHES,
+    ELEMENT_FREQS: yl_ELEMENT_FREQS, OCTAVE_BASE: yl_OCTAVE_BASE,
+    noteForElement: yl_noteForElement, elementForNote: yl_elementForNote,
+    pitchForNote: yl_pitchForNote, pitchForElement: yl_pitchForElement,
+    freqForNote: yl_freqForNote, freqForElement: yl_freqForElement,
+    modeFromElement: yl_modeFromElement, interval: yl_interval,
+    buildMotif: yl_buildMotif, notesOfUnits: yl_notesOfUnits,
+    // 字库 / 词表
+    GLYPH_DB: yl_GLYPH_DB, ELEMENT_HINTS: yl_ELEMENT_HINTS,
+    WORDS: yl_WORDS, IDIOMS: yl_IDIOMS, ANTONYM_PAIRS: yl_ANTONYM_PAIRS,
+    // 时代（含时代→五行转调环）
+    ERA_CHAIN: yl_ERA_CHAIN, ERA_ELEMENTS: yl_ERA_ELEMENTS, eraElement: yl_eraElement,
+    // 调参常量
+    PHYS: yl_PHYS, BOND_FORCE: yl_BOND_FORCE,
+    IDIOM_RADIUS: yl_IDIOM_RADIUS, COMBINE_PAD: yl_COMBINE_PAD, COMBINE_ENERGY: yl_COMBINE_ENERGY,
+    REACH: yl_REACH, BOND_REACH: yl_BOND_REACH,
+    GLYPH_DRAIN: yl_GLYPH_DRAIN, CI_DRAIN: yl_CI_DRAIN, DIAN_DRAIN: yl_DIAN_DRAIN,
+    CILIN_DECAY: yl_CILIN_DECAY, COOLDOWN_TICK: yl_COOLDOWN_TICK, MAX_EVENTS: yl_MAX_EVENTS,
+    // 工具
+    mulberry32: yl_mulberry32, clamp: yl_clamp, distance: yl_distance,
+    // 查询
+    glyphInfo: yl_glyphInfo, elementAffinity: yl_elementAffinity,
+    wordFor: yl_wordFor, isAntonym: yl_isAntonym, pairSemantics: yl_pairSemantics,
+    matchIdiom: yl_matchIdiom, idiomBond: yl_idiomBond, textOf: yl_textOf,
+    // 工厂
+    createGlyph: yl_createGlyph, spawnGlyph: yl_spawnGlyph,
+    createCilin: yl_createCilin, createDianling: yl_createDianling,
+    // 机制
+    combineGlyphs: yl_combineGlyphs, tryCombineAll: yl_tryCombineAll,
+    findIdiomCandidate: yl_findIdiomCandidate, applyIdiomEffect: yl_applyIdiomEffect,
+    tryIdiom: yl_tryIdiom, splitCilin: yl_splitCilin, killUnit: yl_killUnit,
+    decayCilins: yl_decayCilins, tickUnits: yl_tickUnits, civMilestone: yl_civMilestone,
+    // 物理
+    integrateUnit: yl_integrateUnit, resolveCollision: yl_resolveCollision,
+    applyFields: yl_applyFields, exchangeEnergy: yl_exchangeEnergy,
+    // 事件队列（视觉/音频）
+    pushFx: yl_pushFx, drainFx: yl_drainFx, recordEvent: recordEvent,
+    // 世界
+    createWorld: yl_createWorld, initWorld: yl_initWorld,
+    tickWorld: yl_tickWorld, runWorld: yl_runWorld,
+    allUnits: yl_allUnits, atCapacity: yl_atCapacity,
+    snapshotWorld: yl_snapshotWorld, restoreWorld: yl_restoreWorld,
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = YiluCoreAPI;
+  } else {
+    globalThis.YiluCore = YiluCoreAPI;
+  }
+
+}());
+
+</script>
+<script data-module="audio">
+(function () {
+  'use strict';
+
+  // ========== 私有符号统一加 yla_ 前缀 ==========
+  const yla_ELEMENT_FREQ = {
+    earth: 261.63, // 土 → 宫 (C4)
+    metal: 293.66, // 金 → 商 (D4)
+    wood: 329.63,  // 木 → 角 (E4)
+    fire: 392.00,  // 火 → 徵 (G4)
+    water: 440.00  // 水 → 羽 (A4)
+  };
+
+  const yla_ELEMENT_ALIAS = {
+    '土': 'earth', '金': 'metal', '木': 'wood', '火': 'fire', '水': 'water',
+    'earth': 'earth', 'metal': 'metal', 'wood': 'wood', 'fire': 'fire', 'water': 'water'
+  };
+
+  const yla_DEFAULT_ADSR = {
+    attack: 0.02,
+    decay: 0.15,
+    sustain: 0.4,
+    release: 0.3
+  };
+
+  // 模块级私有状态
+  let yla_audioContext = null;
+  let yla_analyser = null;
+  let yla_masterGain = null;
+  let yla_muted = false;        // 用户设置的静音标记
+  let yla_freezeMuted = false;  // AudioContext 不可用时的强制静音（不可手动解除）
+  let yla_startState = 'uninitialized'; // 'uninitialized' | 'running' | 'suspended' | 'muted' | 'unavailable'
+  let yla_activeOscillators = []; // {osc, gain, osc2, gain2, startTime, endTime, element}
+  let yla_callCount = 0;
+  let yla_maxConcurrent = 8;
+  let yla_customContext = null;
+  let yla_freqData = null;
+  let yla_waveData = null;
+
+  // ========== 工具函数 ==========
+  function yla_clamp(v, min, max) {
+    return v < min ? min : v > max ? max : v;
+  }
+
+  function yla_now() {
+    return yla_audioContext ? yla_audioContext.currentTime : 0;
+  }
+
+  function yla_cleanupEntry(entry) {
+    if (!entry) return;
+    try {
+      if (entry.osc) entry.osc.disconnect();
+      if (entry.gain) entry.gain.disconnect();
+    } catch (e) {
+      // ignore connection errors
+    }
+    try {
+      if (entry.osc2) entry.osc2.disconnect();
+      if (entry.gain2) entry.gain2.disconnect();
+    } catch (e) {
+      // ignore connection errors
+    }
+  }
+
+  function yla_pruneActive() {
+    const now = yla_now();
+    yla_activeOscillators = yla_activeOscillators.filter(function (entry) {
+      if (entry.endTime <= now) {
+        yla_cleanupEntry(entry);
+        return false;
+      }
+      return true;
+    });
+  }
+
+  function yla_enforceConcurrencyLimit() {
+    if (!yla_audioContext || !yla_masterGain) return;
+    yla_pruneActive();
+    // 当在途振荡器达到上限时，丢弃最旧的（避免移动端爆音卡顿）
+    while (yla_activeOscillators.length >= yla_maxConcurrent) {
+      const oldest = yla_activeOscillators.shift();
+      if (oldest) {
+        try {
+          const now = yla_now();
+          if (oldest.gain) {
+            oldest.gain.gain.cancelScheduledValues(now);
+            oldest.gain.gain.setValueAtTime(0, now);
+          }
+        } catch (e) {
+          // ignore
+        }
+        yla_cleanupEntry(oldest);
+      }
+    }
+  }
+
+  function yla_createOscillator(freq, type) {
+    if (!yla_audioContext) return null;
+    const osc = yla_audioContext.createOscillator();
+    if (osc) {
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+    }
+    return osc;
+  }
+
+  function yla_createGain() {
+    if (!yla_audioContext) return null;
+    return yla_audioContext.createGain();
+  }
+
+  function yla_applyADSR(gainNode, opts) {
+    if (!gainNode || !yla_audioContext) return null;
+    const now = yla_now();
+    const attack = opts.attack ?? yla_DEFAULT_ADSR.attack;
+    const decay = opts.decay ?? yla_DEFAULT_ADSR.decay;
+    const sustain = opts.sustain ?? yla_DEFAULT_ADSR.sustain;
+    const release = opts.release ?? yla_DEFAULT_ADSR.release;
+    const velocity = yla_clamp(opts.velocity ?? 1, 0, 1);
+    const duration = yla_clamp(opts.duration ?? (attack + decay + release + 0.5), 0.1, 30);
+
+    const peakTime = now + attack;
+    const decayEndTime = peakTime + decay;
+    const releaseStartTime = Math.max(peakTime + decay, now + duration - release);
+    const endTime = now + duration;
+
+    try {
+      gainNode.gain.cancelScheduledValues(now);
+      gainNode.gain.setValueAtTime(0, now);
+      gainNode.gain.linearRampToValueAtTime(velocity, peakTime);
+      gainNode.gain.linearRampToValueAtTime(velocity * sustain, decayEndTime);
+      if (releaseStartTime < endTime) {
+        gainNode.gain.linearRampToValueAtTime(velocity * sustain, releaseStartTime);
+        gainNode.gain.linearRampToValueAtTime(0, endTime);
+      }
+    } catch (e) {
+      // fallback 简单包络（低版本 Audio API）
+      gainNode.gain.setValueAtTime(velocity, now);
+      gainNode.gain.linearRampToValueAtTime(0, endTime);
+    }
+
+    return endTime;
+  }
+
+  function yla_getFrequency(element, octave) {
+    octave = octave || 0;
+    const key = yla_ELEMENT_ALIAS[element] || String(element);
+    const base = yla_ELEMENT_FREQ[key];
+    if (!base) return 261.63; // 默认 C4
+    return base * Math.pow(2, octave);
+  }
+
+  // 安全地杀掉一个音频节点及其回调
+  function yla_scheduleCleanup(entry) {
+    if (!entry) return;
+    const now = yla_now();
+    const delay = Math.max(((entry.endTime || now) - now) * 1000 + 50, 100);
+    setTimeout(function () {
+      const idx = yla_activeOscillators.indexOf(entry);
+      if (idx >= 0) {
+        yla_activeOscillators.splice(idx, 1);
+      }
+      yla_cleanupEntry(entry);
+    }, delay);
+  }
+
+  // ========== 核心 AudioContext 管理 ==========
+  function yla_ensureAudioContext() {
+    if (yla_audioContext) return yla_audioContext;
+    if (typeof window === 'undefined' ||
+        (typeof window.AudioContext === 'undefined' && typeof window.webkitAudioContext === 'undefined')) {
+      // Node / 无 Web Audio 支持：安全降级为静音模式
+      yla_startState = 'unavailable';
+      yla_freezeMuted = true;
+      yla_muted = true; // AudioContext 不可用时自动静音
+      yla_freezeMuted = true; // 在不可用环境中 muted 不能被用户解除
+      return null;
+    }
+
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      yla_audioContext = yla_customContext || new AC();
+      yla_masterGain = yla_audioContext.createGain();
+      yla_masterGain.connect(yla_audioContext.destination);
+
+      yla_analyser = yla_audioContext.createAnalyser();
+      yla_analyser.fftSize = 1024;
+      yla_analyser.smoothingTimeConstant = 0.8;
+      yla_masterGain.connect(yla_analyser);
+      yla_analyser.connect(yla_audioContext.destination);
+
+      yla_freqData = new Uint8Array(yla_analyser.frequencyBinCount);
+      yla_waveData = new Uint8Array(yla_analyser.fftSize);
+
+      yla_startState = yla_audioContext.state === 'running' ? 'running' : 'suspended';
+      return yla_audioContext;
+    } catch (e) {
+      yla_startState = 'unavailable';
+      yla_unavailable = true;
+      yla_muted = true;
+      yla_freezeMuted = true;
+      return null;
+    }
+  }
+
+  // 是否一切就绪可以播放
+  function yla_canPlay() {
+    return !isMuted() && !!yla_audioContext && !!yla_masterGain;
+  }
+
+  // ========== 公共 API ==========
+  function ensureAudio() {
+    yla_callCount++;
+    return yla_ensureAudioContext();
+  }
+
+  function resumeAudio() {
+    yla_callCount++;
+    if (!yla_audioContext) {
+      yla_ensureAudioContext();
+      return Promise.resolve(false);
+    }
+    if (yla_audioContext.state === 'suspended') {
+      return yla_audioContext.resume().then(function () {
+        yla_startState = 'running';
+        yla_muted = false;
+        yla_freezeMuted = false;
+        return true;
+      }).catch(function () {
+        yla_startState = 'unavailable';
+        yla_muted = true;
+        yla_freezeMuted = true;
+        return false;
+      });
+    }
+    yla_startState = yla_audioContext.state;
+    return Promise.resolve(yla_audioContext.state === 'running');
+  }
+
+  function setMuted(bool) {
+    yla_callCount++;
+    yla_muted = !!bool;
+    if (yla_masterGain && yla_audioContext) {
+      yla_masterGain.gain.setValueAtTime(yla_muted ? 0 : 1, yla_now());
+    }
+    yla_startState = isMuted() ? 'muted' : (yla_audioContext ? yla_audioContext.state : 'unavailable');
+    return yla_startState;
+  }
+
+  function isMuted() {
+    yla_callCount++;
+    // 静音模式判定：用户手动静音 || AudioContext 不可用（自动降级）
+    return yla_muted || yla_freezeMuted;
+  }
+
+  function playNote(element, opts) {
+    yla_callCount++;
+    opts = opts || {};
+    if (!yla_canPlay()) return null;
+
+    yla_enforceConcurrencyLimit();
+
+    const freq = yla_getFrequency(element, opts && opts.octave);
+    const now = yla_now();
+
+    const osc = yla_createOscillator(freq, 'sine');
+    const gain = yla_createGain();
+    if (!osc || !gain) return null;
+
+    // 主振荡器
+    osc.connect(gain);
+
+    // 第二振荡器（轻微 detune，增加丰富度）
+    const osc2 = yla_createOscillator(freq * 1.0005, 'triangle');
+    const gain2 = yla_createGain();
+    if (osc2 && gain2) {
+      osc2.connect(gain2);
+      gain2.gain.value = 0.12; // 低音量混入三角波
+      gain2.connect(gain);
+    }
+
+    gain.connect(yla_masterGain);
+
+    const endTime = yla_applyADSR(gain, opts);
+    if (!endTime) {
+      yla_cleanupEntry({ osc: osc, gain: gain, osc2: osc2, gain2: gain2 });
+      return null;
+    }
+
+    osc.start(now);
+    if (osc2) osc2.start(now);
+    osc.stop(endTime);
+    if (osc2) osc2.stop(endTime);
+
+    const entry = { osc: osc, gain: gain, osc2: osc2, gain2: gain2, startTime: now, endTime: endTime, element: element };
+    yla_activeOscillators.push(entry);
+
+    yla_scheduleCleanup(entry);
+
+    return { osc: osc, gain: gain, frequency: freq, endTime: endTime };
+  }
+
+  function playWord(word, elementA, elementB) {
+    yla_callCount++;
+    if (!yla_canPlay()) return null;
+
+    // 双音和音：两个音同时触发，微错拍 15ms
+    const note1 = playNote(elementA, { velocity: 0.7, duration: 1.2 });
+    const note2 = playNote(elementB, { velocity: 0.7, duration: 1.2 });
+
+    return { note1: note1, note2: note2, word: word };
+  }
+
+  function playIdiom(motif) {
+    yla_callCount++;
+    if (!yla_canPlay()) return null;
+    if (!Array.isArray(motif) || motif.length !== 4) return null;
+
+    const results = [];
+    const baseDelay = 0.12; // 琶音间隔 (s)
+    const now = yla_now();
+
+    motif.forEach(function (element, i) {
+      setTimeout(function () {
+        playNote(element, { velocity: 0.6, duration: 0.8, attack: 0.01, decay: 0.1, release: 0.2 });
+      }, i * baseDelay * 1000);
+      results.push(element);
+    });
+
+    return { motif: results, startTime: now };
+  }
+
+  function playEra(eraName) {
+    yla_callCount++;
+    if (!yla_canPlay()) return null;
+
+    // 时代更迭：明亮的八度上移音簇（C5, E5, G5, C6）
+    const cluster = [523.25, 659.25, 783.99, 1046.50];
+    const now = yla_now();
+
+    cluster.forEach(function (freq, i) {
+      const osc = yla_createOscillator(freq, 'sine');
+      const gain = yla_createGain();
+      if (!osc || !gain) return;
+
+      osc.connect(gain);
+      gain.connect(yla_masterGain);
+
+      const startTime = now + i * 0.03;
+      const endTime = startTime + 1.5;
+
+      try {
+        gain.gain.cancelScheduledValues(startTime);
+        gain.gain.setValueAtTime(0, startTime);
+        gain.gain.linearRampToValueAtTime(0.25, startTime + 0.05);
+        gain.gain.linearRampToValueAtTime(0, endTime);
+      } catch (e) {
+        gain.gain.value = 0.25;
+      }
+
+      osc.start(startTime);
+      osc.stop(endTime);
+
+      yla_scheduleCleanup({ osc: osc, gain: gain, osc2: null, gain2: null, startTime: now, endTime: endTime });
+    });
+
+    return { era: eraName, cluster: cluster };
+  }
+
+  function playDeath(element) {
+    yla_callCount++;
+    if (!yla_canPlay()) return null;
+
+    const freq = yla_getFrequency(element, -1); // 低八度
+    const now = yla_now();
+
+    const osc = yla_createOscillator(freq, 'sine');
+    const gain = yla_createGain();
+    // 低通滤波做淡出消散；老版本/降级环境没有 BiquadFilter 时退化为直连
+    let filter = null;
+    try {
+      if (yla_audioContext && typeof yla_audioContext.createBiquadFilter === 'function') {
+        filter = yla_audioContext.createBiquadFilter();
+      }
+    } catch (e) {
+      filter = null;
+    }
+
+    if (!osc || !gain) {
+      yla_cleanupEntry({ osc: osc, gain: gain, osc2: null, gain2: null });
+      return null;
+    }
+
+    if (filter) {
+      osc.connect(filter);
+      filter.connect(gain);
+      filter.type = 'lowpass';
+      filter.frequency.value = 800;
+      filter.Q.value = 2;
+    } else {
+      osc.connect(gain);
+    }
+    gain.connect(yla_masterGain);
+
+    const endTime = now + 2.0;
+
+    try {
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.linearRampToValueAtTime(0, endTime);
+      if (filter) {
+        filter.frequency.cancelScheduledValues(now);
+        filter.frequency.linearRampToValueAtTime(100, endTime);
+      }
+    } catch (e) {
+      gain.gain.value = 0.35;
+    }
+
+    osc.start(now);
+    osc.stop(endTime);
+
+    // 整个 entry 作为整体释放，避免漏掉 filter
+    const entry = { osc: osc, gain: gain, osc2: null, gain2: null, startTime: now, endTime: endTime };
+    yla_activeOscillators.push(entry);
+    yla_scheduleCleanup(entry);
+
+    return { element: element, frequency: freq };
+  }
+
+  function getSpectrum() {
+    yla_callCount++;
+    // 静音/不可用模式下必须返回零数组，绝不能抛
+    if (isMuted() || !yla_analyser || !yla_freqData || !yla_waveData) {
+      const binCount = yla_analyser ? yla_analyser.frequencyBinCount : 512;
+      const fftSize = yla_analyser ? yla_analyser.fftSize : 1024;
+      return {
+        freq: new Uint8Array(binCount),
+        wave: new Uint8Array(fftSize)
+      };
+    }
+
+    try {
+      yla_analyser.getByteFrequencyData(yla_freqData);
+      yla_analyser.getByteTimeDomainData(yla_waveData);
+    } catch (e) {
+      // 万一 AnalyserNode 异常，返回零数组
+      return {
+        freq: new Uint8Array(512),
+        wave: new Uint8Array(1024)
+      };
+    }
+
+    // 返回副本，避免外部写入污染内部缓冲区
+    return {
+      freq: new Uint8Array(yla_freqData),
+      wave: new Uint8Array(yla_waveData)
+    };
+  }
+
+  function status() {
+    yla_callCount++;
+    return {
+      state: isMuted() ? 'muted' : (yla_startState || 'unavailable'),
+      calls: yla_callCount,
+      activeOscillators: yla_activeOscillators.length,
+      muted: isMuted(),
+      contextState: yla_audioContext ? yla_audioContext.state : 'unavailable'
+    };
+  }
+
+  function configure(opts) {
+    yla_callCount++;
+    opts = opts || {};
+    if (opts.audioContext) {
+      yla_customContext = opts.audioContext;
+      // 重置已有上下文，等 ensureAudio 时复用
+      if (yla_audioContext && yla_audioContext !== yla_customContext) {
+        try { yla_audioContext.close(); } catch (e) { }
+        yla_audioContext = null;
+        yla_masterGain = null;
+        yla_analyser = null;
+        yla_freqData = null;
+        yla_waveData = null;
+      }
+    }
+    if (typeof opts.maxConcurrent === 'number') {
+      yla_maxConcurrent = Math.max(1, Math.floor(opts.maxConcurrent));
+    }
+    if (typeof opts.defaultMuted === 'boolean') {
+      yla_muted = opts.defaultMuted;
+    }
+    return status();
+  }
+
+  function consumeFx(fxArray) {
+    yla_callCount++;
+    if (!fxArray) return;
+    if (!Array.isArray(fxArray)) {
+      // 静态兼容
+      fxArray = [];
+    }
+
+    fxArray.forEach(function (fx) {
+      if (!fx || !fx.t) return;
+      try {
+        switch (fx.t) {
+          case 'spawn':
+            if (fx.element) playNote(fx.element, { velocity: 0.8 });
+            break;
+          case 'combine':
+            if (fx.elementA && fx.elementB) {
+              playWord(fx.word || '', fx.elementA, fx.elementB);
+            }
+            break;
+          case 'idiom':
+            if (fx.motif) playIdiom(fx.motif);
+            break;
+          case 'era':
+            if (fx.eraName) playEra(fx.eraName);
+            break;
+          case 'kill':
+            if (fx.element) playDeath(fx.element);
+            break;
+        }
+      } catch (e) {
+        // 报错也由 consumeFx 静默吞掉，不影响主循环
+      }
+    });
+  }
+
+  // ========== 导出 ==========
+  const API = {
+    ensureAudio: ensureAudio,
+    resumeAudio: resumeAudio,
+    setMuted: setMuted,
+    isMuted: isMuted,
+    playNote: playNote,
+    playWord: playWord,
+    playIdiom: playIdiom,
+    playEra: playEra,
+    playDeath: playDeath,
+    getSpectrum: getSpectrum,
+    status: status,
+    configure: configure,
+    consumeFx: consumeFx
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = API;
+  } else if (typeof globalThis !== 'undefined') {
+    globalThis.YiluAudio = API;
+  } else if (typeof window !== 'undefined') {
+    window.YiluAudio = API;
+  }
+}());
+
+</script>
+<script data-module="render">
+// 音律字灵 Yinlu 渲染层（Canvas，零外部依赖）
+// 把"汉字五行生态 + 实时音乐"画出来：深空 + 五条五声律线 + 底部频谱 + 中央波形 + 音符波纹。
+// 纯函数副作用：所有绘制只接受 ctx，不读 DOM。
+//
+// 共享契约（严守）：
+//  - 浏览器把多个模块内联进同一 HTML 的多个 classic script 时共享全局词法环境。
+//    除 COLOR（本模块唯一导出它的名，属允许的例外）外，本文件所有顶层私有符号统一加
+//    `ylr_` 前缀；所有实现整包进 IIFE，导出块也整包进 IIFE。node 可 require，浏览器取 globalThis.YiluRender。
+//  - 性能：放弃 shadowBlur，用 'lighter' 合成 + 径向渐变模拟辉光。
+
+'use strict';
+
+// 唯一顶层名（导出例外，允许裸名；其余全部 ylr_ 前缀化并藏进 IIFE）
+const COLOR = {
+  water: '#4FC3F7', fire: '#FF7043', wood: '#81C784',
+  metal: '#B0BEC5', earth: '#A1887F',
+  word: '#AF7AC5', idiom: '#FFD54F', glyph: '#FFFFFF',
+  SELECTED: '#FFD54F',
+  ENERGY_FULL: '#4CAF50', ENERGY_LOW: '#F44336',
+  // 五声律线色（传统五声↔五行：宫土 商金 角木 徵火 羽水）
+  NOTE_LINE: { 宫: '#A1887F', 商: '#B0BEC5', 角: '#81C784', 徵: '#FF7043', 羽: '#4FC3F7' },
+};
+
+(function () {
+  // ========== 五声律线配置 ==========
+  const ylr_NOTE_ORDER = ['宫', '商', '角', '徵', '羽']; // 低→高（do re mi sol la）
+  const ylr_NOTE_INDEX = { 宫: 0, 商: 1, 角: 2, 徵: 3, 羽: 4 };
+  const ylr_ELEMENT_OF_NOTE = { 宫: 'earth', 商: 'metal', 角: 'wood', 徵: 'fire', 羽: 'water' };
+  const ylr_NOTE_OF_ELEMENT = { earth: '宫', metal: '商', wood: '角', fire: '徵', water: '羽' };
+
+  const ylr_FONT = 'HanXi, OPPOSans, PingFang SC, SimHei, sans-serif';
+  const ylr_BREATHE_AMP = 0.04;
+  const ylr_BREATHE_PERIOD = 90;
+
+  // ========== 粒子池（涟漪/火花/星幕/光晕/音符波纹）==========
+  const ylr_PARTICLE = {
+    ripple: [],      // 投放时的水波纹（中心向外扩散）
+    spark: [],       // 碰撞时的火花（径向飞散）
+    star: [],        // 背景星幕（缓慢漂移 + 闪烁，夜空感）
+    glow: [],        // 结词/成典时的光晕环（扩张淡出）
+    noteRipple: [],  // 播弦音符波纹（沿对应律线扩散的椭圆，核心新视觉）
+  };
+  // 粒子池上限：防极端情形（大批典灵同时诞生/高频播弦）无限增长拖垮帧率
+  const ylr_POOL_MAX = { ripple: 40, spark: 120, glow: 30, noteRipple: 24 };
+
+  // ---------- 频谱注入（默认未注入 → 优雅降级为不画频谱）----------
+  let ylr_spectrumSupplier = null;
+  function ylr_setSpectrumSupplier(fn) {
+    ylr_spectrumSupplier = (typeof fn === 'function') ? fn : null;
+  }
+
+  // ---------- 视觉事件入口 ----------
+  function ylr_addRipple(x, y, color) {
+    if (ylr_PARTICLE.ripple.length >= ylr_POOL_MAX.ripple) return;
+    ylr_PARTICLE.ripple.push({ x, y, r: 6, life: 1.0, color: color || 'rgba(255,255,255,0.4)' });
+  }
+  function ylr_addSpark(x, y, color) {
+    if (ylr_PARTICLE.spark.length + 8 > ylr_POOL_MAX.spark) return;
+    for (let i = 0; i < 8; i++) {
+      const ang = (i / 8) * Math.PI * 2;
+      ylr_PARTICLE.spark.push({
+        x, y,
+        vx: Math.cos(ang) * 2.4, vy: Math.sin(ang) * 2.4,
+        life: 1.0, color: color || COLOR.idiom,
+      });
+    }
+  }
+  function ylr_addGlow(x, y, color) {
+    if (ylr_PARTICLE.glow.length >= ylr_POOL_MAX.glow) return;
+    ylr_PARTICLE.glow.push({ x, y, r: 8, life: 1.0, color: color || 'rgba(255,213,79,0.7)' });
+  }
+  // 播弦音符波纹：在对应律线位置扩散。lineIndex 0..4（宫商角徵羽）。
+  function ylr_addNoteRipple(lineIndex, element) {
+    if (ylr_PARTICLE.noteRipple.length >= ylr_POOL_MAX.noteRipple) return;
+    const idx = Math.max(0, Math.min(ylr_NOTE_ORDER.length - 1, (lineIndex | 0)));
+    const note = ylr_NOTE_ORDER[idx];
+    const elName = element || ylr_ELEMENT_OF_NOTE[note] || 'earth';
+    const col = COLOR[elName] || COLOR.NOTE_LINE[note] || COLOR.idiom;
+    ylr_PARTICLE.noteRipple.push({ lineIndex: idx, element: elName, note, color: col, rx: 10, ry: 2.5, life: 1.0 });
+  }
+
+  function ylr_initStarField(count) {
+    count = (count && count > 0) ? count : 90;
+    ylr_PARTICLE.star.length = 0;
+    for (let i = 0; i < count; i++) {
+      ylr_PARTICLE.star.push({
+        x: Math.random(), y: Math.random(),
+        vx: (Math.random() - 0.5) * 0.0006, vy: (Math.random() - 0.5) * 0.0006,
+        size: 0.8 + Math.random() * 1.6, alpha: 0.25 + Math.random() * 0.5,
+        tw: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+
+  function ylr_cap(arr) {
+    if (arr.length > ylr_POOL_MAX.noteRipple && arr === ylr_PARTICLE.noteRipple) return;
+    const cap = 120;
+    if (arr.length > cap) arr.splice(0, arr.length - cap);
+  }
+
+  // ---------- 粒子池推进（每帧由 page 调用）----------
+  function ylr_updateParticles() {
+    for (let i = ylr_PARTICLE.ripple.length - 1; i >= 0; i--) {
+      const p = ylr_PARTICLE.ripple[i]; p.r += 2.2; p.life -= 0.02;
+      if (p.life <= 0) ylr_PARTICLE.ripple.splice(i, 1);
+    }
+    for (let i = ylr_PARTICLE.spark.length - 1; i >= 0; i--) {
+      const p = ylr_PARTICLE.spark[i];
+      p.x += p.vx; p.y += p.vy; p.vx *= 0.96; p.vy *= 0.96; p.life -= 0.035;
+      if (p.life <= 0) ylr_PARTICLE.spark.splice(i, 1);
+    }
+    for (let i = ylr_PARTICLE.glow.length - 1; i >= 0; i--) {
+      const p = ylr_PARTICLE.glow[i]; p.r += 2.6; p.life -= 0.025;
+      if (p.life <= 0) ylr_PARTICLE.glow.splice(i, 1);
+    }
+    for (let i = ylr_PARTICLE.noteRipple.length - 1; i >= 0; i--) {
+      const p = ylr_PARTICLE.noteRipple[i];
+      p.rx += 3.4; p.ry += 1.1; p.life -= 0.022;
+      if (p.life <= 0) ylr_PARTICLE.noteRipple.splice(i, 1);
+    }
+    for (const p of ylr_PARTICLE.star) {
+      p.x += p.vx; p.y += p.vy; p.tw += 0.04;
+      if (p.x < 0) p.x = 1; if (p.x > 1) p.x = 0;
+      if (p.y < 0) p.y = 1; if (p.y > 1) p.y = 0;
+    }
+    ylr_cap(ylr_PARTICLE.ripple); ylr_cap(ylr_PARTICLE.spark);
+    ylr_cap(ylr_PARTICLE.glow); ylr_cap(ylr_PARTICLE.noteRipple);
+  }
+
+  // ========== 律线几何 ==========
+  function ylr_lawBand(world) {
+    const H = world.height;
+    return { top: H * 0.16, bottom: H * 0.60 };
+  }
+  function ylr_lawLineY(world, lineIndex) {
+    const b = ylr_lawBand(world);
+    const idx = Math.max(0, Math.min(ylr_NOTE_ORDER.length - 1, (lineIndex | 0)));
+    return b.top + (idx / (ylr_NOTE_ORDER.length - 1)) * (b.bottom - b.top);
+  }
+
+  // ---------- 单位辅助：五行/五声解析 ----------
+  function ylr_noteOf(u) {
+    if (u && u.note && ylr_NOTE_INDEX[u.note] !== undefined) return u.note;
+    if (u && u.note && ylr_NOTE_OF_ELEMENT[u.note]) return ylr_NOTE_OF_ELEMENT[u.note];
+    if (u && u.element && ylr_NOTE_OF_ELEMENT[u.element]) return ylr_NOTE_OF_ELEMENT[u.element];
+    return '宫';
+  }
+  function ylr_el(u) {
+    const note = ylr_noteOf(u);
+    const elName = (u && u.element) || ylr_ELEMENT_OF_NOTE[note] || 'earth';
+    const col = COLOR[elName] || COLOR.NOTE_LINE[note] || COLOR.fire;
+    return { note, elName, col };
+  }
+
+  // ========== 粒子绘制 ==========
+  function ylr_drawParticles(ctx, world) {
+    const W = world.width, H = world.height;
+    // 星幕（screen 合成，夜空感）
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.fillStyle = '#BFD8FF';
+    for (const p of ylr_PARTICLE.star) {
+      ctx.globalAlpha = p.alpha * (0.55 + 0.45 * Math.sin(p.tw));
+      ctx.fillRect(p.x * W, p.y * H, p.size, p.size);
+    }
+    ctx.restore();
+    // 音符波纹（播弦，沿律线扩散的椭圆；lighter 更亮）
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const p of ylr_PARTICLE.noteRipple) {
+      const ly = ylr_lawLineY(world, p.lineIndex);
+      ctx.globalAlpha = p.life * 0.85;
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(0, ly, p.rx, p.ry, 0, 0, Math.PI * 2); ctx.stroke();
+      // 内圈次级波纹，营造"琴弦余振"
+      ctx.globalAlpha = p.life * 0.35;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(0, ly, p.rx * 0.62, p.ry * 0.7, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+    // 涟漪
+    for (const p of ylr_PARTICLE.ripple) {
+      ctx.save();
+      ctx.globalAlpha = p.life * 0.6;
+      ctx.strokeStyle = p.color; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    // 光晕环
+    for (const p of ylr_PARTICLE.glow) {
+      ctx.save();
+      ctx.globalAlpha = p.life * 0.55;
+      ctx.strokeStyle = p.color; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    // 火花（lighter）
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const p of ylr_PARTICLE.spark) {
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 1.8 * p.life + 0.4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // ========== 背景：深空 + 律线 ==========
+  function ylr_drawBackground(ctx, world) {
+    const W = world.width, H = world.height;
+    ctx.fillStyle = '#05050A';
+    ctx.fillRect(0, 0, W, H);
+    // 深空渐变（顶部带一丝靛蓝）
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#0A0A16');
+    sky.addColorStop(0.5, '#060610');
+    sky.addColorStop(1, '#04040A');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // 标题/时代
+    ctx.save();
+    ctx.font = '16px ' + ylr_FONT;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#FFFFFF88';
+    const eraName = world.eraName || String(world.era || '');
+    ctx.fillText('音律字灵 · ' + eraName, 22, 26);
+    ctx.font = '12px ' + ylr_FONT;
+    ctx.fillStyle = '#FFFFFF55';
+    ctx.fillText('五声律线 · 宫商角徵羽', 22, 46);
+    ctx.restore();
+  }
+
+  function ylr_drawLawLines(ctx, world) {
+    const W = world.width;
+    const b = ylr_lawBand(world);
+    for (let i = 0; i < ylr_NOTE_ORDER.length; i++) {
+      const note = ylr_NOTE_ORDER[i];
+      const col = COLOR.NOTE_LINE[note];
+      const y = b.top + (i / (ylr_NOTE_ORDER.length - 1)) * (b.bottom - b.top);
+      // 柔光带（lighter，模拟律线发光）
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.07;
+      ctx.fillStyle = col;
+      ctx.fillRect(0, y - 9, W, 18);
+      ctx.restore();
+      // 主线
+      ctx.save();
+      ctx.globalAlpha = 0.4;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(W - 16, y); ctx.stroke();
+      // 左端音符标签
+      ctx.globalAlpha = 0.9;
+      ctx.font = 'bold 14px ' + ylr_FONT;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = col;
+      ctx.fillText(note, 26, y - 14);
+      // 右端刻度
+      ctx.globalAlpha = 0.35;
+      ctx.font = '10px ' + ylr_FONT;
+      ctx.textAlign = 'right';
+      ctx.fillText(note, W - 26, y - 12);
+      ctx.restore();
+    }
+  }
+
+  // ========== 频谱：底部五声分色条 + 中央波形线 ==========
+  function ylr_normSpectrum(spec) {
+    if (!spec) return null;
+    let bins = null;
+    if (Array.isArray(spec)) bins = spec;
+    else if (Array.isArray(spec.bins)) bins = spec.bins;
+    else if (Array.isArray(spec.values)) bins = spec.values;
+    else if (spec.data && Array.isArray(spec.data)) bins = spec.data;
+    if (!bins || !bins.length) return null;
+    let mx = -Infinity, allNeg = true;
+    for (const v of bins) {
+      if (typeof v !== 'number') continue;
+      if (v >= 0) allNeg = false;
+      if (v > mx) mx = v;
+    }
+    if (!isFinite(mx) || mx === -Infinity) return null;
+    const out = new Array(bins.length);
+    for (let i = 0; i < bins.length; i++) {
+      const v = bins[i];
+      if (typeof v !== 'number') { out[i] = 0; continue; }
+      if (allNeg) out[i] = Math.max(0, Math.min(1, (v + 100) / 100));       // dB 尺度
+      else if (mx > 1.5) out[i] = Math.max(0, Math.min(1, v / 255));        // 字节尺度
+      else out[i] = Math.max(0, Math.min(1, v / (mx || 1)));                // 归一尺度
+    }
+    return out;
+  }
+
+  function ylr_drawSpectrum(ctx, world) {
+    if (!ylr_spectrumSupplier) return; // 优雅降级：未注入 → 不画频谱
+    let spec;
+    try { spec = ylr_normSpectrum(ylr_spectrumSupplier()); }
+    catch (e) { return; }
+    if (!spec) return;
+    const W = world.width, H = world.height;
+    const n = spec.length;
+
+    // ---- 底部频谱条（按五声音阶分 5 个色组）----
+    const barTop = H * 0.82, barH = H * 0.13;
+    const slot = W / n;
+    const barW = Math.max(2, slot - 2);
+    ctx.save();
+    for (let i = 0; i < n; i++) {
+      const g = Math.min(4, Math.floor(i / n * 5));
+      const col = COLOR.NOTE_LINE[ylr_NOTE_ORDER[g]];
+      const h = Math.max(0, spec[i]) * barH;
+      if (h <= 0) continue;
+      ctx.globalAlpha = 0.72;
+      ctx.fillStyle = col;
+      ctx.fillRect(i * slot, barTop + barH - h, barW, h);
+    }
+    // 底部基线
+    ctx.globalAlpha = 0.25;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, barTop + barH - 1, W, 1);
+    ctx.restore();
+
+    // ---- 中央波形线 ----
+    const cy = H * 0.66, amp = H * 0.055;
+    ctx.save();
+    // 中线引导（弱）
+    ctx.globalAlpha = 0.15;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(16, cy); ctx.lineTo(W - 16, cy); ctx.stroke();
+    // 波形（lighter，白色微蓝）
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.85;
+    ctx.strokeStyle = '#DFF2FF';
+    ctx.lineWidth = 1.6;
+    const pts = Math.min(120, n * 4);
+    ctx.beginPath();
+    for (let i = 0; i <= pts; i++) {
+      const vi = Math.min(n - 1, Math.floor((i / pts) * (n - 1)));
+      const v = spec[vi];
+      const x = (i / pts) * W;
+      const y = cy + (v - 0.5) * amp;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ========== 单位：能量环 ==========
+  function ylr_drawEnergyRing(ctx, x, y, r, col, frac, scale) {
+    scale = scale || 1;
+    frac = (typeof frac === 'number' && isFinite(frac)) ? Math.max(0, Math.min(1, frac)) : 0.5;
+    const ringR = r * 1.28 + 4 * scale;
+    ctx.save();
+    ctx.lineWidth = 2.2 * scale;
+    ctx.globalAlpha = 0.22;
+    ctx.strokeStyle = col;
+    ctx.beginPath(); ctx.arc(x, y, ringR, 0, Math.PI * 2); ctx.stroke();
+    if (frac > 0.01) {
+      ctx.globalAlpha = 0.85;
+      ctx.lineCap = 'round';
+      const start = -Math.PI / 2;
+      ctx.beginPath(); ctx.arc(x, y, ringR, start, start + frac * Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ========== 绘制：字灵 ==========
+  function ylr_drawGlyph(ctx, g, scale) {
+    scale = scale === undefined ? 1.0 : scale;
+    const breathe = 1 + Math.sin((g.age || 0) / ylr_BREATHE_PERIOD * Math.PI * 2) * ylr_BREATHE_AMP;
+    const r = g.r * scale * breathe, x = g.x * scale, y = g.y * scale;
+    const { note, col } = ylr_el(g);
+    const frac = (typeof g.energy === 'number' && (g.maxEnergy || 200) > 0) ? g.energy / (g.maxEnergy || 200) : 0.5;
+
+    // 辉光（lighter + 径向渐变）
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.5;
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 2.2);
+    grad.addColorStop(0, col + 'AA');
+    grad.addColorStop(1, col + '00');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(x, y, r * 1.9, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // 能量环
+    ylr_drawEnergyRing(ctx, x, y, r, col, frac, scale);
+
+    // 主体文字
+    ctx.save();
+    ctx.font = 'bold ' + Math.round(16 * scale) + 'px ' + ylr_FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 2 * scale;
+    ctx.strokeText(g.text, x, y);
+    ctx.fillStyle = COLOR.glyph;
+    ctx.fillText(g.text, x, y);
+    ctx.restore();
+
+    // 五声标签（宫商角徵羽）
+    const sw = ctx.measureText(g.text).width * 1.2;
+    ctx.save();
+    ctx.fillStyle = col + 'CC';
+    ctx.beginPath();
+    ctx.roundRect(x - sw / 2, y - r * 1.8, sw, 16 * scale, 8 * scale);
+    ctx.fill();
+    ctx.fillStyle = '#000';
+    ctx.font = 'normal ' + Math.round(12 * scale) + 'px ' + ylr_FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(note, x, y - r * 1.8);
+    ctx.restore();
+  }
+
+  // ========== 绘制：词灵 ==========
+  function ylr_drawCilin(ctx, c, scale) {
+    scale = scale === undefined ? 1.0 : scale;
+    const r = c.r * scale, x = c.x * scale, y = c.y * scale;
+    const { note, col } = ylr_el(c);
+    const frac = (typeof c.energy === 'number' && (c.maxEnergy || 200) > 0) ? c.energy / (c.maxEnergy || 200) : 0.6;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.45;
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 2.4);
+    grad.addColorStop(0, COLOR.word + 'BB');
+    grad.addColorStop(1, COLOR.word + '00');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(x, y, r * 1.9, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    ylr_drawEnergyRing(ctx, x, y, r, col, frac, scale);
+
+    ctx.save();
+    ctx.font = 'bold ' + Math.round(18 * scale) + 'px ' + ylr_FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 2 * scale;
+    ctx.strokeText(c.text, x, y);
+    ctx.fillStyle = COLOR.glyph;
+    ctx.fillText(c.text, x, y);
+    ctx.restore();
+
+    // 五声标签
+    ctx.save();
+    const label = note;
+    ctx.font = 'normal ' + Math.round(11 * scale) + 'px ' + ylr_FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = col + 'CC';
+    ctx.fillRect(x - 14 * scale, y - r - 20 * scale, 28 * scale, 16 * scale);
+    ctx.fillStyle = '#000';
+    ctx.fillText(label, x, y - r - 12 * scale);
+    ctx.restore();
+
+    // 词义标签
+    if (c.meaning) {
+      ctx.save();
+      ctx.font = 'normal ' + Math.round(12 * scale) + 'px ' + ylr_FONT;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.globalAlpha = 0.6;
+      ctx.fillStyle = '#000';
+      const t = (c.word || '') + ' · ' + c.meaning;
+      ctx.fillText(t, x, y + r + 14 * scale);
+      ctx.restore();
+    }
+  }
+
+  // ========== 绘制：典灵（大字 + 全屏径向爆发 + 四音 motif）==========
+  function ylr_getMotif(d) {
+    let m = (d && d.motif) || (d && d.effect && d.effect.motif);
+    if (typeof m === 'string') m = m.split('');
+    if (Array.isArray(m) && m.length) return m.slice(0, 4).map(x => String(x));
+    return ['宫', '商', '角', '徵'];
+  }
+
+  function ylr_drawDianling(ctx, d, scale) {
+    scale = scale === undefined ? 1.0 : scale;
+    const breathe = 1 + Math.sin((d.age || 0) / (ylr_BREATHE_PERIOD * 2) * Math.PI * 2) * (ylr_BREATHE_AMP * 1.8);
+    const r = d.r * scale * breathe, x = d.x * scale, y = d.y * scale;
+    const { col } = ylr_el(d);
+
+    // 全屏径向色彩爆发（lighter + 径向渐变，随年龄扩张）
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.4;
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 2.6);
+    grad.addColorStop(0, COLOR.idiom + 'DD');
+    grad.addColorStop(0.5, COLOR.idiom + '77');
+    grad.addColorStop(1, COLOR.idiom + '00');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(x, y, r * 2.0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // 元素色内环
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    const gradE = ctx.createRadialGradient(x, y, 0, x, y, r * 1.4);
+    gradE.addColorStop(0, col + 'AA');
+    gradE.addColorStop(1, col + '00');
+    ctx.fillStyle = gradE;
+    ctx.beginPath(); ctx.arc(x, y, r * 1.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // 大字标题
+    ctx.save();
+    ctx.font = 'bold ' + Math.round(24 * scale) + 'px ' + ylr_FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 3 * scale;
+    ctx.strokeText(d.text, x, y);
+    ctx.fillStyle = COLOR.glyph;
+    ctx.fillText(d.text, x, y);
+    ctx.restore();
+
+    // 四音 motif 序列：四个跳动的音符点
+    const motif = ylr_getMotif(d);
+    const spread = (motif.length - 1) * 30 * scale;
+    ctx.save();
+    for (let i = 0; i < motif.length; i++) {
+      const note = motif[i];
+      const ncol = COLOR.NOTE_LINE[note] || COLOR.idiom;
+      const bx = x - spread / 2 + i * 30 * scale;
+      const bounce = Math.abs(Math.sin((d.age || 0) * 0.09 + i * 1.25));
+      const by = y + r * 1.5 + 12 * scale - bounce * 8 * scale;
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = ncol;
+      ctx.beginPath(); ctx.arc(bx, by, 3.5 * scale + bounce * 2 * scale, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#000';
+      ctx.font = 'normal ' + Math.round(11 * scale) + 'px ' + ylr_FONT;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(note, bx, by - 12 * scale);
+    }
+    ctx.restore();
+  }
+
+  // ========== 绘制：选中态（金色双层虚线圈 + 脉冲环）==========
+  function ylr_drawSelected(ctx, u, scale) {
+    scale = scale || 1.0;
+    const r = (u.r || 16) * scale, x = u.x * scale, y = u.y * scale;
+    const pulse = 1 + 0.12 * Math.sin((u.age || 0) * 0.3);
+    ctx.save();
+    // 双层虚线圈（内细外粗）
+    ctx.globalAlpha = 0.85;
+    ctx.strokeStyle = COLOR.SELECTED;
+    ctx.lineWidth = 1.8 * scale;
+    ctx.setLineDash([6 * scale, 4 * scale]);
+    ctx.beginPath(); ctx.arc(x, y, r * 1.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([3 * scale, 3 * scale]);
+    ctx.lineWidth = 2.6 * scale;
+    ctx.beginPath(); ctx.arc(x, y, r * 1.85, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    // 外扩脉冲环（lighter）
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.6;
+    ctx.lineWidth = 2.2 * scale;
+    ctx.beginPath(); ctx.arc(x, y, r * pulse + 6 * scale, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  // ========== 绘制：批量单位 ==========
+  function ylr_drawUnits(ctx, world, scale) {
+    scale = scale || 1.0;
+    const UI = (typeof globalThis !== 'undefined' && globalThis.YiluUI) ? globalThis.YiluUI : null;
+    const gSelected = UI && UI.state ? UI.state.selectedId : null;
+    const glyphs = [], cis = [], dians = [];
+    for (const g of world.glyphs || []) if (g.alive) glyphs.push(g);
+    for (const c of world.cilins || []) if (c.alive) cis.push(c);
+    for (const d of world.dianlings || []) if (d.alive) dians.push(d);
+
+    // 垂直导引线：字灵 → 其音高律线（暗示音高区间）
+    ctx.save();
+    for (const u of glyphs.concat(cis)) {
+      const li = ylr_NOTE_INDEX[ylr_noteOf(u)];
+      if (li === undefined) continue;
+      const ly = ylr_lawLineY(world, li);
+      const { col } = ylr_el(u);
+      ctx.globalAlpha = 0.12;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 4]);
+      ctx.beginPath();
+      ctx.moveTo(u.x * scale, u.y * scale);
+      ctx.lineTo(u.x * scale, ly);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // 先画所有非选中单位
+    glyphs.forEach(g => ylr_drawGlyph(ctx, g, scale));
+    cis.forEach(c => ylr_drawCilin(ctx, c, scale));
+    dians.forEach(d => ylr_drawDianling(ctx, d, scale));
+
+    // 再画选中态高亮环（顶层）
+    const isSel = u => (u.selected === true) || (gSelected != null && u.id === gSelected);
+    for (const g of glyphs) if (isSel(g)) ylr_drawSelected(ctx, g, scale);
+    for (const c of cis) if (isSel(c)) ylr_drawSelected(ctx, c, scale);
+    for (const d of dians) if (isSel(d)) ylr_drawSelected(ctx, d, scale);
+  }
+
+  // ========== 绘制：统计面板 ==========
+  function ylr_drawStats(ctx, world, scale) {
+    scale = scale === undefined ? 1.0 : scale;
+    const st = world.stats || {};
+    const alive = a => (a || []).filter(u => u.alive).length;
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#FFF8';
+    ctx.font = '13px ' + ylr_FONT;
+    const lines = [
+      '时代 ' + (world.eraName || world.era || ''),
+      '字灵 ' + alive(world.glyphs),
+      '词灵 ' + alive(world.cilins),
+      '典灵 ' + alive(world.dianlings),
+      '统计 生 ' + (st.born || 0) + ' 结 ' + (st.combined || 0) + ' 典 ' + (st.idioms || 0) + ' 解 ' + (st.splits || 0),
+    ];
+    for (let i = 0; i < lines.length; i++) {
+      const x = ctx.canvas.width - 6 * scale;
+      const y = ctx.canvas.height - (i + 1) * 24 * scale - 10 * scale;
+      ctx.fillText(lines[i], x, y);
+    }
+    ctx.restore();
+  }
+
+  // ========== 典灵降临：舞台级解锁动画（大字 + 全屏径向爆发 + 四音点）==========
+  const ylr_BURST = { active: false, word: '', x: 0, y: 0, motif: null, age: 0, life: 150 };
+
+  function ylr_burstIdiom(word, x, y, motif) {
+    ylr_BURST.active = true;
+    ylr_BURST.word = String(word || '');
+    ylr_BURST.x = x; ylr_BURST.y = y;
+    ylr_BURST.motif = motif ? (typeof motif === 'string' ? motif.split('') : motif.slice(0, 4)) : null;
+    ylr_BURST.age = 0;
+  }
+
+  function ylr_drawIdiomBurst(ctx, world) {
+    if (!ylr_BURST.active) return;
+    ylr_BURST.age++;
+    if (ylr_BURST.age >= ylr_BURST.life) { ylr_BURST.active = false; return; }
+
+    const t = ylr_BURST.age / ylr_BURST.life;
+    const W = world.width, H = world.height;
+    const cx = ylr_BURST.x, cy = ylr_BURST.y;
+    const motif = ylr_BURST.motif || ['宫', '商', '角', '徵'];
+    ctx.save();
+
+    // 1. 全屏径向色彩爆发（lighter，从中心扩散的金/五行色晕）
+    const burstR = t * Math.max(W, H) * 0.8;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.max(0, 1 - t * 1.2) * 0.6;
+    const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(1, burstR));
+    bg.addColorStop(0, COLOR.idiom + 'CC');
+    bg.addColorStop(0.5, COLOR.idiom + '44');
+    bg.addColorStop(1, COLOR.idiom + '00');
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.arc(cx, cy, Math.max(1, burstR), 0, Math.PI * 2); ctx.fill();
+
+    // 2. 三层错开扩散冲击环
+    for (let i = 0; i < 3; i++) {
+      const phase = Math.max(0, t - i * 0.12);
+      if (phase <= 0 || phase > 1) continue;
+      const rr = phase * Math.max(W, H) * 0.9;
+      ctx.globalAlpha = (1 - phase) * 0.6;
+      ctx.strokeStyle = COLOR.idiom;
+      ctx.lineWidth = (1 - phase) * 6 + 1;
+      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // 3. 大字标题（缓动上浮 + 缩放 + 末段淡出）
+    const enter = Math.min(1, t * 6);
+    const ease = 1 - Math.pow(1 - enter, 3);
+    const fade = t > 0.72 ? Math.max(0, 1 - (t - 0.72) / 0.28) : 1;
+    const yOff = (1 - ease) * 60;
+    const scaleF = 0.6 + ease * 0.4;
+    ctx.globalAlpha = fade;
+    ctx.translate(cx, cy - H * 0.18 - yOff);
+    ctx.scale(scaleF, scaleF);
+    ctx.font = 'bold ' + Math.round(Math.min(W, H) * 0.11) + 'px ' + ylr_FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#000000';
+    ctx.globalAlpha = fade * 0.8;
+    ctx.strokeText(ylr_BURST.word, 0, 0);
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = COLOR.idiom;
+    ctx.fillText(ylr_BURST.word, 0, 0);
+
+    // 4. 四音 motif：四个跳动的音符点依次标出
+    const spread = (motif.length - 1) * 54;
+    for (let i = 0; i < motif.length; i++) {
+      const note = motif[i];
+      const ncol = COLOR.NOTE_LINE[note] || COLOR.idiom;
+      const bx = -spread / 2 + i * 54;
+      const bounce = Math.abs(Math.sin(t * Math.PI * 2 * 3 + i * 1.3));
+      const by = 74 - bounce * 16;
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = ncol;
+      ctx.beginPath(); ctx.arc(bx, by, 5 + bounce * 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 14px ' + ylr_FONT;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(note, bx, by - 16);
+    }
+
+    ctx.restore();
+  }
+
+  // ========== 主渲染 ==========
+  function ylr_renderCanvas(ctx, world) {
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ylr_drawBackground(ctx, world);
+    ylr_drawLawLines(ctx, world);
+    ylr_drawParticles(ctx, world);
+    ylr_drawUnits(ctx, world, 1.0);
+    ylr_drawSpectrum(ctx, world);
+    ylr_drawStats(ctx, world, 1.0);
+    ylr_drawIdiomBurst(ctx, world);
+  }
+
+  // ========== Node 用像素 mock ==========
+  function ylr_makeCanvas(w, h) {
+    const buffer = new Uint8Array(w * h);
+    function paint(px, py) {
+      const xi = Math.floor(px), yi = Math.floor(py);
+      if (xi < 0 || yi < 0 || xi >= w || yi >= h) return;
+      buffer[yi * w + xi] = 0xFF;
+    }
+    function fillRect(x, y, rw, rh) {
+      const x0 = Math.max(0, Math.floor(x)), y0 = Math.max(0, Math.floor(y));
+      const x1 = Math.min(w, Math.ceil(x + rw)), y1 = Math.min(h, Math.ceil(y + rh));
+      for (let yi = y0; yi < y1; yi++) for (let xi = x0; xi < x1; xi++) buffer[yi * w + xi] = 0xFF;
+    }
+    function fillArc(cx, cy, r) {
+      const x0 = Math.max(0, Math.floor(cx - r)), y0 = Math.max(0, Math.floor(cy - r));
+      const x1 = Math.min(w, Math.ceil(cx + r)), y1 = Math.min(h, Math.ceil(cy + r));
+      for (let yi = y0; yi < y1; yi++) {
+        for (let xi = x0; xi < x1; xi++) {
+          const dx = xi - cx, dy = yi - cy;
+          if (dx * dx + dy * dy <= r * r) buffer[yi * w + xi] = 0xFF;
+        }
+      }
+    }
+    function fillEllipse(cx, cy, rx, ry) {
+      if (rx <= 0 || ry <= 0) return;
+      const x0 = Math.max(0, Math.floor(cx - rx)), x1 = Math.min(w, Math.ceil(cx + rx));
+      const y0 = Math.max(0, Math.floor(cy - ry)), y1 = Math.min(h, Math.ceil(cy + ry));
+      for (let yi = y0; yi < y1; yi++) {
+        for (let xi = x0; xi < x1; xi++) {
+          const dx = (xi - cx) / rx, dy = (yi - cy) / ry;
+          if (dx * dx + dy * dy <= 1) buffer[yi * w + xi] = 0xFF;
+        }
+      }
+    }
+    const canvas = { width: w, height: h, buffer };
+    const state = {
+      fillStyle: '#000', strokeStyle: '#000', globalAlpha: 1, lineWidth: 1,
+      font: '16px Sans-serif', textAlign: 'center', textBaseline: 'middle',
+      shadowColor: 'transparent', shadowBlur: 0,
+    };
+    canvas.pixelCount = () => { let c = 0; for (let i = 0; i < buffer.length; i++) if (buffer[i]) c++; return c; };
+    canvas.getContext = function () {
+      let cur = { arcs: [], rects: [], ellipses: [] };
+      const ctx = {
+        canvas,
+        save() {}, restore() {}, scale() {}, translate() {}, setLineDash() {},
+        setTransform() {}, clip() {}, quadraticCurveTo() {}, bezierCurveTo() {}, arcTo() {},
+        globalAlpha: 1, shadowColor: 'transparent', shadowBlur: 0,
+        lineWidth: 1, lineDashOffset: 0, lineCap: 'butt',
+        clearRect: (x, y, rw, rh) => {
+          const x0 = Math.max(0, Math.floor(x)), y0 = Math.max(0, Math.floor(y));
+          const x1 = Math.min(w, Math.ceil(x + rw)), y1 = Math.min(h, Math.ceil(y + rh));
+          for (let yi = y0; yi < y1; yi++) for (let xi = x0; xi < x1; xi++) buffer[yi * w + xi] = 0;
+        },
+        fillRect,
+        strokeRect: fillRect,
+        beginPath: () => { cur = { arcs: [], rects: [], ellipses: [] }; },
+        moveTo: () => {}, lineTo: () => {}, closePath: () => {},
+        arc: (x, y, r) => { cur.arcs.push([x, y, r]); },
+        ellipse: (cx, cy, rx, ry) => { cur.ellipses.push([cx, cy, rx, ry]); },
+        rect: (x, y, rw, rh) => { cur.rects.push([x, y, rw, rh]); },
+        roundRect: (x, y, rw, rh) => { cur.rects.push([x, y, rw, rh]); },
+        fill: () => {
+          for (const r of cur.rects) fillRect(r[0], r[1], r[2], r[3]);
+          for (const a of cur.arcs) fillArc(a[0], a[1], a[2]);
+          for (const e of cur.ellipses) fillEllipse(e[0], e[1], e[2], e[3]);
+        },
+        stroke: () => {
+          for (const r of cur.rects) fillRect(r[0], r[1], r[2], r[3]);
+          for (const a of cur.arcs) fillArc(a[0], a[1], a[2]);
+          for (const e of cur.ellipses) fillEllipse(e[0], e[1], e[2], e[3]);
+        },
+        measureText: t => ({ width: String(t || '').length * 12 }),
+        fillText: (t, x, y) => { for (let i = 0; i < String(t || '').length; i++) paint(x + i * 12, y); },
+        strokeText: (t, x, y) => { for (let i = 0; i < String(t || '').length; i++) paint(x + i * 12, y); },
+        createRadialGradient: () => ({ addColorStop: () => {} }),
+        createLinearGradient: () => ({ addColorStop: () => {} }),
+      };
+      Object.defineProperties(ctx, {
+        fillStyle: { get: () => state.fillStyle, set: v => { state.fillStyle = v; } },
+        strokeStyle: { get: () => state.strokeStyle, set: v => { state.strokeStyle = v; } },
+        globalAlpha: { get: () => state.globalAlpha, set: v => { state.globalAlpha = v; } },
+        lineWidth: { get: () => state.lineWidth, set: v => { state.lineWidth = v; } },
+        font: { get: () => state.font, set: v => { state.font = v; } },
+        textAlign: { get: () => state.textAlign, set: v => { state.textAlign = v; } },
+        textBaseline: { get: () => state.textBaseline, set: v => { state.textBaseline = v; } },
+        shadowColor: { get: () => state.shadowColor, set: v => { state.shadowColor = v; } },
+        shadowBlur: { get: () => state.shadowBlur, set: v => { state.shadowBlur = v; } },
+      });
+      return ctx;
+    };
+    return canvas;
+  }
+
+  // ========== 导出（整包进 IIFE）==========
+  const API = {
+    COLOR,
+    NOTE_ORDER: ylr_NOTE_ORDER,
+    NOTE_INDEX: ylr_NOTE_INDEX,
+    NOTE_LINE: COLOR.NOTE_LINE,
+    ELEMENT_OF_NOTE: ylr_ELEMENT_OF_NOTE,
+    NOTE_OF_ELEMENT: ylr_NOTE_OF_ELEMENT,
+    FONT: ylr_FONT,
+    PARTICLE: ylr_PARTICLE,
+    POOL_MAX: ylr_POOL_MAX,
+    setSpectrumSupplier: ylr_setSpectrumSupplier,
+    initStarField: ylr_initStarField,
+    updateParticles: ylr_updateParticles,
+    addRipple: ylr_addRipple,
+    addSpark: ylr_addSpark,
+    addGlow: ylr_addGlow,
+    addNoteRipple: ylr_addNoteRipple,
+    drawParticles: ylr_drawParticles,
+    drawGlyph: ylr_drawGlyph,
+    drawCilin: ylr_drawCilin,
+    drawDianling: ylr_drawDianling,
+    drawUnits: ylr_drawUnits,
+    drawStats: ylr_drawStats,
+    drawBackground: ylr_drawBackground,
+    drawLawLines: ylr_drawLawLines,
+    drawSpectrum: ylr_drawSpectrum,
+    burstIdiom: ylr_burstIdiom,
+    drawIdiomBurst: ylr_drawIdiomBurst,
+    renderCanvas: ylr_renderCanvas,
+    makeCanvas: ylr_makeCanvas,
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = API;
+  } else {
+    globalThis.YiluRender = API;
+  }
+}());
+
+</script>
+<script data-module="ai">
+// 音律字灵 Yinlu AI 层（批量决策 / 编年史叙事 / 与字灵对话 / 墓志铭 / 音景描绘，全部带规则降级）
+// 网关：页面同源 /ai/v1/（nginx 注入 token）；file:// 直连本机 9router
+// fork 自 ziling_ai.js（20/20 单测验证的成熟实现），增量：
+//   1) 全局导出 YiluAI；顶层私有符号加 yla_ai_ 前缀
+//   2) ACTIONS 保留但 system prompt 补"音场和谐/张力、同五行聚拢、相克拉开"
+//   3) 新增 describeMusic(world) + localMusicText 降级
+//   4) 兜底文案注入"音/声/律/韵"字
+//   5) snapshot 带上 note（五声）字段，供 LLM 懂"音场"
+
+'use strict';
+
+// ---------- 配置 ----------
+const yla_ai_GATEWAY_HTTP = 'http://127.0.0.1:20128/v1/chat/completions';
+const yla_ai_MODEL = 'sensenova-6.8-flash-lite';
+const yla_ai_TOKEN_PLACEHOLDER = '__NGINX_INJECTED__';
+const yla_ai_FAIL_LIMIT = 3;
+const yla_ai_MAX_TOKENS = 2048;
+
+const yla_ai_ACTIONS = ['追逐', '逃离', '结字', '休养', '探索', '争斗'];
+
+// ---------- 状态 ----------
+let yla_ai_gatewayUrl = null;
+let yla_ai_token = yla_ai_TOKEN_PLACEHOLDER;
+let yla_ai_fails = 0;
+let yla_ai_disabled = false;
+let yla_ai_lastStatus = 'init';
+let yla_ai_totalCalls = 0;
+
+function yla_ai_configure(opts) {
+  if (opts.gatewayUrl) yla_ai_gatewayUrl = opts.gatewayUrl;
+  if (opts.token) yla_ai_token = opts.token;
+  if (opts.disabled !== undefined) yla_ai_disabled = opts.disabled;
+}
+
+function yla_ai_enableFromLocation() {
+  if (typeof location === 'undefined') return;
+  if (location.protocol === 'file:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+    yla_ai_gatewayUrl = yla_ai_GATEWAY_HTTP;
+    yla_ai_token = yla_ai_TOKEN_PLACEHOLDER;
+  } else {
+    yla_ai_gatewayUrl = location.origin + '/ai/v1/chat/completions';
+    yla_ai_token = yla_ai_TOKEN_PLACEHOLDER;
+  }
+}
+
+function yla_ai_isDisabled() { return yla_ai_disabled; }
+function yla_ai_status() { return { status: yla_ai_lastStatus, fails: yla_ai_fails, disabled: yla_ai_disabled, calls: yla_ai_totalCalls }; }
+
+// ---------- WebLLM 离线推理适配器 ----------
+let yla_ai_webLLM = null;
+let yla_ai_webllmReady = false;
+let yla_ai_webllmLoading = false;
+
+function yla_ai_webLLMSupported() {
+  return typeof navigator !== 'undefined' && typeof navigator.gpu !== 'undefined';
+}
+
+async function yla_ai_loadWebLLM(modelName = 'Llama-3.2-3B-Instruct-q4f16_1-MLC') {
+  if (!yla_ai_webLLMSupported()) return false;
+  if (yla_ai_webllmReady && yla_ai_webLLM && yla_ai_webLLM.chatModule) return true;
+  if (yla_ai_webllmLoading) return false;
+  yla_ai_webllmLoading = true;
+  try {
+    await new Promise(resolve => {
+      const s = document.createElement('script');
+      s.src = 'https://mlc-ai.github.io/web-llm/dist/webllm.min.js';
+      s.onload = resolve;
+      s.onerror = resolve;
+      document.head.appendChild(s);
+    });
+    const { MLCWebLLMEngine, ChatModule } = window.MLCWebLLM || {};
+    if (!MLCWebLLMEngine || !ChatModule) return false;
+    const engine = new MLCWebLLMEngine({ modelList: [{ model: modelName }] });
+    const chatModule = await ChatModule.create(modelName, { engine });
+    yla_ai_webLLM = { engine, chatModule };
+    yla_ai_webllmReady = true;
+    yla_ai_lastStatus = 'webllm_ready';
+    return true;
+  } catch (e) {
+    console.warn('[yilu] WebLLM 加载失败，降级网关:', e.message);
+    yla_ai_webLLM = null;
+    yla_ai_webllmLoading = false;
+    return false;
+  }
+}
+
+async function yla_ai_webllmChat(messages, maxTokens, temperature) {
+  if (!yla_ai_webllmReady || !yla_ai_webLLM || !yla_ai_webLLM.chatModule) return null;
+  try {
+    const res = await yla_ai_webLLM.chatModule.chat.completions.create({
+      model: 'llama-3.2-3b',
+      messages,
+      max_tokens: maxTokens || yla_ai_MAX_TOKENS,
+      temperature: temperature === undefined ? 0.85 : temperature,
+    });
+    return res.choices[0]?.message?.content || null;
+  } catch (e) {
+    console.warn('[yilu] WebLLM 推理失败:', e.message);
+    return null;
+  }
+}
+
+async function yla_ai_callModelUnified(messages, maxTokens, temperature) {
+  if (yla_ai_webLLMSupported()) {
+    const c = await yla_ai_webllmChat(messages, maxTokens, temperature);
+    if (c) { yla_ai_lastStatus = 'webllm'; return c; }
+  }
+  return await yla_ai_callModel(messages, maxTokens, temperature);
+}
+
+// ---------- 响应解析（踩平的坑） ----------
+
+/**
+ * 从网关混合响应中提取 content：
+ *   1) 整体 JSON.parse
+ *   2) 去掉 [DONE] 行再 parse
+ *   3) 纯 SSE 逐行
+ *   4) 兜底截首尾 {}
+ */
+function yla_ai_extractContent(raw) {
+  if (!raw) return null;
+  const s = String(raw);
+  // 1
+  try {
+    const j = JSON.parse(s);
+    if (j && j.choices && j.choices[0]) {
+      const m = j.choices[0].message || j.choices[0].delta;
+      if (m && m.content) return m.content;
+      if (m && m.reasoning) return yla_ai_extractJsonArray(m.reasoning);
+    }
+  } catch (e) { /* 继续兜底 */ }
+  // 2
+  const clean = s.replace(/\r?\n?\s*data:\s*\[DONE\].*$/s, '');
+  try {
+    const j = JSON.parse(clean);
+    const m = j && j.choices && (j.choices[0].message || j.choices[0].delta);
+    if (m && m.content) return m.content;
+  } catch (e) { /* 继续兜底 */ }
+  // 3 纯 SSE
+  const lines = s.split(/\r?\n/);
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const l = lines[i].trim();
+    if (!/^data:/.test(l)) continue;
+    const payload = l.replace(/^data:\s*/, '');
+    if (payload === '[DONE]') continue;
+    try {
+      const j = JSON.parse(payload);
+      const m = j && j.choices && (j.choices[0].message || j.choices[0].delta);
+      if (m && m.content) return m.content;
+    } catch (e) { /* 下一行 */ }
+  }
+  // 4 兜底截首尾 {}
+  const a = s.indexOf('{');
+  const b = s.lastIndexOf('}');
+  if (a >= 0 && b > a) {
+    try {
+      const j = JSON.parse(s.slice(a, b + 1));
+      const m = j && j.choices && (j.choices[0].message || j.choices[0].delta);
+      if (m && m.content) return m.content;
+    } catch (e) { /* 放弃 */ }
+  }
+  return null;
+}
+
+/**
+ * 从文本里提取 JSON 数组（去 markdown 代码块）
+ */
+function yla_ai_extractJsonArray(text) {
+  if (!text) return null;
+  let s = String(text).trim();
+  s = s.replace(/```[a-zA-Z]*/g, '').replace(/```/g, '').trim();
+  const a = s.indexOf('[');
+  const b = s.lastIndexOf(']');
+  if (a < 0 || b <= a) return null;
+  try { return JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
+}
+
+function yla_ai_validDecision(d) {
+  return d && typeof d === 'object' &&
+    yla_ai_ACTIONS.indexOf(d.action) >= 0 &&
+    typeof d.note === 'string';
+}
+
+function yla_ai_applyDecisions(world, decisions) {
+  let applied = 0;
+  if (!Array.isArray(decisions)) return 0;
+  for (const d of decisions) {
+    if (!yla_ai_validDecision(d)) continue;
+    const z = yla_ai_allUnitById(world, d.id);
+    if (!z) continue;
+    yla_ai_applyOneDecision(world, z, d);
+    applied++;
+  }
+  return applied;
+}
+
+function yla_ai_allUnitById(world, id) {
+  const all = [];
+  for (const g of world.glyphs) if (g.alive) all.push(g);
+  for (const c of world.cilins) if (c.alive) all.push(c);
+  for (const d of world.dianlings) if (d.alive) all.push(d);
+  for (const u of all) if (u.id === id) return u;
+  return null;
+}
+
+/** 把一条决策落到位移/能量/bonds 上 */
+function yla_ai_applyOneDecision(world, z, d) {
+  const intensity = typeof d.intensity === 'number' ? yla_ai_clamp(d.intensity, 0, 1) : 0.35;
+  z.lastDecision = d.action;
+  z.lastNote = d.note || '';
+  switch (d.action) {
+    case '追逐': {
+      const t = yla_ai_allUnitById(world, d.targetId) || yla_ai_nearestOther(world, z);
+      if (t) {
+        const dx = t.x - z.x, dy = t.y - z.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        z.vx += dx / dist * 0.08 * intensity * 10;
+        z.vy += dy / dist * 0.08 * intensity * 10;
+      }
+      break;
+    }
+    case '逃离': {
+      const t = yla_ai_nearestOther(world, z, d.targetId);
+      if (t) {
+        const dx = z.x - t.x, dy = z.y - t.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        z.vx += dx / dist * 0.08 * intensity * 10;
+        z.vy += dy / dist * 0.08 * intensity * 10;
+      }
+      break;
+    }
+    case '结字': {
+      const t = yla_ai_nearestGlyph(world, z);
+      if (t) {
+        const dx = t.x - z.x, dy = t.y - z.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        z.vx += dx / dist * 0.06 * intensity * 10;
+        z.vy += dy / dist * 0.06 * intensity * 10;
+      }
+      break;
+    }
+    case '休养':
+      z.energy = yla_ai_clamp(z.energy + 2.5 * intensity * 10, 0, 200);
+      z.vx *= 0.9; z.vy *= 0.9;
+      break;
+    case '探索': {
+      const rng = world.rng || Math;
+      const ang = rng() * Math.PI * 2;
+      z.vx += Math.cos(ang) * 0.07 * intensity * 10;
+      z.vy += Math.sin(ang) * 0.07 * intensity * 10;
+      break;
+    }
+    case '争斗': {
+      const t = yla_ai_nearestOther(world, z);
+      if (t) {
+        t.energy = yla_ai_clamp(t.energy - 6 * intensity, 0, 200);
+        z.energy = yla_ai_clamp(z.energy - 2 * intensity, 0, 200);
+      }
+      break;
+    }
+    default: break;
+  }
+}
+
+function yla_ai_nearestOther(world, z, excludeId) {
+  let best = null, bd = Infinity;
+  const all = [];
+  for (const g of world.glyphs) if (g.alive && g.id !== z.id) all.push(g);
+  for (const c of world.cilins) if (c.alive && c.id !== z.id) all.push(c);
+  for (const d of world.dianlings) if (d.alive && d.id !== z.id) all.push(d);
+  for (const u of all) {
+    if (excludeId && u.id === excludeId) continue;
+    const dist = Math.hypot(u.x - z.x, u.y - z.y);
+    if (dist < bd) { bd = dist; best = u; }
+  }
+  return best;
+}
+
+function yla_ai_nearestGlyph(world, z) {
+  let best = null, bd = Infinity;
+  for (const g of world.glyphs) {
+    if (!g.alive || g.id === z.id) continue;
+    const dist = Math.hypot(g.x - z.x, g.y - z.y);
+    if (dist < bd) { bd = dist; best = g; }
+  }
+  return best;
+}
+
+// ---------- 规则引擎（降级） ----------
+
+/**
+ * 性格驱动的规则决策（离线可用）
+ * 补：决策要让"音场"更和谐或更有张力，鼓励同五行聚拢（成五声旋律）、相克者拉开
+ */
+function yla_ai_ruleDecision(world, z) {
+  const p = z.personality || { optimism: .5, aggression: .5, curiosity: .5, sociability: .5, stability: .5 };
+  const lowEnergy = z.energy < 35;
+  const near = yla_ai_nearestOther(world, z);
+  const dist = near ? Math.hypot(near.x - z.x, near.y - z.y) : 999;
+
+  // 音场感知：统计近旁（<200）同五行 / 相生 / 相克的邻居数量
+  let sameCount = 0, genCount = 0, oveCount = 0;
+  const nearby = [];
+  for (const g of world.glyphs) if (g.alive && g.id !== z.id) nearby.push(g);
+  for (const c of world.cilins) if (c.alive && c.id !== z.id) nearby.push(c);
+  for (const d of world.dianlings) if (d.alive && d.id !== z.id) nearby.push(d);
+  for (const u of nearby) {
+    if (Math.hypot(u.x - z.x, u.y - z.y) >= 200) continue;
+    if (u.element === z.element) sameCount++;
+    else if (yla_ai_isOve(z.element, u.element)) oveCount++;
+    else if (yla_ai_isGen(z.element, u.element)) genCount++;
+  }
+
+  let action = '探索';
+  let note = '';
+  if (lowEnergy) { action = '休养'; note = '气力将尽，静以养声'; }
+  else if (p.aggression > 0.7 && dist < 120) { action = '争斗'; note = '性好争，音场生噪'; }
+  else if (p.optimism < 0.3 && dist < 150) { action = '逃离'; note = '心生怯意，避其锋芒'; }
+  // 音场张力：相克环伺且无同声者 support → 拉开距离，避免不协和音程
+  else if (oveCount >= 2 && sameCount === 0) { action = '逃离'; note = '相克环伺，避其不协'; }
+  // 音场和谐：同五行聚拢成五声旋律（宫商角徵羽同声相应）
+  else if (sameCount >= 2) { action = '追逐'; note = '同声相应，共谐五音'; }
+  else if (genCount >= 2) { action = '追逐'; note = '相生相承，接韵而成'; }
+  // 按三级单位分派"志向"：字灵求合、词灵求典、典灵守护
+  else if (z.kind === 'ci') {
+    if (p.sociability > 0.5 || p.curiosity > 0.6) { action = '追逐'; note = '觅偶成典，奏成雅乐'; }
+    else { action = '结字'; note = '待字而合，蓄势成韵'; }
+  }
+  else if (z.kind === 'dian') {
+    if (p.stability > 0.5 || p.optimism > 0.6) { action = '休养'; note = '镇守文脉，养浩然声'; }
+    else { action = '探索'; note = '典道流传，播音四方'; }
+  }
+  else if (z.kind === 'glyph') {
+    if (p.sociability > 0.65 && dist < 200) { action = '追逐'; note = '愿与同道相近，和鸣'; }
+    else if (p.curiosity > 0.7) { action = '探索'; note = '欲穷千里声'; }
+    else { action = '结字'; note = '寻另一字结缘，成韵'; }
+  }
+  else {
+    if (p.sociability > 0.65 && dist < 200) { action = '追逐'; note = '愿与同道相近'; }
+    else if (p.curiosity > 0.7) { action = '探索'; note = '欲穷千里目'; }
+  }
+  return { id: z.id, action, intensity: 0.4, note };
+}
+
+function yla_ai_isGen(e1, e2) {
+  const GEN = { wood: 'fire', fire: 'earth', earth: 'metal', metal: 'water', water: 'wood' };
+  return GEN[e1] === e2 || GEN[e2] === e1;
+}
+
+function yla_ai_isOve(e1, e2) {
+  const OVE = { wood: 'earth', earth: 'water', water: 'fire', fire: 'metal', metal: 'wood' };
+  return OVE[e1] === e2 || OVE[e2] === e1;
+}
+
+function yla_ai_clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+// ---------- 网络请求 ----------
+
+function yla_ai_buildMessages(system, user) {
+  return [
+    { role: 'system', content: system },
+    { role: 'user', content: user },
+  ];
+}
+
+/**
+ * 调一次模型。失败返回 null。
+ */
+async function yla_ai_callModel(messages, maxTokens, temperature) {
+  if (yla_ai_disabled) return null;
+  if (!yla_ai_gatewayUrl) yla_ai_enableFromLocation();
+  yla_ai_totalCalls++;
+  try {
+    const body = {
+      model: yla_ai_MODEL,
+      messages,
+      temperature: temperature === undefined ? 0.85 : temperature,
+      max_tokens: maxTokens || yla_ai_MAX_TOKENS,
+      reasoning_effort: 'none',
+      thinking: { type: 'disabled' },
+    };
+    const resp = await fetch(yla_ai_gatewayUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + yla_ai_token },
+      body: JSON.stringify(body),
+    });
+    if (!resp.ok) { yla_ai_lastStatus = 'http_' + resp.status; yla_ai_noteFail(); return null; }
+    const raw = await resp.text();
+    const content = yla_ai_extractContent(raw);
+    if (!content) { yla_ai_lastStatus = 'no_content'; yla_ai_noteFail(); return null; }
+    yla_ai_fails = 0;
+    yla_ai_lastStatus = 'ok';
+    return content;
+  } catch (e) {
+    yla_ai_lastStatus = 'err_' + (e && e.name ? e.name : 'unknown');
+    yla_ai_noteFail();
+    return null;
+  }
+}
+
+function yla_ai_noteFail() {
+  yla_ai_fails++;
+  if (yla_ai_fails >= yla_ai_FAIL_LIMIT) { yla_ai_disabled = true; yla_ai_lastStatus = 'disabled'; }
+}
+
+// ---------- 五个 AI 端点 ----------
+
+/**
+ * 批量决策：world 快照 → 每个单位（字灵/词灵/典灵）的动作。
+ * 三级单位都有心智：词灵会"寻偶成典"，典灵会"守成/扩散"。
+ * snapshot 里带上每个单位的 note（五声）字段，供 LLM 更懂"音场"。
+ */
+async function yla_ai_decideBatch(world, maxN) {
+  maxN = maxN || 24;
+  const units = [];
+  const buckets = [world.glyphs, world.cilins, world.dianlings];
+  for (const arr of buckets) {
+    for (const u of arr) { if (u.alive && units.length < maxN) units.push(u); }
+    if (units.length >= maxN) break;
+  }
+
+  const snapshot = units.map(z => ({
+    id: z.id, text: z.text, kind: z.kind,
+    element: z.element, note: z.note,  // ★ 新增 note 字段
+    r: Math.round(z.r),
+    x: Math.round(z.x), y: Math.round(z.y),
+    energy: Math.round(z.energy), age: Math.round(z.age),
+    personality: z.personality,
+  }));
+
+  const sys = '你是音律字灵世界的决策者。世界里有三级单位：字灵(单字)、词灵(双字词)、典灵(成语)。'
+    + '每个单位带有五声 note（宫/商/角/徵/羽），对应五行土/金/木/火/水。'
+    + '输出 JSON 数组，每个元素 {"id","action","intensity","note"}。'
+    + 'action 必须是 ' + yla_ai_ACTIONS.join('/') + ' 之一。'
+    + '决策要让"音场"更和谐或更有张力：鼓励同五行的字灵聚拢（成五声旋律）、相克者拉开（避免不协和）。'
+    + '词灵宜"追逐/结字"以寻另一词灵合成成语(成典)，典灵宜"休养/探索"以守护文明。'
+    + 'note 是 12 字内古风短句，可带"音/声/律/韵"字。只输出 JSON。';
+  const user = JSON.stringify(snapshot);
+
+  const content = await yla_ai_callModelUnified(yla_ai_buildMessages(sys, user), yla_ai_MAX_TOKENS);
+  if (!content) {
+    yla_ai_lastStatus = yla_ai_disabled ? 'fallback_rule' : yla_ai_lastStatus;
+    return { from: 'rule', decisions: units.map(z => yla_ai_ruleDecision(world, z)), raw: null };
+  }
+  const arr = yla_ai_extractJsonArray(content);
+  if (!Array.isArray(arr)) {
+    yla_ai_noteFail();
+    return { from: 'rule', decisions: units.map(z => yla_ai_ruleDecision(world, z)), raw: content };
+  }
+  return { from: 'ai', decisions: arr, raw: content };
+}
+
+/**
+ * 编年史叙事
+ * 兜底文案注入"音/声/律/韵"字
+ */
+async function yla_ai_writeChronicle(world, evt) {
+  const sys = '你是音律字灵文明的编年史官。用 60-120 字文言风记录事件，只输出正文，可带"音/声/律/韵"字。';
+  const user = JSON.stringify({ era: world.era, type: evt.type, msg: evt.msg, civ: world.civ, stats: world.stats });
+  const content = await yla_ai_callModelUnified(yla_ai_buildMessages(sys, user), 400, 0.9);
+  if (!content || content.length > 300) return yla_ai_localChronicle(world, evt);
+  return content.trim();
+}
+
+function yla_ai_localChronicle(world, evt) {
+  const era = world.era;
+  const map = {
+    combine: `_${era}间，「${evt.msg}」，二字相得，遂成新词，音韵和鸣。`,
+    idiom: `_${era}之世，${evt.msg}，文明为之振动，律动四方。`,
+    era: `_天运流转，${evt.msg}，万物更新，音调随之转换。`,
+    death: `_${era}末，${evt.msg}，余音绕梁。`,
+    split: `_${era}中，${evt.msg}，一曲分两调。`,
+  };
+  return (map[evt.type] || `_${era}间，${evt.msg}。`).replace(/^_/, '');
+}
+
+/**
+ * 与字灵对话
+ * 兜底文案注入"音/声/律/韵"字
+ */
+async function yla_ai_talkToZiling(world, z, question) {
+  const sys = '你是一个音律字灵。用第一人称、古风短句回答，12-40 字，可带"音/声/律/韵"字。只输出对话。';
+  const user = JSON.stringify({
+    ch: z.ch, element: z.element, note: z.note, energy: Math.round(z.energy),
+    personality: z.personality, era: world.era, question,
+  });
+  const content = await yla_ai_callModelUnified(yla_ai_buildMessages(sys, user), 300, 0.95);
+  if (!content) return yla_ai_localTalk(world, z, question);
+  const t = content.trim();
+  if (t.length > 200) return yla_ai_localTalk(world, z, question);
+  return t;
+}
+
+function yla_ai_localTalk(world, z, question) {
+  const p = z.personality || { optimism: .5, aggression: .5 };
+  const mood = z.energy < 35 ? '气力衰微，声若游丝' : p.optimism > 0.6 ? '心怀朗阔，音韵清扬' : '心绪郁结，声色低沉';
+  return `吾乃「${z.ch}」字，${z.note}声，${mood}。汝问「${question}」——天机不可尽泄，且听世间字灵聚散之韵。`;
+}
+
+/**
+ * 墓志铭
+ * 兜底文案注入"音/声/律/韵"字
+ */
+async function yla_ai_writeEpitaph(world, z) {
+  const sys = '你是音律字灵文明的记录者。为消逝的字灵写 30-60 字墓志铭，文言风，可带"音/声/律/韵"字。只输出正文。';
+  const user = JSON.stringify({ ch: z.ch, element: z.element, note: z.note, age: z.age, era: z.bornEra, stats: world.stats });
+  const content = await yla_ai_callModelUnified(yla_ai_buildMessages(sys, user), 300, 0.9);
+  if (!content || content.length > 200) return yla_ai_localEpitaph(world, z);
+  return content.trim();
+}
+
+function yla_ai_localEpitaph(world, z) {
+  return `「${z.ch}」字生于${z.bornEra}，行年${Math.round(z.age)}，${z.note}声随能量尽而散。结词若干，旧识难忘，余韵犹存。`;
+}
+
+/**
+ * 音景描绘（新增导出）
+ * 让 LLM 用 40-80 字描绘当前世界的"音景"（哪些五行在共鸣、成语乐章的听感）
+ * 失败时降级到 yla_ai_localMusicText(world)
+ */
+async function yla_ai_describeMusic(world) {
+  const sys = '你是音律字灵世界的聆听者。用 40-80 字描绘当前世界的"音景"：哪些五行在共鸣、成语乐章的听感、音场的张力与和谐。只输出描述，不加引号。';
+  const noteStats = {};
+  let totalUnits = 0;
+  for (const g of world.glyphs) if (g.alive) { noteStats[g.note] = (noteStats[g.note] || 0) + 1; totalUnits++; }
+  for (const c of world.cilins) if (c.alive) { noteStats[c.note] = (noteStats[c.note] || 0) + 1; totalUnits++; }
+  for (const d of world.dianlings) if (d.alive) { noteStats[d.note] = (noteStats[d.note] || 0) + 1; totalUnits++; }
+  const dianNotes = world.dianlings.filter(d => d.alive).map(d => d.motif?.notes).flat().filter(Boolean);
+  const user = JSON.stringify({ era: world.era, totalUnits, noteStats, dianMotifs: dianNotes.slice(0, 8) });
+  const content = await yla_ai_callModelUnified(yla_ai_buildMessages(sys, user), 300, 0.9);
+  if (!content) return yla_ai_localMusicText(world);
+  const t = content.trim();
+  if (t.length > 200) return yla_ai_localMusicText(world);
+  return t;
+}
+
+function yla_ai_localMusicText(world) {
+  const noteStats = {};
+  for (const g of world.glyphs) if (g.alive) noteStats[g.note] = (noteStats[g.note] || 0) + 1;
+  for (const c of world.cilins) if (c.alive) noteStats[c.note] = (noteStats[c.note] || 0) + 1;
+  for (const d of world.dianlings) if (d.alive) noteStats[d.note] = (noteStats[d.note] || 0) + 1;
+  const notes = Object.entries(noteStats).sort((a,b) => b[1] - a[1]).map(e => e[0]).slice(0, 3).join('、');
+  const dianCount = world.dianlings.filter(d => d.alive).length;
+  const eraName = world.eraName || world.era;
+  if (!notes) return `${eraName}音场空寂，万籁俱寂，待字灵初鸣。`;
+  if (dianCount >= 3) return `${eraName}音场以${notes}共鸣，${dianCount}曲成语乐章交织，律动层层叠叠，和谐中藏张力。`;
+  if (dianCount >= 1) return `${eraName}音场${notes}为主，${dianCount}曲成语初奏，声韵渐次铺开。`;
+  return `${eraName}音场以${notes}为基调，字灵词灵各自鸣响，待成语降临成全曲。`;
+}
+
+// ---------- 导出 ----------
+(function(){
+  const YiluAI = {
+    configure: yla_ai_configure,
+    enableFromLocation: yla_ai_enableFromLocation,
+    isDisabled: yla_ai_isDisabled,
+    status: yla_ai_status,
+    extractContent: yla_ai_extractContent,
+    extractJsonArray: yla_ai_extractJsonArray,
+    validDecision: yla_ai_validDecision,
+    decideBatch: yla_ai_decideBatch,
+    applyDecisions: yla_ai_applyDecisions,
+    ruleDecision: yla_ai_ruleDecision,
+    writeChronicle: yla_ai_writeChronicle,
+    localChronicle: yla_ai_localChronicle,
+    talkToZiling: yla_ai_talkToZiling,
+    localTalk: yla_ai_localTalk,
+    writeEpitaph: yla_ai_writeEpitaph,
+    localEpitaph: yla_ai_localEpitaph,
+    describeMusic: yla_ai_describeMusic,
+    localMusicText: yla_ai_localMusicText,
+    callModel: yla_ai_callModel,
+    callModelUnified: yla_ai_callModelUnified,
+    ACTIONS: yla_ai_ACTIONS,
+    MODEL: yla_ai_MODEL,
+    // WebLLM 离线推理
+    webLLMSupported: yla_ai_webLLMSupported,
+    loadWebLLM: yla_ai_loadWebLLM,
+    webllmChat: yla_ai_webllmChat,
+    webLLMState: () => ({ webllmReady: yla_ai_webllmReady, webllmLoading: yla_ai_webllmLoading }),
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = YiluAI;
+  } else {
+    globalThis.YiluAI = YiluAI;
+  }
+}());
+</script>
+<script data-module="ui">
+// 音律字灵 Yinlu UI 编排层（核心逻辑，无 DOM 直接调用；DOM 由 page 端包装）
+//
+// 共享契约（严格遵守）：
+// - 浏览器把多个模块内联进同一 HTML 的多个 classic script 时共享全局词法环境，
+//   因此整个模块被包进一个 IIFE，顶层零全局符号；
+// - 模块内部私有符号统一加 `ylu_` 前缀（不能使用裸的 `state`，以免与
+//   ziling_ui.js / page / 其他模块的顶层 const state 冲突）；
+// - 对外仅在 globalThis.YiluUI / module.exports 上暴露 API 对象，
+//   其中的 `state` 是一个 getter，指向内部的 ylu_state。
+// - node 可 require，浏览器可全局取用；按需加载在模块缺失时回落并返回 null，
+//   调用方一律容错，渲染/音频层缺失时编排层不崩。
+
+(function () {
+'use strict';
+
+// ---------- 状态 ----------
+const ylu_state = {
+  world: null,
+  render: null,
+  ai: null,
+  paused: false,
+  speed: 1,
+  selectedId: null,
+  lastEvents: [],
+};
+
+function ylu_getState() { return ylu_state; }
+
+// ---------- 按需加载（browser / node 通用） ----------
+// node 下优先 require 同名文件；模块尚未提供时回落到全局注入；
+// 再缺失则返回 null，由调用方容错。
+function ylu_requireCore() {
+  if (typeof module !== 'undefined' && module.exports && typeof require === 'function') {
+    try { return require('./yilu_core.js'); } catch (e) {}
+  }
+  if (typeof globalThis !== 'undefined' && globalThis.YiluCore) return globalThis.YiluCore;
+  return null;
+}
+function ylu_requireRender() {
+  if (typeof module !== 'undefined' && module.exports && typeof require === 'function') {
+    try { return require('./yilu_render.js'); } catch (e) {}
+  }
+  if (typeof globalThis !== 'undefined' && globalThis.YiluRender) return globalThis.YiluRender;
+  return null;
+}
+// 说明：任务描述里 AI 模块名为 YiluAudio / yilu_audio.js，但实际代码里
+// applyDecisions 等决策能力在 yilu_ai.js（全局名 YiluAI）。为不与现实脱钩，
+// 这里优先尝试 yilu_ai.js / YiluAI，缺失时回落到 yilu_audio.js / YiluAudio。
+function ylu_requireAI() {
+  if (typeof module !== 'undefined' && module.exports && typeof require === 'function') {
+    try { return require('./yilu_ai.js'); } catch (e) {}
+    try { return require('./yilu_audio.js'); } catch (e) {}
+  }
+  if (typeof globalThis !== 'undefined') {
+    if (globalThis.YiluAI) return globalThis.YiluAI;
+    if (globalThis.YiluAudio) return globalThis.YiluAudio;
+  }
+  return null;
+}
+
+// ---------- 启动 ----------
+function ylu_boot(opts) {
+  opts = opts || {};
+  const Z = ylu_requireCore();
+  if (!Z || typeof Z.createWorld !== 'function') {
+    throw new Error('YiluUI.boot: core 不可用（需要 ./yilu_core.js 或 globalThis.YiluCore）');
+  }
+  const world = Z.createWorld(opts);
+  if (!world) throw new Error('YiluUI.boot: createWorld 未返回世界');
+  if (typeof Z.initWorld === 'function') {
+    // count 未给时的兜底默认（core 若有自己的默认会被覆盖，保证行为确定）
+    const count = (typeof opts.count === 'number') ? opts.count : 12;
+    Z.initWorld(world, count);
+  }
+  ylu_state.world = world;
+  ylu_state.paused = false;
+  ylu_state.speed = 1;
+  ylu_state.selectedId = null;
+  ylu_state.lastEvents = [];
+  // 渲染 / 音频层按需接入：缺失不致命
+  try { ylu_state.render = ylu_requireRender(); } catch (e) { ylu_state.render = null; }
+  try { ylu_state.ai = ylu_requireAI(); } catch (e) { ylu_state.ai = null; }
+  return world; // 返回 world 本身（不是 {world}）
+}
+
+// ---------- 推进 ----------
+function ylu_eventCount(w) {
+  return (w && Array.isArray(w.events)) ? w.events.length : 0;
+}
+
+function ylu_step(dt) {
+  const w = ylu_state.world;
+  if (!w || ylu_state.paused) return;
+  const Z = ylu_requireCore();
+  if (!Z || typeof Z.tickWorld !== 'function') return;
+  const before = ylu_eventCount(w);
+  const scaled = (typeof dt === 'number' ? dt : 1) * ylu_state.speed;
+  Z.tickWorld(w, scaled);
+  const events = Array.isArray(w.events) ? w.events : [];
+  const fresh = events.slice(before);
+  for (let i = 0; i < fresh.length; i++) ylu_state.lastEvents.push(fresh[i]);
+  if (ylu_state.lastEvents.length > 30) {
+    ylu_state.lastEvents = ylu_state.lastEvents.slice(-30);
+  }
+}
+
+// ---------- 渲染 ----------
+function ylu_render(ctx) {
+  const w = ylu_state.world;
+  if (!w) return;
+  let R = ylu_state.render;
+  if (!R) {
+    try { R = ylu_requireRender(); } catch (e) { R = null; }
+    ylu_state.render = R;
+  }
+  if (!R || typeof R.renderCanvas !== 'function') return;
+  try {
+    R.renderCanvas(ctx, w);
+  } catch (e) {
+    // 渲染层异常不得波及主循环
+  }
+}
+
+// ---------- 投放 ----------
+function ylu_spawnChar(ch, x, y) {
+  const w = ylu_state.world;
+  if (!w) return null;
+  const Z = ylu_requireCore();
+  if (!Z || typeof Z.spawnGlyph !== 'function') return null;
+  const rng = (w && typeof w.rng === 'function') ? w.rng : Math.random;
+  const W = (typeof w.width === 'number') ? w.width : 500;
+  const H = (typeof w.height === 'number') ? w.height : 400;
+  // 位置缺省：世界中心附近随机散布
+  const px = (typeof x === 'number') ? x : W * 0.5 + (rng() - 0.5) * 100;
+  const py = (typeof y === 'number') ? y : H * 0.5 + (rng() - 0.5) * 100;
+  const g = Z.spawnGlyph(w, ch, px, py);
+  // 视觉反馈：投放涟漪（渲染层可选能力，缺失无碍）
+  try {
+    let R = ylu_state.render;
+    if (!R) R = ylu_requireRender();
+    if (R && typeof R.addRipple === 'function') R.addRipple(px, py);
+  } catch (e) { /* 渲染层不可用时无碍 */ }
+  return g;
+}
+
+// ---------- 选中态管理 ----------
+// 三级单位（字灵 / 词灵 / 典灵）汇总；遍历前一律过滤 alive，
+// 避免对已剔除单位写 selected。
+function ylu_allUnits(w) {
+  if (!w) return [];
+  const out = [];
+  const lists = [w.glyphs, w.cilins, w.dianlings];
+  for (let i = 0; i < lists.length; i++) {
+    const list = Array.isArray(lists[i]) ? lists[i] : [];
+    for (let j = 0; j < list.length; j++) {
+      const u = list[j];
+      if (u && u.alive) out.push(u);
+    }
+  }
+  return out;
+}
+
+function ylu_clearSelection() {
+  const w = ylu_state.world;
+  ylu_state.selectedId = null;
+  if (!w) return;
+  for (const u of ylu_allUnits(w)) u.selected = false;
+}
+
+function ylu_select(id) {
+  const w = ylu_state.world;
+  if (!w) { ylu_state.selectedId = null; return null; }
+  const found = ylu_allUnits(w).filter(u => u.id === id)[0] || null;
+  if (!found) {
+    // 不存在或已死亡：清掉残留选中态，selectedId 归零
+    ylu_clearSelection();
+    return null;
+  }
+  ylu_clearSelection(); // 先清旧选中，再落新选中
+  ylu_state.selectedId = found.id;
+  found.selected = true;
+  return found;
+}
+
+function ylu_selected() {
+  const w = ylu_state.world;
+  if (!w || ylu_state.selectedId === null || ylu_state.selectedId === undefined) return null;
+  return ylu_allUnits(w).filter(u => u.id === ylu_state.selectedId)[0] || null;
+}
+
+function ylu_deselect() {
+  ylu_clearSelection();
+}
+
+// ---------- 存档 ----------
+function ylu_save() {
+  const w = ylu_state.world;
+  if (!w) return null;
+  const Z = ylu_requireCore();
+  if (!Z || typeof Z.snapshotWorld !== 'function') return null;
+  let snap = null;
+  try { snap = Z.snapshotWorld(w); } catch (e) { return null; }
+  if (snap === null || snap === undefined) return null;
+  if (typeof localStorage !== 'undefined') {
+    try { localStorage.setItem('yilu_save', JSON.stringify(snap)); } catch (e) {}
+  }
+  return snap;
+}
+
+function ylu_load() {
+  const Z = ylu_requireCore();
+  if (!Z || typeof Z.restoreWorld !== 'function') return false;
+  if (typeof localStorage === 'undefined') return false;
+  let raw = null;
+  try { raw = localStorage.getItem('yilu_save'); } catch (e) { return false; }
+  if (!raw) return false;
+  try {
+    const world = Z.restoreWorld(JSON.parse(raw));
+    if (!world) return false;
+    ylu_state.world = world;
+    ylu_state.selectedId = null;
+    ylu_state.lastEvents = [];
+    return true;
+  } catch (e) { return false; }
+}
+
+function ylu_clearSave() {
+  if (typeof localStorage === 'undefined') return;
+  try { localStorage.removeItem('yilu_save'); } catch (e) {}
+}
+
+// ---------- 面板数据 ----------
+function ylu_aliveCount(list) {
+  return (Array.isArray(list) ? list : []).filter(u => u && u.alive).length;
+}
+
+function ylu_num(v, dflt) {
+  return (typeof v === 'number' && isFinite(v)) ? v : dflt;
+}
+
+function ylu_stats() {
+  const w = ylu_state.world;
+  if (!w) return null;
+  const st = (w.stats && typeof w.stats === 'object') ? w.stats : {};
+  return {
+    era: (w.era !== undefined && w.era !== null) ? w.era : null,
+    tick: ylu_num(w.tick, 0),
+    glyphs: ylu_aliveCount(w.glyphs),
+    cilins: ylu_aliveCount(w.cilins),
+    dianlings: ylu_aliveCount(w.dianlings),
+    civ: (w.civ && typeof w.civ === 'object') ? Object.assign({}, w.civ) : null,
+    born: ylu_num(st.born, 0),
+    combined: ylu_num(st.combined, 0),
+    idioms: ylu_num(st.idioms, 0),
+    splits: ylu_num(st.splits, 0),
+    deaths: ylu_num(st.deaths, 0),
+  };
+}
+
+function ylu_recentEvents(n) {
+  const count = (typeof n === 'number' && n >= 0) ? Math.floor(n) : 10;
+  return ylu_state.lastEvents.slice(-count);
+}
+
+// ---------- AI 决策应用 ----------
+// page 端把 AI 返回的 decisions（{from, decisions:[{unitId, ...}]}）直接喂给世界。
+// applyDecisions 本身是 AI 模块（YiluAudio）的能力，此处仅做一层薄封装，
+// 使 page 端不必直接依赖 YiluAudio 全局名。
+function ylu_applyDecisions(world, decisions) {
+  const w = (world !== undefined && world !== null) ? world : ylu_state.world;
+  if (!w) return 0;
+  let A = ylu_state.ai;
+  if (!A) {
+    try { A = ylu_requireAI(); } catch (e) { A = null; }
+    ylu_state.ai = A;
+  }
+  if (!A || typeof A.applyDecisions !== 'function') return 0;
+  try { return A.applyDecisions(w, decisions); } catch (e) { return 0; }
+}
+
+// ---------- 便利 API（page 端常用，非契约必需） ----------
+function ylu_setRender(r) { ylu_state.render = r || null; }
+function ylu_setAI(a) { ylu_state.ai = a || null; }
+function ylu_setPaused(p) { ylu_state.paused = !!p; }
+function ylu_isPaused() { return !!ylu_state.paused; }
+function ylu_setSpeed(s) {
+  if (typeof s === 'number' && isFinite(s) && s > 0) ylu_state.speed = s;
+}
+
+// ---------- 导出 ----------
+const API = {
+  get state() { return ylu_state; },
+  getState: ylu_getState,
+  boot: ylu_boot,
+  step: ylu_step,
+  render: ylu_render,
+  spawnChar: ylu_spawnChar,
+  select: ylu_select,
+  selected: ylu_selected,
+  deselect: ylu_deselect,
+  save: ylu_save,
+  load: ylu_load,
+  clearSave: ylu_clearSave,
+  stats: ylu_stats,
+  recentEvents: ylu_recentEvents,
+  // AI 决策应用（page 端直接调用）
+  applyDecisions: ylu_applyDecisions,
+  // 便利 API
+  setRender: ylu_setRender,
+  setAI: ylu_setAI,
+  setPaused: ylu_setPaused,
+  isPaused: ylu_isPaused,
+  setSpeed: ylu_setSpeed,
+};
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = API;
+} else if (typeof globalThis !== 'undefined') {
+  globalThis.YiluUI = API;
+} else if (typeof window !== 'undefined') {
+  window.YiluUI = API;
+}
+}());
+
+</script>
+<script data-module="page">
+// 音律字灵 Yinlu 页面编排（浏览器端，无外部依赖）
+// 启动：window.YiluPage.init()
+
+(function () {
+  'use strict';
+
+  const PAGE = {
+    canvas: null, ctx: null, specCtx: null,
+    world: null, running: false, lastTs: 0,
+    animId: null, aiTimer: null, mode: 'public',
+    bound: false
+  };
+
+  // ---------- 启动 ----------
+  function init() {
+    stop();
+    if (PAGE.aiTimer) { clearTimeout(PAGE.aiTimer); PAGE.aiTimer = null; }
+    PAGE.bound = false;
+
+    PAGE.canvas = document.getElementById('yilu-canvas');
+    if (!PAGE.canvas) { console.error('[yilu] #yilu-canvas missing'); return; }
+    const dpr = window.devicePixelRatio || 1;
+    // 0×0 兜底：全屏 tab / 折叠面板 / 后台 tab 初次布局时 clientWidth 可能为 0。
+    // 关键：world 尺寸必须与 canvas 一致，否则物理边界与可视区域错位，恢复尺寸后字灵会"飞出"可视区。
+    const cw = Math.max(1, PAGE.canvas.clientWidth);
+    const ch = Math.max(1, PAGE.canvas.clientHeight);
+    PAGE.canvas.width = cw * dpr;
+    PAGE.canvas.height = ch * dpr;
+    PAGE.ctx = PAGE.canvas.getContext('2d');
+    PAGE.ctx.scale(dpr, dpr);
+
+    PAGE.specCtx = document.getElementById('yilu-spectrum')?.getContext('2d');
+
+    PAGE.world = YiluUI.boot({ seed: 42, count: 20, width: cw, height: ch });
+
+    // 视觉：夜空星幕
+    YiluRender.initStarField(70);
+
+    // 网关
+    YiluAI.enableFromLocation();
+    if (PAGE.mode === 'local') YiluAI.configure({
+      gatewayUrl: 'http://127.0.0.1:20128/v1/chat/completions',
+    });
+
+    bindUI();
+    requestAnimationFrame(loop);
+    scheduleAI();
+    updateAIStatus('rule');
+    console.log('[yilu] init ok mode=' + PAGE.mode);
+  }
+
+  // ---------- 主循环 ----------
+  function loop(ts) {
+    if (!PAGE.running) return;
+    const dt = PAGE.lastTs ? (ts - PAGE.lastTs) / 16 : 1;
+    PAGE.lastTs = ts;
+    PAGE.world && YiluUI.step(dt);
+
+    YiluRender.updateParticles();
+
+    const R = YiluRender, A = YiluAudio, fx = PAGE.world._fx, C = R.COLOR || {};
+    for (let i = 0; i < fx.length; i++) {
+      const e = fx[i];
+      const col = e.element ? (C[e.element] || C.word) : C.word || '#FFD54F';
+      if (e.t === 'spawn') R.addRipple(e.x, e.y, col);
+      else if (e.t === 'combine') { R.addGlow(e.x, e.y, C.word); A.playWord(e.word || '', e.elementA || '', e.elementB || ''); }
+      else if (e.t === 'idiom') { R.addGlow(e.x, e.y, C.idiom); A.playIdiom(e.motif || []); }
+      else if (e.t === 'kill') R.addSpark(e.x, e.y, '#FF6B6B');
+      else if (e.t === 'glow') R.addGlow(e.x, e.y, e.color || C.idiom);
+      else if (e.t === 'clash') { R.addGlow(e.x, e.y, '#FF3B30'); A.playDeath(e.element || ''); }
+      else if (e.t === 'era') { R.addGlow(PAGE.world.width / 2, PAGE.world.height / 2, e.color || C.idiom); A.playEra(e.era || PAGE.world.era); }
+    }
+    PAGE.world._fx = [];
+
+    PAGE.ctx && YiluUI.render(PAGE.ctx);
+
+    // 频谱小窗（全局音频反馈）
+    if (PAGE.specCtx && typeof YiluAudio.getSpectrum === 'function') {
+      const spec = YiluAudio.getSpectrum();
+      if (spec && spec.freq) {
+        const s = PAGE.specCtx, c = PAGE.specCtx.canvas;
+        s.clearRect(0, 0, c.width, c.height);
+        const n = spec.freq.length;
+        const barW = Math.max(1, c.width / n);
+        spec.freq.forEach((v, i) => {
+          const h = (v / 255) * c.height;
+          s.fillStyle = i % 5 === 0 ? C.word : i % 5 === 1 ? C.fire : i % 5 === 2 ? C.wood : i % 5 === 3 ? C.metal : C.earth;
+          s.fillRect(i * barW, c.height - h, barW * 0.8, h);
+        });
+      }
+    }
+
+    PAGE.animId = requestAnimationFrame(loop);
+  }
+
+  function start() { PAGE.running = true; PAGE.lastTs = 0; }
+  function stop() { PAGE.running = false; if (PAGE.animId) cancelAnimationFrame(PAGE.animId); }
+
+  // ---------- AI 调度 ----------
+  let aiInterval = 5000;
+  function setAIInterval(ms) {
+    aiInterval = Math.max(1500, Math.min(30000, ms));
+    if (PAGE.running) scheduleAI();
+  }
+  function scheduleAI() {
+    if (PAGE.aiTimer) clearTimeout(PAGE.aiTimer);
+    PAGE.aiTimer = setTimeout(async () => {
+      const world = PAGE.world;
+      if (!world) { scheduleAI(); return; }
+      try {
+        const res = await YiluAI.decideBatch(world, 16);
+        if (PAGE.world !== world) { scheduleAI(); return; }
+        YiluUI.applyDecisions(world, res.decisions);
+        updateAIStatus(res.from);
+        const ev = world.events[world.events.length - 1];
+        if (ev && (ev.type === 'idiom' || ev.type === 'era')) {
+          const txt = await YiluAI.writeChronicle(world, ev);
+          if (PAGE.world !== world) { scheduleAI(); return; }
+          if (txt) appendChronicle(txt);
+        }
+      } catch (e) {
+        updateAIStatus('error');
+      }
+      scheduleAI();
+    }, aiInterval);
+  }
+
+  function updateAIStatus(from) {
+    const dot = document.getElementById('ai-dot');
+    const text = document.getElementById('ai-status');
+    if (dot) dot.className = 'ai-dot ' + (from === 'ai' ? 'ok' : 'off');
+    if (text) text.textContent = from === 'ai' ? 'AI' : '规则';
+  }
+
+  // ---------- UI 绑定 ----------
+  function bindUI() {
+    if (PAGE.bound && PAGE.unbind) PAGE.unbind();
+    const handlers = [];
+    const on = (id, fn, evt) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const type = evt || 'click';
+      el.addEventListener(type, fn);
+      handlers.push([el, type, fn]);
+    };
+    PAGE.unbind = () => {
+      for (const [el, type, fn] of handlers) el.removeEventListener(type, fn);
+      handlers.length = 0;
+    };
+    PAGE.bound = true;
+
+    on('btn-pause', () => {
+      PAGE.running = !PAGE.running;
+      if (PAGE.running) requestAnimationFrame(loop);
+      toggleClass('btn-pause', PAGE.running ? 'pause' : 'resume');
+    });
+
+    on('btn-mute', () => {
+      const muted = YiluAI.setMuted && YiluAI.setMuted(!YiluAI.isMuted());
+      updateMuteUI();
+    });
+
+    on('btn-save', () => { YiluUI.save(); toast('已存档'); });
+    on('btn-load', () => { if (YiluUI.load()) { start(); toast('已读档'); } else { toast('无存档'); } });
+    on('btn-reset', () => {
+      stop(); YiluUI.clearSave(); PAGE.world = null;
+      setTimeout(function () { init(); }, 50);
+    });
+
+    on('btn-decide', () => {
+      if (!PAGE.world) return;
+      YiluAI.decideBatch(PAGE.world, 16).then(r => {
+        const n = YiluUI.applyDecisions(PAGE.world, r.decisions);
+        toast('决策 ' + n + ' 个 (' + r.from + ')');
+      }).catch(e => toast('AI 错误: ' + e.message));
+    });
+
+    const valLabel = document.getElementById('ai-interval-val');
+    on('ai-interval', () => {
+      const sec = parseFloat(document.getElementById('ai-interval').value);
+      setAIInterval(sec * 1000);
+      if (valLabel) valLabel.textContent = sec.toFixed(1) + 's';
+    }, 'input');
+
+    ['水', '火', '木', '金', '土'].forEach(el => {
+      on('btn-el-' + el, () => {
+        if (!PAGE.world) return;
+        const pool = YiluCore.ELEMENTS.filter(x => YiluCore.ELEMENT_NAMES[x] === el);
+        if (!pool.length) return;
+        const list = Object.keys(YiluCore.GLYPH_DB).filter(c => YiluCore.GLYPH_DB[c][0] === pool[0]);
+        const ch = list[Math.floor(Math.random() * list.length)];
+        YiluUI.spawnChar(ch);
+      });
+    });
+
+    const inp = document.getElementById('yilu-input');
+    if (inp) {
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && inp.value.trim()) {
+          const v = inp.value.trim().slice(0, 2);
+          for (let i = 0; i < v.length; i++) YiluUI.spawnChar(v[i]);
+          inp.value = '';
+        }
+      });
+    }
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (!PAGE.canvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        const cw = Math.max(1, PAGE.canvas.clientWidth);
+        const ch = Math.max(1, PAGE.canvas.clientHeight);
+        PAGE.canvas.width = cw * dpr;
+        PAGE.canvas.height = ch * dpr;
+        PAGE.ctx.setTransform(1, 0, 0, 1, 0, 0);
+        PAGE.ctx.scale(dpr, dpr);
+        if (PAGE.world) { PAGE.world.width = cw; PAGE.world.height = ch; }
+        if (PAGE.specCtx) {
+          const sc = PAGE.specCtx.canvas;
+          sc.width = sc.clientWidth || 120;
+          sc.height = sc.clientHeight || 60;
+        }
+      }, 80);
+    });
+
+    document.addEventListener('keydown', e => {
+      if (document.activeElement === inp || document.activeElement === document.getElementById('yilu-talk-q')) return;
+      switch (e.key) {
+        case ' ': e.preventDefault(); PAGE.running ? stop() : start(); break;
+        case 'n': case 'N': {
+          if (!PAGE.world) return;
+          const chars = Object.keys(YiluCore.GLYPH_DB);
+          const ch = chars[Math.floor(Math.random() * chars.length)];
+          YiluUI.spawnChar(ch);
+          toast('投放「' + ch + '」');
+          break;
+        }
+        case 'r': case 'R': {
+          if (e.shiftKey) { stop(); YiluUI.clearSave(); PAGE.world = null; setTimeout(() => init(), 50); }
+          break;
+        }
+        case 's': case 'S': {
+          if (e.ctrlKey || e.metaKey) { e.preventDefault(); YiluUI.save(); toast('已存档'); }
+          break;
+        }
+      }
+    });
+
+    let dragId = null;
+    function canvasPoint(ev) {
+      const rect = PAGE.canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const cx = (ev.clientX - rect.left) * dpr;
+      const cy = (ev.clientY - rect.top) * dpr;
+      return { cx, cy, rect };
+    }
+    PAGE.canvas.addEventListener('click', ev => {
+      if (!PAGE.world) return;
+      const { cx, cy } = canvasPoint(ev);
+      const u = hitTest(PAGE.world, cx, cy);
+      if (u) { YiluUI.select(u.id); showDetail(u); }
+      else { YiluUI.deselect(); hideDetail(); }
+    });
+    function onMove(ev) {
+      if (!dragId || !PAGE.world) return;
+      const { cx, cy, rect } = canvasPoint(ev);
+      const u = allUnitById(PAGE.world, dragId);
+      if (u) {
+        u.x = Math.max(u.r, Math.min(rect.width - u.r, cx));
+        u.y = Math.max(u.r, Math.min(rect.height - u.r, cy));
+        u.vx = 0; u.vy = 0;
+      }
+    }
+    function onUp() { dragId = null; }
+    PAGE.canvas.addEventListener('mousedown', ev => {
+      const { cx, cy } = canvasPoint(ev);
+      const u = hitTest(PAGE.world, cx, cy);
+      if (u) { dragId = u.id; YiluUI.select(u.id); showDetail(u); ev.preventDefault(); }
+    });
+    PAGE.canvas.addEventListener('mousemove', onMove);
+    PAGE.canvas.addEventListener('mouseup', onUp);
+    PAGE.canvas.addEventListener('mouseleave', onUp);
+    PAGE.canvas.addEventListener('touchstart', ev => {
+      if (!ev.touches[0]) return;
+      const t = ev.touches[0];
+      const { cx, cy } = canvasPoint(t);
+      const u = hitTest(PAGE.world, cx, cy);
+      if (u) { dragId = u.id; YiluUI.select(u.id); showDetail(u); }
+      else {
+        const chars = Object.keys(YiluCore.GLYPH_DB);
+        const ch = chars[Math.floor(Math.random() * chars.length)];
+        YiluUI.spawnChar(ch, cx, cy);
+        if (typeof YiluRender !== 'undefined' && YiluRender.addRipple) YiluRender.addRipple(cx, cy);
+      }
+      ev.preventDefault();
+    }, { passive: false });
+    PAGE.canvas.addEventListener('touchmove', ev => {
+      if (!ev.touches[0]) return;
+      onMove(ev.touches[0]);
+      ev.preventDefault();
+    }, { passive: false });
+    PAGE.canvas.addEventListener('touchend', onUp);
+
+    on('btn-talk', () => {
+      const u = YiluUI.selected();
+      if (!u) return;
+      const q = document.getElementById('yilu-talk-q').value.trim() || '你从何而来';
+      YiluAI.talkToZiling(PAGE.world, u, q).then(t => {
+        document.getElementById('yilu-talk-a').textContent = t;
+      }).catch(() => {
+        document.getElementById('yilu-talk-a').textContent = YiluAI.localTalk(PAGE.world, u, q);
+      });
+    });
+
+    on('btn-name', () => {
+      const name = document.getElementById('yilu-name').value.trim();
+      if (!name || name.length < 2) return;
+      YiluUI.spawnChar(name[0], PAGE.world.width * 0.3, PAGE.world.height * 0.5);
+      YiluUI.spawnChar(name[1], PAGE.world.width * 0.7, PAGE.world.height * 0.5);
+      toast('投下「' + name + '」');
+    });
+
+    on('btn-export', () => {
+      if (!PAGE.world) return;
+      const data = PAGE.canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.download = '音律字灵-' + worldNameSafe() + '.png';
+      a.href = data;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      toast('已导出画作');
+    });
+
+    on('btn-idioms', () => {
+      if (!PAGE.world) return;
+      const world = PAGE.world;
+      const unlocked = [];
+      const all = [];
+      for (const e of YiluCore.IDIOMS) {
+        all.push(e.word + ' —— ' + e.meaning);
+        const alive = world.dianlings.filter(d => d.text === e.word && d.alive).length > 0;
+        if (alive) unlocked.push(e.word + ' —— ' + e.meaning);
+      }
+      const body = [
+        '<div style="font-size:12px;line-height:1.8;color:#8B98A9">',
+        '<div style="margin-bottom:6px;color:#FFD54F">已解锁典灵：' + (unlocked.length ? unlocked.join('；') : '暂无') + '</div>',
+        '<div style="margin-top:6px;color:#8B98A9">全字典（共 ' + all.length + '）：' + all.join('；') + '</div>',
+        '</div>',
+      ].join('');
+      const el = document.getElementById('yilu-detail');
+      el.innerHTML = body;
+      el.style.display = 'block';
+    });
+
+    on('btn-guide-close', () => {
+      const el = document.getElementById('yilu-guide');
+      if (el) { el.style.display = 'none'; try { localStorage.setItem('yilu_guide', '1'); } catch (e) {} }
+    });
+
+    function worldNameSafe() {
+      const era = PAGE.world && PAGE.world.era ? PAGE.world.era : 'ziling';
+      return String(era).replace(/[^a-zA-Z0-9一-龥]/g, '_');
+    }
+
+    start();
+  }
+
+  function hitTest(world, x, y) {
+    const all = YiluCore.allUnits(world);
+    for (let i = all.length - 1; i >= 0; i--) {
+      const u = all[i];
+      if (Math.hypot(u.x - x, u.y - y) <= u.r) return u;
+    }
+    return null;
+  }
+  function allUnitById(world, id) {
+    const all = [];
+    for (const g of world.glyphs) if (g.alive) all.push(g);
+    for (const c of world.cilins) if (c.alive) all.push(c);
+    for (const d of world.dianlings) if (d.alive) all.push(d);
+    for (const u of all) if (u.id === id) return u;
+    return null;
+  }
+
+  function showDetail(u) {
+    const el = document.getElementById('yilu-detail');
+    if (!el) return;
+    el.innerHTML =
+      '<div class="z-head"><span class="z-char">' + u.text + '</span>' +
+      '<span class="z-era">' + (u.bornEra || '') + ' · 五声：' + (u.note || '') + '</span></div>' +
+      '<div class="z-row">种类: ' + (u.kind === 'ci' ? '词灵' : u.kind === 'dian' ? '典灵' : '字灵') + '</div>' +
+      '<div class="z-row">五行: ' + YiluCore.ELEMENT_NAMES[u.element] + '</div>' +
+      '<div class="z-row">能量: ' + Math.round(u.energy) + '</div>' +
+      '<div class="z-row">年龄: ' + Math.round(u.age) + '</div>' +
+      '<div class="z-row">' + (u.lastNote || '') + '</div>';
+    el.style.display = 'block';
+  }
+  function hideDetail() {
+    const el = document.getElementById('yilu-detail');
+    if (el) el.style.display = 'none';
+  }
+
+  function appendChronicle(txt) {
+    const el = document.getElementById('yilu-chronicle');
+    if (!el) return;
+    const p = document.createElement('p');
+    p.textContent = txt;
+    el.insertBefore(p, el.firstChild);
+    while (el.children.length > 20) el.removeChild(el.lastChild);
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('yilu-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = 'none'; }, 2000);
+  }
+
+  function updateMuteUI() {
+    const btn = document.getElementById('btn-mute');
+    if (btn && YiluAI.isMuted && YiluAI.isMuted()) btn.textContent = '静音:开';
+    else if (btn) btn.textContent = '静音:关';
+  }
+
+  function toggleClass(id, cls) {
+    const el = document.getElementById(id);
+    if (el) { el.className = 'btn ' + cls; }
+  }
+
+  // ---------- 暴露 ----------
+  window.YiluPage = { init, start, stop, PAGE };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+}());
+
+</script>
+</main>
+<!--v2related--><nav class="v2-related" aria-label="同主题推荐"><p class="v2-related-hd">同主题推荐 · <a href="/web/section-ai-tools.html">AI 工具与办公</a></p><ul><li><a href="/web/ink.html">气韵山水：落笔成画，AI 题画点评</a><time></time></li><li><a href="/web/ai-news-monthly-202608.html">AI 新闻月报</a><time>2026-08</time></li><li><a href="/web/ai-news-daily-20260811.html">2026-08-11 AI 领域重要动态</a><time>2026-08-11</time></li></ul></nav><style>
+.v2-related{margin:40px auto 24px;max-width:760px;padding:0 20px;
+  border-top:1px solid var(--border,rgba(255,255,255,.10));padding-top:18px!important}
+.v2-related-hd{font-size:13px!important;font-weight:700!important;margin:0 0 10px!important;
+  color:var(--text,#e8ecf1)!important}
+.v2-related-hd a{color:var(--accent,#4f8cff)!important;text-decoration:none!important;font-weight:500}
+.v2-related ul{list-style:none!important;padding:0!important;margin:0!important}
+.v2-related li{padding:8px 0!important;border-bottom:1px solid var(--border,rgba(255,255,255,.06))!important;
+  display:flex!important;gap:10px;align-items:baseline}
+.v2-related li:last-child{border-bottom:0!important}
+.v2-related a{color:var(--text,#e8ecf1)!important;text-decoration:none!important;
+  font-size:14.5px!important;flex:1;min-width:0}
+.v2-related a:hover{color:var(--accent,#4f8cff)!important}
+.v2-related time{color:var(--text3,#7d8899)!important;font-size:12px!important;flex-shrink:0}
+@media (max-width:600px){.v2-related{padding:0 16px!important;padding-top:16px!important}
+  .v2-related li{flex-wrap:wrap!important}}
+</style><!--/v2related-->
+<!--v2themelayer--><link rel="stylesheet" href="/web/v2-theme-layer.css?v=f1e2ef1a"><script>/*v2wcag*/(function(){
+function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
+function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
+// alpha<0.9 视为透明，返回 null。
+// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
+// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
+function px(c){if(typeof c!=='string')return null;
+ var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
+ if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
+  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
+ var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
+ if(!r)return null;
+ var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
+ if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
+function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
+ while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
+// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
+// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
+// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
+// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
+function bgc(e){var layers=[],n=e,i=0;
+ while(n&&i<40){var cs=getComputedStyle(n);
+  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
+   if(g.length){layers.push({c:g[0],a:1});break}}
+  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
+  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
+   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
+   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
+  n=n.parentElement;i++}
+ if(!layers.length)return null;
+ var out=layers[layers.length-1].c;
+ for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
+  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
+ return [out]}
+function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
+// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
+var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
+var CAP=1000;
+function fix(){
+ var ls=document.querySelectorAll(SEL),c=0;
+ for(var k=0;k<ls.length;k++){
+  if(c>=CAP)break;
+  var e=ls[k];
+  // v10: no skip for data-wcag
+  if(e.offsetWidth<1||e.offsetHeight<1)continue;
+  if(!e.textContent.trim())continue;
+  var cs=getComputedStyle(e);
+  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
+     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
+     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
+  {var tp=(cs.transitionProperty||'');
+   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
+       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
+  var tc=px(cs.color);if(!tc)continue;
+  var bg=bgc(e);if(!bg)continue;
+  var la=L(tc[0],tc[1],tc[2]);
+  var bgL=[];
+  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
+  // 取所有背景候选中的最劣对比度（保守）
+  var wr=99;
+  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
+  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
+  var big=fs>=18.66||(fs>=14&&fw>=700);
+  var thr=big?3:4.5;
+  if(wr>=thr)continue;
+  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
+  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
+  // 该启发式会把浅字继续推白，形成"白底白字"。
+  var best=null;
+  var dirs=[[0,0,0],[255,255,255]];
+  for(var d=0;d<2&&!best;d++){
+   for(var kk=0.05;kk<=1.0001;kk+=0.05){
+    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
+    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
+    var f=sh(tc,dirs[d],kk);
+    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
+    var lf=L(ri[0],ri[1],ri[2]),ok=true;
+    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
+    if(ok){best={f:ri,k:kk};break}
+   }
+  }
+  if(!best){
+   // 极值兜底：黑/白两端中最终对比度更高的方向
+   var k1=0,k2=0;
+   for(j=0;j<bgL.length;j++){
+    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
+    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
+   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
+  }
+  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
+   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
+   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
+   bg:bg.map(function(b){return b.join(',')}).join('|'),
+   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
+   now:best.f.map(function(v){return Math.round(v)}).join(',')});
+  e.setAttribute('data-wcprev',e.style.color||'');
+  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
+  e.setAttribute('data-wcag','1');c++;
+  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
+ }
+}
+function reset(){var ls=document.querySelectorAll('[data-wcag]');
+ for(var k=0;k<ls.length;k++){var e=ls[k];
+  var p=e.getAttribute('data-wcprev')||'';
+  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
+  else e.style.removeProperty('color');
+  e.removeAttribute('data-wcag')}
+ window.__wclog=null}
+var rt=false;
+/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
+   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
+   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
+   380ms 覆盖常见过渡时长。 */
+function go(){if(rt)return;rt=true;
+ setTimeout(function(){rt=false;fix()},380)}
+if(document.readyState==='complete')go();
+else window.addEventListener('load',go);
+setTimeout(go,1200);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
+ if(ms[i].attributeName==='data-theme'){reset();go();return}}})
+ .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
+(function(){
+  if(window.__v2gf) return; window.__v2gf=1;
+  function isGrid(el){
+    var d=getComputedStyle(el).display;
+    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
+  }
+  function fix(){
+    if(window.innerWidth>719) return;
+    var grids=[];
+    (function walk(e){
+      for(var i=0;i<e.children.length;i++){
+        var c=e.children[i];
+        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
+        if(isGrid(c)) grids.push(c);
+        walk(c);
+      }
+    })(document.body);
+    for(var g=0;g<grids.length;g++){
+      var el=grids[g];
+      if(el.getAttribute('data-v2gf')==='1') continue;
+      var cs=getComputedStyle(el);
+      var gtc=cs.gridTemplateColumns;
+      if(!gtc||gtc==='none') continue;
+      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
+      var gr=el.getBoundingClientRect();
+      if(gr.width<=0) continue;
+      var padR=parseFloat(cs.paddingRight)||0;
+      var limit=gr.right-padR+2;
+      var over=false;
+      (function scan(e,d){
+        if(over||d>4) return;
+        for(var i=0;i<e.children.length;i++){
+          var ch=e.children[i];
+          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
+          var ccs=getComputedStyle(ch);
+          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
+          var r=ch.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&r.right>limit){
+            var anc=ch.parentElement, clipped=false;
+            while(anc&&anc!==el){
+              var o=getComputedStyle(anc).overflowX;
+              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
+              anc=anc.parentElement;
+            }
+            if(!clipped){ over=true; return; }
+          }
+          scan(ch,d+1);
+          if(over) return;
+        }
+      })(el,0);
+      if(over) el.setAttribute('data-v2gf','1');
+    }
+  }
+  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tm=null;
+  window.addEventListener('resize',function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(function(){
+      if(window.innerWidth>719) return;
+      var m=document.querySelectorAll('[data-v2gf="1"]');
+      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
+      fix();
+    },200);
+  },{passive:true});
+})()</script><script>/*v2darkfix*/(function(){
+  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
+  function lum(c){
+    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
+    var p=m[1].split(',').map(Number);
+    var a=p.length>3?p[3]:1;if(a<0.5)return null;
+    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
+  }
+  function fix(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
+      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
+      var cs=getComputedStyle(el);
+      var l=lum(cs.backgroundColor);
+      if(l===null||l<=200)continue;
+      el.style.setProperty('background-color','#171c22','important');
+      var cl=lum(cs.color);
+      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
+    }
+  }
+  setTimeout(fix,0);
+  try{
+    new MutationObserver(fix).observe(document.documentElement,
+      {attributes:true,attributeFilter:['data-theme']});
+  }catch(e){}
+})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</html>
