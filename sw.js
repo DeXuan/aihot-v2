@@ -5,7 +5,7 @@
  *   - 静态资源：stale-while-revalidate（首屏秒开 + 后台静默更新）
  *   - 版本变化时 install→activate 自动清空旧缓存
  */
-const SW_VER = '202612070906';
+const SW_VER = '202612080905';
 const CACHE = 'aihot-v2-' + SW_VER;
 const MAX_ENTRIES = 80;
 const ASSETS = [
